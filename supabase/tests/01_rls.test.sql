@@ -7,6 +7,30 @@ select is(
   0, 'RLS ist auf allen Tabellen in public aktiv'
 );
 
+-- Wer darf welche Funktion aufrufen? Eine neue Funktion, die hier auftaucht, ist
+-- ohne Anmeldung bzw. für jedes Konto erreichbar: nur mit Absicht ergänzen.
+create function pg_temp.executable(p_schema text, p_role text)
+returns text[] language sql as $$
+  select coalesce(array_agg(p.proname::text order by p.proname), '{}')
+  from pg_proc p
+  where p.pronamespace = p_schema::regnamespace and has_function_privilege(p_role, p.oid, 'execute');
+$$;
+select is(
+  pg_temp.executable('public', 'anon'),
+  array[
+    'get_location_ratings', 'get_locations_public', 'get_locations_public_with_images', 'get_offer',
+    'get_payment_settings', 'get_settings', 'list_location_reviews', 'list_offer_created_at',
+    'list_offers', 'list_offers_v2', 'log_offer_view'
+  ],
+  'ohne Anmeldung aufrufbar sind nur die öffentlichen Lese-Funktionen'
+);
+select is(
+  pg_temp.executable('private', 'authenticated'),
+  array['is_admin', 'my_company_id', 'my_location_id', 'upload_within_limit'],
+  'aus dem Schema private nur die Helfer für Policies'
+);
+select is(pg_temp.executable('private', 'anon'), '{}', 'ohne Anmeldung nichts aus private');
+
 -- Fixtures
 select tests.set_id('loc_a', tests.create_location('approved'));
 select tests.set_id('loc_b', tests.create_location('approved'));

@@ -16,6 +16,7 @@ import {
   OFFER_TEMPLATE_LIMITS,
   OFFER_TYPES,
 } from '../constants/offers';
+import { REVIEW_REPORT_REASONS } from '../constants/status';
 import { Constants } from '../types';
 import { meetsMinDiscount } from '../utils/money';
 
@@ -44,6 +45,11 @@ const optionalText = (max: number, label: string) =>
     .max(max, { error: `${label}: höchstens ${max} Zeichen.` })
     .optional()
     .transform((value) => (value ? value : undefined));
+
+const wholeNumber = (min: number, max: number, label: string) => {
+  const error = `${label}: ganze Zahl von ${min} bis ${max}.`;
+  return z.number({ error }).int({ error }).min(min, { error }).max(max, { error });
+};
 
 const cents = (label: string) =>
   z
@@ -362,16 +368,30 @@ export function normalizeShortCode(input: string): string | null {
 }
 
 // ---------------------------------------------------------------------------
+// Bewertungen
+// ---------------------------------------------------------------------------
+
+/** report_review: Bewertung melden, Text optional */
+export const reportReviewSchema = z.object({
+  review_id: z.uuid(),
+  reason: z.enum(REVIEW_REPORT_REASONS, { error: 'Bitte einen Grund wählen.' }),
+  comment: optionalText(500, 'Text'),
+});
+export type ReportReviewInput = z.infer<typeof reportReviewSchema>;
+
+// ---------------------------------------------------------------------------
 // Admin und Geräte
 // ---------------------------------------------------------------------------
 
 /** update_settings */
 export const settingsSchema = z.object({
-  min_discount_percent: z.number().int().min(0).max(100),
-  cancel_deadline_hours: z.number().int().min(0).max(168),
-  no_show_limit: z.number().int().min(1).max(20),
-  block_days: z.number().int().min(1).max(365),
-  reminder_hours_before: z.number().int().min(0).max(72),
+  min_discount_percent: wholeNumber(0, 100, 'Mindestrabatt'),
+  cancel_deadline_hours: wholeNumber(0, 168, 'Stornofrist'),
+  no_show_limit: wholeNumber(1, 20, 'No-Show-Limit'),
+  block_days: wholeNumber(1, 365, 'Sperrdauer'),
+  reminder_hours_before: wholeNumber(0, 72, 'Erinnerung'),
+  max_active_vouchers: wholeNumber(1, 100, 'Aktive Codes'),
+  max_claims_per_day: wholeNumber(1, 1000, 'Codes in 24 Stunden'),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 
