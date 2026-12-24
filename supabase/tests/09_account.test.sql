@@ -87,4 +87,50 @@ select is(
   'Gelöschtes Konto', 'Teilnehmerliste zeigt „Gelöschtes Konto“'
 );
 
+-- Wettlauf: Während das Konto gelöscht wird, löst ein Partner einen der Codes ein.
+-- Nachgestellt mit einem Trigger: Sobald das Löschen den ersten Code storniert, wird der
+-- zweite eingelöst. Die Schleife kennt ihn da noch als aktiv.
+select tests.clear_authentication();
+select tests.set_id('tom', tests.create_nutzer('Tom'));
+select tests.set_id('o1', tests.create_offer(tests.id('loc'), 'zeitraum', now() - interval '1 day', now() + interval '3 days'));
+select tests.set_id('o2', tests.create_offer(tests.id('loc'), 'zeitraum', now() - interval '1 day', now() + interval '3 days'));
+select tests.create_voucher(tests.id('o1'), tests.id('tom'), 2);
+select tests.create_voucher(tests.id('o2'), tests.id('tom'), 2);
+
+create function pg_temp.redeem_other_voucher()
+returns trigger
+language plpgsql
+as $$
+begin
+  update public.vouchers set status = 'eingeloest', redeemed_at = now()
+  where user_id = new.user_id and status = 'aktiv';
+  return null;
+end;
+$$;
+create trigger test_redeem_other_voucher after update on public.vouchers
+for each row when (new.cancel_reason = 'konto_geloescht')
+execute function pg_temp.redeem_other_voucher();
+
+select tests.authenticate_as(tests.id('tom'));
+select lives_ok('select public.delete_my_account()', 'Konto löschen, während ein Code eingelöst wird');
+select tests.clear_authentication();
+select is(
+  (select array_agg(status::text order by status::text) from public.vouchers
+   where offer_id in (tests.id('o1'), tests.id('o2'))),
+  array['eingeloest', 'storniert'],
+  'eingelöster Code bleibt eingelöst'
+);
+select is(
+  (select array_agg(o.seats_taken order by v.status::text) from public.offers o
+   join public.vouchers v on v.offer_id = o.id
+   where o.id in (tests.id('o1'), tests.id('o2'))),
+  array[2, 0],
+  'Plätze: eingelöster Code belegt sie weiter, stornierter gibt sie frei'
+);
+select is(
+  (select count(*)::int from public.events
+   where type = 'code_storniert' and offer_id in (tests.id('o1'), tests.id('o2'))),
+  1, 'nur die echte Stornierung wird gezählt'
+);
+
 select * from finish();
