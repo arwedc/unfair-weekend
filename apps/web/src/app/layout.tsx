@@ -10,7 +10,7 @@ const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
   return {
-    title: { default: t.common.appTitle, template: '%s · unfair weekend' },
+    title: { default: t.common.appTitle, template: '%s · Kiepn' },
     description: t.common.appDescription,
   };
 }

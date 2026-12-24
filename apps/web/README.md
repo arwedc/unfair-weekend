@@ -1,43 +1,50 @@
-# apps/web: Website für Unternehmen und Admin (Next.js)
+# apps/web: Website für Partner und Admin (Next.js)
 
-**Zuständig:** @arwedc. Dieser Ordner ist ein Platzhalter. Die Website entsteht in einer eigenen Claude-Code-Session, die hier eine eigene `CLAUDE.md` anlegt.
+Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
 
 ## Start
 
 ```bash
-cd apps
-pnpm create next-app@latest web   # aktuell: Next.js 16, App Router, Tailwind v4
+cp apps/web/.env.example apps/web/.env.local   # Werte eintragen
+pnpm --filter @repo/web dev                    # http://localhost:3000
 ```
 
-Danach in `apps/web/package.json`:
+| Variable                               | Zweck                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Projekt-URL                                                                                       |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | öffentlicher Key. Den Secret Key hier nie eintragen.                                              |
+| `NEXT_PUBLIC_SITE_URL`                 | Adresse der Website. Im Betrieb Pflicht und gleich dem Function-Secret `PAYMENTS_RETURN_ORIGINS`. |
 
-- `"name": "@repo/web"`
-- `"@repo/shared": "workspace:*"` unter `dependencies`
-- gemeinsame Versionen (z. B. `zod`, `typescript`) über `"catalog:"` beziehen
+Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu bauen.
 
-`@repo/shared` liefert TypeScript-Quellcode ohne Build-Schritt. Turbopack transpiliert Workspace-Pakete automatisch. Nur falls nötig: `transpilePackages: ['@repo/shared']` in `next.config.ts`.
+## Befehle
 
-## Design-Tokens in Tailwind v4
+| Befehl                          | Zweck                                           |
+| ------------------------------- | ----------------------------------------------- |
+| `pnpm --filter @repo/web dev`   | Entwicklung                                     |
+| `pnpm --filter @repo/web build` | Produktions-Build (schreibt vorher `theme.css`) |
+| `pnpm --filter @repo/web start` | Produktions-Build starten                       |
+| `pnpm --filter @repo/web test`  | Unit-Tests (Vitest, neben der Datei)            |
 
-Tailwind v4 wird CSS-first über `@theme` konfiguriert. Die Tokens kommen aus `@repo/shared`:
+## Aufbau
 
-```ts
-// z. B. scripts/generate-theme.ts → schreibt src/styles/theme.css
-import { tailwindThemeCss } from '@repo/shared';
-// writeFileSync('src/styles/theme.css', tailwindThemeCss());
+```text
+src/
+  proxy.ts            frischt die Sitzung auf, schickt Nicht-Angemeldete zum Login
+  app/(portal)/       Seiten für Partner
+  app/(admin)/        Seiten für Admins
+  app/…               Login, Registrierung, Antragsstatus
+  components/         Bausteine (ui.tsx) und Teile je Bereich
+  lib/                Abfragen, Formulare, Texte (i18n/messages/sections, Deutsch und Englisch)
+  styles/theme.css    aus @repo/shared erzeugt, nicht von Hand ändern
 ```
 
-```css
-/* globals.css */
-@import 'tailwindcss';
-@import './theme.css';
-```
+## Regeln
 
-Daraus entstehen Klassen wie `bg-accent-solid`, `text-text-secondary`, `rounded-card`, `shadow-card` und `text-title1`.
+- **Neue Seite im Portal oder Admin-Bereich:** in `src/lib/protected-paths.ts` **und** im `matcher` von `src/proxy.ts` eintragen, sonst läuft die Sitzung dort ab. Ein Test prüft das.
+- **Rechte prüft die Datenbank.** `requireAccount()` und `requireAdmin()` (`src/lib/auth.ts`) sorgen nur dafür, dass niemand auf der falschen Seite landet.
+- **Fehler:** Erwartete Fehler als Text im Formular zeigen (`parseRpcError`), Störungen werfen. Dann erscheint die Fehlerseite des Bereichs mit „Erneut versuchen“.
+- **Abmelden** immer mit `scope: 'local'`, sonst fliegen alle Geräte des Standorts raus.
+- **Externe Quellen** (Skripte, Schnittstellen, eingebettete Seiten) sind durch die Header in `next.config.ts` gesperrt und müssen dort erlaubt werden.
 
-## Anbindung
-
-- `.env.local` in diesem Ordner: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Den Secret Key nur serverseitig und nie mit `NEXT_PUBLIC_`.
-- Backend-Vertrag (Tabellen, RPCs, Fehlercodes, Testzugänge): [docs/BACKEND.md](../../docs/BACKEND.md)
-- Fehler aus RPCs: `parseRpcError(error)` aus `@repo/shared`, Eingaben mit den Zod-Schemas und `toRpcArgs()` prüfen
-- ESLint: eigene `eslint.config.js` (Next.js), kann die Root-Konfiguration importieren und erweitern.
+Backend-Vertrag (Tabellen, RPCs, Fehlercodes, Testzugänge): [docs/BACKEND.md](../../docs/BACKEND.md)

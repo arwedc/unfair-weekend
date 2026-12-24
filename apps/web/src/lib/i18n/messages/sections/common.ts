@@ -1,7 +1,7 @@
 import type { Widen } from '../widen';
 
 export const commonDe = {
-  appTitle: 'unfair weekend für Partner',
+  appTitle: 'Kiepn für Partner',
   appDescription: 'Angebote für Münster anlegen und verwalten.',
   backToOverview: '← Zurück zur Übersicht',
   cancel: 'Abbrechen',
@@ -19,6 +19,15 @@ export const commonDe = {
   invalidInput: 'Eingabe ungültig.',
   loading: 'Wird geladen …',
   reason: (text: string) => `Grund: ${text}`,
+  errorPage: {
+    title: 'Das hat nicht geklappt',
+    text: 'Die Seite konnte nicht geladen werden. Meist hilft es, es gleich noch einmal zu versuchen.',
+    retry: 'Erneut versuchen',
+    toStart: 'Zur Startseite',
+    code: (digest: string) => `Fehlercode für den Support: ${digest}`,
+    notFoundTitle: 'Seite nicht gefunden',
+    notFoundText: 'Diese Seite gibt es nicht oder nicht mehr. Prüfe den Link oder geh zurück.',
+  },
   locale: {
     label: 'Sprache',
     switchTo: (name: string) => `Sprache: ${name}`,
@@ -63,7 +72,7 @@ export const commonDe = {
 };
 
 export const commonEn: Widen<typeof commonDe> = {
-  appTitle: 'unfair weekend for partners',
+  appTitle: 'Kiepn for partners',
   appDescription: 'Create and manage offers in Münster.',
   backToOverview: '← Back to overview',
   cancel: 'Cancel',
@@ -81,6 +90,15 @@ export const commonEn: Widen<typeof commonDe> = {
   invalidInput: 'Invalid input.',
   loading: 'Loading …',
   reason: (text) => `Reason: ${text}`,
+  errorPage: {
+    title: "That didn't work",
+    text: 'The page could not be loaded. Trying again usually helps.',
+    retry: 'Try again',
+    toStart: 'To the start page',
+    code: (digest) => `Error code for support: ${digest}`,
+    notFoundTitle: 'Page not found',
+    notFoundText: "This page doesn't exist or is no longer available. Check the link or go back.",
+  },
   locale: {
     label: 'Language',
     switchTo: (name) => `Language: ${name}`,
