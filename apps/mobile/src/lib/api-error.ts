@@ -17,6 +17,7 @@ export class ApiError extends Error {
 interface SupabaseLikeError {
   message?: string | null;
   details?: string | null;
+  code?: string | null;
 }
 
 /** Wandelt einen Supabase-Fehler in einen ApiError um (Codes und Texte aus @repo/shared). */
@@ -24,7 +25,9 @@ export function toApiError(error: SupabaseLikeError): ApiError {
   const locale = getLocale();
   const t = getMessages(locale).common;
   const raw = `${error.message ?? ''} ${error.details ?? ''}`;
-  if (/network request failed|failed to fetch|fetch failed/i.test(raw)) {
+  // Ein leerer Code heißt bei supabase-js: Es kam keine vollständige Antwort an, z. B. weil die
+  // Verbindung mittendrin abriss. Fehler aus Datenbank und API haben immer einen.
+  if (error.code === '' || /network request failed|failed to fetch|fetch failed/i.test(raw)) {
     return new ApiError('OFFLINE', t.offline);
   }
   const parsed = parseRpcError(error, locale);

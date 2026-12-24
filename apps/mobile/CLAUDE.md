@@ -47,7 +47,8 @@ src/
   components/offers/ fachliche Bausteine: OfferCard, OfferImage, PriceRow, FilterBar, ImageGallery
   components/onboarding/ eine durchgehende Szene statt drei Bildern: OnboardingStage (Kamera, Pins, Karten,
                     Drehen), PhotoPin, StageCard (Vorschau → großes Angebot → Karte im 3D-Kreis), CityMapArt
-  lib/              supabase.ts, env.ts, query-client.ts, api-error.ts, open-external.ts, haptics.ts
+  lib/              supabase.ts, env.ts, query-client.ts, reconnect.ts (lädt neu, sobald der Server
+                    wieder antwortet; mit Tests), api-error.ts, open-external.ts, haptics.ts
   theme/            Brücke zu den Tokens aus @repo/shared
 ```
 
@@ -66,7 +67,7 @@ src/
 - **Expo Go muss laufen**, bis es Development Builds gibt (SPEC-APP, Annahme 1). Vor einer neuen Bibliothek prüfen, ob sie nativen Code braucht, der nicht in Expo Go steckt.
 - **React Compiler ist an.** Shared Values von Reanimated mit `.get()`/`.set()` statt `.value`. Kein `setState` direkt im Effekt-Körper (Daten in einer Funktion laden und im `.then` setzen, mit Abbruch-Flag).
 - **Push:** Die Erlaubnis wird nie beim Start abgefragt, sondern nach dem ersten geholten Code (`askForPushAfterClaim`) oder über den Schalter unter Profil → Einstellungen. Das Gerät meldet sich nach dem Login an (`register_push_token`) und vor dem Abmelden ab. Ein Tap öffnet `data.url` (`/angebot/<id>` oder `/code/<id>`), andere Pfade werden ignoriert. Der Android-Kanal heißt `default`, passend zu `send-push`. In Expo Go, im Simulator und ohne EAS-Projekt-ID passiert nichts; die Einstellungen erklären dann warum.
-- **Ohne Netz:** Vor Ort muss der Code immer zu sehen sein. Die aktiven Codes liegen deshalb verschlüsselt auf dem Gerät (`features/vouchers/offline-codes.ts`) und werden beim Abmelden gelöscht. Screens, die Codes **zeigen**, nehmen `useMyCodes`; wer die ganze Liste braucht (Stempelkarte), nimmt `useMyVouchers`. Sind Daten schon da, ersetzt ein Fehler beim Nachladen sie nie, sondern erscheint als Hinweis daneben. Ohne Netz bleibt man angemeldet, auch wenn die Session abgelaufen ist (`watch-session.ts`).
+- **Ohne Netz:** Vor Ort muss der Code immer zu sehen sein. Die aktiven Codes liegen deshalb verschlüsselt auf dem Gerät (`features/vouchers/offline-codes.ts`) und werden beim Abmelden gelöscht. Screens, die Codes **zeigen**, nehmen `useMyCodes`; wer die ganze Liste braucht (Stempelkarte), nimmt `useMyVouchers`. Sind Daten schon da, ersetzt ein Fehler beim Nachladen sie nie, sondern erscheint als Hinweis daneben. Ohne Netz bleibt man angemeldet, auch wenn die Session abgelaufen ist (`watch-session.ts`). Was am Netz gescheitert ist, lädt von selbst neu, sobald der Server wieder antwortet (`lib/reconnect.ts`, gilt für alle Abfragen). Screens brauchen dafür nichts zu tun.
 - **Anmelde-Link:** läuft über PKCE. Der Link bringt nur einen Einmal-Code mit, den nur das Gerät einlösen kann, auf dem die Anmeldung begonnen hat. Nie Tokens aus einer URL übernehmen.
 - **Abstürze:** `screens/error/ErrorScreen.tsx` erscheint, wenn eine Seite beim Zeichnen scheitert. Eingebunden im Root-Layout, Kopfzeile und Tabs bleiben bedienbar.
 - **Zahlungen:** Ob gebucht oder bezahlt wird, entscheidet nur `useBookingMode()` (Flag aus = Code holen wie bisher). Bei Flag an führt „Platz buchen“ zu `/bezahlen/[id]`: reservieren, 10-Minuten-Timer, PaymentSheet, dann wartet die App per Realtime auf den Webhook und springt zum Code. In Expo Go nur Karte; Apple Pay und Google Pay brauchen einen Development Build.
