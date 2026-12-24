@@ -1,33 +1,52 @@
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  Info,
+  type LucideIcon,
+} from 'lucide-react';
+import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
 /** Kleine Bausteine mit den semantischen Tokens aus @repo/shared (über Tailwind-Theme). */
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonSize = 'sm' | 'md' | 'lg';
 
 const buttonBase =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-button px-5 text-subhead font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:cursor-not-allowed disabled:opacity-60';
+  'btn transition-[background-color,border-color,color,transform] duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100';
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: 'bg-accent-solid text-accent-on-solid hover:bg-accent-solid-pressed',
   secondary:
-    'border border-border-strong bg-surface-default text-text-primary hover:bg-background-muted',
+    'border border-border-strong bg-surface-default text-text-primary hover:border-gray-400 hover:bg-background-muted',
   ghost: 'text-text-secondary hover:bg-background-muted hover:text-text-primary',
+  danger: 'bg-status-error-solid text-status-error-on-solid hover:bg-status-error-on-subtle',
 };
 
-export function buttonClass(variant: ButtonVariant = 'primary', extra = ''): string {
-  return `${buttonBase} ${buttonVariants[variant]} ${extra}`;
+const buttonSizes: Record<ButtonSize, string> = { sm: 'btn-sm', md: '', lg: 'btn-lg' };
+
+export function buttonClass(
+  variant: ButtonVariant = 'primary',
+  extra = '',
+  size: ButtonSize = 'md',
+): string {
+  return `${buttonBase} ${buttonSizes[size]} ${buttonVariants[variant]} ${extra}`;
 }
 
 export function Button({
   variant = 'primary',
+  size = 'md',
   className = '',
   ...props
-}: ComponentProps<'button'> & { variant?: ButtonVariant }) {
-  return <button className={buttonClass(variant, className)} {...props} />;
+}: ComponentProps<'button'> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <button className={buttonClass(variant, className, size)} {...props} />;
 }
 
 export const inputClass =
-  'block w-full rounded-input border border-border-default bg-surface-default px-3.5 py-2.5 text-body text-text-primary placeholder:text-text-tertiary focus:border-border-focus focus:outline-2 focus:outline-offset-0 focus:outline-border-focus/30 aria-invalid:border-status-error-solid';
+  'block min-h-12 w-full rounded-input border border-border-strong bg-surface-default px-3.5 py-2.5 text-body text-text-primary transition-colors placeholder:text-text-tertiary hover:border-gray-400 focus:border-border-focus focus:outline-3 focus:outline-offset-0 focus:outline-border-focus/25 disabled:cursor-not-allowed disabled:bg-background-muted disabled:text-text-tertiary aria-invalid:border-status-error-solid aria-invalid:focus:outline-status-error-solid/20';
 
 export function Field({
   id,
@@ -46,12 +65,16 @@ export function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-subhead text-text-primary">
+      <label htmlFor={id} className="mb-1.5 block text-subhead font-semibold text-text-primary">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-footnote text-status-error-text">
+        <p
+          id={`${id}-error`}
+          className="mt-1.5 flex items-start gap-1.5 text-footnote text-status-error-text"
+        >
+          <CircleAlert aria-hidden className="mt-px size-4 shrink-0" />
           {error}
         </p>
       ) : hint ? (
@@ -63,11 +86,274 @@ export function Field({
   );
 }
 
+/** Auswahlfeld im Stil der Eingabefelder. Bleibt ein echtes `<select>` (Handy, Tastatur). */
+export function Select({
+  className = '',
+  wrapperClassName = '',
+  ...props
+}: ComponentProps<'select'> & { wrapperClassName?: string }) {
+  return (
+    <span className={`relative block ${wrapperClassName}`}>
+      <select className={`${inputClass} appearance-none pr-10 ${className}`} {...props} />
+      <ChevronDown
+        aria-hidden
+        className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-text-tertiary"
+      />
+    </span>
+  );
+}
+
 export function Card({ className = '', ...props }: ComponentProps<'div'>) {
   return (
     <div
-      className={`rounded-card border border-border-subtle bg-surface-raised shadow-card ${className}`}
+      className={`rounded-card border border-border-subtle bg-surface-raised ${className}`}
       {...props}
+    />
+  );
+}
+
+/** Kopf einer Seite: Titel, ein Satz dazu und die wichtigste Aktion. */
+export function PageHeader({
+  title,
+  intro,
+  back,
+  children,
+}: {
+  title: ReactNode;
+  intro?: ReactNode;
+  /** Link zur übergeordneten Seite, meist `<BackLink>`. */
+  back?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="mb-6 sm:mb-8">
+      {back ? <div className="mb-3">{back}</div> : null}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0 max-w-2xl">
+          <h1 className="text-title2 text-text-primary sm:text-title1">{title}</h1>
+          {intro ? <p className="mt-1.5 text-callout text-text-secondary">{intro}</p> : null}
+        </div>
+        {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
+      </div>
+    </header>
+  );
+}
+
+/** „← Angebote“: Link zur Seite darüber. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="group -ml-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-subhead font-semibold text-text-secondary transition-colors hover:text-text-primary"
+    >
+      <ArrowLeft
+        aria-hidden
+        className="size-4 transition-transform motion-safe:group-hover:-translate-x-0.5"
+      />
+      {children}
+    </Link>
+  );
+}
+
+export type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'error';
+
+const toneClass: Record<Tone, string> = {
+  neutral: 'bg-background-muted text-text-secondary',
+  accent: 'bg-accent-subtle text-accent-on-subtle',
+  success: 'bg-status-success-subtle text-status-success-on-subtle',
+  warning: 'bg-status-warning-subtle text-status-warning-on-subtle',
+  error: 'bg-status-error-subtle text-status-error-on-subtle',
+};
+
+const toneIcon: Record<Tone, LucideIcon> = {
+  neutral: Info,
+  accent: Info,
+  success: CircleCheck,
+  warning: AlertTriangle,
+  error: CircleAlert,
+};
+
+/** Hinweis über oder in einem Bereich. Fehler werden Screenreadern sofort vorgelesen. */
+export function Notice({
+  tone = 'accent',
+  title,
+  action,
+  className = '',
+  children,
+  role = tone === 'error' ? 'alert' : tone === 'success' ? 'status' : undefined,
+}: {
+  tone?: Tone;
+  title?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+  role?: 'alert' | 'status';
+}) {
+  const Icon = toneIcon[tone];
+  return (
+    <div
+      role={role}
+      className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-input px-4 py-3 text-callout ${toneClass[tone]} ${className}`}
+    >
+      <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
+        <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0" />
+        <div className="min-w-0">
+          {title ? <p className="font-semibold">{title}</p> : null}
+          {children}
+        </div>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** Kleines Schild für einen Status. */
+export function Badge({
+  tone = 'neutral',
+  icon: Icon,
+  className = '',
+  children,
+}: {
+  tone?: Tone;
+  icon?: LucideIcon;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-badge px-2 py-1 text-caption font-semibold ${toneClass[tone]} ${className}`}
+    >
+      {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Leerer Bereich: sagt, was hier stehen wird, und bietet den nächsten Schritt an.
+ * Das gekippte Quadrat hinter dem Icon ist das Muster aus der App.
+ */
+export function EmptyState({
+  icon: Icon,
+  title,
+  children,
+  action,
+  className = '',
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={`px-6 py-12 text-center ${className}`}>
+      <span className="relative mx-auto mb-5 grid size-16 place-items-center">
+        <span aria-hidden className="absolute inset-0 -rotate-12 rounded-2xl bg-gold-200" />
+        <span aria-hidden className="absolute inset-0 rotate-3 rounded-2xl bg-accent-solid" />
+        <Icon aria-hidden className="relative size-7 text-accent-on-solid" strokeWidth={2} />
+      </span>
+      <p className="text-title3 text-text-primary">{title}</p>
+      {children ? (
+        <div className="mx-auto mt-1.5 max-w-md text-callout text-text-secondary">{children}</div>
+      ) : null}
+      {action ? <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div> : null}
+    </Card>
+  );
+}
+
+/** Füllstand, z. B. vergebene Plätze. Die Zahl steht immer als Text daneben. */
+export function Meter({
+  value,
+  max,
+  label,
+  className = '',
+}: {
+  value: number;
+  max: number;
+  /** Vollständiger Satz für Screenreader, z. B. „8 von 12 Plätzen vergeben“. */
+  label: string;
+  className?: string;
+}) {
+  const percent = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      className={`block h-2 overflow-hidden rounded-full bg-gold-100 ${className}`}
+    >
+      <span
+        className="block h-full rounded-full bg-gold-400"
+        style={{ width: `${value > 0 ? Math.max(percent, 4) : 0}%` }}
+      />
+    </span>
+  );
+}
+
+/** Kennzahl: Name, Wert und höchstens eine kurze Zeile dazu. */
+export function StatTile({
+  label,
+  value,
+  detail,
+  icon: Icon,
+  children,
+  className = '',
+}: {
+  label: ReactNode;
+  value: ReactNode;
+  detail?: ReactNode;
+  icon?: LucideIcon;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={`flex flex-col p-4 sm:p-5 ${className}`}>
+      <div className="flex items-center gap-2 text-subhead text-text-secondary">
+        {Icon ? <Icon aria-hidden className="size-4 shrink-0 text-text-tertiary" /> : null}
+        {label}
+      </div>
+      <div className="mt-2 text-title1 text-text-primary">{value}</div>
+      {detail ? <div className="mt-0.5 text-footnote text-text-tertiary">{detail}</div> : null}
+      {children}
+    </Card>
+  );
+}
+
+/** Platzhalter beim Laden. `data-loading` hilft Tests zu erkennen, wann eine Seite fertig ist. */
+export function Skeleton({ className = '' }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      data-loading
+      className={`block rounded-input bg-gray-100 motion-safe:animate-pulse ${className}`}
+    />
+  );
+}
+
+/** Umschließt Platzhalter und sagt Screenreadern, dass geladen wird. */
+export function Loading({
+  label,
+  className = '',
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div role="status" className={className}>
+      <span className="sr-only">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/** Ladekreis für Buttons. */
+export function Spinner({ className = '' }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent ${className}`}
     />
   );
 }

@@ -1,5 +1,6 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 import { parseRpcError, type Enums } from '@repo/shared';
 import { loginUrl } from '@/lib/safe-redirect';
 import { createClient } from '@/lib/supabase/server';
@@ -29,8 +30,9 @@ export interface MyAccountJson {
  * Angemeldetes Konto mit Rolle und (falls vorhanden) Standort, sonst `null`.
  * Ist die Datenbank nicht erreichbar, wirft die Funktion. Dann erscheint die Fehlerseite mit
  * „Erneut versuchen“ und nicht fälschlich „Dieses Konto gehört zu keinem Standort“.
+ * Menü und Seite fragen beide danach, `cache` macht daraus eine Abfrage je Seitenaufruf.
  */
-export async function getMyAccount(): Promise<MyAccountJson | null> {
+export const getMyAccount = cache(async (): Promise<MyAccountJson | null> => {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) return null;
@@ -43,7 +45,7 @@ export async function getMyAccount(): Promise<MyAccountJson | null> {
     throw new Error(`Konto konnte nicht geladen werden: ${error.message}`, { cause: error });
   }
   return data ? (data as unknown as MyAccountJson) : null;
-}
+});
 
 /**
  * Angemeldeter Standort-Account oder `null`.
