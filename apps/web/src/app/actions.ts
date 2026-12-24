@@ -36,8 +36,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const home = accountHome(account);
 
   // Die Website ist für Standorte und Admins. Nutzerkonten werden wieder abgemeldet.
+  // Nur die Sitzung dieses Browsers: Die App auf dem Handy bleibt angemeldet.
   if (!home) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
     return { error: t.common.login.noLocation, email };
   }
 
@@ -46,8 +47,12 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   redirect(home);
 }
 
+/**
+ * Meldet nur diesen Browser ab. Ein Standort hat einen gemeinsamen Zugang: Ohne
+ * `scope: 'local'` flögen dabei auch alle Kolleginnen und Kollegen raus.
+ */
 export async function logout(): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: 'local' });
   redirect('/login');
 }

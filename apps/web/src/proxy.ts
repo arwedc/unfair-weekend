@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { Database } from '@repo/shared';
 import { accountHome, type AccountRouting } from '@/lib/account-home';
+import { isProtectedPath } from '@/lib/protected-paths';
 import { loginUrl, NEXT_PARAM, safeNext } from '@/lib/safe-redirect';
 import { assertSupabaseEnv, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/lib/supabase/env';
 
@@ -38,15 +39,7 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
 
-  const protectedPath =
-    path.startsWith('/angebote') ||
-    path.startsWith('/einloesen') ||
-    path.startsWith('/bewertungen') ||
-    path.startsWith('/auszahlungen') ||
-    path.startsWith('/admin') ||
-    path.startsWith('/registrieren') ||
-    path.startsWith('/antrag');
-  if (!signedIn && protectedPath) {
+  if (!signedIn && isProtectedPath(path)) {
     // Nach dem Login zurück auf dieselbe Seite (wichtig für gescannte QR-Links).
     const target = loginUrl(path + request.nextUrl.search);
     return redirectKeepingCookies(new URL(target, request.url), response);
@@ -76,12 +69,15 @@ function redirectKeepingCookies(url: URL, from: NextResponse) {
   return redirect;
 }
 
+/** Muss zu PROTECTED_PREFIXES passen (ein Test prüft das), dazu `/login`. */
 export const config = {
   matcher: [
     '/angebote/:path*',
     '/einloesen/:path*',
+    '/vorlagen/:path*',
     '/bewertungen/:path*',
     '/auszahlungen/:path*',
+    '/profil/:path*',
     '/admin/:path*',
     '/registrieren',
     '/antrag',

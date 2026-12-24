@@ -1,6 +1,6 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
-import type { Enums } from '@repo/shared';
+import { parseRpcError, type Enums } from '@repo/shared';
 import { loginUrl } from '@/lib/safe-redirect';
 import { createClient } from '@/lib/supabase/server';
 
@@ -25,15 +25,24 @@ export interface MyAccountJson {
   location: PortalLocation | null;
 }
 
-/** Angemeldetes Konto mit Rolle und (falls vorhanden) Standort, sonst `null`. */
+/**
+ * Angemeldetes Konto mit Rolle und (falls vorhanden) Standort, sonst `null`.
+ * Ist die Datenbank nicht erreichbar, wirft die Funktion. Dann erscheint die Fehlerseite mit
+ * „Erneut versuchen“ und nicht fälschlich „Dieses Konto gehört zu keinem Standort“.
+ */
 export async function getMyAccount(): Promise<MyAccountJson | null> {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) return null;
 
   const { data, error } = await supabase.rpc('get_my_account');
-  if (error || !data) return null;
-  return data as unknown as MyAccountJson;
+  if (error) {
+    // Kein Profil oder Token abgelehnt (PGRST30x): wie abgemeldet behandeln.
+    const known = parseRpcError(error)?.code !== 'UNBEKANNT';
+    if (known || error.code?.startsWith('PGRST30')) return null;
+    throw new Error(`Konto konnte nicht geladen werden: ${error.message}`, { cause: error });
+  }
+  return data ? (data as unknown as MyAccountJson) : null;
 }
 
 /**
