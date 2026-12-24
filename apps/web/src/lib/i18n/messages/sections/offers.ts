@@ -9,8 +9,10 @@ export const offersDe = {
   formLoading: 'Formular wird geladen …',
   emptyTitle: 'Noch keine Angebote',
   emptyText: 'Leg dein erstes Angebot an. Es ist sofort in der App sichtbar.',
-  seatsFree: (free: number, total: number) => `${free} von ${total} Plätzen frei`,
-  seatsTaken: (taken: number, total: number) => `${taken} von ${total} Plätzen vergeben`,
+  seatsFree: (free: number, total: number) =>
+    `${free} von ${total} ${total === 1 ? 'Platz' : 'Plätzen'} frei`,
+  seatsTaken: (taken: number, total: number) =>
+    `${taken} von ${total} ${total === 1 ? 'Platz' : 'Plätzen'} vergeben`,
   saveAsTemplate: 'Als Vorlage speichern',
   notApproved:
     'Dein Standort ist noch nicht freigeschaltet. Sobald wir ihn geprüft haben, kannst du hier Angebote anlegen.',
@@ -29,10 +31,13 @@ export const offersDe = {
   chooseTemplate: 'Vorlage auswählen',
   noTemplates: 'Du hast noch keine Vorlagen gespeichert.',
   createTemplate: 'Vorlage erstellen',
+  created: 'Dein Angebot ist veröffentlicht. Hier kannst du es jederzeit bearbeiten.',
   cancelled: 'Angebot abgesagt.',
   cancelledNone: 'Es gab keine aktiven Codes.',
   cancelledSome: (n: number) =>
-    `${n} aktive Codes wurden storniert, die Inhaber werden benachrichtigt.`,
+    n === 1
+      ? '1 aktiver Code wurde storniert, die Person wird benachrichtigt.'
+      : `${n} aktive Codes wurden storniert, die Inhaber werden benachrichtigt.`,
   inactiveCancelled: 'Dieses Angebot ist abgesagt und kann nicht mehr bearbeitet werden.',
   inactiveRemoved: 'Dieses Angebot ist entfernt und kann nicht mehr bearbeitet werden.',
   notFound: 'Dieses Angebot gibt es nicht (mehr).',
@@ -49,7 +54,7 @@ export const offersDe = {
   steps: {
     was: {
       title: 'Worum geht es?',
-      description: 'Titel, Beschreibung und ein Bild sind das Erste, was die Leute sehen.',
+      description: 'Titel und Beschreibung sind das Erste, was die Leute lesen.',
     },
     wann: {
       title: 'Wann?',
@@ -144,7 +149,7 @@ export const offersDe = {
   cancel: {
     title: 'Angebot absagen',
     withCodes: (seats: number) =>
-      `Alle aktiven Codes (${seats} Plätze vergeben) werden storniert und die Inhaber benachrichtigt.`,
+      `Alle aktiven Codes (${seats} ${seats === 1 ? 'Platz' : 'Plätze'} vergeben) werden storniert und die Inhaber benachrichtigt.`,
     withoutCodes: 'Das Angebot verschwindet sofort aus der App.',
     irreversible: 'Das lässt sich nicht rückgängig machen.',
     open: 'Angebot absagen …',
@@ -166,8 +171,8 @@ export const offersEn: Widen<typeof offersDe> = {
   formLoading: 'Loading form …',
   emptyTitle: 'No offers yet',
   emptyText: 'Create your first offer. It shows up in the app right away.',
-  seatsFree: (free, total) => `${free} of ${total} spots available`,
-  seatsTaken: (taken, total) => `${taken} of ${total} spots taken`,
+  seatsFree: (free, total) => `${free} of ${total} ${total === 1 ? 'spot' : 'spots'} available`,
+  seatsTaken: (taken, total) => `${taken} of ${total} ${total === 1 ? 'spot' : 'spots'} taken`,
   saveAsTemplate: 'Save as template',
   notApproved:
     "Your venue hasn't been approved yet. Once we've reviewed it, you can create offers here.",
@@ -185,9 +190,13 @@ export const offersEn: Widen<typeof offersDe> = {
   chooseTemplate: 'Choose a template',
   noTemplates: "You haven't saved any templates yet.",
   createTemplate: 'Create a template',
+  created: 'Your offer is published. You can edit it here at any time.',
   cancelled: 'Offer cancelled.',
   cancelledNone: 'There were no active codes.',
-  cancelledSome: (n) => `${n} active codes were cancelled, the holders will be notified.`,
+  cancelledSome: (n) =>
+    n === 1
+      ? '1 active code was cancelled, the person will be notified.'
+      : `${n} active codes were cancelled, the holders will be notified.`,
   inactiveCancelled: 'This offer has been cancelled and can no longer be edited.',
   inactiveRemoved: 'This offer has been removed and can no longer be edited.',
   notFound: "This offer doesn't exist (anymore).",
@@ -204,7 +213,7 @@ export const offersEn: Widen<typeof offersDe> = {
   steps: {
     was: {
       title: "What's it about?",
-      description: 'Title, description and a picture are the first things people see.',
+      description: 'Title and description are the first things people read.',
     },
     wann: {
       title: 'When?',
@@ -297,7 +306,7 @@ export const offersEn: Widen<typeof offersDe> = {
   cancel: {
     title: 'Cancel offer',
     withCodes: (seats) =>
-      `All active codes (${seats} spots taken) will be cancelled and the holders notified.`,
+      `All active codes (${seats} ${seats === 1 ? 'spot' : 'spots'} taken) will be cancelled and the holders notified.`,
     withoutCodes: 'The offer disappears from the app immediately.',
     irreversible: 'This cannot be undone.',
     open: 'Cancel offer …',

@@ -42,16 +42,14 @@ export async function redeemCodeAction(
   const { locale, t } = await getT();
   const input = String(formData.get('code') ?? '').trim();
 
-  const parsed = redeemCodeSchema.safeParse({ code: input });
+  const parsed = redeemCodeSchema.safeParse({ code: extractCode(input) });
   if (!parsed.success) {
     const issue = parsed.error.issues[0]?.message;
     return { error: issue ? translateValidationMessage(issue, locale) : t.checkin.failed, input };
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('redeem_voucher', {
-    p_code: extractCode(parsed.data.code),
-  });
+  const { data, error } = await supabase.rpc('redeem_voucher', { p_code: parsed.data.code });
   if (error) return { error: parseRpcError(error, locale)?.message ?? t.checkin.failed, input };
 
   const row = data?.[0];

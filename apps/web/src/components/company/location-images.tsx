@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useRef, useState } from 'react';
+import { useActionState, useState } from 'react';
 import { OFFER_LIMITS, STORAGE_BUCKETS, STORAGE_LIMITS } from '@repo/shared';
 import { storageImageUrl } from '@repo/shared/utils';
 import { Button, Card } from '@/components/ui';
@@ -30,7 +30,6 @@ export function LocationImages({
   const [pathsOverride, setPathsOverride] = useState<string[] | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const paths = pathsOverride ?? state.paths;
   const remaining = OFFER_LIMITS.imagesMax - paths.length;
 
@@ -38,10 +37,10 @@ export function LocationImages({
     setPathsOverride((current) => update(current ?? state.paths));
   }
 
-  async function handleFiles(files: FileList | null) {
-    if (!files?.length || remaining <= 0) return;
+  async function handleFiles(files: File[]) {
+    if (files.length === 0 || remaining <= 0) return;
     setUploadError(null);
-    const selected = Array.from(files).slice(0, remaining);
+    const selected = files.slice(0, remaining);
     const allowed: readonly string[] = STORAGE_LIMITS.allowedImageTypes;
     for (const file of selected) {
       if (!allowed.includes(file.type)) {
@@ -55,22 +54,18 @@ export function LocationImages({
     }
 
     setUploading(true);
-    const supabase = createClient();
-    const uploaded: string[] = [];
-    for (const file of selected) {
-      const path = `${locationId}/${crypto.randomUUID()}.${EXTENSIONS[file.type] ?? 'jpg'}`;
-      const { error } = await supabase.storage
-        .from(STORAGE_BUCKETS.offerImages)
-        .upload(path, file, { contentType: file.type });
-      if (error) {
-        setUploadError(m.uploadFailed);
-        break;
-      }
-      uploaded.push(path);
-    }
+    const bucket = createClient().storage.from(STORAGE_BUCKETS.offerImages);
+    const results = await Promise.all(
+      selected.map(async (file) => {
+        const path = `${locationId}/${crypto.randomUUID()}.${EXTENSIONS[file.type] ?? 'jpg'}`;
+        const { error } = await bucket.upload(path, file, { contentType: file.type });
+        return error ? null : path;
+      }),
+    );
+    const uploaded = results.filter((path) => path !== null);
+    if (uploaded.length < selected.length) setUploadError(m.uploadFailed);
     updatePaths((current) => [...current, ...uploaded]);
     setUploading(false);
-    if (inputRef.current) inputRef.current.value = '';
   }
 
   function remove(path: string) {
@@ -156,13 +151,17 @@ export function LocationImages({
                 {uploading ? m.uploading : m.add}
               </span>
               <input
-                ref={inputRef}
                 type="file"
                 accept={STORAGE_LIMITS.allowedImageTypes.join(',')}
                 multiple
                 className="sr-only"
                 disabled={uploading}
-                onChange={(event) => void handleFiles(event.target.files)}
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? []);
+                  // Gleich leeren, sonst reagiert das Feld nicht, wenn dieselbe Datei noch einmal kommt.
+                  event.target.value = '';
+                  void handleFiles(files);
+                }}
               />
             </label>
           ) : null}

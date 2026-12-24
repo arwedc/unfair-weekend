@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import type { CancelOfferState } from '@/app/(portal)/angebote/actions';
 import { Button, Card, Field, inputClass } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
+import { submitWithoutReset } from '@/lib/submit-form';
 
 interface CancelOfferProps {
   action: (prev: CancelOfferState, formData: FormData) => Promise<CancelOfferState>;
@@ -29,7 +30,11 @@ export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
           {m.open}
         </Button>
       ) : (
-        <form action={formAction} className="mt-4 space-y-4">
+        <form
+          action={formAction}
+          onSubmit={(e) => submitWithoutReset(e, formAction)}
+          className="mt-4 space-y-4"
+        >
           <Field id="cancel-reason" label={m.reason} hint={m.reasonHint}>
             <textarea
               id="cancel-reason"

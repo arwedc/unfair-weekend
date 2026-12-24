@@ -20,6 +20,7 @@ export function SignUpForm() {
             autoComplete="given-name"
             required
             maxLength={50}
+            defaultValue={state.values?.first_name}
             className={inputClass}
           />
         </Field>
@@ -30,6 +31,7 @@ export function SignUpForm() {
             autoComplete="family-name"
             required
             maxLength={50}
+            defaultValue={state.values?.last_name}
             className={inputClass}
           />
         </Field>
@@ -41,7 +43,7 @@ export function SignUpForm() {
           type="email"
           autoComplete="email"
           required
-          defaultValue={state.email}
+          defaultValue={state.values?.email}
           className={inputClass}
         />
       </Field>

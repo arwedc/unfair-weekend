@@ -1,4 +1,4 @@
-import type { Tables } from '@repo/shared';
+import type { Enums, Tables } from '@repo/shared';
 import { berlinParts } from '@repo/shared/utils';
 
 /** Namen der Formularfelder. Weitgehend wie die RPC-Parameter, Adresse ist aufgeteilt. */
@@ -31,6 +31,9 @@ export const LOCKED_WHEN_CODES: readonly OfferFormField[] = [
   'postal_code',
   'city',
 ];
+
+/** Codes in diesen Status belegen Plätze und sperren die Felder (`private.offer_has_codes`). */
+export const SEAT_HOLDING_STATUSES: Enums<'voucher_status'>[] = ['aktiv', 'eingeloest', 'no_show'];
 
 export type OfferFormValues = Partial<Record<(typeof OFFER_FORM_FIELDS)[number], string>> & {
   image_paths?: string[];

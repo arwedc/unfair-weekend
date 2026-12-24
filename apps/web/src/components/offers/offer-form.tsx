@@ -31,6 +31,7 @@ import {
   type StepErrors,
 } from '@/lib/offers/steps';
 import { useT } from '@/lib/i18n/context';
+import { submitWithoutReset } from '@/lib/submit-form';
 import { addMinutesToBerlinInput, formatDuration } from '@/lib/templates/form';
 
 const LAST_STEP = OFFER_STEPS.length - 1;
@@ -200,27 +201,32 @@ export function OfferForm({
     goTo(step + 1);
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  /** Prüft vor dem Abschicken alle Schritte und führt zum ersten Fehler. */
+  function readyToSubmit(): boolean {
     if (fromTemplate) {
       // Alles steht auf einer Seite: alle Abschnitte prüfen, erstes fehlerhaftes Feld fokussieren.
       const ok = OFFER_STEPS.map((_, i) => checkStep(i)).every(Boolean);
       if (!ok) {
-        e.preventDefault();
         requestAnimationFrame(() => {
           formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
         });
       }
-      return;
+      return ok;
     }
-    if (!wizard) return;
+    if (!wizard) return true;
     // Alle Schritte prüfen, falls jemand über die Fortschrittsleiste zurückgesprungen ist.
     for (let i = 0; i <= LAST_STEP; i++) {
       if (!checkStep(i)) {
-        e.preventDefault();
         if (i !== step) goTo(i);
-        return;
+        return false;
       }
     }
+    return true;
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    if (readyToSubmit()) submitWithoutReset(e, formAction);
+    else e.preventDefault();
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLFormElement>) {

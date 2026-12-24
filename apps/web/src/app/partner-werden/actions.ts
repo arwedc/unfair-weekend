@@ -8,7 +8,8 @@ import { createClient } from '@/lib/supabase/server';
 
 export interface SignUpState {
   error?: string;
-  email?: string;
+  /** Eingaben zum Wiederbefüllen nach einem Fehler, ohne das Passwort. */
+  values?: { email: string; first_name: string; last_name: string };
 }
 
 export async function signUpAction(_prev: SignUpState, formData: FormData): Promise<SignUpState> {
@@ -18,6 +19,7 @@ export async function signUpAction(_prev: SignUpState, formData: FormData): Prom
   const password = String(formData.get('password') ?? '');
   const firstName = String(formData.get('first_name') ?? '').trim();
   const lastName = String(formData.get('last_name') ?? '').trim();
+  const values = { email, first_name: firstName, last_name: lastName };
   const credentials = locationSignUpSchema.safeParse({ email, password });
   const contact = profileSchema.safeParse({ first_name: firstName, last_name: lastName });
 
@@ -27,7 +29,7 @@ export async function signUpAction(_prev: SignUpState, formData: FormData): Prom
       ...(contact.success ? [] : contact.error.issues),
     ];
     const issue = issues[0]?.message;
-    return { error: issue ? translateValidationMessage(issue, locale) : m.checkInput, email };
+    return { error: issue ? translateValidationMessage(issue, locale) : m.checkInput, values };
   }
 
   const supabase = await createClient();
@@ -44,14 +46,14 @@ export async function signUpAction(_prev: SignUpState, formData: FormData): Prom
   });
 
   if (error) {
-    return { error: m.failed, email };
+    return { error: m.failed, values };
   }
 
   // Ohne Bestätigungsmail: Supabase liefert direkt eine Session. Fehlt sie trotzdem
   // (z. B. weil „Confirm email“ im Projekt wieder an ist), gleich anmelden.
   if (!data.session) {
     const { error: signInError } = await supabase.auth.signInWithPassword(credentials.data);
-    if (signInError) return { error: m.failed, email };
+    if (signInError) return { error: m.failed, values };
   }
   redirect('/registrieren');
 }

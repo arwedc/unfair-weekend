@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { formatDateTime } from '@repo/shared';
-import { Button, Card, Field, inputClass } from '@/components/ui';
+import { ApproveLocation, RejectLocation } from '@/components/onboarding/location-review';
+import { Card } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 import { createClient } from '@/lib/supabase/server';
-import { approveLocationAction, rejectLocationAction } from './actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -49,7 +49,7 @@ async function PendingApplications() {
     (contactResult.data ?? []).map((contact) => [contact.location_id, contact.contact_email]),
   );
 
-  const companyIds = [...new Set(locations.map((location) => location.company_id))];
+  const pendingCompanyIds = new Set(locations.map((location) => location.company_id));
   const userIds = [
     ...new Set(
       locations.flatMap((location) => (location.account_user_id ? [location.account_user_id] : [])),
@@ -82,9 +82,10 @@ async function PendingApplications() {
         const websiteUrl = safeWebsiteUrl(location.website);
         const phoneUrl = phoneHref(location.phone);
         const email = contacts.get(location.id);
-        const mergeOptions = companies.filter(
-          (entry) => entry.id !== location.company_id && companyIds.indexOf(entry.id) === -1,
-        );
+        // Nur die ID und den Namen an den Browser geben, nicht die ganzen Beschreibungen.
+        const mergeOptions = companies
+          .filter((entry) => !pendingCompanyIds.has(entry.id))
+          .map(({ id, name }) => ({ id, name }));
 
         return (
           <Card key={location.id} className="p-5 sm:p-6">
@@ -166,54 +167,8 @@ async function PendingApplications() {
             </dl>
 
             <div className="mt-6 grid gap-5 border-t border-border-subtle pt-5 lg:grid-cols-2">
-              <form action={approveLocationAction} className="space-y-3">
-                <input type="hidden" name="location_id" value={location.id} />
-                <p className="text-footnote text-text-secondary">{a.checkHint}</p>
-                <Field id={`merge-${location.id}`} label={a.mergeLabel} hint={a.mergeHint}>
-                  <select
-                    id={`merge-${location.id}`}
-                    name="merge_company_id"
-                    className={inputClass}
-                    defaultValue=""
-                  >
-                    <option value="">{a.mergeNone}</option>
-                    {mergeOptions.map((entry) => (
-                      <option key={entry.id} value={entry.id}>
-                        {entry.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <label className="flex items-start gap-2 text-footnote text-text-secondary">
-                  <input
-                    type="checkbox"
-                    name="verified"
-                    required
-                    className="mt-1 accent-accent-solid"
-                  />
-                  <span>{a.verified}</span>
-                </label>
-                <Button type="submit">{a.approve}</Button>
-              </form>
-
-              <form action={rejectLocationAction} className="space-y-3">
-                <input type="hidden" name="location_id" value={location.id} />
-                <Field id={`reason-${location.id}`} label={a.rejectReason}>
-                  <textarea
-                    id={`reason-${location.id}`}
-                    name="reason"
-                    required
-                    minLength={3}
-                    maxLength={500}
-                    rows={2}
-                    className={inputClass}
-                    placeholder={a.rejectPlaceholder}
-                  />
-                </Field>
-                <Button type="submit" variant="secondary">
-                  {a.reject}
-                </Button>
-              </form>
+              <ApproveLocation locationId={location.id} companies={mergeOptions} />
+              <RejectLocation locationId={location.id} />
             </div>
           </Card>
         );

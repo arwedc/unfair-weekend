@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { TemplateForm } from '@/components/templates/template-form';
 import { requireAccount } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
@@ -48,12 +49,14 @@ async function NewTemplateForm({ searchParams }: PageProps) {
           {t.templates.prefilledFrom(offer.title)}
         </p>
       ) : null}
-      <TemplateForm
-        mode="create"
-        action={createTemplateAction}
-        minDiscountPercent={minDiscountPercent}
-        initialValues={initialValues}
-      />
+      <FreshOnVisit>
+        <TemplateForm
+          mode="create"
+          action={createTemplateAction}
+          minDiscountPercent={minDiscountPercent}
+          initialValues={initialValues}
+        />
+      </FreshOnVisit>
     </>
   );
 }

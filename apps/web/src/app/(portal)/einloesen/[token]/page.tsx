@@ -53,9 +53,7 @@ async function TokenDetail({ params }: PageProps) {
   return (
     <Card className="p-6">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-title3 text-text-primary">
-          {voucher.guestName ?? t.checkin.guests.deletedAccount}
-        </h2>
+        <h2 className="text-title3 text-text-primary">{voucher.guestName ?? m.guest}</h2>
         <VoucherStatusBadge status={voucher.status} locale={locale} />
       </div>
       <dl className="mb-6 mt-3 divide-y divide-border-subtle">

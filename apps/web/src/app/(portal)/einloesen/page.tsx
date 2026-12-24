@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { RedeemForm } from '@/components/checkin/redeem-form';
+import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { Card } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
@@ -14,7 +15,9 @@ async function RedeemCard() {
   await requireAccount('/einloesen');
   return (
     <Card className="p-6">
-      <RedeemForm />
+      <FreshOnVisit>
+        <RedeemForm />
+      </FreshOnVisit>
     </Card>
   );
 }

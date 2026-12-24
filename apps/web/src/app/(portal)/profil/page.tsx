@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CompanyForm } from '@/components/company/company-form';
 import { LocationImages } from '@/components/company/location-images';
+import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { requireAccount } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 import { companyToFormValues } from '@/lib/company/form';
@@ -23,19 +24,18 @@ async function CompanyProfile() {
   if (!company) notFound();
 
   return (
-    <>
+    <FreshOnVisit>
       <CompanyForm
         action={updateCompanyAction}
         companyId={company.id}
         initialValues={companyToFormValues(company)}
       />
       <LocationImages
-        key={imagePaths.join('|')}
         locationId={location.id}
         initialPaths={imagePaths}
         action={updateLocationImagesAction}
       />
-    </>
+    </FreshOnVisit>
   );
 }
 

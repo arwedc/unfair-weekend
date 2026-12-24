@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { DeleteTemplate } from '@/components/templates/delete-template';
 import { TemplateForm } from '@/components/templates/template-form';
 import { buttonClass } from '@/components/ui';
@@ -40,13 +41,15 @@ async function TemplateDetail({ params }: PageProps) {
           {t.templates.createOffer}
         </Link>
       </div>
-      <TemplateForm
-        mode="edit"
-        action={updateTemplateAction.bind(null, template.id)}
-        minDiscountPercent={minDiscountPercent}
-        initialValues={templateToFormValues(template)}
-      />
-      <DeleteTemplate action={deleteTemplateAction.bind(null, template.id)} />
+      <FreshOnVisit>
+        <TemplateForm
+          mode="edit"
+          action={updateTemplateAction.bind(null, template.id)}
+          minDiscountPercent={minDiscountPercent}
+          initialValues={templateToFormValues(template)}
+        />
+        <DeleteTemplate action={deleteTemplateAction.bind(null, template.id)} />
+      </FreshOnVisit>
     </>
   );
 }

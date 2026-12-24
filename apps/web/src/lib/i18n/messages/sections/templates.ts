@@ -15,7 +15,7 @@ export const templatesDe = {
   emptyText:
     'Leg für Angebote, die du öfter machst, eine Vorlage an. Fällt kurzfristig etwas aus, wählst du nur noch den Beginn und das Angebot ist live.',
   count: (n: number, max: number) => `${n} von ${max} Vorlagen`,
-  seats: (n: number) => `${n} Plätze`,
+  seats: (n: number) => (n === 1 ? '1 Platz' : `${n} Plätze`),
   edit: 'Bearbeiten',
   editAria: (name: string) => `Vorlage „${name}“ bearbeiten`,
   createOffer: 'Angebot erstellen',

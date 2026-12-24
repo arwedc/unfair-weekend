@@ -35,7 +35,8 @@ export interface VoucherPreview {
 /**
  * Code zu einem gescannten QR-Token, nur zum Anzeigen (löst nichts ein).
  * RLS liefert nur Codes zu Angeboten des eigenen Standorts. `null` heißt:
- * gibt es nicht oder gehört zu einem anderen Standort.
+ * gibt es nicht oder gehört zu einem anderen Standort. `guestName` ist `null`, wenn nur die
+ * Gästeliste nicht geladen werden konnte. Der Code lässt sich dann trotzdem einlösen.
  */
 export async function getVoucherByToken(token: string): Promise<VoucherPreview | null> {
   if (!isTokenLike(token)) return null;
@@ -47,7 +48,8 @@ export async function getVoucherByToken(token: string): Promise<VoucherPreview |
     )
     .eq('token', token)
     .maybeSingle();
-  if (error || !data?.offers) return null;
+  if (error) throw new Error(`Code konnte nicht geladen werden: ${error.message}`);
+  if (!data?.offers) return null;
 
   const participants = await getParticipants(data.offers.id).catch(() => []);
   const guest = participants.find((p) => p.voucher_id === data.id);

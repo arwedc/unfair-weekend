@@ -8,6 +8,17 @@ import { registerCompanyAction, type RegistrationState } from './actions';
 type FieldName =
   'company_name' | 'location_name' | 'street' | 'postal_code' | 'city' | 'phone' | 'website';
 
+/** Längen wie in `registerCompanySchema`, damit das Feld nichts abschneidet, was erlaubt ist. */
+const MAX_LENGTH: Record<FieldName, number> = {
+  company_name: 100,
+  location_name: 100,
+  street: 120,
+  postal_code: 5,
+  city: 80,
+  phone: 40,
+  website: 300,
+};
+
 export function RegistrationForm() {
   const [state, action, pending] = useActionState<RegistrationState, FormData>(
     registerCompanyAction,
@@ -33,7 +44,7 @@ export function RegistrationForm() {
             id={name}
             name={name}
             required={name !== 'website'}
-            maxLength={name === 'street' ? 120 : name === 'phone' ? 40 : 100}
+            maxLength={MAX_LENGTH[name]}
             autoComplete={
               name === 'street'
                 ? 'street-address'

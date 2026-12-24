@@ -8,6 +8,7 @@ import { Notice, TypePicker, type OfferType } from '@/components/offers/form-par
 import { Button, buttonClass, Card, Field, inputClass } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { parseEuroToCents } from '@/lib/offers/form';
+import { submitWithoutReset } from '@/lib/submit-form';
 import {
   DURATION_UNIT_LABELS,
   DURATION_UNITS,
@@ -72,7 +73,13 @@ export function TemplateForm({
   const discountTooLow = discount !== null && discount < minDiscountPercent;
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-5" noValidate>
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={(e) => submitWithoutReset(e, formAction)}
+      className="space-y-5"
+      noValidate
+    >
       <Card className="p-5 sm:p-6">
         <h2 className="mb-4 text-headline text-text-primary">{tf.sectionTemplate}</h2>
         <Field id="name" label={tf.name} hint={tf.nameHint} error={err('name')}>

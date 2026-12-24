@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { formatDateTime, formatPrice, offerTimeLabel, payoutAccountStatus } from '@repo/shared';
 import { Card, buttonClass } from '@/components/ui';
 import { OnboardingButton, StripeDashboardButton } from '@/components/zahlungen/connect-actions';
+import { requireAccount } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 import { getLocationPayoutData, type LocationBooking } from '@/lib/zahlungen/queries';
 import { invokeConnect, paymentReturnUrls } from '@/lib/zahlungen/connect';
@@ -109,9 +110,8 @@ function BookingRows({ bookings, i18n }: { bookings: LocationBooking[]; i18n: I1
 }
 
 async function PayoutContent({ searchParams }: PageProps) {
-  const [params, i18n] = await Promise.all([searchParams, getT()]);
+  const [params, i18n] = await Promise.all([searchParams, getT(), requireAccount()]);
   const p = i18n.t.payments;
-  const data = await getLocationPayoutData();
 
   if (params.zurueck === '1') {
     const result = await invokeConnect({ action: 'status' });
@@ -124,6 +124,8 @@ async function PayoutContent({ searchParams }: PageProps) {
     if (result.result?.url) redirect(result.result.url);
     onboardingError = result.error ?? p.onboardingLinkFailed;
   }
+
+  const data = await getLocationPayoutData();
 
   const selectedOffer = data.offers.some((offer) => offer.id === params.angebot)
     ? params.angebot
@@ -193,6 +195,8 @@ async function PayoutContent({ searchParams }: PageProps) {
               <label htmlFor="angebot" className="text-footnote text-text-secondary">
                 {p.offer}
                 <select
+                  // Ohne key bliebe die alte Auswahl stehen, wenn die Adresse den Filter ändert.
+                  key={selectedOffer}
                   id="angebot"
                   name="angebot"
                   defaultValue={selectedOffer}

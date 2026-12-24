@@ -21,6 +21,7 @@ import {
   OFFER_FORM_FIELDS,
   offerToFormValues,
   parseEuroToCents,
+  utcToBerlinInput,
   type OfferFormField,
   type OfferFormState,
   type OfferFormValues,
@@ -63,6 +64,16 @@ function toInt(value: string | undefined): number {
 }
 
 /**
+ * Zeitpunkt aus dem Formular als UTC. Ein unverändertes Feld gibt genau den gespeicherten Wert
+ * zurück: Das Formular kennt nur Minuten, und `update_offer` hielte fehlende Sekunden für eine
+ * Änderung, die bei vorhandenen Codes gesperrt ist.
+ */
+function toTimestamp(value: string, saved: string | undefined): string | undefined {
+  if (saved && utcToBerlinInput(saved) === value) return saved;
+  return berlinLocalToUtc(value)?.toISOString();
+}
+
+/**
  * Wandelt Formularwerte in die Eingabe für create_offer/update_offer um,
  * inklusive Koordinaten. Gibt Feldfehler zurück, wenn etwas nicht passt.
  */
@@ -80,8 +91,8 @@ async function buildInput(
   if (originalCents === null) errors.original_price = m.priceOriginal;
   if (dealCents === null) errors.deal_price = m.priceDeal;
 
-  const startsAt = berlinLocalToUtc(v('starts_at'));
-  const endsAt = berlinLocalToUtc(v('ends_at'));
+  const startsAt = toTimestamp(v('starts_at'), context.existing?.starts_at);
+  const endsAt = toTimestamp(v('ends_at'), context.existing?.ends_at);
   if (!startsAt) errors.starts_at = m.dateTime;
   if (!endsAt) errors.ends_at = m.dateTime;
 
@@ -130,8 +141,8 @@ async function buildInput(
     lat,
     lng,
     type: v('type'),
-    starts_at: startsAt?.toISOString(),
-    ends_at: endsAt?.toISOString(),
+    starts_at: startsAt,
+    ends_at: endsAt,
   });
 
   if (!parsed.success) {
@@ -185,11 +196,18 @@ export async function updateOfferAction(
 ): Promise<OfferFormState> {
   await requireAccount();
   const { locale, t } = await getT();
-  const existing = await getMyOffer(offerId);
+  const values = readValues(formData);
+
+  let existing: Offer | null;
+  let locked: boolean;
+  try {
+    [existing, locked] = await Promise.all([getMyOffer(offerId), offerHasCodes(offerId)]);
+  } catch {
+    // Datenbank gerade nicht erreichbar: Eingaben behalten statt auf die Fehlerseite zu wechseln.
+    return { errors: {}, formError: t.common.saveFailed, values };
+  }
   if (!existing) return { errors: {}, formError: t.offers.notFound };
 
-  const values = readValues(formData);
-  const locked = await offerHasCodes(offerId);
   if (locked) {
     // Gesperrte Felder sind im Formular deaktiviert und kommen nicht mit. Gespeicherte Werte nehmen.
     const saved = offerToFormValues(existing);

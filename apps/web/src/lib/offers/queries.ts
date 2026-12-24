@@ -1,6 +1,8 @@
 import 'server-only';
 import type { Tables } from '@repo/shared';
+import { SEAT_HOLDING_STATUSES } from '@/lib/offers/form';
 import { createClient } from '@/lib/supabase/server';
+import { isUuid } from '@/lib/uuid';
 
 export type Offer = Tables<'offers'>;
 
@@ -15,10 +17,12 @@ export async function listMyOffers(): Promise<Offer[]> {
   return data;
 }
 
+/** Eigenes Angebot. `null` heißt: gibt es nicht oder gehört einem anderen Standort. */
 export async function getMyOffer(id: string): Promise<Offer | null> {
+  if (!isUuid(id)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.from('offers').select('*').eq('id', id).maybeSingle();
-  if (error) return null;
+  if (error) throw new Error(`Angebot konnte nicht geladen werden: ${error.message}`);
   return data;
 }
 
@@ -28,11 +32,12 @@ export async function getMyOffer(id: string): Promise<Offer | null> {
  */
 export async function offerHasCodes(offerId: string): Promise<boolean> {
   const supabase = await createClient();
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from('vouchers')
     .select('id', { count: 'exact', head: true })
     .eq('offer_id', offerId)
-    .in('status', ['aktiv', 'eingeloest', 'no_show']);
+    .in('status', SEAT_HOLDING_STATUSES);
+  if (error) throw new Error(`Codes konnten nicht geladen werden: ${error.message}`);
   return (count ?? 0) > 0;
 }
 

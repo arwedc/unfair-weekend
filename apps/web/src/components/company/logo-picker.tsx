@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { STORAGE_BUCKETS, STORAGE_LIMITS } from '@repo/shared';
 import { storageImageUrl } from '@repo/shared/utils';
 import { useT } from '@/lib/i18n/context';
@@ -38,7 +38,6 @@ export function LogoPicker({
   const [path, setPath] = useState(initialPath);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   /** Noch nicht gespeicherten Upload wieder löschen, wenn er ersetzt oder entfernt wird. */
   function discardUnsaved(oldPath: string) {
@@ -66,7 +65,6 @@ export function LogoPicker({
       .storage.from(STORAGE_BUCKETS.companyLogos)
       .upload(newPath, file, { contentType: file.type });
     setUploading(false);
-    if (inputRef.current) inputRef.current.value = '';
     if (err) {
       setUploadError(m.uploadFailed);
       return;
@@ -109,12 +107,16 @@ export function LogoPicker({
           >
             {uploading ? m.uploading : path ? m.change : m.upload}
             <input
-              ref={inputRef}
               type="file"
               accept={STORAGE_LIMITS.allowedImageTypes.join(',')}
               className="sr-only"
               disabled={uploading}
-              onChange={(e) => void handleFile(e.target.files?.[0])}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                // Gleich leeren, sonst reagiert das Feld nicht, wenn dieselbe Datei noch einmal kommt.
+                e.target.value = '';
+                void handleFile(file);
+              }}
             />
           </label>
           {path ? (
