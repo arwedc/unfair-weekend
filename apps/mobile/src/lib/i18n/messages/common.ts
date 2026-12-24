@@ -19,6 +19,10 @@ export const commonDe = {
   clearInput: 'Eingabe löschen',
   noNetwork: 'Kein Netz',
   failed: 'Das hat nicht geklappt',
+  crash: {
+    title: 'Da ist etwas schiefgelaufen',
+    text: 'Diese Seite lässt sich gerade nicht anzeigen. Versuch es nochmal. Hilft das nicht, starte die App neu.',
+  },
   tabs: {
     discover: 'Entdecken',
     map: 'Karte',
@@ -234,6 +238,10 @@ export const commonEn: Widen<typeof commonDe> = {
   clearInput: 'Clear input',
   noNetwork: 'No connection',
   failed: "That didn't work",
+  crash: {
+    title: 'Something went wrong',
+    text: "This page can't be shown right now. Try again. If that doesn't help, restart the app.",
+  },
   tabs: {
     discover: 'Discover',
     map: 'Map',

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { OfferImage } from '@/components/offers/OfferImage';
+import { StaleCodesNotice } from '@/components/vouchers/StaleCodesNotice';
 import {
   Appear,
   Button,
@@ -16,7 +17,7 @@ import {
   Text,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
-import { useMyVouchers } from '@/features/vouchers/queries';
+import { useMyCodes } from '@/features/vouchers/queries';
 import {
   pastSummary,
   seatsText,
@@ -88,7 +89,8 @@ export function CodesScreen() {
   const { t } = useT();
   const m = t.screens.codes;
   const { ready, userId } = useAuth();
-  const { data, error, isPending, isRefetching, refetch } = useMyVouchers();
+  const { vouchers, error, isPending, staleSince, onlyActive, isRefetching, refetch } =
+    useMyCodes();
   // Vergangene Codes sind zunächst eingeklappt, damit die aktiven im Blick bleiben.
   const [showPast, setShowPast] = useState(false);
 
@@ -116,7 +118,7 @@ export function CodesScreen() {
     );
   }
 
-  const { active, past } = splitVouchers(data ?? []);
+  const { active, past } = splitVouchers(vouchers ?? []);
 
   return (
     <Screen
@@ -134,12 +136,20 @@ export function CodesScreen() {
     >
       <Header />
 
-      {isPending ? (
+      {staleSince !== null ? (
+        <StaleCodesNotice
+          error={error}
+          since={staleSince}
+          hint={onlyActive ? m.pastHidden : undefined}
+        />
+      ) : null}
+
+      {!vouchers && isPending ? (
         <View style={styles.list} accessible accessibilityLabel={m.loading}>
           <Skeleton height={132} radius={radius.card} />
           <Skeleton height={132} radius={radius.card} />
         </View>
-      ) : error ? (
+      ) : !vouchers && error ? (
         <EmptyState
           tone="error"
           icon={CloudOff}

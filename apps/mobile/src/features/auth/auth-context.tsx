@@ -3,16 +3,20 @@ import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
+import { clearOfflineCodes } from '@/features/vouchers/offline-codes';
 import { supabase } from '@/lib/supabase';
 
 import type { Account } from './account';
 import { fetchAccount } from './api';
+import { loadStoredSession } from './stored-session';
+import { watchSession } from './watch-session';
 
 /** Abfragen, die zum angemeldeten Nutzer gehören. Beim Abmelden werden sie geleert. */
 export const userKeys = {
   all: ['user'] as const,
   account: (userId: string) => [...userKeys.all, userId, 'account'] as const,
   vouchers: (userId: string) => [...userKeys.all, userId, 'vouchers'] as const,
+  offlineVouchers: (userId: string) => [...userKeys.all, userId, 'offline-vouchers'] as const,
   favoriteLocations: (userId: string) => [...userKeys.all, userId, 'favorite-locations'] as const,
   favoriteCategories: (userId: string) => [...userKeys.all, userId, 'favorite-categories'] as const,
 };
@@ -41,14 +45,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session: null,
   });
 
-  useEffect(() => {
-    // Liefert sofort INITIAL_SESSION mit der gespeicherten Session (oder null).
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      setState({ ready: true, session });
-      if (event === 'SIGNED_OUT') queryClient.removeQueries({ queryKey: userKeys.all });
-    });
-    return () => data.subscription.unsubscribe();
-  }, [queryClient]);
+  useEffect(
+    () =>
+      watchSession(
+        {
+          subscribe: (listener) => {
+            const { data } = supabase.auth.onAuthStateChange(listener);
+            return () => data.subscription.unsubscribe();
+          },
+          loadStored: loadStoredSession,
+        },
+        {
+          onSession: (session) => setState({ ready: true, session }),
+          onSignedOut: () => {
+            queryClient.removeQueries({ queryKey: userKeys.all });
+            void clearOfflineCodes();
+          },
+        },
+      ),
+    [queryClient],
+  );
 
   const userId = state.session?.user.id ?? null;
   const metadata: Record<string, unknown> = state.session?.user.user_metadata ?? {};

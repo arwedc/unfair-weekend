@@ -1,9 +1,11 @@
 /**
- * Sicherer Speicher für die Supabase-Session (nach Supabase-Doku „LargeSecureStore“).
+ * Sicherer Speicher für die Supabase-Session (nach Supabase-Doku „LargeSecureStore“)
+ * und für die Codes, die es auch ohne Netz geben soll (`features/vouchers/offline-codes.ts`).
  *
  * Der Keychain/Keystore (expo-secure-store) fasst nur ca. 2 KB, eine Session ist größer.
- * Deshalb: Die Session wird mit AES-256 verschlüsselt in AsyncStorage abgelegt,
- * der Schlüssel dazu liegt im SecureStore.
+ * Deshalb: Der Inhalt wird mit AES-256 verschlüsselt in AsyncStorage abgelegt,
+ * der Schlüssel dazu liegt im SecureStore. Namen dürfen nur Buchstaben, Ziffern, „.“, „-“
+ * und „_“ enthalten (Vorgabe von SecureStore).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import aesjs from 'aes-js';
@@ -45,3 +47,6 @@ export class SecureSessionStorage {
     await SecureStore.deleteItemAsync(key);
   }
 }
+
+/** Der eine Speicher der App. */
+export const secureStorage = new SecureSessionStorage();

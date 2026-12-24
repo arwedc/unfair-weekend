@@ -27,11 +27,12 @@ import {
 } from '@/components/ui';
 import { ReviewSheet } from '@/components/reviews/ReviewSheet';
 import { Stars } from '@/components/reviews/Stars';
+import { StaleCodesNotice } from '@/components/vouchers/StaleCodesNotice';
 import { useAuth } from '@/features/auth/auth-context';
 import { bookingForVoucher } from '@/features/payments/checkout-logic';
 import { useCancelPaidBooking, useMyPaidBookings } from '@/features/payments/queries';
 import { useMyReviewForLocation } from '@/features/reviews/queries';
-import { useCancelVoucher, useMyVouchers } from '@/features/vouchers/queries';
+import { useCancelVoucher, useMyCodes } from '@/features/vouchers/queries';
 import {
   cancelHint,
   pastSummary,
@@ -83,7 +84,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   const m = t.screens.code;
   const cancelSheet = useRef<SheetRef>(null);
   const { ready, userId } = useAuth();
-  const { data, error, isPending, isRefetching, refetch } = useMyVouchers();
+  const { vouchers, error, isPending, staleSince, isRefetching, refetch } = useMyCodes();
   const cancelCode = useCancelVoucher();
   const cancelPaid = useCancelPaidBooking();
   const { data: paidBookings } = useMyPaidBookings();
@@ -91,7 +92,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   // Bezahlte Codes storniert die Function: Sie erstattet sofort statt erst per Worker.
   const cancel = paidBooking ? cancelPaid : cancelCode;
 
-  const voucher = data?.find((entry) => entry.id === voucherId) ?? null;
+  const voucher = vouchers?.find((entry) => entry.id === voucherId) ?? null;
   const reviewSheet = useRef<SheetRef>(null);
   const myReview = useMyReviewForLocation(voucher?.location_id ?? '');
   const active = voucher?.status === 'aktiv';
@@ -114,7 +115,10 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
     );
   }
 
-  if (!ready || isPending) {
+  // Laden und Fehler nur, solange der Code fehlt. Wer ihn gerade vorzeigt, soll ihn behalten,
+  // auch wenn das Netz vor Ort schlecht ist.
+  // `isRefetching`: Ein gerade geholter Code fehlt noch in der alten Liste.
+  if (!voucher && (!ready || isPending || isRefetching)) {
     return (
       <View style={[styles.screen, styles.content]} accessible accessibilityLabel={m.loading}>
         {header}
@@ -125,7 +129,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
     );
   }
 
-  if (error) {
+  if (!voucher && error) {
     return (
       <View style={styles.screen}>
         {header}
@@ -239,6 +243,14 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
           </Text>
         )}
       </View>
+
+      {staleSince !== null ? (
+        <StaleCodesNotice
+          error={error}
+          since={staleSince}
+          hint={active ? m.staleHint : undefined}
+        />
+      ) : null}
 
       <Text variant="title2" accessibilityRole="header">
         {voucher.offer_title}
