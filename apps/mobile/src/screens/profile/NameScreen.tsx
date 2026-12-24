@@ -6,7 +6,6 @@ import { EmptyState, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/lib/i18n/context';
 import { colors, layout, space } from '@/theme';
-import { UserRound } from 'lucide-react-native';
 
 /** Vor- und Nachname ändern (aus dem Profil heraus). */
 export function NameScreen() {
@@ -18,7 +17,7 @@ export function NameScreen() {
   if (!account) {
     return (
       <EmptyState
-        icon={UserRound}
+        figure="kiepe"
         title={t.common.auth.pleaseSignIn}
         message={t.common.auth.nameNeedsSignIn}
         actionLabel={t.common.signIn}

@@ -1,4 +1,4 @@
-import { CloudOff, LocateFixed, MapPin, X } from 'lucide-react-native';
+import { LocateFixed, MapPin, X } from 'lucide-react-native';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -254,8 +254,7 @@ export function MapScreen() {
       {mapFailed ? (
         <View style={[styles.fallback, { paddingTop: insets.top + space[20] }]}>
           <EmptyState
-            tone="error"
-            icon={CloudOff}
+            figure="kabel"
             title={m.notLoadedTitle}
             message={m.notLoadedText}
             actionLabel={t.common.retry}

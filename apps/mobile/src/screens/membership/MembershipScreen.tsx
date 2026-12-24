@@ -4,9 +4,10 @@
  */
 import { berlinParts } from '@repo/shared';
 import { useRouter } from 'expo-router';
-import { Check, UserRound } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
+import { Figure, LEVEL_FIGURES } from '@/components/figures';
 import {
   EmptyState,
   ListGroup,
@@ -26,7 +27,7 @@ import {
 } from '@/features/profile/profile-logic';
 import { useProfileStats } from '@/features/profile/use-profile-stats';
 import { useT } from '@/lib/i18n/context';
-import { colors, radius, soft, space } from '@/theme';
+import { arcCorners, colors, radius, space } from '@/theme';
 
 function PlanCard() {
   const { memberSince } = useAuth();
@@ -73,7 +74,12 @@ function LevelSection() {
   return (
     <View style={styles.section}>
       <SectionHeader title={m.levelTitle} detail={p.stampsCollected(stats.stamps.length)} />
-      <Text variant="title3">{`${level.emoji} ${name}`}</Text>
+      <View style={styles.level}>
+        <Figure name={LEVEL_FIGURES[level.level]} width={64} />
+        <Text variant="title2" style={styles.levelName}>
+          {name}
+        </Text>
+      </View>
       <ProgressBar value={progress} accessibilityLabel={name} />
       <Text variant="footnote" color="secondary">
         {level.next === null || level.left === null
@@ -86,7 +92,7 @@ function LevelSection() {
         {EXPLORER_LEVELS.map((item, index) => (
           <ListRow
             key={item.key}
-            title={`${item.emoji} ${p.levels[item.key]}`}
+            title={p.levels[item.key]}
             trailing={
               index <= level.index ? (
                 <View style={styles.reached} accessibilityLabel={m.reached}>
@@ -110,7 +116,7 @@ export function MembershipScreen() {
   if (userId === null) {
     return (
       <EmptyState
-        icon={UserRound}
+        figure="kiepe"
         title={m.signInTitle}
         message={m.signInText}
         actionLabel={t.common.signIn}
@@ -131,12 +137,12 @@ const styles = StyleSheet.create({
   plan: {
     gap: space[1.5],
     padding: space[5],
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: soft.warm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: soft.tintStrong,
+    paddingRight: space[16],
+    backgroundColor: colors.accent.solid,
+    ...arcCorners('lg'),
   },
+  level: { flexDirection: 'row', alignItems: 'center', gap: space[4], paddingTop: space[2] },
+  levelName: { flex: 1 },
   section: { gap: space[3] },
   reached: {
     width: 24,

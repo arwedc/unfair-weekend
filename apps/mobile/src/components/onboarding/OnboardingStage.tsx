@@ -1,4 +1,3 @@
-import { MapPin, Sparkles } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
 import {
@@ -19,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Text } from '@/components/ui';
+import { Figure, naturalWidth } from '@/components/figures';
 import type { FeedOffer } from '@/features/offers/types';
 import {
   frontIndex,
@@ -36,26 +35,38 @@ import {
   PIN_HEIGHT,
   PIN_SIZE,
   stageGeometry,
-  type StageGeometry,
 } from '@/features/onboarding/stage-math';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, radii, soft, space } from '@/theme';
+import { arc, colors, space } from '@/theme';
 
+import { Carrier, Turntable } from './Carrier';
 import { CityMapArt } from './CityMapArt';
 import { CoachHand, PhotoPin, type CameraValues } from './PhotoPin';
 import { StageCard, type StageValues } from './StageCard';
 
-const MAX_CARD_WIDTH = 280;
-/** Grobe Kartenhöhe, bis die echte gemessen ist. */
-const CARD_INFO_ESTIMATE = 128;
+const MAX_CARD_WIDTH = 300;
+/** Grobe Höhe unter dem Foto, bis die echte Karte gemessen ist. */
+const CARD_INFO_ESTIMATE = 138;
 /** Ein Wisch über die ganze Bühne dreht den Kreis um so viele Grad. */
 const SWIPE_DEGREES = 210;
 const SNAP_SPRING = { damping: 22, stiffness: 95, mass: 1 } as const;
+/** So lange wird aus dem Willkommen der Stadtplan. Erst dann fallen die Pins, dann kommt die Hand. */
+const PINS_DELAY = 620;
+const HAND_DELAY = { first: 1900, next: 900 } as const;
 
 interface OnboardingStageProps {
   step: number;
+  /** Willkommen ist vorbei, der Stadtplan ist zu sehen. */
+  started: boolean;
+  /** 0 = Willkommen (Fläche füllt den Bildschirm), 1 = der Stadtplan steht. */
+  start: SharedValue<number>;
+  /** So weit reicht die goldene Fläche nach oben über die Bühne hinaus (Kopf, Statusleiste). */
+  bleedTop: number;
+  screenHeight: number;
   pins: readonly FeedOffer[];
+  /** Es gibt wirklich nichts zu zeigen, nicht nur „lädt noch“. */
+  nothingFound: boolean;
   /** Karten im Kreis, das gewählte Angebot zuerst. */
   wheel: readonly FeedOffer[];
   selectedId: string | null;
@@ -71,9 +82,9 @@ interface OnboardingStageProps {
 }
 
 /**
- * Bühne des Onboardings. Eine durchgehende Szene statt drei Bildern: Die Kamera fliegt
- * über die Stadtkarte zum gewählten Ort, das Angebot wächst aus dem Pin und wird
- * schließlich zur vorderen Karte im drehbaren 3D-Kreis.
+ * Bühne des Onboardings. Eine durchgehende Szene statt drei Bildern: Aus der goldenen Fläche
+ * wird der Stadtplan, die Kamera fliegt zum gewählten Ort, das Angebot wächst aus dem Pin und
+ * wird schließlich zur vorderen Karte im Kreis um den Kiepenkerl.
  */
 export function OnboardingStage(props: OnboardingStageProps) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -85,14 +96,24 @@ export function OnboardingStage(props: OnboardingStageProps) {
         if (width > 0 && height > 0) setSize({ width, height });
       }}
     >
-      {size ? <Scene {...props} width={size.width} height={size.height} /> : null}
+      {size ? (
+        <Scene {...props} width={size.width} height={size.height} />
+      ) : (
+        // Vor dem Messen schon gold, sonst blitzt beim Öffnen kurz Weiß auf.
+        <View style={[styles.plane, { top: -props.bleedTop, height: props.screenHeight }]} />
+      )}
     </View>
   );
 }
 
 function Scene({
   step,
+  started,
+  start,
+  bleedTop,
+  screenHeight,
   pins,
+  nothingFound,
   wheel,
   selectedId,
   reduceMotion,
@@ -106,8 +127,8 @@ function Scene({
   height,
 }: OnboardingStageProps & { width: number; height: number }) {
   const { t } = useT();
-  const cardWidth = Math.min(MAX_CARD_WIDTH, width - space[8]);
-  const imageHeight = Math.round(cardWidth * 0.56);
+  const cardWidth = Math.min(MAX_CARD_WIDTH, width - space[16]);
+  const imageHeight = Math.round(cardWidth * 0.6);
   const [cardHeight, setCardHeight] = useState<number | null>(null);
   const geometry = stageGeometry({
     width,
@@ -121,9 +142,10 @@ function Scene({
     {
       aspect: width / height,
       padTop: (PIN_HEIGHT + space[3]) / height,
-      padBottom: space[5] / height,
-      padX: (PIN_SIZE / 2 + space[3]) / width,
-      minDistance: (PIN_SIZE + space[3]) / height,
+      padBottom: space[6] / height,
+      padX: (PIN_SIZE / 2 + space[4]) / width,
+      minDistance: (PIN_SIZE + space[4]) / height,
+      corner: arc.xl / height,
     },
   );
   const world = points.map((point) => ({ x: point.x * width, y: point.y * height }));
@@ -249,8 +271,17 @@ function Scene({
     setFront(frontIndex(target, count));
   };
 
-  const mapLayerStyle = useAnimatedStyle(() => ({
-    opacity: lerp(1, 0.5, clamp01(progress.get())) * (1 - clamp01((progress.get() - 1) * 1.6)),
+  // Die goldene Fläche: füllt beim Willkommen alles, fährt dann bis zum Bogen der Bühne hoch.
+  const planeHeight = bleedTop + height;
+  const planeStyle = useAnimatedStyle(() => ({
+    height: lerp(screenHeight, planeHeight, start.get()),
+    borderBottomRightRadius: lerp(0, arc.xl, start.get()),
+  }));
+  const planStyle = useAnimatedStyle(() => ({
+    opacity:
+      clamp01((start.get() - 0.35) / 0.65) *
+      lerp(1, 0.45, clamp01(progress.get())) *
+      (1 - clamp01((progress.get() - 1) * 1.6)),
   }));
   const worldStyle = useAnimatedStyle(() => {
     const cam = cameraAt(progress.get(), focusU.get() * width, focusV.get() * height, geometry);
@@ -264,39 +295,47 @@ function Scene({
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View
-        style={[styles.mapLayer, mapLayerStyle]}
+        style={[styles.plane, { top: -bleedTop }, planeStyle]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Animated.View style={[StyleSheet.absoluteFill, worldStyle]}>
-          <CityMapArt />
+        {/* Gleiche Maße wie die Bühne, damit Plan, Pins und Kamera dasselbe Raster haben. */}
+        <Animated.View style={[styles.plan, { top: bleedTop, height }, planStyle]}>
+          <Animated.View style={[StyleSheet.absoluteFill, worldStyle]}>
+            <View style={[styles.plan, { top: -bleedTop, height: planeHeight }]}>
+              <CityMapArt width={width} height={planeHeight} />
+            </View>
+          </Animated.View>
         </Animated.View>
       </Animated.View>
 
-      {count > 0 ? <Backdrop geometry={geometry} progress={progress} /> : null}
+      {count > 0 ? <Turntable geometry={geometry} progress={progress} /> : null}
 
       {/* Ebenen fest getrennt (collapsable={false}): Pins liegen immer unter dem Angebot,
           die Hand immer ganz oben. */}
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none" collapsable={false}>
-        {pins.map((offer, index) => {
-          const point = world[index];
-          if (!point) return null;
-          return (
-            <PhotoPin
-              key={offer.id}
-              offer={offer}
-              index={index}
-              worldX={point.x}
-              worldY={point.y}
-              isSelected={offer.id === selectedId}
-              interactive={interactive && step === 0}
-              camera={camera}
-              geometry={geometry}
-              reduceMotion={reduceMotion}
-              onPress={onSelect}
-            />
-          );
-        })}
+        {started
+          ? pins.map((offer, index) => {
+              const point = world[index];
+              if (!point) return null;
+              return (
+                <PhotoPin
+                  key={offer.id}
+                  offer={offer}
+                  index={index}
+                  worldX={point.x}
+                  worldY={point.y}
+                  isSelected={offer.id === selectedId}
+                  interactive={interactive && step === 0}
+                  camera={camera}
+                  geometry={geometry}
+                  reduceMotion={reduceMotion}
+                  dropDelay={PINS_DELAY}
+                  onPress={onSelect}
+                />
+              );
+            })
+          : null}
       </View>
 
       <View
@@ -308,6 +347,9 @@ function Scene({
           leadOffer ? t.parts.onboarding.pinLabel(leadOffer.company_name, leadOffer.title) : ''
         }
       >
+        {count > 0 ? (
+          <Carrier geometry={geometry} progress={progress} waveKey={step === 2 ? 1 : 0} />
+        ) : null}
         {wheel.map((offer, index) => (
           <StageCard
             key={offer.id}
@@ -331,7 +373,7 @@ function Scene({
         ))}
       </View>
 
-      {guideTarget && !reduceMotion ? (
+      {started && guideTarget && !reduceMotion ? (
         <CoachHand
           key={selectedId ?? 'pin'}
           cycle={coachTap}
@@ -339,10 +381,19 @@ function Scene({
           targetY={guideTarget.y}
           visible={step === 0}
           showTapRing={!selectedId}
+          delay={selectedId ? HAND_DELAY.next : HAND_DELAY.first}
         />
       ) : null}
 
-      {pins.length === 0 ? <EmptyScene step={step} /> : null}
+      {started && nothingFound ? (
+        <View pointerEvents="none" style={styles.empty}>
+          <Figure
+            name="ausguck"
+            width={Math.min(naturalWidth('ausguck'), height * 0.7)}
+            plane={false}
+          />
+        </View>
+      ) : null}
 
       <GestureDetector gesture={wheelGesture}>
         <View
@@ -368,109 +419,16 @@ function Scene({
   );
 }
 
-/** Flache Formen hinter den Karten: schräges Blatt im Schritt 2, Drehteller im Schritt 3. */
-function Backdrop({
-  geometry: g,
-  progress,
-}: {
-  geometry: StageGeometry;
-  progress: SharedValue<number>;
-}) {
-  const sheetStyle = useAnimatedStyle(() => {
-    const visible = 1 - clamp01(Math.abs(progress.get() - 1) * 2.5);
-    return {
-      opacity: visible,
-      transform: [
-        { translateX: g.heroX - g.cardWidth / 2 + space[3] },
-        { translateY: g.heroY - g.cardHeight / 2 + space[2] },
-        { scale: g.heroScale * lerp(0.85, 1, visible) },
-        { rotateZ: `${lerp(0, 6, visible)}deg` },
-      ],
-    };
-  });
-  // Drehteller: ein Kreis, flach gedrückt zur Ellipse.
-  const floorWidth = Math.min(g.width - space[4], g.wheelRadius * 2 + g.cardWidth * g.wheelScale);
-  const floorFlat = space[12] / floorWidth;
-  const floorStyle = useAnimatedStyle(() => {
-    const visible = clamp01((progress.get() - 1.2) * 1.6);
-    return {
-      opacity: visible,
-      transform: [
-        { translateX: g.wheelX - floorWidth / 2 },
-        { translateY: g.floorY - floorWidth / 2 },
-        { scaleY: floorFlat },
-        { scale: lerp(0.4, 1, visible) },
-      ],
-    };
-  });
-
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Animated.View
-        style={[styles.sheet, { width: g.cardWidth, height: g.cardHeight }, sheetStyle]}
-      />
-      <Animated.View
-        style={[styles.floor, { width: floorWidth, height: floorWidth }, floorStyle]}
-      />
-    </View>
-  );
-}
-
-function EmptyScene({ step }: { step: number }) {
-  const { t } = useT();
-  return (
-    <View pointerEvents="none" style={styles.empty}>
-      {step === 0 ? (
-        <MapPin size={36} color={colors.accent.strong} fill={colors.accent.solid} />
-      ) : (
-        <>
-          <View style={styles.emptyMark}>
-            <Sparkles size={32} color={colors.accent.onSubtle} />
-          </View>
-          <Text variant="headline" align="center">
-            {step === 1 ? t.parts.onboarding.offerOnSite : t.parts.onboarding.comingSoon}
-          </Text>
-        </>
-      )}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  stage: { flex: 1, minHeight: 260, overflow: 'hidden' },
-  mapLayer: {
-    ...StyleSheet.absoluteFill,
+  // Nichts abschneiden: Die Fläche reicht bis unter die Statusleiste, Hände ragen heraus.
+  stage: { flex: 1, minHeight: 260 },
+  plane: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
     overflow: 'hidden',
-    borderRadius: radii['2xl'],
-    backgroundColor: colors.background.muted,
+    backgroundColor: colors.accent.solid,
   },
-  sheet: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    borderRadius: radii['2xl'],
-    backgroundColor: soft.tintStrong,
-  },
-  floor: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    borderRadius: radii.full,
-    backgroundColor: soft.tint,
-  },
-  empty: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space[3],
-    paddingHorizontal: space[8],
-  },
-  emptyMark: {
-    width: space[16],
-    height: space[16],
-    borderRadius: radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: soft.tint,
-  },
+  plan: { position: 'absolute', left: 0, right: 0 },
+  empty: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

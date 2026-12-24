@@ -8,7 +8,7 @@
  * Karten-Tab (wischbar durch die Angebote). Das Kreuz holt die Liste in der Startlage zurück.
  */
 import * as Haptics from 'expo-haptics';
-import { ChevronLeft, CloudOff, Map as MapIcon, Sparkles, X } from 'lucide-react-native';
+import { ChevronLeft, Map as MapIcon, X } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -251,15 +251,14 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
     </View>
   ) : error ? (
     <EmptyState
-      tone="error"
-      icon={CloudOff}
+      figure="kabel"
       title={isOffline(error) ? t.common.noNetwork : t.common.failed}
       message={errorMessage(error)}
       actionLabel={t.common.retry}
       onAction={() => void refetch()}
     />
   ) : (
-    <EmptyState icon={Sparkles} title={m.emptyTitle} message={m.emptyText} />
+    <EmptyState figure="pause" title={m.emptyTitle} message={m.emptyText} />
   );
 
   const hasOffers = offers.length > 0;

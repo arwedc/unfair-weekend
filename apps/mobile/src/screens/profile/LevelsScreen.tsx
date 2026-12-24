@@ -1,9 +1,8 @@
 /**
- * Seite „Stufen“ (aus dem Profil über die Stempelkarte): oben die aktuelle Stufe groß mit
- * Abzeichen, der aktuellen Stempelkarte und dem Satz, was bis zur nächsten fehlt. Darunter
- * alle Stufen als Liste, erreichte farbig, kommende grau. Links an der Liste läuft eine Leiste:
- * durchgezogen bis zum aktuellen Stand, gestrichelt bis zur höchsten Stufe, mit einem goldenen
- * Punkt an jeder Stufe. Passt ohne Scrollen auf einen Bildschirm.
+ * Seite „Stufen“ (aus dem Profil über die Kiepe): oben die aktuelle Stufe groß mit Kiepe und dem
+ * Satz, was bis zur nächsten fehlt. Darunter alle Stufen als Liste, erreichte farbig, kommende
+ * als Umriss. Links an der Liste läuft eine Leiste: durchgezogen bis zum aktuellen Stand,
+ * gestrichelt bis zur höchsten Stufe, mit einem goldenen Punkt an jeder Stufe.
  */
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
@@ -11,6 +10,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Line } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Figure, LEVEL_FIGURES } from '@/components/figures';
 import { Skeleton, Text } from '@/components/ui';
 import {
   currentCard,
@@ -22,10 +22,10 @@ import { useProfileStats } from '@/features/profile/use-profile-stats';
 import { useT } from '@/lib/i18n/context';
 import { colors, fonts, layout, space } from '@/theme';
 
-import { LevelBadge, StampRow, useLevelTexts } from './StampCard';
+import { Basket, useLevelTexts } from './Basket';
 
-const HERO_BADGE = 88;
-const ROW_BADGE = 40;
+const HERO_BASKET = 280;
+const ROW_BADGE = 56;
 /** Breite der Leiste links neben der Liste. */
 const TRACK_WIDTH = space[4];
 const TRACK_X = TRACK_WIDTH / 2;
@@ -148,13 +148,11 @@ export function LevelsScreen() {
     >
       {stats.isPending ? (
         <View style={styles.hero}>
-          <Skeleton width={HERO_BADGE} height={HERO_BADGE} radius={HERO_BADGE / 2} />
           <Skeleton width="60%" height={38} />
-          <Skeleton height={40} />
+          <Skeleton width={HERO_BASKET} height={180} />
         </View>
       ) : (
         <View style={styles.hero}>
-          <LevelBadge emoji={level.emoji} size={HERO_BADGE} />
           <View style={styles.heroTitle}>
             <Text variant="caption" color="secondary" align="center">
               {step}
@@ -163,18 +161,9 @@ export function LevelsScreen() {
               {name}
             </Text>
           </View>
-          <View
-            style={styles.card}
-            accessible
-            accessibilityLabel={`${card.stamps.length}/${STAMPS_PER_CARD}. ${hint}`}
-          >
-            {/* Hier nichts animieren: Neue Stempel landen auf der Karte im Profil. */}
-            <StampRow
-              entries={card.stamps}
-              seen={count}
-              goalEmoji={level.nextEmoji}
-              size="medium"
-            />
+          <View accessible accessibilityLabel={`${card.stamps.length}/${STAMPS_PER_CARD}. ${hint}`}>
+            {/* Hier nichts animieren: Neue Erlebnisse landen in der Kiepe im Profil. */}
+            <Basket entries={card.stamps} seen={count} width={HERO_BASKET} />
           </View>
           <Text variant="subhead" color="secondary" align="center" importantForAccessibility="no">
             {hint}
@@ -206,10 +195,14 @@ export function LevelsScreen() {
               accessibilityLabel={`${p.levels[item.key]}, ${detail}${isCurrent ? `. ${p.levelCurrent}` : ''}`}
               accessibilityState={{ selected: isCurrent }}
             >
-              <LevelBadge emoji={item.emoji} size={ROW_BADGE} locked={!reached} />
+              <Figure
+                name={LEVEL_FIGURES[item.key]}
+                width={ROW_BADGE}
+                silhouette={reached ? undefined : colors.border.default}
+              />
               <View style={styles.rowText}>
                 <Text
-                  variant="callout"
+                  variant="headline"
                   color={reached ? 'primary' : 'tertiary'}
                   style={styles.rowName}
                 >
@@ -233,7 +226,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: layout.screenPaddingX, paddingTop: space[1], gap: space[6] },
   hero: { alignItems: 'center', gap: space[3] },
   heroTitle: { alignItems: 'center', gap: space[0.5] },
-  card: { alignSelf: 'stretch', paddingHorizontal: space[2] },
   list: { paddingLeft: TRACK_WIDTH + space[3] },
   track: { position: 'absolute', left: 0, top: 0 },
   row: {

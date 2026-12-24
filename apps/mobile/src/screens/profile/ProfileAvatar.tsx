@@ -8,11 +8,11 @@ import { Button, ListRow, PressableScale, Sheet, Text, type SheetRef } from '@/c
 import type { Account } from '@/features/auth/account';
 import { CAMERA_DENIED, type AvatarSource } from '@/features/profile/avatar-api';
 import { useAvatarUrl, useChangeAvatar, useRemoveAvatar } from '@/features/profile/avatar-queries';
-import { avatarTint, initials } from '@/features/profile/profile-logic';
+import { avatarBlock, initials } from '@/features/profile/profile-logic';
 import { ApiError, errorMessage } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, duration, fun, radii, space } from '@/theme';
+import { blocks, colors, duration, radii, space } from '@/theme';
 
 const SIZE = 76;
 const BADGE = 28;
@@ -21,12 +21,12 @@ const BADGE = 28;
 function AvatarImage({ account }: { account: Account }) {
   const url = useAvatarUrl(account.avatarPath);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const tone = fun[avatarTint(account.userId)];
+  const tone = blocks[avatarBlock(account.userId)];
   const showPhoto = url.data !== undefined && url.data !== failedUrl;
 
   return (
     <View style={[styles.avatar, { backgroundColor: tone.bg }]}>
-      <Text variant="title1" style={{ color: tone.ink }} maxFontSizeMultiplier={1.2}>
+      <Text variant="title1" style={{ color: tone.on }} maxFontSizeMultiplier={1.2}>
         {initials(account.firstName, account.lastName)}
       </Text>
       {showPhoto ? (

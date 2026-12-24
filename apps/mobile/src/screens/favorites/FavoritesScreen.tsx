@@ -1,6 +1,5 @@
 import { formatPrice, STORAGE_BUCKETS } from '@repo/shared';
 import { useRouter } from 'expo-router';
-import { CloudOff, Heart } from 'lucide-react-native';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 
@@ -169,7 +168,7 @@ export function FavoritesScreen() {
   if (userId === null) {
     return (
       <Page>
-        <EmptyState icon={Heart} title={f.signInTitle} message={f.signInText} />
+        <EmptyState figure="herz" title={f.signInTitle} message={f.signInText} />
         <Button
           label={t.common.signIn}
           size="lg"
@@ -203,8 +202,7 @@ export function FavoritesScreen() {
     >
       {error ? (
         <EmptyState
-          tone="error"
-          icon={CloudOff}
+          figure="kabel"
           title={isOffline(error) ? t.common.noNetwork : t.common.failed}
           message={errorMessage(error)}
           actionLabel={t.common.retry}
@@ -212,7 +210,7 @@ export function FavoritesScreen() {
         />
       ) : sorted.length === 0 ? (
         <EmptyState
-          icon={Heart}
+          figure="herz"
           title={f.noPlacesTitle}
           message={f.noPlacesText}
           actionLabel={f.discover}

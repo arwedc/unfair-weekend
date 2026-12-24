@@ -12,9 +12,10 @@ import {
 } from 'lucide-react-native';
 import { Share, StyleSheet, View } from 'react-native';
 
+import { Figure } from '@/components/figures';
 import { Button, ListGroup, ListRow, SectionHeader, Text } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
-import { radius, soft, space } from '@/theme';
+import { arcCorners, blocks, space } from '@/theme';
 
 interface MenuItem {
   icon: LucideIcon;
@@ -75,22 +76,23 @@ export function ProfileMenu({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-/** Freunde einladen: warme Karte mit Teilen-Knopf (öffnet das Teilen-Menü des Handys). */
+/** Freunde einladen: drei Freunde auf einer blauen Fläche, dazu der Teilen-Knopf des Handys. */
 export function InviteCard() {
   const { t } = useT();
   const m = t.profile.invite;
   return (
     <View style={styles.invite}>
-      <Text variant="title3">{m.title}</Text>
-      <Text variant="callout" color="secondary">
-        {m.text}
-      </Text>
-      <Button
-        label={m.button}
-        icon={Share2}
-        onPress={() => void Share.share({ message: t.common.profile.inviteMessage })}
-        style={styles.inviteButton}
-      />
+      <Figure name="crew" width={250} plane={false} style={styles.inviteFigure} />
+      <View style={styles.invitePlane}>
+        <Text variant="title2">{m.title}</Text>
+        <Text variant="callout">{m.text}</Text>
+        <Button
+          label={m.button}
+          icon={Share2}
+          onPress={() => void Share.share({ message: t.common.profile.inviteMessage })}
+          style={styles.inviteButton}
+        />
+      </View>
     </View>
   );
 }
@@ -98,14 +100,15 @@ export function InviteCard() {
 const styles = StyleSheet.create({
   sections: { gap: space[5] },
   section: { gap: space[2] },
-  invite: {
-    gap: space[2],
+  invite: { paddingTop: space[6] },
+  // Steht hinter der Fläche, damit die drei wie über eine Mauer schauen.
+  inviteFigure: { alignSelf: 'center', marginBottom: -space[5] },
+  invitePlane: {
+    gap: space[1.5],
     padding: space[5],
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: soft.warm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: soft.tintStrong,
+    paddingRight: space[10],
+    backgroundColor: blocks.sky.bg,
+    ...arcCorners('lg'),
   },
-  inviteButton: { alignSelf: 'flex-start', marginTop: space[2] },
+  inviteButton: { alignSelf: 'flex-start', marginTop: space[3] },
 });

@@ -7,7 +7,7 @@ import {
 } from '@repo/shared';
 import { PaymentSheet, PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
 import { Stack, useRouter } from 'expo-router';
-import { CircleCheck, CloudOff, CreditCard, Lock, TimerOff, Undo2 } from 'lucide-react-native';
+import { Lock } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -215,8 +215,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
       <View style={styles.screen}>
         {header}
         <EmptyState
-          tone="error"
-          icon={CloudOff}
+          figure="kabel"
           title={isOffline(offerError) ? t.common.noNetwork : t.common.failed}
           message={offerError ? errorMessage(offerError) : undefined}
           actionLabel={t.common.retry}
@@ -230,7 +229,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     return (
       <View style={styles.screen}>
         {header}
-        <EmptyState icon={CreditCard} title={m.unavailableTitle} message={m.unavailableText} />
+        <EmptyState figure="pause" title={m.unavailableTitle} message={m.unavailableText} />
       </View>
     );
   }
@@ -242,15 +241,15 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
   if (ended) {
     const info =
       phase === 'abgelaufen'
-        ? { icon: TimerOff, title: m.expiredTitle, text: m.expiredText }
+        ? { figure: 'pause' as const, title: m.expiredTitle, text: m.expiredText }
         : phase === 'zu_spaet'
-          ? { icon: Undo2, title: m.lateTitle, text: m.lateText }
-          : { icon: Undo2, title: m.cancelledTitle, text: m.cancelledText };
+          ? { figure: 'ausguck' as const, title: m.lateTitle, text: m.lateText }
+          : { figure: 'pause' as const, title: m.cancelledTitle, text: m.cancelledText };
     return (
       <View style={styles.screen}>
         {header}
         <EmptyState
-          icon={info.icon}
+          figure={info.figure}
           title={info.title}
           message={info.text}
           actionLabel={phase === 'zu_spaet' ? m.backToOffer : m.tryAgain}
@@ -264,7 +263,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     return (
       <View style={styles.screen}>
         {header}
-        <EmptyState icon={CircleCheck} title={m.paidTitle} message={m.paidText} />
+        <EmptyState figure="jubel" title={m.paidTitle} message={m.paidText} />
       </View>
     );
   }

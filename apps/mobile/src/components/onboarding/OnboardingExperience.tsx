@@ -1,16 +1,15 @@
-import { STORAGE_BUCKETS, storageImageUrl } from '@repo/shared';
+import { formatPrice, STORAGE_BUCKETS, storageImageUrl } from '@repo/shared';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowLeft, ArrowRight, Pointer, Sparkles } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { ArrowLeft, Pointer } from 'lucide-react-native';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
   FadeInDown,
-  interpolateColor,
   ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
@@ -21,11 +20,12 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, PressableScale, Text } from '@/components/ui';
+import { Brand } from '@/components/brand/LogoMark';
+import { Button, IconButton, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
-import { offersInCity } from '@/features/offers/cities';
+import { getCity, offersInCity } from '@/features/offers/cities';
 import { useOfferFilters } from '@/features/offers/filters-context';
 import { useOffers } from '@/features/offers/queries';
 import type { FeedOffer } from '@/features/offers/types';
@@ -35,12 +35,18 @@ import { clamp01, lerp } from '@/features/onboarding/stage-math';
 import { env } from '@/lib/env';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, layout, radii, space, textStyle } from '@/theme';
+import { colors, layout, radii, space, textStyle } from '@/theme';
 
+import { FOOTER } from './footer';
 import { OnboardingStage } from './OnboardingStage';
+import { WelcomeScene } from './WelcomeScene';
 
 const STEP_COUNT = 3;
 const STEP_EASING = Easing.bezier(0.2, 0, 0, 1);
+/** So lange geht der Kiepenkerl aus dem Bild, während aus der Fläche der Stadtplan wird. */
+const START_MS = 1100;
+/** Kopfzeile mit Logo oder Zurück und dem Fortschritt. */
+const TOP_BAR = layout.minTouchTarget + space[3];
 /** So viele volle Umdrehungen macht der Kreis beim Erscheinen. */
 const INTRO_TURNS = 3;
 /** Beim Schließen wirbelt der Kreis wieder los: so viele Umdrehungen in so vielen ms. */
@@ -48,7 +54,7 @@ const EXIT_TURNS = 3;
 const EXIT_MS = 1300;
 const EXIT_FADE_MS = 420;
 
-/** Vollbild-Onboarding: Stadtkarte mit echten Angeboten, ein Ort im Detail, drehbarer 3D-Kreis. */
+/** Vollbild-Onboarding: Willkommen, Stadtplan mit echten Angeboten, ein Angebot groß, Angebotskreis. */
 export function OnboardingExperience() {
   const { finish, runId, visible } = useOnboarding();
   return (
@@ -67,18 +73,22 @@ export function OnboardingExperience() {
 
 function OnboardingFlow({ onFinish }: { onFinish: () => void }) {
   const router = useRouter();
-  const { t } = useT();
+  const { t, locale } = useT();
   const copy = t.parts.onboarding;
-  const { width, height } = useWindowDimensions();
-  const compact = height < 760;
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const reduceMotion = useReducedMotion() ?? false;
   const { cityId } = useOfferFilters();
   const { ready: authReady, userId } = useAuth();
-  const { data: offers } = useOffers();
+  const { data: offers, error } = useOffers();
+  const [started, setStarted] = useState(false);
+  const [welcomeGone, setWelcomeGone] = useState(false);
   const [step, setStep] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
 
+  /** 0 = Willkommen, 1 = der Stadtplan steht. */
+  const start = useSharedValue(0);
   // Ablauf der ganzen Szene: 0 = Karte, 1 = Ort, 2 = Kreis (mit Zwischenwerten beim Übergang).
   const progress = useSharedValue(0);
   const rotation = useSharedValue(0);
@@ -107,6 +117,22 @@ function OnboardingFlow({ onFinish }: { onFinish: () => void }) {
     void Image.prefetch(urls).catch(() => undefined);
   }, [imageKey]);
 
+  /** Der Kiepenkerl geht los und aus der goldenen Fläche wird der Stadtplan. */
+  const begin = () => {
+    if (started) return;
+    setStarted(true);
+    if (reduceMotion) {
+      start.set(1);
+      setWelcomeGone(true);
+      return;
+    }
+    start.set(
+      withTiming(1, { duration: START_MS, easing: Easing.inOut(Easing.cubic) }, (finished) => {
+        if (finished) scheduleOnRN(setWelcomeGone, true);
+      }),
+    );
+  };
+
   const selectPin = (offer: FeedOffer) => {
     if (step === 0 && !leaving) setSelectedId(offer.id);
   };
@@ -127,14 +153,14 @@ function OnboardingFlow({ onFinish }: { onFinish: () => void }) {
 
     progress.set(
       withTiming(next, {
-        duration: forward ? (next === 2 ? 950 : 900) : 650,
+        duration: forward ? (next === 2 ? 1250 : 900) : 650,
         easing: STEP_EASING,
       }),
     );
     if (next === 1) {
-      // Sticker und Preis-Strich kommen, sobald das Angebot groß ist.
+      // Das Preisschild klappt auf, sobald das Angebot groß ist.
       heroIntro.set(0);
-      heroIntro.set(withDelay(forward ? 620 : 260, withSpring(1, { damping: 16, stiffness: 130 })));
+      heroIntro.set(withDelay(forward ? 560 : 260, withSpring(1, { damping: 16, stiffness: 130 })));
       if (!forward) rotation.set(withTiming(nearestTurn(rotation.get()), { duration: 550 }));
     }
     if (next === 2) {
@@ -184,28 +210,161 @@ function OnboardingFlow({ onFinish }: { onFinish: () => void }) {
     );
   };
 
+  const signIn = () => {
+    router.push('/anmelden');
+    onFinish();
+  };
+
   const exitStyle = useAnimatedStyle(() => ({ opacity: 1 - exit.get() }));
 
-  const isLast = step === STEP_COUNT - 1;
-  const stepCopy = copy.steps[step];
-  const title = stepCopy?.title;
-  const showSignInOptions = isLast && authReady && userId === null;
-  const barWidth = { maxWidth: Math.min(width - space[8], 680) };
+  const signedOut = authReady && userId === null;
+  const nothingFound = pins.length === 0 && (offers !== undefined || error !== null);
+  const saving = selected ? selected.original_price_cents - selected.deal_price_cents : 0;
+  const steps = [
+    {
+      title: copy.mapTitle(getCity(cityId).name),
+      body:
+        pins.length > 0
+          ? copy.mapBody
+          : offers !== undefined
+            ? copy.noOffers
+            : error
+              ? copy.notLoaded
+              : copy.loading,
+    },
+    {
+      title:
+        saving > 0
+          ? copy.offerTitle(formatPrice(saving, { omitZeroCents: true, locale }))
+          : (selected?.title ?? ''),
+      body: copy.offerBody,
+    },
+    { title: copy.wheelTitle, body: copy.wheelBody },
+  ];
+  const current = steps[step];
+  const topSpace = insets.top + TOP_BAR;
+  const bottomSpace = Math.max(insets.bottom, space[4]) + space[2];
+  // Beim ersten Mal wartet der Text, bis die Fläche hochgefahren ist.
+  const appear = (delay: number) =>
+    reduceMotion
+      ? undefined
+      : FadeInDown.delay(step === 0 && !welcomeGone ? 520 + delay : delay)
+          .duration(380)
+          .reduceMotion(ReduceMotion.System);
+
+  let actions: ReactNode;
+  if (step === 0 && pins.length > 0) {
+    const hint = selectedId ? copy.tapOffer : copy.tapPin;
+    actions = (
+      <View
+        accessible
+        accessibilityLabel={hint}
+        accessibilityLiveRegion="polite"
+        style={styles.coachHint}
+      >
+        <Pointer size={20} color={colors.text.primary} strokeWidth={2.25} />
+        <Text variant="bodyStrong">{hint}</Text>
+      </View>
+    );
+  } else if (step === 0) {
+    actions = <Button label={copy.finish} size="lg" fullWidth haptic onPress={finishExploring} />;
+  } else if (step === 1) {
+    actions = <Button label={copy.next} size="lg" fullWidth haptic onPress={() => goTo(2)} />;
+  } else if (signedOut) {
+    actions = (
+      <>
+        <Button label={t.common.signIn} size="lg" fullWidth haptic onPress={signIn} />
+        <Button
+          label={copy.continueWithoutAccount}
+          variant="ghost"
+          fullWidth
+          onPress={startExploring}
+        />
+      </>
+    );
+  } else {
+    actions = <Button label={copy.finish} size="lg" fullWidth haptic onPress={startExploring} />;
+  }
 
   return (
     <Animated.View style={[styles.fullScreen, exitStyle]} accessibilityViewIsModal>
       <StatusBar style="dark" />
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <View style={[styles.topBar, barWidth]}>
-          <View style={styles.brand}>
-            <View style={styles.brandMark}>
-              <Sparkles size={17} color={colors.accent.onSolid} strokeWidth={2.1} />
-            </View>
-            <Text variant="subhead" style={styles.brandName}>
-              Kiepn
-            </Text>
-          </View>
-          <View
+      <View style={[styles.column, { paddingTop: topSpace, paddingBottom: bottomSpace }]}>
+        <OnboardingStage
+          step={step}
+          started={started}
+          start={start}
+          bleedTop={topSpace}
+          screenHeight={height}
+          pins={pins}
+          nothingFound={nothingFound}
+          wheel={wheel}
+          selectedId={selected?.id ?? null}
+          reduceMotion={reduceMotion}
+          interactive={started && !leaving}
+          progress={progress}
+          rotation={rotation}
+          heroIntro={heroIntro}
+          onSelect={selectPin}
+          onOpen={() => goTo(1)}
+        />
+        {/* Text und Knöpfe behalten immer ihre Höhe, damit die Bühne nie springt. */}
+        <View style={styles.copy}>
+          {started ? (
+            <>
+              <Animated.View key={'title-' + step} entering={appear(0)}>
+                <Text
+                  variant="title1"
+                  accessibilityRole="header"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                >
+                  {current?.title}
+                </Text>
+              </Animated.View>
+              <Animated.View key={'body-' + step} entering={appear(90)}>
+                <Text variant="body" color="secondary" numberOfLines={2}>
+                  {current?.body}
+                </Text>
+              </Animated.View>
+            </>
+          ) : null}
+        </View>
+        <View style={styles.footer}>
+          {started ? (
+            <Animated.View key={'actions-' + step} entering={appear(160)} style={styles.actions}>
+              {actions}
+            </Animated.View>
+          ) : null}
+        </View>
+      </View>
+
+      {welcomeGone ? null : (
+        <WelcomeScene
+          start={start}
+          topSpace={topSpace + space[4]}
+          bottomSpace={bottomSpace}
+          onStart={begin}
+          onSignIn={signedOut ? signIn : undefined}
+        />
+      )}
+
+      <View style={[styles.topBar, { top: insets.top }]} pointerEvents="box-none">
+        {step === 0 ? (
+          <Brand />
+        ) : (
+          <IconButton
+            icon={ArrowLeft}
+            variant="plain"
+            accessibilityLabel={copy.previous}
+            onPress={() => goTo(step - 1)}
+            style={styles.back}
+          />
+        )}
+        {started ? (
+          <Animated.View
+            entering={appear(0)}
             style={styles.progress}
             accessible
             accessibilityLabel={copy.stepOf(step + 1, STEP_COUNT)}
@@ -213,180 +372,60 @@ function OnboardingFlow({ onFinish }: { onFinish: () => void }) {
             {Array.from({ length: STEP_COUNT }, (_, index) => (
               <ProgressPill key={index} index={index} progress={progress} />
             ))}
-          </View>
-        </View>
-
-        <View style={styles.content}>
-          <OnboardingStage
-            step={step}
-            pins={pins}
-            wheel={wheel}
-            selectedId={selected?.id ?? null}
-            reduceMotion={reduceMotion}
-            interactive={!leaving}
-            progress={progress}
-            rotation={rotation}
-            heroIntro={heroIntro}
-            onSelect={selectPin}
-            onOpen={() => goTo(1)}
-          />
-
-          <View style={styles.copy}>
-            <Animated.View
-              key={'title-' + step}
-              entering={
-                reduceMotion
-                  ? undefined
-                  : FadeInDown.duration(380).springify().reduceMotion(ReduceMotion.System)
-              }
-            >
-              <Text
-                variant={compact ? 'title2' : 'title1'}
-                style={styles.title}
-                accessibilityRole="header"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
-              >
-                {title}
-              </Text>
-            </Animated.View>
-            <Animated.View
-              key={'body-' + step}
-              entering={
-                reduceMotion
-                  ? undefined
-                  : FadeInDown.delay(90).duration(380).reduceMotion(ReduceMotion.System)
-              }
-            >
-              <Text variant="body" color="secondary" numberOfLines={2} style={styles.body}>
-                {step === 0 && pins.length === 0 ? copy.noOffers : stepCopy?.body}
-              </Text>
-            </Animated.View>
-          </View>
-
-          <View style={[styles.footer, barWidth]}>
-            {step === 0 && pins.length > 0 ? (
-              <View
-                accessible
-                accessibilityLabel={selectedId ? copy.tapOffer : copy.tapPin}
-                accessibilityLiveRegion="polite"
-                style={styles.coachHint}
-              >
-                <Pointer size={20} color={colors.accent.strong} strokeWidth={2} />
-                <Text variant="subhead" style={styles.coachHintText}>
-                  {selectedId ? copy.tapOffer : copy.tapPin}
-                </Text>
-              </View>
-            ) : showSignInOptions ? (
-              <>
-                <Button
-                  label={t.common.signIn}
-                  size="lg"
-                  fullWidth
-                  haptic
-                  onPress={() => {
-                    router.push('/anmelden');
-                    onFinish();
-                  }}
-                />
-                <Button
-                  label={copy.continueWithoutAccount}
-                  variant="outline"
-                  fullWidth
-                  onPress={startExploring}
-                />
-              </>
-            ) : (
-              <Button
-                label={step === 0 || isLast ? copy.start : copy.next}
-                icon={step === 0 || isLast ? Sparkles : ArrowRight}
-                size="lg"
-                fullWidth
-                haptic
-                onPress={() => (step === 0 || isLast ? startExploring() : goTo(step + 1))}
-              />
-            )}
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={copy.previous}
-              accessibilityState={{ disabled: step === 0 }}
-              disabled={step === 0}
-              onPress={() => goTo(step - 1)}
-              style={[styles.backButton, step === 0 && styles.backHidden]}
-            >
-              <ArrowLeft size={16} color={colors.text.secondary} />
-              <Text variant="footnote" color="secondary">
-                {t.common.back}
-              </Text>
-            </PressableScale>
-          </View>
-        </View>
-      </SafeAreaView>
+          </Animated.View>
+        ) : null}
+      </View>
     </Animated.View>
   );
 }
 
-/** Fortschritt oben rechts: der erreichte Schritt wird breit und gold. */
+/** Fortschritt oben rechts: der erreichte Schritt wird breit und dunkel. */
 function ProgressPill({ index, progress }: { index: number; progress: SharedValue<number> }) {
   const style = useAnimatedStyle(() => {
     const reached = clamp01(progress.get() - index + 1);
-    return {
-      width: lerp(space[3], space[6], reached),
-      backgroundColor: interpolateColor(
-        reached,
-        [0, 1],
-        [colors.border.default, colors.accent.solid],
-      ),
-    };
+    return { width: lerp(space[2], space[6], reached), opacity: lerp(0.28, 1, reached) };
   });
   return <Animated.View style={[styles.progressTrack, style]} />;
 }
 
+const title = textStyle('title1');
+const body = textStyle('body');
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
   fullScreen: { flex: 1, backgroundColor: colors.background.default },
-  safeArea: { flex: 1, alignItems: 'center', paddingHorizontal: layout.screenPaddingX },
+  column: { flex: 1 },
   topBar: {
-    width: '100%',
-    minHeight: layout.minTouchTarget + space[3],
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: TOP_BAR,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: layout.screenPaddingX,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  brandMark: {
-    width: space[8],
-    height: space[8],
-    borderRadius: radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accent.solid,
-  },
-  brandName: { fontFamily: fonts.semibold },
+  back: { marginLeft: -space[3] },
   progress: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
-  progressTrack: { height: space[1], borderRadius: radii.full },
-  content: { flex: 1, width: '100%', maxWidth: 680, alignSelf: 'center' },
-  copy: { gap: space[1], paddingTop: space[4], paddingBottom: space[4] },
-  title: { fontFamily: fonts.bold },
-  // Zwei Zeilen fest reserviert, damit die Bühne beim Schrittwechsel gleich groß bleibt.
-  body: { maxWidth: 520, minHeight: (textStyle('body').lineHeight ?? space[6]) * 2 },
-  footer: { width: '100%', alignSelf: 'center', alignItems: 'center', gap: space[1] },
+  progressTrack: {
+    height: space[1.5],
+    borderRadius: radii.full,
+    backgroundColor: colors.background.inverse,
+  },
+  copy: {
+    gap: space[1],
+    minHeight: (title.lineHeight ?? 0) + (body.lineHeight ?? 0) * 2 + space[6] + space[4],
+    paddingTop: space[6],
+    paddingBottom: space[3],
+    paddingHorizontal: layout.screenPaddingX,
+  },
+  footer: { minHeight: FOOTER.height, paddingHorizontal: layout.screenPaddingX },
+  actions: { gap: FOOTER.gap },
   coachHint: {
-    minHeight: layout.minTouchTarget,
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space[2],
   },
-  coachHintText: { color: colors.accent.strong },
-  backButton: {
-    minHeight: layout.minTouchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space[1],
-    paddingHorizontal: space[4],
-  },
-  backHidden: { opacity: 0 },
 });

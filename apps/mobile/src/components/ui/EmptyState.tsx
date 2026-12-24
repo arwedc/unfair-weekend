@@ -1,50 +1,48 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radii, space } from '@/theme';
+import { Figure, naturalWidth, type FigureName } from '@/components/figures';
+import { space } from '@/theme';
 
 import { Button } from './Button';
 import { Text } from './Text';
 
 export interface EmptyStateProps {
-  icon: LucideIcon;
+  /** Szene, die den Zustand erzählt, z. B. „ausguck“ (nichts gefunden) oder „kabel“ (offline). */
+  figure: FigureName;
   title: string;
   message?: string;
   actionLabel?: string;
   onAction?: () => void;
-  /** error = rote Akzente, z. B. „Keine Verbindung“. */
-  tone?: 'neutral' | 'error';
+  /** Kleinere Figur, wenn der Zustand nur einen Teil des Bildschirms füllt. */
+  compact?: boolean;
 }
 
-/** Gestalteter Leer- oder Fehlerzustand mit optionaler Aktion. */
+/** Leer- oder Fehlerzustand: eine Figur erzählt, was los ist, darunter Text und eine Aktion. */
 export function EmptyState({
-  icon: Icon,
+  figure,
   title,
   message,
   actionLabel,
   onAction,
-  tone = 'neutral',
+  compact = false,
 }: EmptyStateProps) {
-  const iconColors =
-    tone === 'error'
-      ? { background: colors.status.error.subtle, foreground: colors.status.error.text }
-      : { background: colors.accent.subtle, foreground: colors.accent.onSubtle };
-
   return (
-    <View style={styles.container}>
-      <View style={[styles.iconCircle, { backgroundColor: iconColors.background }]}>
-        <Icon size={28} color={iconColors.foreground} strokeWidth={2} />
-      </View>
-      <Text variant="title3" align="center" accessibilityRole="header">
+    <View style={[styles.container, compact && styles.compact]}>
+      <Figure
+        name={figure}
+        width={naturalWidth(figure) * (compact ? 0.52 : 0.72)}
+        style={styles.figure}
+      />
+      <Text variant="title2" align="center" accessibilityRole="header">
         {title}
       </Text>
       {message ? (
-        <Text variant="callout" color="secondary" align="center">
+        <Text variant="body" color="secondary" align="center" style={styles.message}>
           {message}
         </Text>
       ) : null}
       {actionLabel && onAction ? (
-        <Button label={actionLabel} onPress={onAction} variant="secondary" style={styles.action} />
+        <Button label={actionLabel} onPress={onAction} style={styles.action} />
       ) : null}
     </View>
   );
@@ -54,17 +52,14 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space[3],
+    gap: space[2],
     paddingHorizontal: space[8],
-    paddingVertical: space[12],
+    paddingTop: space[10],
+    paddingBottom: space[12],
   },
-  iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space[1],
-  },
-  action: { marginTop: space[2] },
+  compact: { paddingTop: space[6], paddingBottom: space[6] },
+  // Kopf und Hände ragen über den Rahmen, deshalb Luft nach oben.
+  figure: { marginTop: space[6], marginBottom: space[5] },
+  message: { maxWidth: 320 },
+  action: { marginTop: space[4] },
 });

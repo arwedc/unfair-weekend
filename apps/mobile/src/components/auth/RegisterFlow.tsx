@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight, ReduceMotion } from 'react-native-reanimated';
 
-import { Button, HighlightTitle, Input, ProgressBar, Text } from '@/components/ui';
+import { Button, Input, ProgressBar, Text } from '@/components/ui';
 import { signUpWithEmail } from '@/features/auth/api';
 import {
   authErrorField,
@@ -22,6 +22,7 @@ import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { colors, duration, space } from '@/theme';
 
+import { INTRO_WIDTH } from './AuthStage';
 import { InterestPicker } from './InterestPicker';
 import { PasswordRules } from './PasswordRules';
 
@@ -285,14 +286,9 @@ export function RegisterFlow({ onSignIn, onConfirmationSent }: RegisterFlowProps
   return (
     <View style={styles.flow}>
       <View style={styles.progress}>
-        <View style={styles.progressLabels}>
-          <Text variant="footnote" color="secondary">
-            {progressLabel}
-          </Text>
-          <Text variant="footnote" color="tertiary">
-            {stepLabel}
-          </Text>
-        </View>
+        <Text variant="footnote" color="secondary">
+          {`${progressLabel} · ${stepLabel}`}
+        </Text>
         <ProgressBar value={progress.value} accessibilityLabel={progressLabel} />
       </View>
       <Animated.View key={step} entering={entering} style={styles.step}>
@@ -305,7 +301,9 @@ export function RegisterFlow({ onSignIn, onConfirmationSent }: RegisterFlowProps
 function StepHeader({ title, intro }: { title: string; intro: string }) {
   return (
     <View style={styles.intro}>
-      <HighlightTitle variant="title1">{title}</HighlightTitle>
+      <Text variant="title1" accessibilityRole="header">
+        {title}
+      </Text>
       <Text variant="body" color="secondary">
         {intro}
       </Text>
@@ -315,8 +313,8 @@ function StepHeader({ title, intro }: { title: string; intro: string }) {
 
 const styles = StyleSheet.create({
   flow: { gap: space[6] },
-  progress: { gap: space[2] },
-  progressLabels: { flexDirection: 'row', justifyContent: 'space-between' },
+  // Kurzer Balken, damit er nicht in den Bogen des Blatts läuft.
+  progress: { width: 208, gap: space[2] },
   step: { gap: space[4] },
-  intro: { gap: space[2], marginBottom: space[2] },
+  intro: { maxWidth: INTRO_WIDTH, gap: space[2], marginBottom: space[2] },
 });

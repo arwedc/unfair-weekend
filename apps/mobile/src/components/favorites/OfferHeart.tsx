@@ -1,23 +1,13 @@
-import { BlurView } from 'expo-blur';
-import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Heart } from 'lucide-react-native';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { PressableScale } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useFavoriteLocationIds, useToggleFavoriteLocation } from '@/features/favorites/queries';
+import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { badge, colors, radii } from '@/theme';
-
-const SIZE = 34;
-/** Tippfläche auf mindestens 44 Punkte vergrößern, ohne den Kreis größer zu machen. */
-const HIT_SLOP = (44 - SIZE) / 2;
-/**
- * Fester weißer Schleier über der Unschärfe. Anders als Liquid Glass passt er sich nicht dem
- * Foto an: Das Herz sieht auf hellen und dunklen Bildern gleich aus, das Foto scheint nur leicht durch.
- */
-const VEIL = 'rgba(255, 255, 255, 0.42)';
+import { colors, layout, space } from '@/theme';
 
 export interface OfferHeartProps {
   /** Standort des Angebots: gemerkt wird der Ort, wie mit dem Herz auf der Standortseite. */
@@ -27,8 +17,9 @@ export interface OfferHeartProps {
 }
 
 /**
- * Kleines Herz oben rechts auf dem Foto: den Ort des Angebots merken. Dasselbe Herz wie auf der
- * Standortseite, der Ort erscheint im Favoriten-Tab. Ohne Konto geht es zur Anmeldung.
+ * Herz in der ausgesparten Ecke des Fotos (Bogen oben rechts): den Ort des Angebots merken.
+ * Weil es neben dem Foto auf Weiß steht, braucht es keinen Kreis dahinter. Dasselbe Herz wie auf
+ * der Standortseite, der Ort erscheint in den Favoriten. Ohne Konto geht es zur Anmeldung.
  */
 export function OfferHeart({ locationId, name }: OfferHeartProps) {
   const router = useRouter();
@@ -43,43 +34,35 @@ export function OfferHeart({ locationId, name }: OfferHeartProps) {
       accessibilityRole="button"
       accessibilityLabel={saved ? t.parts.card.unsave(name) : t.parts.card.save(name)}
       accessibilityState={{ selected: saved }}
-      hitSlop={HIT_SLOP}
       pressedScale={0.85}
       onPress={() => {
         if (userId === null) {
           router.push('/anmelden');
           return;
         }
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        haptics.tap();
         toggle.mutate({ item: locationId, favorite: !saved });
       }}
       style={styles.button}
     >
-      {Platform.OS === 'ios' ? (
-        <BlurView style={StyleSheet.absoluteFill} tint="light" intensity={25} />
-      ) : null}
-      <View style={[StyleSheet.absoluteFill, styles.veil]} />
       <Heart
-        size={18}
+        size={23}
         strokeWidth={2.25}
-        color={saved ? colors.accent.strong : colors.text.primary}
-        fill={saved ? colors.accent.solid : 'transparent'}
+        color={saved ? colors.spark.solid : colors.text.primary}
+        fill={saved ? colors.spark.solid : 'transparent'}
       />
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
+  // Das Icon sitzt ganz außen in der Ecke, die Tippfläche reicht nach innen aufs Foto.
   button: {
     position: 'absolute',
-    top: badge.inset,
-    right: badge.inset,
-    width: SIZE,
-    height: SIZE,
-    borderRadius: radii.full,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
+    top: -space[0.5],
+    right: -space[0.5],
+    width: layout.minTouchTarget,
+    height: layout.minTouchTarget,
+    alignItems: 'flex-end',
   },
-  veil: { backgroundColor: VEIL },
 });

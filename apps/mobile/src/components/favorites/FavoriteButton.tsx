@@ -48,8 +48,8 @@ export function FavoriteButton({ locationId, name }: FavoriteButtonProps) {
       <Heart
         size={24}
         strokeWidth={2}
-        color={favorite ? colors.accent.strong : colors.text.primary}
-        fill={favorite ? colors.accent.solid : 'transparent'}
+        color={favorite ? colors.spark.solid : colors.text.primary}
+        fill={favorite ? colors.spark.solid : 'transparent'}
       />
     </PressableScale>
   );

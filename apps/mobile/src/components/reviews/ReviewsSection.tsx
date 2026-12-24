@@ -1,13 +1,13 @@
-import { MessageSquareText } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, HighlightTitle, Skeleton, Text } from '@/components/ui';
+import { Button, SectionHeader, Skeleton, Text } from '@/components/ui';
+import { avatarBlock } from '@/features/profile/profile-logic';
 import type { LocationReview } from '@/features/reviews/api';
 import { useLocationRating, useLocationReviews } from '@/features/reviews/queries';
 import { formatRating, reviewCountLabel, reviewDateLabel } from '@/features/reviews/review-logic';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, radii, soft, space } from '@/theme';
+import { blocks, colors, displayFont, radii, space } from '@/theme';
 
 import { Stars } from './Stars';
 
@@ -18,34 +18,32 @@ function initial(name: string): string {
   return name.trim().charAt(0).toUpperCase() || '?';
 }
 
-function ReviewItem({ review, last }: { review: LocationReview; last: boolean }) {
+function ReviewItem({ review }: { review: LocationReview }) {
   const { locale } = useT();
+  const block = blocks[avatarBlock(review.author_name)];
   return (
-    <View style={[styles.item, !last && styles.itemDivider]}>
-      <View style={styles.author}>
-        <View style={styles.avatar}>
-          <Text variant="headline" style={styles.avatarLetter}>
-            {initial(review.author_name)}
-          </Text>
-        </View>
-        <View style={styles.flex}>
-          <Text variant="bodyStrong">{review.author_name}</Text>
-          <Text variant="footnote" color="tertiary" numberOfLines={1}>
-            {review.offer_title}
-          </Text>
-        </View>
+    <View style={styles.item}>
+      <View style={[styles.avatar, { backgroundColor: block.bg }]}>
+        <Text variant="headline" maxFontSizeMultiplier={1.2} style={{ color: block.on }}>
+          {initial(review.author_name)}
+        </Text>
       </View>
-      <View style={styles.meta}>
+      <View style={styles.itemBody}>
+        <View style={styles.meta}>
+          <Text variant="bodyStrong" numberOfLines={1} style={styles.author}>
+            {review.author_name}
+          </Text>
+          <Text variant="footnote" color="tertiary">
+            {reviewDateLabel(review.created_at, undefined, locale)}
+          </Text>
+        </View>
         <Stars value={review.rating} size={14} />
-        <Text variant="footnote" color="tertiary">
-          · {reviewDateLabel(review.created_at, undefined, locale)}
-        </Text>
+        {review.comment ? (
+          <Text variant="body" color="secondary" style={styles.comment}>
+            {review.comment}
+          </Text>
+        ) : null}
       </View>
-      {review.comment ? (
-        <Text variant="body" color="secondary">
-          {review.comment}
-        </Text>
-      ) : null}
     </View>
   );
 }
@@ -57,8 +55,8 @@ export interface ReviewsSectionProps {
 }
 
 /**
- * „Bewertungen & Rezensionen“: großer Durchschnitt mit Sternen, die neuesten Bewertungen
- * und „Alle Bewertungen“. Ohne Bewertungen ein freundlicher Hinweis, wie man bewertet.
+ * „Das sagen andere“: großer Durchschnitt mit Sternen, die neuesten Bewertungen und
+ * „Alle Bewertungen“. Ohne Bewertungen ein freundlicher Hinweis, wie man bewertet.
  */
 export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps) {
   const rating = useLocationRating(locationId);
@@ -71,7 +69,7 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
 
   return (
     <View style={styles.section}>
-      <HighlightTitle>{t.parts.review.sectionTitle}</HighlightTitle>
+      <SectionHeader title={t.parts.review.sectionTitle} />
 
       {rating.isPending || reviews.isPending ? (
         <View style={styles.loading}>
@@ -90,9 +88,9 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
             </View>
           </View>
 
-          <View>
-            {visible.map((review, index) => (
-              <ReviewItem key={review.id} review={review} last={index === visible.length - 1} />
+          <View style={styles.items}>
+            {visible.map((review) => (
+              <ReviewItem key={review.id} review={review} />
             ))}
           </View>
 
@@ -106,13 +104,9 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
           ) : null}
         </>
       ) : (
-        <View style={styles.empty}>
-          <MessageSquareText size={22} strokeWidth={2} color={colors.text.tertiary} />
-          <Text variant="callout" color="secondary" style={styles.flex}>
-            {locationName} hat noch keine Bewertungen. Nach deinem Besuch kannst du den Ort unter
-            „Meine Buchungen“ bewerten.
-          </Text>
-        </View>
+        <Text variant="body" color="secondary">
+          {t.parts.review.none(locationName)}
+        </Text>
       )}
     </View>
   );
@@ -122,38 +116,28 @@ const AVATAR_SIZE = space[10];
 
 const styles = StyleSheet.create({
   section: { gap: space[4] },
-  flex: { flex: 1 },
   loading: { gap: space[3] },
   summary: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   average: {
-    fontFamily: fonts.extrabold,
-    fontSize: space[12],
-    lineHeight: space[12] + space[2],
+    fontFamily: displayFont(800),
+    fontSize: 64,
+    lineHeight: 68,
+    letterSpacing: -2.5,
     color: colors.text.primary,
+    fontVariant: ['tabular-nums'],
   },
   summaryText: { gap: space[1] },
-  item: { gap: space[2], paddingVertical: space[4] },
-  itemDivider: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border.default,
-  },
-  author: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  items: { gap: space[6], paddingTop: space[2] },
+  item: { flexDirection: 'row', gap: space[3] },
+  itemBody: { flex: 1, gap: space[1] },
   avatar: {
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: soft.tint,
   },
-  avatarLetter: { color: colors.accent.onSubtle },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
-  empty: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    padding: space[4],
-    borderRadius: radii.lg,
-    backgroundColor: soft.warm,
-  },
+  meta: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
+  author: { flexShrink: 1 },
+  comment: { paddingTop: space[1] },
 });

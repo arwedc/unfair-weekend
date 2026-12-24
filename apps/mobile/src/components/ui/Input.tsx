@@ -31,6 +31,8 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   trailing?: ReactNode;
   /** Hohes, mehrzeiliges Feld für längere Texte (z. B. Nachricht an den Support). */
   tall?: boolean;
+  /** Kleiner Link rechts neben der Beschriftung, z. B. „Passwort vergessen?“. */
+  labelAction?: { label: string; onPress: () => void; disabled?: boolean };
 }
 
 const bodyText = textStyle('body');
@@ -48,6 +50,7 @@ export function Input({
   onClear,
   trailing,
   tall = false,
+  labelAction,
   onFocus,
   onBlur,
   ...rest
@@ -58,17 +61,28 @@ export function Input({
     ? colors.status.error.solid
     : focused
       ? colors.border.focus
-      : elevated
-        ? 'transparent'
-        : colors.border.default;
+      : 'transparent';
   const showClear = onClear !== undefined && (rest.value ?? '').length > 0;
 
   return (
     <View style={styles.wrapper}>
       {label ? (
-        <Text variant="subhead" color="secondary">
-          {label}
-        </Text>
+        <View style={styles.labelRow}>
+          <Text variant="subhead">{label}</Text>
+          {labelAction ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: labelAction.disabled }}
+              disabled={labelAction.disabled}
+              onPress={labelAction.onPress}
+              hitSlop={LINK_HIT_SLOP}
+            >
+              <Text variant="subhead" color="secondary" style={styles.link}>
+                {labelAction.label}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
       ) : null}
       <View
         style={[
@@ -76,7 +90,8 @@ export function Input({
           shape === 'pill' ? styles.pill : styles.rounded,
           elevated && styles.elevated,
           tall && styles.tallField,
-          { borderColor, borderWidth: focused || error ? 1.5 : 1 },
+          focused && styles.focused,
+          { borderColor },
         ]}
       >
         {Icon ? <Icon size={20} color={colors.text.tertiary} /> : null}
@@ -129,19 +144,32 @@ export function Input({
   );
 }
 
+/** Die Zeile ist etwa 20 hoch, damit kommt der Link auf die Mindestgröße. */
+const LINK_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 } as const;
+
 const styles = StyleSheet.create({
   wrapper: { gap: space[1.5] },
+  labelRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: space[3],
+  },
+  link: { textDecorationLine: 'underline' },
   field: {
     minHeight: layout.minTouchTarget + 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[3],
     paddingHorizontal: space[4],
-    backgroundColor: colors.surface.default,
+    borderWidth: 1.5,
+    backgroundColor: colors.background.muted,
   },
+  // Beim Tippen wird aus der ruhigen Fläche ein weißes Feld mit klarem Rand.
+  focused: { backgroundColor: colors.surface.default },
   rounded: { borderRadius: radius.input, borderCurve: 'continuous' },
   pill: { borderRadius: radius.button },
-  elevated: { boxShadow: shadow.floating },
+  elevated: { backgroundColor: colors.surface.default, boxShadow: shadow.floating },
   input: { flex: 1, color: colors.text.primary, paddingVertical: space[3] },
   // Hohes Feld: Text beginnt oben, Feld ist von Anfang an hoch.
   tallField: { alignItems: 'flex-start' },

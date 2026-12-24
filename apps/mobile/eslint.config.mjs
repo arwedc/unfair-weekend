@@ -15,6 +15,7 @@ export default defineConfig(
     'android/',
     'expo-env.d.ts',
     'src/theme/satoshi.generated.ts',
+    'src/features/figures/figures.generated.ts',
   ]),
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
@@ -40,6 +41,10 @@ export default defineConfig(
   {
     files: ['**/*.js', '**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    files: ['scripts/figures/**/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
   },
   prettier,
 );

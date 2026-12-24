@@ -2,12 +2,11 @@ import { OFFER_CATEGORIES, type OfferCategory } from '@repo/shared';
 import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { CATEGORY_EMOJIS } from '@/components/feed/category-emojis';
-import { CATEGORY_ICONS } from '@/components/offers/category-icons';
+import { CATEGORY_FIGURES, Figure } from '@/components/figures';
 import { PressableScale, Text } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, fun, MAX_FONT_SCALE, radii, radius, space } from '@/theme';
+import { arcCorners, colors, fonts, MAX_FONT_SCALE, radii, soft, space } from '@/theme';
 
 export interface InterestPickerProps {
   selected: readonly OfferCategory[];
@@ -17,8 +16,8 @@ export interface InterestPickerProps {
 const STICKER = space[6];
 
 /**
- * Kategorien als bunte Kacheln zum Antippen, z. B. bei der Registrierung.
- * Mehrere gleichzeitig möglich. Gewählt: dunkler Ring und ein Haken-Sticker an der Ecke.
+ * Kategorien als Kacheln mit Figuren zum Antippen, z. B. bei der Registrierung.
+ * Mehrere gleichzeitig möglich. Gewählt: goldene Fläche und ein Haken in der freien Bogen-Ecke.
  */
 export function InterestPicker({ selected, onToggle }: InterestPickerProps) {
   const { labels } = useT();
@@ -27,8 +26,6 @@ export function InterestPicker({ selected, onToggle }: InterestPickerProps) {
     <View style={styles.grid}>
       {OFFER_CATEGORIES.map((category) => {
         const active = selected.includes(category);
-        const tone = fun[CATEGORY_EMOJIS[category].tint];
-        const Icon = CATEGORY_ICONS[category];
         const label = labels.offerCategory[category];
         return (
           <PressableScale
@@ -41,20 +38,23 @@ export function InterestPicker({ selected, onToggle }: InterestPickerProps) {
               haptics.selection();
               onToggle(category);
             }}
-            style={[styles.tile, { backgroundColor: tone.bg }, active ? styles.tileSelected : null]}
+            style={styles.tile}
           >
-            <Icon size={26} color={tone.ink} strokeWidth={2} />
+            <View style={styles.stand}>
+              <View style={[styles.plane, active && styles.planeSelected]} />
+              <Figure name={CATEGORY_FIGURES[category].figure} width={118} plane={false} />
+            </View>
             <Text
               variant="subhead"
               numberOfLines={2}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
-              style={[styles.label, { color: tone.ink }]}
+              style={styles.label}
             >
               {label}
             </Text>
             {active ? (
               <View style={styles.sticker}>
-                <Check size={14} color={colors.accent.onSolid} strokeWidth={3} />
+                <Check size={14} color={colors.text.inverse} strokeWidth={3} />
               </View>
             ) : null}
           </PressableScale>
@@ -65,32 +65,30 @@ export function InterestPicker({ selected, onToggle }: InterestPickerProps) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[3] },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '40%',
-    minHeight: space[20],
-    padding: space[4],
-    gap: space[2],
-    justifyContent: 'space-between',
-    borderRadius: radius.card,
-    borderWidth: 2.5,
-    borderColor: 'transparent',
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4], rowGap: space[5] },
+  tile: { flexGrow: 1, flexBasis: '40%', gap: space[2] },
+  stand: { height: 126, alignItems: 'center', justifyContent: 'flex-end' },
+  plane: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 88,
+    backgroundColor: soft.tintStrong,
+    ...arcCorners('md', radii.lg),
   },
-  tileSelected: { borderColor: colors.text.primary },
+  planeSelected: { backgroundColor: colors.accent.solid },
   label: { fontFamily: fonts.semibold },
-  // Sticker ragt über die Ecke der Kachel.
+  // Sitzt oben rechts, wo der Bogen Platz lässt.
   sticker: {
     position: 'absolute',
-    top: -space[2],
-    right: -space[2],
+    top: space[8],
+    right: 0,
     width: STICKER,
     height: STICKER,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.accent.solid,
-    borderWidth: 2,
-    borderColor: colors.background.default,
+    backgroundColor: colors.background.inverse,
   },
 });
