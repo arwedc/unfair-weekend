@@ -7,7 +7,7 @@ import type { Widen } from '../widen';
 export const homeDe = {
   metaTitle: 'Freie Plätze? Mach ein Angebot draus.',
   metaDescription:
-    'Mit Kiepn füllst du freie Plätze in Münster: Angebot anlegen, Code in der App, vor Ort einlösen.',
+    'Mit Kiepn füllst du freie Plätze in Münster und Köln: Angebot anlegen, Code in der App, vor Ort einlösen.',
   nav: {
     label: 'Auf dieser Seite',
     footerLabel: 'Weitere Links',
@@ -19,22 +19,21 @@ export const homeDe = {
   join: 'Partner werden',
   contact: 'Kontakt',
   hero: {
-    /** Zwei Zeilen: Frage und Antwort. `marked` bekommt einen Markerstrich. */
-    title: { question: 'Freie Plätze?', before: 'Mach ein', marked: 'Angebot', after: 'draus.' },
-    text: 'Mit Kiepn bietest du freie Plätze kurzfristig und günstiger an. Leute aus Münster holen sich in der App einen Code und lösen ihn bei dir ein.',
-    note: 'Wir prüfen jeden Antrag persönlich.',
-  },
-  /** Beispiele auf den Karten neben der Überschrift. */
-  samples: {
-    first: {
-      title: 'Pasta-Abend für Einsteiger',
-      when: 'Fr, 19:00 bis 22:00',
-      venue: 'Kochschule',
+    /** Frage und Antwort. Umbrochen wird nur nach `start`, `marked` bekommt einen Markerstrich. */
+    title: {
+      question: 'Freie Plätze?',
+      start: 'Mach ein',
+      before: '',
+      marked: 'Angebot',
+      after: 'draus.',
     },
-    second: { title: 'Töpfern am Samstag', when: 'Sa, 11:00 bis 13:00', venue: 'Werkstatt' },
+    text: 'Mit Kiepn bietest du freie Plätze kurzfristig und günstiger an, in Münster und Köln. Leute aus deiner Stadt holen sich in der App einen Code und lösen ihn bei dir ein.',
+    note: 'Wir prüfen jeden Antrag persönlich.',
   },
   how: {
     title: 'In drei Schritten zu mehr Gästen',
+    /** Titel im gezeichneten Formular. */
+    sample: 'Pasta-Abend für Einsteiger',
     seats: 'Plätze',
     steps: [
       {
@@ -86,13 +85,17 @@ export const homeDe = {
     title: 'Passt zu dem, was du machst',
     text: 'Vom Kochkurs bis zur Massage: Hauptsache, die Leute kommen zu dir.',
   },
+  name: {
+    title: 'Kiepn kommt von Kiepe.',
+    text: 'So heißt der Korb, in dem Kiepenkerle früher ihre Waren auf dem Rücken in die Stadt trugen. Heute steckt darin, was du anbietest.',
+  },
   faq: {
     title: 'Häufige Fragen',
     items: [
       {
         question: 'Wer kann mitmachen?',
         answer:
-          'Unternehmen in Münster, zu denen man hingeht: Kochschulen, Studios, Werkstätten, Cafés, Museen und viele mehr.',
+          'Unternehmen in Münster und Köln, zu denen man hingeht: Kochschulen, Studios, Werkstätten, Cafés, Museen und viele mehr.',
       },
       {
         question: 'Wie werde ich Partner?',
@@ -120,13 +123,13 @@ export const homeDe = {
     title: 'Dein nächster freier Platz ist schnell vergeben.',
     text: 'Konto anlegen, Unternehmen eintragen, nach der Freischaltung loslegen.',
   },
-  footer: 'Angebote für Münster',
+  footer: 'Angebote für Münster und Köln',
 };
 
 export const homeEn: Widen<typeof homeDe> = {
   metaTitle: 'Empty spots? Turn them into an offer.',
   metaDescription:
-    'Fill empty spots in Münster with Kiepn: create an offer, people get a code in the app, redeem it at your venue.',
+    'Fill empty spots in Münster and Cologne with Kiepn: create an offer, people get a code in the app, redeem it at your venue.',
   nav: {
     label: 'On this page',
     footerLabel: 'More links',
@@ -138,20 +141,19 @@ export const homeEn: Widen<typeof homeDe> = {
   join: 'Become a partner',
   contact: 'Contact',
   hero: {
-    title: { question: 'Empty spots?', before: 'Turn them into an', marked: 'offer.', after: '' },
-    text: 'Kiepn lets you offer empty spots at short notice and at a lower price. People in Münster get a code in the app and redeem it at your venue.',
-    note: 'We review every application personally.',
-  },
-  samples: {
-    first: {
-      title: 'Pasta night for beginners',
-      when: 'Fri, 19:00 to 22:00',
-      venue: 'Cookery school',
+    title: {
+      question: 'Empty spots?',
+      start: 'Turn them',
+      before: 'into an',
+      marked: 'offer.',
+      after: '',
     },
-    second: { title: 'Pottery on Saturday', when: 'Sat, 11:00 to 13:00', venue: 'Workshop' },
+    text: 'Kiepn lets you offer empty spots at short notice and at a lower price, in Münster and Cologne. People in your city get a code in the app and redeem it at your venue.',
+    note: 'We review every application personally.',
   },
   how: {
     title: 'Three steps to more guests',
+    sample: 'Pasta night for beginners',
     seats: 'Spots',
     steps: [
       {
@@ -203,13 +205,17 @@ export const homeEn: Widen<typeof homeDe> = {
     title: 'Fits what you do',
     text: 'From cooking classes to massages: what matters is that people come to you.',
   },
+  name: {
+    title: 'Kiepn comes from Kiepe.',
+    text: 'That is the basket pedlars once carried on their backs to bring goods into town. Today it holds whatever you have to offer.',
+  },
   faq: {
     title: 'Frequently asked questions',
     items: [
       {
         question: 'Who can join?',
         answer:
-          'Businesses in Münster that people visit: cookery schools, studios, workshops, cafés, museums and many more.',
+          'Businesses in Münster and Cologne that people visit: cookery schools, studios, workshops, cafés, museums and many more.',
       },
       {
         question: 'How do I become a partner?',
@@ -236,5 +242,5 @@ export const homeEn: Widen<typeof homeDe> = {
     title: 'Your next empty spot will be gone in no time.',
     text: 'Create an account, add your business, start once you are approved.',
   },
-  footer: 'Offers in Münster',
+  footer: 'Offers in Münster and Cologne',
 };

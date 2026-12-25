@@ -86,7 +86,7 @@ const optionClass = (selected: boolean, disabled: boolean) =>
   `relative flex rounded-input border transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-border-focus ${
     selected
       ? 'border-accent-strong bg-accent-subtle'
-      : 'border-border-strong bg-surface-default hover:border-gray-400'
+      : 'border-border-strong bg-surface-default hover:border-sand-400'
   } ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`;
 
 const TYPE_ICONS: Record<OfferType, LucideIcon> = {
@@ -185,7 +185,7 @@ export function CategoryPicker({
                 onChange={() => onChange(category)}
                 className="sr-only"
               />
-              <CategoryTile category={category} className="size-8 rounded-[10px] sm:size-9" />
+              <CategoryTile category={category} className="size-9 sm:size-11" />
               <span className="min-w-0 text-subhead font-semibold leading-[1.2] text-text-primary">
                 {labels.offerCategory[category]}
               </span>
@@ -334,7 +334,7 @@ export function PriceFields({
                   className={`min-h-10 rounded-full border px-4 text-subhead font-semibold transition-colors ${
                     active
                       ? 'border-accent-solid bg-accent-solid text-accent-on-solid'
-                      : 'border-border-strong bg-surface-default text-text-secondary hover:border-gray-400 hover:text-text-primary'
+                      : 'border-border-strong bg-surface-default text-text-secondary hover:border-sand-400 hover:text-text-primary'
                   }`}
                 >
                   {formatDiscount(percent, locale)}

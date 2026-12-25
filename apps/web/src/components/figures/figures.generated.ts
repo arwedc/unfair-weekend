@@ -1,0 +1,164 @@
+// Automatisch erzeugt von scripts/figures.ts aus den Figuren der App. Nicht von Hand ändern.
+import type { StaticImageData } from 'next/image';
+import type { OfferCategory } from '@repo/shared';
+import ausguckSvg from './svg/ausguck.svg';
+import crewSvg from './svg/crew.svg';
+import gast2Svg from './svg/gast2.svg';
+import gast4Svg from './svg/gast4.svg';
+import gast5Svg from './svg/gast5.svg';
+import gast6Svg from './svg/gast6.svg';
+import griffSvg from './svg/griff.svg';
+import herzSvg from './svg/herz.svg';
+import hilfeSvg from './svg/hilfe.svg';
+import jubelSvg from './svg/jubel.svg';
+import kabelSvg from './svg/kabel.svg';
+import kiepeSvg from './svg/kiepe.svg';
+import kochenSvg from './svg/kochen.svg';
+import kreativSvg from './svg/kreativ.svg';
+import kulturSvg from './svg/kultur.svg';
+import lugtSvg from './svg/lugt.svg';
+import megafonSvg from './svg/megafon.svg';
+import nadelSvg from './svg/nadel.svg';
+import pauseSvg from './svg/pause.svg';
+import sonstigesSvg from './svg/sonstiges.svg';
+import sportSvg from './svg/sport.svg';
+import ticketSvg from './svg/ticket.svg';
+import wellnessSvg from './svg/wellness.svg';
+import zeigSvg from './svg/zeig.svg';
+import kiepeWinktSvg from './svg/kiepeWinkt.svg';
+import stadtSvg from './svg/stadt.svg';
+import horizontSvg from './svg/horizont.svg';
+import kiepeVollSvg from './svg/kiepeVoll.svg';
+import wareKochenSvg from './svg/wareKochen.svg';
+import wareSportSvg from './svg/wareSport.svg';
+import wareKreativSvg from './svg/wareKreativ.svg';
+import wareWellnessSvg from './svg/wareWellness.svg';
+import wareKulturSvg from './svg/wareKultur.svg';
+import wareSonstigesSvg from './svg/wareSonstiges.svg';
+
+export interface FigureData {
+  image: StaticImageData;
+  /** Raster für das Layout. Köpfe, Hände und Schatten ragen darüber hinaus. */
+  size: readonly [number, number];
+  /** Platz des Bildes in diesem Raster: links, oben, Breite, Höhe. */
+  bounds: readonly [number, number, number, number];
+  /** Fläche hinter der Figur, als Pfad im selben Raster. */
+  plane?: string;
+}
+
+// Einzeln statt als Liste: So kommt nur in den Browser, was eine Seite wirklich zeigt.
+export const ausguck: FigureData = {
+  image: ausguckSvg,
+  size: [300, 330],
+  bounds: [7, 1, 320, 330],
+  plane: 'M8 142C8 133 13 128 22 128C156 128 292 156.28 292 330L8 330Z',
+};
+export const crew: FigureData = {
+  image: crewSvg,
+  size: [360, 270],
+  bounds: [7, 16, 400, 255],
+  plane: 'M8 130C8 121 13 116 22 116C187.2 116 352 137.56 352 270L8 270Z',
+};
+export const gast2: FigureData = { image: gast2Svg, size: [92, 128], bounds: [4, 0, 95, 157] };
+export const gast4: FigureData = { image: gast4Svg, size: [92, 128], bounds: [2, -14, 97, 171] };
+export const gast5: FigureData = { image: gast5Svg, size: [92, 128], bounds: [3, -5, 96, 162] };
+export const gast6: FigureData = { image: gast6Svg, size: [92, 128], bounds: [4, -9, 104, 166] };
+export const griff: FigureData = { image: griffSvg, size: [300, 26], bounds: [32, -15, 264, 44] };
+export const herz: FigureData = {
+  image: herzSvg,
+  size: [270, 262],
+  bounds: [7, -27, 279, 296],
+  plane: 'M8 106C8 97 13 92 22 92C140.4 92 262 115.8 262 262L8 262Z',
+};
+export const hilfe: FigureData = {
+  image: hilfeSvg,
+  size: [300, 276],
+  bounds: [7, -1, 308, 278],
+  plane: 'M8 118C8 109 13 104 22 104C130 104 242 128.08 242 276L8 276Z',
+};
+export const jubel: FigureData = { image: jubelSvg, size: [370, 370], bounds: [27, -4, 358, 375] };
+export const kabel: FigureData = {
+  image: kabelSvg,
+  size: [320, 280],
+  bounds: [7, 15, 333, 266],
+  plane: 'M8 118C8 109 13 104 22 104C166.4 104 312 128.64 312 280L8 280Z',
+};
+export const kiepe: FigureData = { image: kiepeSvg, size: [420, 420], bounds: [68, -8, 332, 426] };
+export const kochen: FigureData = {
+  image: kochenSvg,
+  size: [240, 250],
+  bounds: [7, -19, 246, 270],
+  plane: 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z',
+};
+export const kreativ: FigureData = {
+  image: kreativSvg,
+  size: [240, 250],
+  bounds: [7, -15, 255, 266],
+  plane: 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z',
+};
+export const kultur: FigureData = {
+  image: kulturSvg,
+  size: [240, 250],
+  bounds: [7, -14, 255, 265],
+  plane: 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z',
+};
+export const lugt: FigureData = { image: lugtSvg, size: [300, 134], bounds: [-3, -1, 272, 182] };
+export const megafon: FigureData = {
+  image: megafonSvg,
+  size: [310, 276],
+  bounds: [7, 8, 321, 269],
+  plane: 'M8 118C8 109 13 104 22 104C140.4 104 262 128.08 262 276L8 276Z',
+};
+export const nadel: FigureData = { image: nadelSvg, size: [350, 400], bounds: [29, -6, 344, 405] };
+export const pause: FigureData = {
+  image: pauseSvg,
+  size: [420, 260],
+  bounds: [19, 5, 433, 251],
+  plane: 'M20 251C20 176 96 146 176 146C300 146 404 176 404 237C404 246 399 251 390 251Z',
+};
+export const sonstiges: FigureData = {
+  image: sonstigesSvg,
+  size: [240, 250],
+  bounds: [7, -37, 246, 288],
+  plane: 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z',
+};
+export const sport: FigureData = {
+  image: sportSvg,
+  size: [240, 250],
+  bounds: [-9, -9, 268, 260],
+  plane: 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z',
+};
+export const ticket: FigureData = {
+  image: ticketSvg,
+  size: [350, 424],
+  bounds: [65, 16, 288, 414],
+};
+export const wellness: FigureData = {
+  image: wellnessSvg,
+  size: [240, 250],
+  bounds: [7, -37, 252, 306],
+  plane: 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z',
+};
+export const zeig: FigureData = { image: zeigSvg, size: [112, 150], bounds: [1, 2, 127, 166] };
+
+/** Der Kiepenkerl winkt einmal, sobald das Bild da ist. */
+export const WAVING: StaticImageData = kiepeWinktSvg;
+
+/** Münster im Kleinen für große goldene Flächen. */
+export const CITY: StaticImageData = stadtSvg;
+
+/** Mühle, Giebel und Dom auf einem Hügel, für niedrige goldene Flächen. */
+export const HORIZON: StaticImageData = horizontSvg;
+
+/** Die Kiepe mit allen sechs Waren. */
+export const BASKET: StaticImageData = kiepeVollSvg;
+
+/** Ware aus der Kiepe je Kategorie. */
+export const GOODS: Record<OfferCategory, StaticImageData> = {
+  kochen_essen: wareKochenSvg,
+  sport_bewegung: wareSportSvg,
+  kreativ_workshops: wareKreativSvg,
+  wellness_beauty: wareWellnessSvg,
+  kultur_events: wareKulturSvg,
+  sonstiges: wareSonstigesSvg,
+};

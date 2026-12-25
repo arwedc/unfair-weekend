@@ -27,7 +27,7 @@ function HowTo({ t }: { t: Messages }) {
   const m = t.checkin.how;
   return (
     <Card className="overflow-hidden">
-      <CodeArt className="h-56" />
+      <CodeArt className="h-[19rem]" />
       <div className="p-5 sm:p-6">
         <h2 className="text-title3 text-text-primary">{m.title}</h2>
         <ol className="mt-4 space-y-4">
@@ -35,7 +35,7 @@ function HowTo({ t }: { t: Messages }) {
             <li key={step.title} className="flex gap-3.5">
               <span
                 aria-hidden
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-gold-100 font-display text-subhead font-extrabold text-gold-800"
+                className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-solid font-display text-subhead font-extrabold text-accent-on-solid"
               >
                 {index + 1}
               </span>

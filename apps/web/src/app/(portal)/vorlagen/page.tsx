@@ -1,9 +1,10 @@
-import { LayoutTemplate, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { OFFER_TEMPLATE_LIMITS } from '@repo/shared';
 import { discountPercent, formatDiscount, formatPrice } from '@repo/shared/utils';
+import { pause } from '@/components/figures/figures.generated';
 import { CategoryTile } from '@/components/offers/category';
 import {
   buttonClass,
@@ -47,11 +48,7 @@ function TemplateCard({ template, i18n }: { template: OfferTemplate; i18n: I18n 
   return (
     <Card className="@container flex h-full flex-col">
       <div className="flex items-start gap-4 p-5">
-        <CategoryTile
-          category={template.category}
-          className="size-14 rounded-[18px]"
-          iconClassName="size-7"
-        />
+        <CategoryTile category={template.category} className="-ml-1 size-16" />
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-2 text-title3 text-text-primary">{template.name}</h2>
           <p className="line-clamp-2 text-callout text-text-secondary">{template.title}</p>
@@ -71,7 +68,7 @@ function TemplateCard({ template, i18n }: { template: OfferTemplate; i18n: I18n 
       <div className="mt-auto flex items-center gap-2 p-4">
         <Link
           href={`/angebote/neu?vorlage=${template.id}`}
-          className={buttonClass('primary', 'flex-1 px-4')}
+          className={buttonClass('primary', 'flex-1 px-4 @md:flex-none @md:px-5')}
           aria-label={m.createOfferAria(template.name)}
         >
           {m.createOffer}
@@ -117,7 +114,7 @@ async function TemplateList({ searchParams }: PageProps) {
 
       {templates.length === 0 ? (
         <EmptyState
-          icon={LayoutTemplate}
+          figure={pause}
           title={m.emptyTitle}
           action={<NewTemplateLink label={m.newTemplate} />}
         >

@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Children, type ComponentProps, type ReactNode } from 'react';
+import { Figure } from '@/components/figures/figure';
+import type { FigureData } from '@/components/figures/figures.generated';
 
 /** Kleine Bausteine mit den semantischen Tokens aus @repo/shared (über Tailwind-Theme). */
 
@@ -20,9 +22,9 @@ const buttonBase =
   'btn transition-[background-color,border-color,color,transform] duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100';
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent-solid text-accent-on-solid hover:bg-accent-solid-pressed',
+  primary: 'bg-ink text-text-inverse hover:bg-ink-soft',
   secondary:
-    'border border-border-strong bg-surface-default text-text-primary hover:border-gray-400 hover:bg-background-muted',
+    'border border-border-strong bg-surface-default text-text-primary hover:border-sand-400 hover:bg-background-muted',
   ghost: 'text-text-secondary hover:bg-background-muted hover:text-text-primary',
   danger: 'bg-status-error-solid text-status-error-on-solid hover:bg-status-error-on-subtle',
   dangerSecondary:
@@ -49,7 +51,7 @@ export function Button({
 }
 
 export const inputClass =
-  'block min-h-12 w-full rounded-input border border-border-strong bg-surface-default px-3.5 py-2.5 text-body text-text-primary transition-colors placeholder:text-text-tertiary hover:border-gray-400 focus:border-border-focus focus:outline-3 focus:outline-offset-0 focus:outline-border-focus/25 disabled:cursor-not-allowed disabled:bg-background-muted disabled:text-text-tertiary aria-invalid:border-status-error-solid aria-invalid:focus:outline-status-error-solid/20';
+  'block min-h-12 w-full rounded-input border border-border-strong bg-surface-default px-3.5 py-2.5 text-body text-text-primary transition-colors placeholder:text-text-tertiary hover:border-sand-400 focus:border-border-focus focus:outline-3 focus:outline-offset-0 focus:outline-border-focus/25 disabled:cursor-not-allowed disabled:bg-background-muted disabled:text-text-tertiary aria-invalid:border-status-error-solid aria-invalid:focus:outline-status-error-solid/20';
 
 /** Fehler unter einem Feld. Das Feld verweist mit `aria-describedby="<id>-error"` darauf. */
 export function FieldError({ id, error }: { id: string; error?: string }) {
@@ -145,7 +147,7 @@ export function Switch({ className = '', ...props }: ComponentProps<'input'>) {
       />
       <span
         aria-hidden
-        className="absolute inset-0 rounded-full bg-gray-500 transition-colors peer-checked:bg-accent-solid peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus peer-disabled:opacity-60"
+        className="absolute inset-0 rounded-full bg-sand-500 transition-colors peer-checked:bg-accent-solid peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus peer-disabled:opacity-60"
       />
       <span
         aria-hidden
@@ -305,17 +307,20 @@ export function Badge({
 }
 
 /**
- * Leerer Bereich: sagt, was hier stehen wird, und bietet den nächsten Schritt an.
- * Das gekippte Quadrat hinter dem Icon ist das Muster aus der App.
+ * Leerer Bereich: sagt, was hier stehen wird, und bietet den nächsten Schritt an. Eine Figur erzählt
+ * den Zustand (z. B. „ausguck“: nichts gefunden), sonst steht das Icon auf einer kleinen Fläche mit
+ * Bogen.
  */
 export function EmptyState({
   icon: Icon,
+  figure,
   title,
   children,
   action,
   className = '',
 }: {
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  figure?: FigureData;
   title: ReactNode;
   children?: ReactNode;
   action?: ReactNode;
@@ -323,17 +328,21 @@ export function EmptyState({
 }) {
   return (
     <Card className={`px-6 py-12 text-center ${className}`}>
-      <span className="relative mx-auto mb-5 grid size-16 place-items-center">
+      {figure ? (
+        <Figure figure={figure} plane scale={0.64} className="mx-auto mb-7 mt-3" />
+      ) : Icon ? (
         <span
           aria-hidden
-          className="absolute inset-0 -translate-x-2 -translate-y-1 -rotate-12 rounded-[18px] bg-gold-200"
-        />
-        <span aria-hidden className="absolute inset-0 rotate-6 rounded-[18px] bg-accent-solid" />
-        <Icon aria-hidden className="relative size-7 text-accent-on-solid" strokeWidth={2} />
-      </span>
+          className="mx-auto mb-5 grid h-16 w-[4.5rem] place-items-center rounded-lg rounded-tr-arc-sm bg-accent-solid"
+        >
+          <Icon className="size-7 text-accent-on-solid" strokeWidth={2} />
+        </span>
+      ) : null}
       <p className="text-title3 text-text-primary">{title}</p>
       {children ? (
-        <div className="mx-auto mt-1.5 max-w-md text-callout text-text-secondary">{children}</div>
+        <div className="mx-auto mt-1.5 max-w-md text-balance text-callout text-text-secondary">
+          {children}
+        </div>
       ) : null}
       {action ? <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div> : null}
     </Card>
@@ -403,7 +412,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
     <span
       aria-hidden
       data-loading
-      className={`block rounded-input bg-gray-100 motion-safe:animate-pulse ${className}`}
+      className={`block rounded-input bg-sand-100 motion-safe:animate-pulse ${className}`}
     />
   );
 }

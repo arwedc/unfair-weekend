@@ -7,6 +7,7 @@
     "postinstall": "node scripts/fetch-fonts.mjs",
     "fonts": "node scripts/fetch-fonts.mjs",
     "theme": "tsx scripts/generate-theme.ts",
+    "figures": "tsx scripts/figures.ts",
     "predev": "pnpm theme && pnpm fonts",
     "dev": "next dev",
     "prebuild": "pnpm theme && pnpm fonts",

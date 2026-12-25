@@ -1,8 +1,9 @@
 'use client';
 
-import { RotateCw, Unplug } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { kabel } from '@/components/figures/figures.generated';
 import { StandaloneFrame, StatusMessage } from '@/components/status-message';
 import { Button, buttonClass } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -25,7 +26,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
 
   return (
     <div role="alert">
-      <StatusMessage icon={Unplug} title={m.title} text={m.text}>
+      <StatusMessage figure={kabel} title={m.title} text={m.text}>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button type="button" onClick={() => retry()}>
             <RotateCw aria-hidden />

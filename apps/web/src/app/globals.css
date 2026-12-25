@@ -12,6 +12,46 @@
     var(--font-satoshi, var(--font-inter)), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * Farben wie in der App (`apps/mobile/src/theme`): Tinte statt Schwarz und warmes Sand statt Grau,
+ * passend zu Gold und den Figuren. Gold steht für Flächen, Auswahl und Preise, Tinte für Text und
+ * Aktionen. Überschreibt die Werte aus theme.css.
+ */
+@theme {
+  --color-ink: #14110f;
+  --color-ink-soft: #3a332d;
+  --color-sand-25: #fbf9f5;
+  --color-sand-50: #f5f2ec;
+  --color-sand-100: #ede8df;
+  --color-sand-200: #e2dcd1;
+  --color-sand-300: #cdc5b8;
+  --color-sand-400: #a89f92;
+  --color-sand-500: #8a8276;
+  --color-sand-600: #6e675e;
+  --color-sand-700: #544e46;
+
+  --color-background-subtle: var(--color-sand-25);
+  --color-background-muted: var(--color-sand-50);
+  --color-background-inverse: var(--color-ink);
+  --color-surface-sunken: var(--color-sand-50);
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: var(--color-sand-700);
+  --color-text-tertiary: var(--color-sand-600);
+  --color-text-disabled: var(--color-sand-400);
+  --color-text-on-accent: var(--color-ink);
+  --color-border-default: var(--color-sand-200);
+  --color-border-subtle: var(--color-sand-100);
+  --color-border-strong: var(--color-sand-300);
+  --color-accent-on-solid: var(--color-ink);
+  --color-badge-urgent-background: var(--color-ink);
+
+  /* Kräftige Flächen aus der Welt der Figuren. Darauf steht immer Tinte. */
+  --color-block-gold: #fcc753;
+  --color-block-coral: #f0714f;
+  --color-block-sky: #a9bfef;
+  --color-block-cream: #f7efe0;
+}
+
 @theme {
   /* Große Überschriften für die öffentlichen Seiten, wachsen mit der Fensterbreite. */
   --text-hero: clamp(2.5rem, 1.55rem + 4vw, 4.5rem);
@@ -32,22 +72,11 @@
   --text-title3--font-weight: 800;
   --text-headline--font-weight: 700;
 
-  /*
-   * Bunte Töne je Kategorie, gleiche Werte wie `fun` in apps/mobile/src/theme.
-   * `-ink` ist der lesbare Text darauf (AA). Gold bleibt die Markenfarbe.
-   */
-  --color-tint-peach: #ffe4d6;
-  --color-tint-peach-ink: #8a3a12;
-  --color-tint-mint: #d5f4e4;
-  --color-tint-mint-ink: #14593a;
-  --color-tint-lilac: #e9e1ff;
-  --color-tint-lilac-ink: #4b2e91;
-  --color-tint-sky: #dceeff;
-  --color-tint-sky-ink: #1a4f80;
-  --color-tint-pink: #ffe0ec;
-  --color-tint-pink-ink: #8c1d4b;
-  --color-tint-lemon: #fdedc9;
-  --color-tint-lemon-ink: #66450f;
+  /* Der Bogen: An großen Flächen und Fotos ist genau eine Ecke groß und rund, wie im Logo. */
+  --radius-arc-sm: 44px;
+  --radius-arc-md: 72px;
+  --radius-arc-lg: 104px;
+  --radius-arc-xl: 160px;
 
   /* Bewegung: immer nur mit motion-safe nutzen. */
   --animate-step-in-forward: step-in-forward 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -293,6 +322,11 @@
   .btn,
   [role='switch'] + span {
     border: 1px solid;
+  }
+
+  /* Icons nehmen die Farbe des Textes daneben an. Dunkle Icons wären auf Schwarz unsichtbar. */
+  .lucide {
+    color: inherit;
   }
 
   [aria-current]:not(:focus-visible),

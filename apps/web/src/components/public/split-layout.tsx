@@ -42,7 +42,7 @@ export function SplitLayout({
         </main>
       </div>
       <aside className="sticky top-0 hidden h-dvh p-3 lg:block">
-        <div className="relative size-full overflow-hidden rounded-[28px] bg-accent-solid text-accent-on-solid">
+        <div className="relative size-full overflow-hidden rounded-2xl rounded-tr-arc-xl bg-accent-solid text-accent-on-solid">
           {aside}
         </div>
       </aside>

@@ -1,4 +1,5 @@
-import { TicketCheck } from 'lucide-react';
+import { Figure } from '@/components/figures/figure';
+import { griff, lugt } from '@/components/figures/figures.generated';
 
 /** Punkte zwischen den drei Ecken, Zeile für Zeile. Nur Muster, kein lesbarer QR-Code. */
 const DOTS = [
@@ -46,50 +47,54 @@ const CORNERS = [
   [0, 10],
 ] as const;
 
-/** Flache Skizze der Code-Seite aus der App. Zeigt, wo QR-Code und Kurzcode stehen. */
+/** Muster eines QR-Codes, nicht lesbar. */
+function QrArt({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 15 15" className={className}>
+      {CORNERS.map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <rect
+            x={x + 0.5}
+            y={y + 0.5}
+            width="4"
+            height="4"
+            rx="1.1"
+            fill="none"
+            stroke="currentColor"
+          />
+          <rect x={x + 1.75} y={y + 1.75} width="1.5" height="1.5" rx="0.4" />
+        </g>
+      ))}
+      {DOTS.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" rx="0.3" />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Skizze der Code-Seite aus der App: Der Kiepenkerl hält das Ticket. Zeigt, wo QR-Code und Kurzcode
+ * stehen. Braucht mindestens 18rem Höhe, sonst ist der Kurzcode abgeschnitten.
+ */
 export function CodeArt({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden
       className={`relative select-none overflow-hidden bg-accent-solid ${className}`}
     >
-      <span className="absolute -left-6 bottom-6 size-28 -rotate-12 rounded-[28px] bg-gold-300" />
-      <span className="absolute -right-5 -top-7 size-28 rotate-12 rounded-[28px] bg-gold-300" />
-
-      <div className="absolute left-1/2 top-7 w-44 -translate-x-1/2 rotate-[-4deg] rounded-[28px] bg-gold-900 p-2">
-        <div className="rounded-[21px] bg-background-subtle px-3 pb-10 pt-3">
-          <span className="mx-auto block h-1.5 w-10 rounded-full bg-gray-200" />
-          <div className="mt-3 rounded-card bg-surface-default p-3 text-center">
-            <svg viewBox="0 0 15 15" className="mx-auto size-24 text-text-primary">
-              {CORNERS.map(([x, y]) => (
-                <g key={`${x}-${y}`}>
-                  <rect
-                    x={x + 0.5}
-                    y={y + 0.5}
-                    width="4"
-                    height="4"
-                    rx="1.1"
-                    fill="none"
-                    stroke="currentColor"
-                  />
-                  <rect x={x + 1.75} y={y + 1.75} width="1.5" height="1.5" rx="0.4" />
-                </g>
-              ))}
-              {DOTS.map(([x, y]) => (
-                <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" rx="0.3" />
-              ))}
-            </svg>
-            <span className="relative mt-3 inline-block px-1.5 font-display text-headline font-extrabold tracking-[0.12em] text-text-primary">
-              <span className="absolute inset-x-0 bottom-0.5 top-2.5 -rotate-2 rounded-[4px] bg-gold-300" />
-              <span className="relative">K7Q-4MX</span>
-            </span>
-          </div>
+      <div className="absolute left-1/2 top-7 w-56 -translate-x-1/2 -rotate-3">
+        <Figure figure={lugt} className="ml-3 w-40" />
+        <div className="relative rounded-2xl rounded-tr-arc-md bg-surface-default px-4 pb-24 pt-7 text-center text-text-primary">
+          {/* Die Finger liegen genau auf der Kante. */}
+          <span className="absolute left-3 top-0 w-40">
+            <Figure figure={griff} />
+          </span>
+          <QrArt className="mx-auto size-24" />
+          <span className="mt-2.5 block font-display text-[1.625rem] font-black leading-none tracking-[0.06em]">
+            K7Q-4MX
+          </span>
         </div>
       </div>
-
-      <span className="absolute right-8 top-9 grid size-14 rotate-[9deg] place-items-center rounded-[18px] bg-surface-default text-text-primary">
-        <TicketCheck className="size-7" />
-      </span>
     </div>
   );
 }
