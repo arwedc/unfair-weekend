@@ -14,6 +14,7 @@ import {
 import { OFFER_LIMITS } from '@repo/shared';
 import {
   CategoryPicker,
+  DateTimeInput,
   fieldAria,
   focusFirstInvalid,
   FormActions,
@@ -49,6 +50,7 @@ import {
 } from '@/lib/offers/steps';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useEarlyInput } from '@/lib/use-early-input';
 import { useFormAction } from '@/lib/use-form-action';
 import {
   addMinutesToBerlinInput,
@@ -121,6 +123,7 @@ export function OfferForm({
   const formRef = useRef<HTMLFormElement>(null);
   const startRef = useRef<HTMLInputElement>(null);
   const headingRefs = useRef<(HTMLHeadingElement | null)[]>([]);
+  useEarlyInput(formRef);
 
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
@@ -203,10 +206,12 @@ export function OfferForm({
   }, [step, navigated]);
 
   // Aus einer Vorlage fehlt nur noch der Beginn. Statt autoFocus: Das greift nicht, wenn Next die
-  // Seite aus dem Hintergrund zurückholt.
+  // Seite aus dem Hintergrund zurückholt. Wer schon in einem anderen Feld tippt, bleibt dort.
   const isPrefilled = prefill !== undefined;
   useEffect(() => {
-    if (isPrefilled) startRef.current?.focus({ preventScroll: true });
+    if (isPrefilled && !formRef.current?.contains(document.activeElement)) {
+      startRef.current?.focus({ preventScroll: true });
+    }
   }, [isPrefilled]);
 
   const locked = (field: OfferFormField) => hasCodes && LOCKED_WHEN_CODES.includes(field);
@@ -317,27 +322,23 @@ export function OfferForm({
       <>
         <TypePicker value={type} onChange={handleTypeChange} disabled={locked('type')} />
         <Field id="starts_at" label={single ? f.start : f.redeemFrom} error={errors.starts_at}>
-          <input
+          <DateTimeInput
             ref={startRef}
             id="starts_at"
             name="starts_at"
-            type="datetime-local"
             value={startsAt}
             onChange={(e) => handleStartChange(e.target.value)}
             disabled={locked('starts_at')}
-            className={inputClass}
             {...fieldAria('starts_at', errors.starts_at)}
           />
         </Field>
         <Field id="ends_at" label={single ? f.end : f.redeemUntil} error={errors.ends_at}>
-          <input
+          <DateTimeInput
             id="ends_at"
             name="ends_at"
-            type="datetime-local"
             value={endsAt}
             onChange={(e) => handleEndChange(e.target.value)}
             disabled={locked('ends_at')}
-            className={inputClass}
             {...fieldAria('ends_at', errors.ends_at)}
           />
         </Field>

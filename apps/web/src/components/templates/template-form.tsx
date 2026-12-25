@@ -20,6 +20,7 @@ import { OfferPreview, type PreviewVenue } from '@/components/offers/offer-previ
 import { Button, buttonClass, Field, inputClass, Notice, Select, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useEarlyInput } from '@/lib/use-early-input';
 import { useFieldErrors } from '@/lib/use-field-errors';
 import { useFormAction } from '@/lib/use-form-action';
 import {
@@ -62,6 +63,7 @@ export function TemplateForm({
   const values = state.values ?? initialValues;
   const { errors, stale, clear, onChange } = useFieldErrors(state);
   const formRef = useRef<HTMLFormElement>(null);
+  useEarlyInput(formRef);
 
   const [title, setTitle] = useState(values.title ?? '');
   const [category, setCategory] = useState(values.category ?? '');

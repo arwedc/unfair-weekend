@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { formatCommission } from '@repo/shared';
 import { savePaymentSettingsAction } from '@/app/(admin)/admin/zahlungen/actions';
 import { Button, Card, Field, inputClass, Notice, Switch } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useEarlyInput } from '@/lib/use-early-input';
 import { useFormAction } from '@/lib/use-form-action';
 
 /** Bezahlen für alle Standorte an- und ausschalten, dazu die Provision für neue Buchungen. */
@@ -26,6 +27,8 @@ export function PaymentSettingsForm({
     ({ values }, error) => ({ values, error }),
   );
   const [enabled, setEnabled] = useState(state.values?.payments_enabled ?? paymentsEnabled);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEarlyInput(formRef);
   const english = locale === 'en';
   const percent = String(commissionBps / 100);
   const current = formatCommission(commissionBps);
@@ -34,7 +37,7 @@ export function PaymentSettingsForm({
 
   return (
     <Card>
-      <form action={action} onSubmit={(event) => submitWithoutReset(event, action)}>
+      <form ref={formRef} action={action} onSubmit={(event) => submitWithoutReset(event, action)}>
         <div className="p-5 sm:p-7">
           <label
             htmlFor="payments_enabled"

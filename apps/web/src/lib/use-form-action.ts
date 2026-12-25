@@ -12,8 +12,8 @@ import { useT } from '@/lib/i18n/context';
  * Es wird nie von selbst noch einmal abgeschickt: Vielleicht ging nur die Antwort verloren, und
  * die Aktion ist längst ausgeführt.
  *
- * Auch gut für Klicks, bevor das Skript geladen ist: React holt sie nach. Hinge die Server Action
- * direkt am Formular, bliebe die Seite dann leer (siehe `LocaleSwitcher`).
+ * Klicks, bevor das Skript geladen ist, holt React nach. Was bis dahin getippt wurde, bewahrt
+ * `useEarlyInput`.
  */
 export function useFormAction<State>(
   action: (previous: Awaited<State>, formData: FormData) => Promise<State>,

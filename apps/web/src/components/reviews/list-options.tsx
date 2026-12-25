@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, use, useOptimistic, useTransition, type ReactNode } from 'react';
+import { createContext, use, useOptimistic, useRef, useTransition, type ReactNode } from 'react';
 import { Select } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import {
@@ -10,6 +10,7 @@ import {
   reviewsHref,
   type ReviewFilters,
 } from '@/lib/reviews/filters';
+import { useEarlyInput } from '@/lib/use-early-input';
 
 /**
  * Sortierung und Zeitraum der Bewertungsliste.
@@ -77,9 +78,12 @@ export function ReviewListOptions() {
   const { t } = useT();
   const r = t.reviews;
   const { filters, navigate } = useReviewsNavigation();
+  const ref = useRef<HTMLDivElement>(null);
+  useEarlyInput(ref);
 
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={r.listOptions}
       className="grid grid-cols-2 gap-2.5 max-sm:w-full sm:flex"
