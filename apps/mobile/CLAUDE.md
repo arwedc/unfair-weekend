@@ -30,7 +30,10 @@ src/
   features/         Daten und Logik ohne Oberfläche, nach Bereich:
     offers/           api.ts (RPC-Aufrufe), queries.ts (TanStack-Query-Hooks),
                       feed-logic.ts (Filter, Abschnitte, Badges; mit Tests), filters-context.tsx
-    map/              map-html.ts (Karte als Webseite für die WebView), map-logic.ts (Nadeln, Reihenfolge der Kacheln), pin-icons.ts (Kategorie-Symbol in der Nadel, Pfade passend zu category-icons.ts); mit Tests
+    map/              map-html.ts (Karte als Webseite für die WebView), mini-map-html.ts (Vorschau auf der
+                      Angebotsseite), map-look.ts (Farben, Beschriftung, Nadeln beider Karten), pin-goods.ts
+                      (Ware aus der Kiepe je Kategorie), map-logic.ts (Reihenfolge der Kacheln); mit Tests
+    figures/          figures.generated.ts (Pfade der Figuren, erzeugt), category-figures.ts (Figur je Kategorie)
     payments/         Zahlungen (Variante B, Flag payments_enabled): api.ts (Edge Functions stripe-*),
                       queries.ts (useBookingMode, Live-Buchung per Realtime), checkout-logic.ts (mit Tests),
                       stripe-provider.tsx (PaymentSheet, nur mit EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY)
@@ -39,23 +42,43 @@ src/
     brand/            logo-mark.ts (Kiepn-K als Zeichenpfade, z. B. für die Stadt-Nadel der Karte)
     onboarding/       onboarding-context.tsx (gesehen, Wiederholen), onboarding-logic.ts (Pins aus echten
                       Koordinaten, Karten im Kreis), stage-math.ts (Kamera, Lage der Karte je Schritt); mit Tests
-  components/ui/    Komponentenbibliothek: Text, Button, IconButton, Card, Chip, Badge, Input,
-                    Sheet, Skeleton, EmptyState, SectionHeader, Screen, PressableScale
-  components/offers/ fachliche Bausteine: OfferCard, OfferImage, PriceRow, FilterBar, ImageGallery
-  components/onboarding/ eine durchgehende Szene statt drei Bildern: OnboardingStage (Kamera, Pins, Karten,
-                    Drehen), PhotoPin, StageCard (Vorschau → großes Angebot → Karte im 3D-Kreis), CityMapArt
+  components/ui/    Komponentenbibliothek: Text, Button, IconButton, Chip, Badge, Input, Sheet, Skeleton,
+                    EmptyState, LoadError, SectionHeader, Screen (Tabs), Page (Unterseiten), ListRow,
+                    FactList, PressableScale
+  components/figures/ Figure (Figur mit Fläche, versetztem Schatten und Winken), GoodSticker (Ware mit weißem Rand)
+  components/brand/ LogoMark
+  components/feed/  FeedStage (Bühne oben), CategoryRow, DealOfDay, FeedEnd (Schluss auf der Karte)
+  components/offers/ fachliche Bausteine: OfferCard, OfferImage, PriceTag, BuyBar (Preis und Aktion in einem),
+                    CategoryTile, FilterBar, FilterSheet, ImageGallery
+  components/vouchers/ VoucherTicket, SeatPicker, ClaimSheet
+  components/onboarding/ eine durchgehende Szene statt drei Bildern: WelcomeScene, OnboardingStage (Kamera, Pins,
+                    Karten, Drehen), PhotoPin, StageCard (Vorschau → großes Angebot → Karte im 3D-Kreis), CityMapArt
   lib/              supabase.ts, env.ts, query-client.ts, api-error.ts, open-external.ts, haptics.ts
-  theme/            Brücke zu den Tokens aus @repo/shared
+  theme/            Brücke zu den Tokens aus @repo/shared, dazu figure-palette.ts (Farben der Figuren)
+scripts/figures/    Zeichnungen der Figuren als Code, build.mjs macht daraus figures.generated.ts
 ```
+
+## Design
+
+Leitbild: Der Kiepenkerl trägt Erlebnisse durch die Stadt. Flache, gesichtslose Figuren mit versetztem Schatten, große Farbflächen, kräftige Schrift, viel Weiß.
+
+- **Farbrollen:** Gold = Fläche, Auswahl, Preis. Tinte (`ink`) = Text und Aktionen, auch die Haupt-Buttons. Koralle (`colors.spark`) = läuft gerade, knapp, Herz. Sand (`soft`) = ruhige Flächen. Auf Gold steht nie weißer Text.
+- **Bogen:** An Flächen und Fotos ist genau eine Ecke groß und rund, wie der Fuß im Logo. Immer über `arcCorners(…)`, eine pro Element.
+- **Geteiltes Schild:** links Gold mit dem Preis, rechts Tinte mit Rabatt oder Aktion (`PriceTag`, `BuyBar`). Preise nirgends anders gestalten.
+- **Figuren** gehören zu Momenten: Start, leer, Fehler, Erfolg, Stufen, Kategorien. Einstellungen und Rechtliches bleiben reine Typografie. Zustände bauen immer auf `EmptyState` bzw. `LoadError` auf.
+- **Waren aus der Kiepe** (Brot, Schläger, Pinsel …) stehen für die Kategorien und sind überall dieselben: Nadeln der Karte, Suchvorschläge, „Deine Kiepe“.
+- **Figur ändern oder ergänzen:** in `scripts/figures` zeichnen, dann `node --no-warnings scripts/figures/build.mjs` (mit `--preview datei.html name1,name2` gibt es eine Vorschau für den Browser). `figures.generated.ts` nie von Hand ändern. Farben nur aus `theme/figure-palette.ts`. Alle Figuren sind selbst gezeichnet, nie Vorlagen anderer Apps oder Bilddatenbanken nachbauen.
+- **Kleine Geräte und große Schrift** mitdenken: iPhone SE (375 × 667) und die größte Systemschrift ansehen. Text wächst bis 1,6-fach mit (`MAX_FONT_SCALE`), große Überschriften, Buttons und Schilder über `maxFontSizeMultiplier` weniger.
+- **Fehlende Daten sind keine Null:** Ist etwas nicht geladen, sagt die Seite das (`LoadError`), statt „0 €“ zu zeigen.
 
 ## Konventionen
 
 - **Nur Bausteine aus `@/components/ui`.** Kein rohes `<Text>` aus react-native, keine eigenen Buttons in Screens. Fehlt etwas, die Bibliothek erweitern.
-- **Farben, Abstände, Radien, Schatten, Schrift nur über `@/theme`** (`colors`, `space`, `layout`, `radius`, `radii`, `shadow`, `badge`, `fonts`, `textStyle()`). Keine Hex-Werte, keine Zahlen für Abstände außerhalb des Rasters.
+- **Farben, Abstände, Radien, Schatten, Schrift nur über `@/theme`** (`colors`, `soft`, `blocks`, `space`, `layout`, `radius`, `radii`, `arcCorners()`, `shadow`, `fonts`, `textStyle()`). Keine Hex-Werte, keine Zahlen für Abstände außerhalb des Rasters. Einzige Ausnahme sind die Kartenfarben in `features/map/map-look.ts`.
 - **Schrift:** Überschriften, Titel, Preise und das Rabatt-Etikett in **Satoshi**, Fließtext in Inter (`textStyle()` wählt das automatisch, für eigene Stile `displayFont(gewicht)`). Satoshi (ITF Free Font License) darf in die App, die Dateien aber **nicht ins Repo**: `scripts/fetch-fonts.mjs` lädt sie bei `pnpm install`, `start`, `typecheck`, `lint`, `test` und im EAS-Build nach `assets/fonts/satoshi/` (gitignored). Ohne Netz fällt die App auf Inter zurück.
 - **Aus `@repo/shared`, nie nachbauen:** Typen (`Database`), Zod-Schemas, Kategorien und Labels, `parseRpcError`, `formatPrice`, `formatDiscount`, `formatDateTime`, `offerTimeLabel`, `seatsLabel`, `storageImageUrl`.
 - **Supabase nur über `@/lib/supabase`.** Daten über die RPCs aus [docs/BACKEND.md](../../docs/BACKEND.md). Fehler immer über `toApiError`/`errorMessage` aus `@/lib/api-error` anzeigen (nutzt `parseRpcError`), nie `error.message` direkt.
-- **Daten laden mit TanStack Query.** RPC-Aufrufe stehen in `features/<bereich>/api.ts`, Screens nutzen nur die Hooks aus `queries.ts`. Jeder Screen zeigt Laden (Skeleton), Fehler und Leerzustand (`EmptyState`).
+- **Daten laden mit TanStack Query.** RPC-Aufrufe stehen in `features/<bereich>/api.ts`, Screens nutzen nur die Hooks aus `queries.ts`. Jeder Screen zeigt Laden (`Skeleton`), Fehler (`LoadError`) und Leerzustand (`EmptyState` mit Figur).
 - **Logik ohne React gehört nach `features/`** und bekommt Tests (`*.test.ts` daneben). Zeiten dabei immer über die Berlin-Helfer aus `@repo/shared`.
 - **Karte:** MapLibre GL JS 5 in einer WebView (`features/map/map-html.ts`), Kacheln von OpenFreeMap. Die Quellenangabe ist eine feste Zeile in der Karte und muss sichtbar bleiben. Eine Nadel pro Adresse, keine Gruppen. Nur buchbare Angebote (freie Plätze) passend zu den Filtern. Tipp auf eine Nadel zeigt unten Kacheln (`components/map/MapOfferCarousel`), sortiert von West nach Ost; Wischen wechselt das Angebot, die Karte folgt.
 - **Stadt:** Eine Stadt für Feed und Karte (`filters-context`). Beim App-Start wählt `useCityFromLocation` die Stadt des Standorts (ohne Erlaubnis: zuletzt gewählte). Wechseln von Hand nur in „Entdecken“; die Karte hat keine Städtewahl. Der Standort-Knopf der Karte setzt die Stadt wieder auf den Standort, der Feed springt mit.
@@ -70,7 +93,7 @@ src/
 - **Bilder** mit `expo-image`. **Icons** in der App mit `lucide-react-native`, in der Tab-Leiste SF Symbols bzw. Material Symbols.
 - **Haptik** nur über `haptics` aus `@/lib/haptics`, nie `expo-haptics` direkt. Leise dosiert: `selection` bei Auswahlwechsel, `tap` nur für Hauptaktionen (`Button haptic`), `success`/`error` für abgewartete Ergebnisse. Navigation, Links, Icon-Knöpfe und Scrollen bleiben still.
 - **Barrierefreiheit:** jede Touch-Fläche mind. `layout.minTouchTarget`, `accessibilityRole` und Label setzen, „Bewegung reduzieren“ beachten (`useReducedMotion`).
-- **Texte:** Deutsch, Du-Form, kurz. Emojis nur in Leerzuständen und Push-Nachrichten.
+- **Texte:** in `lib/i18n/messages`, immer Deutsch und Englisch. Du-Form, kurz. Keine Emojis in der Oberfläche (dafür gibt es die Figuren), nur in Push-Nachrichten und beim Teilen.
 
 ## Testen
 
