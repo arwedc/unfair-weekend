@@ -6,6 +6,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Button, inputClass, Select } from '@/components/ui';
 import { PARAM } from '@/lib/admin/list';
 import { useT } from '@/lib/i18n/context';
+import { useEarlyInput } from '@/lib/use-early-input';
 
 /**
  * Filter über einer Liste. Alles landet in der Adresse. Auswahlfelder wirken sofort, das
@@ -20,8 +21,11 @@ export function FilterForm({
   view?: string;
   children: ReactNode;
 }) {
+  const ref = useRef<HTMLFormElement>(null);
+  useEarlyInput(ref);
   return (
     <Form
+      ref={ref}
       action={action}
       scroll={false}
       role="search"

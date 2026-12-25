@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, ScanQrCode, Search, Undo2, Users, UserX } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Enums } from '@repo/shared';
 import {
   markNoShowAction,
@@ -28,6 +28,7 @@ import {
 } from '@/lib/checkin/window';
 import { useT } from '@/lib/i18n/context';
 import { useConfirm } from '@/lib/use-confirm';
+import { useEarlyInput } from '@/lib/use-early-input';
 import { useFormAction } from '@/lib/use-form-action';
 import { useServerClock } from '@/lib/use-server-clock';
 import { VoucherStatusBadge } from './voucher-status-badge';
@@ -86,6 +87,8 @@ export function GuestList({
   const m = t.checkin.guests;
   const now = useServerClock(serverNow);
   const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLDivElement>(null);
+  useEarlyInput(searchRef);
 
   const phase = redeemPhase(times, now);
   const over = readOnly || phase === 'vorbei';
@@ -158,7 +161,7 @@ export function GuestList({
           </Notice>
         ) : null}
         {counted.length >= SEARCH_FROM ? (
-          <div className="relative mt-4">
+          <div ref={searchRef} className="relative mt-4">
             <Search
               aria-hidden
               className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-text-tertiary"
