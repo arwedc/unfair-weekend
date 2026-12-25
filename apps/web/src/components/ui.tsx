@@ -22,7 +22,7 @@ const buttonBase =
   'btn transition-[background-color,border-color,color,transform] duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100';
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent-solid text-accent-on-solid hover:bg-accent-solid-pressed',
+  primary: 'bg-ink text-text-inverse hover:bg-ink-soft',
   secondary:
     'border border-border-strong bg-surface-default text-text-primary hover:border-sand-400 hover:bg-background-muted',
   ghost: 'text-text-secondary hover:bg-background-muted hover:text-text-primary',
