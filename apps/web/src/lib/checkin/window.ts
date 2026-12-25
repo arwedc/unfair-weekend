@@ -13,8 +13,8 @@ export interface CheckinWindow {
 
 /**
  * Wann sich Codes einlösen und Gäste als nicht erschienen markieren lassen. Gleiche Regeln wie in
- * `redeem_voucher` (Einzeltermin ab 1 Std. vor Beginn) und `mark_no_show` (bis 48 Std. nach dem
- * Ende). Nur damit die Liste passende Knöpfe zeigt, entscheiden tut der Server.
+ * `redeem_voucher` (Einzeltermin ab 1 Std. vor Beginn), `mark_no_show` und `undo_no_show` (bis
+ * 48 Std. nach dem Ende). Nur damit die Liste passende Knöpfe zeigt, entscheiden tut der Server.
  */
 export function checkinWindow(
   offer: Pick<Tables<'offers'>, 'type' | 'starts_at' | 'ends_at'>,
@@ -41,4 +41,9 @@ export function redeemPhase(window: CheckinWindow, now: number): CheckinPhase {
 
 export function canMarkNoShow({ noShowFrom, noShowUntil }: CheckinWindow, now: number): boolean {
   return noShowFrom !== null && noShowUntil !== null && now >= noShowFrom && now <= noShowUntil;
+}
+
+/** Zurücknehmen geht genauso lange, auch wenn das Angebot inzwischen abgesagt ist. */
+export function canUndoNoShow({ noShowUntil }: CheckinWindow, now: number): boolean {
+  return noShowUntil !== null && now <= noShowUntil;
 }

@@ -87,6 +87,7 @@ async function TokenDetail({ params }: PageProps) {
           token={token}
           offerId={voucher.offer.id}
           status={voucher.status}
+          isPaid={voucher.isPaid}
           redeemedLabel={
             voucher.redeemedAt ? formatDateTime(voucher.redeemedAt, now, locale) : null
           }

@@ -29,6 +29,8 @@ export interface VoucherPreview {
   status: Enums<'voucher_status'>;
   redeemedAt: string | null;
   guestName: string | null;
+  /** Schon in der App bezahlt. `false` auch, wenn die Gästeliste nicht geladen werden konnte. */
+  isPaid: boolean;
   offer: Pick<Tables<'offers'>, 'id' | 'title' | 'type' | 'starts_at' | 'ends_at'>;
 }
 
@@ -61,6 +63,7 @@ export async function getVoucherByToken(token: string): Promise<VoucherPreview |
     status: data.status,
     redeemedAt: data.redeemed_at,
     guestName: guest ? guestName(guest) : null,
+    isPaid: guest?.is_paid ?? false,
     offer: data.offers,
   };
 }

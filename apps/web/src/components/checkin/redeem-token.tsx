@@ -15,6 +15,7 @@ interface RedeemTokenProps {
   token: string;
   offerId: string;
   status: Enums<'voucher_status'>;
+  isPaid: boolean;
   /** Fertig formatierte Einlösezeit (Europe/Berlin), falls schon eingelöst. */
   redeemedLabel: string | null;
   times: CheckinWindow;
@@ -33,6 +34,7 @@ export function RedeemToken({
   token,
   offerId,
   status,
+  isPaid,
   redeemedLabel,
   times,
   opensLabel,
@@ -57,6 +59,8 @@ export function RedeemToken({
     content = (
       <Notice tone="error" title={m.notRedeemable}>
         {m.inactive[status]}
+        {/* Meist kommt der Gast nur später. Dann hilft die Gästeliste weiter. */}
+        {status === 'no_show' && !isPaid && phase === 'offen' ? ` ${m.undoInList}` : null}
       </Notice>
     );
   } else if (phase !== 'offen') {

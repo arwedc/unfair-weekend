@@ -55,6 +55,7 @@ export const checkinDe = {
       abgelaufen: 'Er ist abgelaufen.',
       no_show: 'Der Gast ist als nicht erschienen markiert.',
     },
+    undoInList: 'In der Gästeliste kannst du das zurücknehmen und den Code dann einlösen.',
     tooEarly: (when: string) => `Noch zu früh. Einlösen kannst du ab ${when}.`,
     nextCode: 'Nächster Code',
     toGuestList: 'Zur Gästeliste',
@@ -81,11 +82,15 @@ export const checkinDe = {
     noShow: 'Nicht erschienen',
     noShowQuestion: 'Wirklich als nicht erschienen markieren?',
     noShowWarning:
-      'Das zählt als No-Show. Nach mehreren No-Shows wird der Gast eine Zeit lang gesperrt.',
+      'Das zählt als No-Show. Nach mehreren No-Shows wird der Gast eine Zeit lang gesperrt. Bis 48 Stunden nach dem Ende kannst du es zurücknehmen.',
     noShowPaidWarning: 'Bezahlte Buchung: wird ohne Sperre als nicht erschienen markiert.',
     noShowConfirm: 'Ja, nicht erschienen',
     noShowMarking: 'Wird markiert …',
     noShowFailed: 'Markieren hat nicht geklappt.',
+    undoNoShow: 'Zurücknehmen',
+    undoNoShowAria: (name: string) => `„Nicht erschienen“ bei ${name} zurücknehmen`,
+    undone: (name: string) => `${name} ist nicht mehr als nicht erschienen markiert.`,
+    undoFailed: 'Zurücknehmen hat nicht geklappt.',
   },
 };
 
@@ -140,6 +145,7 @@ export const checkinEn: Widen<typeof checkinDe> = {
       abgelaufen: 'It has expired.',
       no_show: 'The guest is marked as a no-show.',
     },
+    undoInList: 'You can undo this in the guest list and then redeem the code.',
     tooEarly: (when) => `Too early. You can redeem it from ${when}.`,
     nextCode: 'Next code',
     toGuestList: 'Go to guest list',
@@ -166,10 +172,14 @@ export const checkinEn: Widen<typeof checkinDe> = {
     noShow: 'No-show',
     noShowQuestion: 'Really mark as no-show?',
     noShowWarning:
-      'This counts as a no-show. After several no-shows the guest is blocked for a while.',
+      'This counts as a no-show. After several no-shows the guest is blocked for a while. You can undo it until 48 hours after the end.',
     noShowPaidWarning: 'Paid booking: marked as no-show without a block.',
     noShowConfirm: 'Yes, no-show',
     noShowMarking: 'Marking …',
     noShowFailed: "Marking didn't work.",
+    undoNoShow: 'Undo',
+    undoNoShowAria: (name) => `Undo no-show for ${name}`,
+    undone: (name) => `${name} is no longer marked as a no-show.`,
+    undoFailed: "Undoing didn't work.",
   },
 };

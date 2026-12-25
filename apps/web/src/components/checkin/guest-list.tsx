@@ -1,14 +1,16 @@
 'use client';
 
-import { Check, ChevronDown, ScanQrCode, Search, Users, UserX } from 'lucide-react';
+import { Check, ChevronDown, ScanQrCode, Search, Undo2, Users, UserX } from 'lucide-react';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import type { Enums } from '@repo/shared';
 import {
   markNoShowAction,
   redeemCodeAction,
+  undoNoShowAction,
   type NoShowState,
   type RedeemState,
+  type UndoNoShowState,
 } from '@/app/(portal)/einloesen/actions';
 import {
   Button,
@@ -21,7 +23,12 @@ import {
   Notice,
   Spinner,
 } from '@/components/ui';
-import { canMarkNoShow, redeemPhase, type CheckinWindow } from '@/lib/checkin/window';
+import {
+  canMarkNoShow,
+  canUndoNoShow,
+  redeemPhase,
+  type CheckinWindow,
+} from '@/lib/checkin/window';
 import { useT } from '@/lib/i18n/context';
 import { useConfirm } from '@/lib/use-confirm';
 import { useServerClock } from '@/lib/use-server-clock';
@@ -107,6 +114,8 @@ export function GuestList({
       offerId={offerId}
       canRedeem={!readOnly && phase === 'offen'}
       canNoShow={!readOnly && canMarkNoShow(times, now)}
+      // Bei bezahlten Buchungen hängt die Auszahlung daran, da geht es nicht mehr zurück.
+      canUndo={guest.status === 'no_show' && !guest.isPaid && canUndoNoShow(times, now)}
     />
   );
 
@@ -224,11 +233,13 @@ function GuestRow({
   offerId,
   canRedeem,
   canNoShow,
+  canUndo,
 }: {
   guest: Guest;
   offerId: string;
   canRedeem: boolean;
   canNoShow: boolean;
+  canUndo: boolean;
 }) {
   const { t, locale } = useT();
   const m = t.checkin.guests;
@@ -241,9 +252,17 @@ function GuestRow({
     markNoShowAction,
     {},
   );
+  const [undoState, undoAction, undoing] = useActionState<UndoNoShowState, FormData>(
+    undoNoShowAction,
+    {},
+  );
   const active = guest.status === 'aktiv';
   const busy = redeeming || marking;
-  const error = active ? (redeemState.error ?? noShowState.error) : undefined;
+  const error = active
+    ? (redeemState.error ?? noShowState.error)
+    : canUndo
+      ? undoState.error
+      : undefined;
 
   return (
     <li className="py-3.5">
@@ -293,12 +312,32 @@ function GuestRow({
             {guest.redeemedLabel ? (
               <span className="text-caption text-text-tertiary">{guest.redeemedLabel}</span>
             ) : null}
+            {canUndo ? (
+              // Schließt die Rückfrage von vorhin, sonst stünde sie gleich wieder offen da.
+              <form action={undoAction} onSubmit={dismiss}>
+                <input type="hidden" name="voucher_id" value={guest.voucherId} />
+                <input type="hidden" name="offer_id" value={offerId} />
+                <Button
+                  ref={focusRef}
+                  type="submit"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={m.undoNoShowAria(guest.name)}
+                  disabled={undoing}
+                  className="-mr-3"
+                >
+                  {undoing ? <Spinner /> : <Undo2 aria-hidden />}
+                  {m.undoNoShow}
+                </Button>
+              </form>
+            ) : null}
           </div>
         )}
       </div>
 
       <p role="status" className="sr-only">
-        {redeemState.ok ? m.checkedIn(guest.name) : null}
+        {guest.status === 'eingeloest' && redeemState.ok ? m.checkedIn(guest.name) : null}
+        {active && undoState.done ? m.undone(guest.name) : null}
       </p>
 
       {active && asking ? (

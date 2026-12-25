@@ -106,3 +106,32 @@ export async function markNoShowAction(
   revalidatePath(`/angebote/${offerId}`);
   return {};
 }
+
+export interface UndoNoShowState {
+  done?: true;
+  error?: string;
+}
+
+/**
+ * Nimmt „nicht erschienen“ zurück (`undo_no_show`): Der Code gilt wieder, der Gast bekommt keinen
+ * Minuspunkt. Bezahlte Buchungen schließt der Server aus.
+ */
+export async function undoNoShowAction(
+  _prev: UndoNoShowState,
+  formData: FormData,
+): Promise<UndoNoShowState> {
+  await requireAccount();
+  const { locale, t } = await getT();
+  const parsed = noShowInput
+    .omit({ paid: true })
+    .safeParse({ voucherId: formData.get('voucher_id'), offerId: formData.get('offer_id') });
+  if (!parsed.success) return { error: t.checkin.guests.undoFailed };
+
+  const { voucherId, offerId } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('undo_no_show', { p_voucher_id: voucherId });
+  if (error) return { error: parseRpcError(error, locale)?.message ?? t.checkin.guests.undoFailed };
+
+  revalidatePath(`/angebote/${offerId}`);
+  return { done: true };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canMarkNoShow, checkinWindow, redeemPhase } from './window';
+import { canMarkNoShow, canUndoNoShow, checkinWindow, redeemPhase } from './window';
 
 const single = {
   type: 'einzeltermin' as const,
@@ -29,6 +29,15 @@ describe('checkinWindow', () => {
     expect(canMarkNoShow(window, at('2026-11-20T17:00:00Z'))).toBe(true);
     expect(canMarkNoShow(window, at('2026-11-22T20:00:00Z'))).toBe(true);
     expect(canMarkNoShow(window, at('2026-11-22T20:00:01Z'))).toBe(false);
+  });
+
+  it('nimmt „nicht erschienen“ bis 48 Stunden nach dem Ende zurück', () => {
+    const window = checkinWindow(single);
+    expect(canUndoNoShow(window, at('2026-11-22T20:00:00Z'))).toBe(true);
+    expect(canUndoNoShow(window, at('2026-11-22T20:00:01Z'))).toBe(false);
+    expect(canUndoNoShow(checkinWindow({ ...single, type: 'zeitraum' }), at(single.ends_at))).toBe(
+      false,
+    );
   });
 
   it('kennt „nicht erschienen“ nicht bei Zeiträumen', () => {
