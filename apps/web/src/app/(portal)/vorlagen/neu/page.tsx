@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { TemplateForm } from '@/components/templates/template-form';
+import { BackLink, Loading, Notice, PageHeader, Skeleton } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
+import { getMyLocationImages } from '@/lib/company/queries';
 import { getT } from '@/lib/i18n/locale';
 import { getMinDiscountPercent, getMyOffer } from '@/lib/offers/queries';
 import { offerToTemplateValues, type TemplateFormValues } from '@/lib/templates/form';
@@ -25,18 +26,10 @@ async function NewTemplateForm({ searchParams }: PageProps) {
     searchParams,
     getT(),
   ]);
-
-  if (location.status !== 'approved') {
-    return (
-      <p className="rounded-card bg-accent-subtle px-4 py-3 text-callout text-accent-on-subtle">
-        {t.templates.notApproved}
-      </p>
-    );
-  }
-
-  const [offer, minDiscountPercent] = await Promise.all([
+  const [offer, minDiscountPercent, images] = await Promise.all([
     angebot ? getMyOffer(angebot) : null,
     getMinDiscountPercent(),
+    getMyLocationImages(location.id).catch(() => []),
   ]);
   const initialValues: TemplateFormValues = offer
     ? offerToTemplateValues(offer)
@@ -44,19 +37,15 @@ async function NewTemplateForm({ searchParams }: PageProps) {
 
   return (
     <>
-      {offer ? (
-        <p className="mb-5 rounded-card bg-accent-subtle px-4 py-3 text-subhead text-accent-on-subtle">
-          {t.templates.prefilledFrom(offer.title)}
-        </p>
-      ) : null}
-      <FreshOnVisit>
-        <TemplateForm
-          mode="create"
-          action={createTemplateAction}
-          minDiscountPercent={minDiscountPercent}
-          initialValues={initialValues}
-        />
-      </FreshOnVisit>
+      {offer ? <Notice className="mb-5">{t.templates.prefilledFrom(offer.title)}</Notice> : null}
+      <TemplateForm
+        key={offer?.id ?? 'leer'}
+        mode="create"
+        action={createTemplateAction}
+        minDiscountPercent={minDiscountPercent}
+        initialValues={initialValues}
+        venue={{ name: location.name, image: images[0] }}
+      />
     </>
   );
 }
@@ -65,14 +54,21 @@ export default async function NewTemplatePage(props: PageProps) {
   const { t } = await getT();
   return (
     <>
-      <Link href="/vorlagen" className="text-subhead text-text-link hover:underline">
-        {t.templates.backToTemplates}
-      </Link>
-      <h1 className="mb-6 mt-2 text-title2 text-text-primary">{t.templates.newTemplate}</h1>
+      <PageHeader
+        title={t.templates.newTemplate}
+        back={<BackLink href="/vorlagen">{t.templates.title}</BackLink>}
+      />
       <Suspense
-        fallback={<p className="text-callout text-text-tertiary">{t.offers.formLoading}</p>}
+        fallback={
+          <Loading label={t.offers.formLoading} className="space-y-5">
+            <Skeleton className="h-44 rounded-card" />
+            <Skeleton className="h-96 rounded-card" />
+          </Loading>
+        }
       >
-        <NewTemplateForm {...props} />
+        <FreshOnVisit>
+          <NewTemplateForm {...props} />
+        </FreshOnVisit>
       </Suspense>
     </>
   );

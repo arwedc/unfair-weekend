@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import type { DeleteTemplateState } from '@/app/(portal)/vorlagen/actions';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 
 interface DeleteTemplateProps {
@@ -17,35 +17,31 @@ export function DeleteTemplate({ action }: DeleteTemplateProps) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <Card className="mt-8 border-status-error-subtle p-6">
-      <h2 className="text-headline text-text-primary">{m.title}</h2>
-      <p className="mt-1 text-callout text-text-secondary">{m.text}</p>
-
-      {!open ? (
-        <Button type="button" variant="secondary" className="mt-4" onClick={() => setOpen(true)}>
+    <Card className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5 sm:p-7">
+      <div className="max-w-xl">
+        <h2 className="text-title3 text-text-primary">{m.title}</h2>
+        <p className="mt-1 text-callout text-text-secondary">{m.text}</p>
+      </div>
+      {open ? (
+        <form action={formAction} className="flex flex-wrap gap-2 motion-safe:animate-rise">
+          <Button type="submit" variant="danger" disabled={pending}>
+            {pending ? <Spinner /> : null}
+            {pending ? m.confirming : m.confirm}
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
+            {t.common.cancel}
+          </Button>
+        </form>
+      ) : (
+        <Button type="button" variant="dangerSecondary" onClick={() => setOpen(true)}>
           {m.open}
         </Button>
-      ) : (
-        <form action={formAction} className="mt-4 space-y-4">
-          {state.error && (
-            <p role="alert" className="text-callout text-status-error-text">
-              {state.error}
-            </p>
-          )}
-          <div className="flex gap-3">
-            <button
-              type="submit"
-              disabled={pending}
-              className="inline-flex min-h-11 items-center rounded-button bg-status-error-solid px-5 text-body-strong text-status-error-on-solid disabled:opacity-60"
-            >
-              {pending ? m.confirming : m.confirm}
-            </button>
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
-              {t.common.cancel}
-            </Button>
-          </div>
-        </form>
       )}
+      {state.error ? (
+        <Notice tone="error" className="w-full">
+          {state.error}
+        </Notice>
+      ) : null}
     </Card>
   );
 }

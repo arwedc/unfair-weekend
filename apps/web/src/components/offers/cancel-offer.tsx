@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import type { CancelOfferState } from '@/app/(portal)/angebote/actions';
-import { Button, Card, Field, inputClass } from '@/components/ui';
+import { Button, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 
@@ -19,21 +19,26 @@ export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <Card className="mt-8 border-status-error-subtle p-6">
-      <h2 className="text-headline text-text-primary">{m.title}</h2>
-      <p className="mt-1 text-callout text-text-secondary">
-        {seatsTaken > 0 ? m.withCodes(seatsTaken) : m.withoutCodes} {m.irreversible}
-      </p>
+    <Card className="p-5 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="max-w-xl">
+          <h2 className="text-title3 text-text-primary">{m.title}</h2>
+          <p className="mt-1 text-callout text-text-secondary">
+            {seatsTaken > 0 ? m.withCodes(seatsTaken) : m.withoutCodes} {m.irreversible}
+          </p>
+        </div>
+        {open ? null : (
+          <Button type="button" variant="dangerSecondary" onClick={() => setOpen(true)}>
+            {m.open}
+          </Button>
+        )}
+      </div>
 
-      {!open ? (
-        <Button type="button" variant="secondary" className="mt-4" onClick={() => setOpen(true)}>
-          {m.open}
-        </Button>
-      ) : (
+      {open ? (
         <form
           action={formAction}
           onSubmit={(e) => submitWithoutReset(e, formAction)}
-          className="mt-4 space-y-4"
+          className="mt-5 space-y-4 border-t border-border-subtle pt-5 motion-safe:animate-rise"
         >
           <Field id="cancel-reason" label={m.reason} hint={m.reasonHint}>
             <textarea
@@ -41,28 +46,22 @@ export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
               name="reason"
               rows={3}
               maxLength={500}
+              aria-describedby="cancel-reason-hint"
               className={inputClass}
             />
           </Field>
-          {state.error && (
-            <p role="alert" className="text-callout text-status-error-text">
-              {state.error}
-            </p>
-          )}
-          <div className="flex gap-3">
-            <button
-              type="submit"
-              disabled={pending}
-              className="inline-flex min-h-11 items-center rounded-button bg-status-error-solid px-5 text-body-strong text-status-error-on-solid disabled:opacity-60"
-            >
+          {state.error ? <Notice tone="error">{state.error}</Notice> : null}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" variant="danger" disabled={pending}>
+              {pending ? <Spinner /> : null}
               {pending ? m.confirming : m.confirm}
-            </button>
+            </Button>
             <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
               {t.common.cancel}
             </Button>
           </div>
         </form>
-      )}
+      ) : null}
     </Card>
   );
 }

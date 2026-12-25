@@ -1,23 +1,40 @@
 'use client';
 
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import {
   useActionState,
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { OFFER_CATEGORIES, OFFER_LIMITS } from '@repo/shared';
-import { discountPercent, formatDiscount, formatPrice } from '@repo/shared/utils';
-import { Button, buttonClass, Card, Field, inputClass } from '@/components/ui';
-import { Notice, TypePicker, type OfferType } from '@/components/offers/form-parts';
+import { OFFER_LIMITS } from '@repo/shared';
+import {
+  CategoryPicker,
+  fieldAria,
+  focusFirstInvalid,
+  FormActions,
+  FormSection,
+  PriceFields,
+  SeatsFields,
+  TextFields,
+  TypePicker,
+  usePrices,
+  type OfferType,
+} from '@/components/offers/form-parts';
+import {
+  isPlausibleInput,
+  OfferPreview,
+  type PreviewVenue,
+} from '@/components/offers/offer-preview';
 import { StepProgress } from '@/components/offers/step-progress';
+import { Button, buttonClass, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import {
   LOCKED_WHEN_CODES,
-  parseEuroToCents,
   type OfferFormField,
   type OfferFormState,
   type OfferFormValues,
@@ -32,28 +49,16 @@ import {
 } from '@/lib/offers/steps';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
-import { addMinutesToBerlinInput, formatDuration } from '@/lib/templates/form';
+import {
+  addMinutesToBerlinInput,
+  formatDuration,
+  minutesBetweenBerlinInputs,
+} from '@/lib/templates/form';
 
 const LAST_STEP = OFFER_STEPS.length - 1;
 
-function ArrowIcon({ direction }: { direction: 'left' | 'right' }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden
-      className={`h-4 w-4 ${direction === 'left' ? 'rotate-180' : ''}`}
-    >
-      <path
-        d="M3 8h10m-4-4 4 4-4 4"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+/** So lang schlägt das Formular ein Angebot vor, bis jemand das Ende selbst ändert. */
+const SUGGESTED_MINUTES: Record<OfferType, number> = { einzeltermin: 120, zeitraum: 7 * 1440 };
 
 export interface OfferFormProps {
   action: (prev: OfferFormState, formData: FormData) => Promise<OfferFormState>;
@@ -65,22 +70,28 @@ export interface OfferFormProps {
   /** Vergebene Plätze, das Kontingent kann nicht darunter sinken. */
   seatsTaken?: number;
   /**
-   * Angebot aus einer Vorlage: Alles ist vorausgefüllt, es fehlt nur der Beginn.
-   * Statt des Assistenten steht dann alles auf einer Seite, „Wann?“ zuerst.
+   * Angebot aus einer Vorlage oder einem früheren Angebot: Alles ist vorausgefüllt, es fehlt nur
+   * der Beginn. Statt des Assistenten steht dann alles auf einer Seite, „Wann?“ zuerst.
    */
-  template?: { name: string; durationMinutes: number };
+  prefill?: { notice: string; durationMinutes: number };
+  /** Die vorausgefüllte Adresse ist die des eigenen Standorts. */
+  addressIsVenue?: boolean;
+  /** Name und Titelbild für die Vorschau. */
+  venue: PreviewVenue;
+  /** Weitere Karten unter dem Formular, z. B. „Angebot absagen“. */
+  children?: ReactNode;
 }
 
-/** Reihenfolge der Abschnitte, wenn das Angebot aus einer Vorlage kommt: die Zeit zuerst. */
-const TEMPLATE_STEP_ORDER = [
+/** Reihenfolge der Abschnitte, wenn schon alles ausgefüllt ist: die Zeit zuerst. */
+const PREFILLED_ORDER = [
   ...OFFER_STEPS.filter((s) => s.id === 'wann'),
   ...OFFER_STEPS.filter((s) => s.id !== 'wann'),
 ];
 
 /**
  * Formular für Angebote. Beim Anlegen ein Assistent in vier Schritten
- * (Worum geht es? → Wann? → Preis und Plätze → Wo?), beim Bearbeiten und beim Anlegen
- * aus einer Vorlage alles auf einer Seite.
+ * (Worum geht es? → Wann? → Preis und Plätze → Wo?), beim Bearbeiten und mit `prefill` alles auf
+ * einer Seite. Daneben steht die Karte, wie sie in der App aussieht.
  * Alle Felder bleiben im DOM (versteckte Schritte nur ausgeblendet), damit sie mitgeschickt werden.
  */
 export function OfferForm({
@@ -90,9 +101,12 @@ export function OfferForm({
   minDiscountPercent,
   hasCodes = false,
   seatsTaken = 0,
-  template,
+  prefill,
+  addressIsVenue = false,
+  venue,
+  children,
 }: OfferFormProps) {
-  const { locale, t, labels } = useT();
+  const { locale, t } = useT();
   const f = t.offers.form;
   const stepText = t.offers.steps;
   const [state, formAction, pending] = useActionState(action, {
@@ -100,10 +114,10 @@ export function OfferForm({
     values: initialValues,
   });
   const values = state.values ?? initialValues;
-  const wizard = mode === 'create' && !template;
-  const fromTemplate = mode === 'create' && template !== undefined;
+  const wizard = mode === 'create' && !prefill;
 
   const formRef = useRef<HTMLFormElement>(null);
+  const startRef = useRef<HTMLInputElement>(null);
   const headingRefs = useRef<(HTMLHeadingElement | null)[]>([]);
 
   const [step, setStep] = useState(0);
@@ -112,18 +126,49 @@ export function OfferForm({
   const [errors, setErrors] = useState<StepErrors>(state.errors);
   const [navigated, setNavigated] = useState(false);
 
+  const [title, setTitle] = useState(values.title ?? '');
+  const [category, setCategory] = useState(values.category ?? '');
   const [type, setType] = useState<OfferType>(
     (values.type as OfferType | undefined) ?? 'einzeltermin',
   );
-  const [originalPrice, setOriginalPrice] = useState(values.original_price ?? '');
-  const [dealPrice, setDealPrice] = useState(values.deal_price ?? '');
+  const prices = usePrices(values);
+  const [startsAt, setStartsAt] = useState(values.starts_at ?? '');
   const [endsAt, setEndsAt] = useState(values.ends_at ?? '');
+  /** Dauer, die beim Verschieben des Beginns erhalten bleibt. `null`: Ende noch vorgeschlagen. */
+  const [keptMinutes, setKeptMinutes] = useState(() =>
+    minutesBetweenBerlinInputs(values.starts_at ?? '', values.ends_at ?? ''),
+  );
+  const minutes = minutesBetweenBerlinInputs(startsAt, endsAt);
 
-  /** Aus Vorlage: Das Ende folgt dem Beginn (Beginn + Dauer), bleibt aber änderbar. */
-  function handleStartChange(value: string) {
-    if (!template) return;
-    const end = addMinutesToBerlinInput(value, template.durationMinutes);
+  function moveEnd(start: string, by: number) {
+    const end = addMinutesToBerlinInput(start, by);
     if (end) setEndsAt(end);
+  }
+
+  function suggestedMinutes(offerType: OfferType): number {
+    return prefill && offerType === initialValues.type
+      ? prefill.durationMinutes
+      : SUGGESTED_MINUTES[offerType];
+  }
+
+  /** Das Ende geht mit: ein Termin behält seine Dauer, ein Zeitraum sein Ende, solange es passt. */
+  function handleStartChange(value: string) {
+    setStartsAt(value);
+    if (!isPlausibleInput(value)) return;
+    if (keptMinutes === null) moveEnd(value, suggestedMinutes(type));
+    else if (type === 'einzeltermin' || endsAt <= value) moveEnd(value, keptMinutes);
+  }
+
+  function handleEndChange(value: string) {
+    setEndsAt(value);
+    setKeptMinutes((kept) => minutesBetweenBerlinInputs(startsAt, value) ?? kept);
+  }
+
+  function handleTypeChange(next: OfferType) {
+    setType(next);
+    if (keptMinutes === null && isPlausibleInput(startsAt)) {
+      moveEnd(startsAt, suggestedMinutes(next));
+    }
   }
 
   // Neue Antwort vom Server: Fehler übernehmen und zum ersten Schritt mit Fehler springen.
@@ -139,6 +184,11 @@ export function OfferForm({
     }
   }
 
+  // Auf der Seite mit allen Feldern zum ersten Fehler springen, den der Server gemeldet hat.
+  useEffect(() => {
+    if (!wizard && Object.keys(state.errors).length > 0) focusFirstInvalid(formRef.current);
+  }, [state, wizard]);
+
   // Nach einem Schrittwechsel die Überschrift fokussieren (Screenreader, Tastatur) und hochscrollen.
   useEffect(() => {
     if (!navigated) return;
@@ -147,22 +197,14 @@ export function OfferForm({
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [step, navigated]);
 
-  const locked = (field: OfferFormField) => hasCodes && LOCKED_WHEN_CODES.includes(field);
-  const err = (field: OfferFormField) => errors[field];
-  const val = (field: Exclude<OfferFormField, 'image_paths'>) => values[field];
-  const aria = (field: OfferFormField) =>
-    err(field)
-      ? { 'aria-invalid': true as const, 'aria-describedby': `${field}-error` }
-      : { 'aria-describedby': `${field}-hint` };
+  // Aus einer Vorlage fehlt nur noch der Beginn. Statt autoFocus: Das greift nicht, wenn Next die
+  // Seite aus dem Hintergrund zurückholt.
+  const isPrefilled = prefill !== undefined;
+  useEffect(() => {
+    if (isPrefilled) startRef.current?.focus({ preventScroll: true });
+  }, [isPrefilled]);
 
-  // Live-Vorschau des Rabatts, die echte Prüfung macht der Server.
-  const originalCents = parseEuroToCents(originalPrice);
-  const dealCents = parseEuroToCents(dealPrice);
-  const discount =
-    originalCents && dealCents !== null && dealCents < originalCents
-      ? discountPercent(originalCents, dealCents)
-      : null;
-  const discountTooLow = discount !== null && discount < minDiscountPercent;
+  const locked = (field: OfferFormField) => hasCodes && LOCKED_WHEN_CODES.includes(field);
 
   /** Prüft einen Schritt und ersetzt dessen Fehler. Gibt `true` zurück, wenn alles passt. */
   function checkStep(index: number): boolean {
@@ -174,7 +216,7 @@ export function OfferForm({
     });
     setErrors((prev) => {
       const next = { ...prev };
-      for (const f of def.fields) delete next[f];
+      for (const field of def.fields) delete next[field];
       return { ...next, ...found };
     });
     return Object.keys(found).length === 0;
@@ -189,31 +231,23 @@ export function OfferForm({
   }
 
   function goNext() {
-    if (!checkStep(step)) {
-      // Erstes fehlerhaftes Feld fokussieren.
-      requestAnimationFrame(() => {
-        formRef.current
-          ?.querySelector<HTMLElement>('section:not([hidden]) [aria-invalid="true"]')
-          ?.focus();
-      });
-      return;
+    if (checkStep(step)) goTo(step + 1);
+    else {
+      requestAnimationFrame(() =>
+        focusFirstInvalid(formRef.current?.querySelector('section:not([hidden])')),
+      );
     }
-    goTo(step + 1);
   }
 
   /** Prüft vor dem Abschicken alle Schritte und führt zum ersten Fehler. */
   function readyToSubmit(): boolean {
-    if (fromTemplate) {
+    if (mode === 'edit') return true;
+    if (!wizard) {
       // Alles steht auf einer Seite: alle Abschnitte prüfen, erstes fehlerhaftes Feld fokussieren.
       const ok = OFFER_STEPS.map((_, i) => checkStep(i)).every(Boolean);
-      if (!ok) {
-        requestAnimationFrame(() => {
-          formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-        });
-      }
+      if (!ok) requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return ok;
     }
-    if (!wizard) return true;
     // Alle Schritte prüfen, falls jemand über die Fortschrittsleiste zurückgesprungen ist.
     for (let i = 0; i <= LAST_STEP; i++) {
       if (!checkStep(i)) {
@@ -238,197 +272,78 @@ export function OfferForm({
     }
   }
 
+  const single = type === 'einzeltermin';
+  const textInput = (field: 'street' | 'postal_code' | 'city', props: ComponentProps<'input'>) => (
+    <input
+      id={field}
+      name={field}
+      defaultValue={values[field]}
+      disabled={locked(field)}
+      className={inputClass}
+      {...props}
+      {...fieldAria(field, errors[field], field === 'street')}
+    />
+  );
+
   const content: Record<OfferStepId, ReactNode> = {
     was: (
       <>
-        <Field
-          id="title"
-          label={f.title}
-          hint={f.titleHint}
-          error={err('title')}
-          className="sm:col-span-2"
-        >
-          <input
-            id="title"
-            name="title"
-            maxLength={OFFER_LIMITS.titleMax}
-            defaultValue={val('title')}
-            className={inputClass}
-            {...aria('title')}
-          />
-        </Field>
-        <Field
-          id="description"
-          label={f.description}
-          hint={f.descriptionHint}
-          error={err('description')}
-          className="sm:col-span-2"
-        >
-          <textarea
-            id="description"
-            name="description"
-            rows={5}
-            maxLength={OFFER_LIMITS.descriptionMax}
-            defaultValue={val('description')}
-            className={inputClass}
-            {...aria('description')}
-          />
-        </Field>
-        <Field id="category" label={f.category} error={err('category')}>
-          <select
-            id="category"
-            name="category"
-            defaultValue={val('category') ?? ''}
-            className={inputClass}
-            {...aria('category')}
-          >
-            <option value="" disabled>
-              {f.pleaseChoose}
-            </option>
-            {OFFER_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {labels.offerCategory[c]}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <TextFields
+          title={title}
+          onTitleChange={setTitle}
+          titleHint={f.titleHint}
+          description={values.description ?? ''}
+          errors={errors}
+        />
+        <CategoryPicker value={category} onChange={setCategory} error={errors.category} />
       </>
     ),
     wann: (
       <>
-        <TypePicker value={type} onChange={setType} disabled={locked('type')} />
-        <Field
-          id="starts_at"
-          label={type === 'einzeltermin' ? f.start : f.redeemFrom}
-          error={err('starts_at')}
-        >
+        <TypePicker value={type} onChange={handleTypeChange} disabled={locked('type')} />
+        <Field id="starts_at" label={single ? f.start : f.redeemFrom} error={errors.starts_at}>
           <input
+            ref={startRef}
             id="starts_at"
             name="starts_at"
             type="datetime-local"
-            defaultValue={val('starts_at')}
+            value={startsAt}
             onChange={(e) => handleStartChange(e.target.value)}
             disabled={locked('starts_at')}
-            autoFocus={fromTemplate}
             className={inputClass}
-            {...aria('starts_at')}
+            {...fieldAria('starts_at', errors.starts_at)}
           />
         </Field>
-        <Field
-          id="ends_at"
-          label={type === 'einzeltermin' ? f.end : f.redeemUntil}
-          hint={
-            template
-              ? f.fromTemplateEnd(formatDuration(template.durationMinutes, locale))
-              : f.timeHint(OFFER_LIMITS.maxDurationDays)
-          }
-          error={err('ends_at')}
-        >
+        <Field id="ends_at" label={single ? f.end : f.redeemUntil} error={errors.ends_at}>
           <input
             id="ends_at"
             name="ends_at"
             type="datetime-local"
             value={endsAt}
-            onChange={(e) => setEndsAt(e.target.value)}
+            onChange={(e) => handleEndChange(e.target.value)}
             disabled={locked('ends_at')}
             className={inputClass}
-            {...aria('ends_at')}
+            {...fieldAria('ends_at', errors.ends_at)}
           />
         </Field>
+        {locked('ends_at') ? null : (
+          <p className="-mt-2 text-footnote text-text-tertiary sm:col-span-2" aria-live="polite">
+            {minutes && isPlausibleInput(startsAt)
+              ? f.duration(formatDuration(minutes, locale))
+              : f.timeHint(OFFER_LIMITS.maxDurationDays)}
+          </p>
+        )}
       </>
     ),
     preis: (
       <>
-        <Field id="original_price" label={f.originalPrice} error={err('original_price')}>
-          <input
-            id="original_price"
-            name="original_price"
-            inputMode="decimal"
-            placeholder={f.pricePlaceholderOriginal}
-            value={originalPrice}
-            onChange={(e) => setOriginalPrice(e.target.value)}
-            disabled={locked('original_price')}
-            className={inputClass}
-            {...aria('original_price')}
-          />
-        </Field>
-        <Field
-          id="deal_price"
-          label={f.dealPrice}
-          hint={
-            discount !== null ? (
-              <span className={discountTooLow ? 'text-status-error-text' : 'text-text-accent'}>
-                {f.discountLabel(formatDiscount(discount, locale))}
-                {discountTooLow ? f.discountMin(minDiscountPercent) : ''}
-              </span>
-            ) : originalCents ? (
-              f.discountBelow(minDiscountPercent, formatPrice(originalCents, { locale }))
-            ) : (
-              f.discountMinOnly(minDiscountPercent)
-            )
-          }
-          error={err('deal_price')}
-        >
-          <input
-            id="deal_price"
-            name="deal_price"
-            inputMode="decimal"
-            placeholder={f.pricePlaceholderDeal}
-            value={dealPrice}
-            onChange={(e) => setDealPrice(e.target.value)}
-            disabled={locked('deal_price')}
-            className={inputClass}
-            {...aria('deal_price')}
-          />
-        </Field>
-        {wizard && discount !== null && !discountTooLow && originalCents && dealCents !== null ? (
-          <div className="flex items-center gap-3 rounded-input bg-accent-subtle px-4 py-3 sm:col-span-2">
-            <span className="rounded-badge bg-badge-deal-background px-2 py-1 text-subhead font-semibold text-badge-deal-foreground">
-              {formatDiscount(discount, locale)}
-            </span>
-            <p className="text-subhead text-accent-on-subtle">
-              {f.savingsBefore}{' '}
-              <span className="line-through">{formatPrice(originalCents, { locale })}</span>{' '}
-              {f.savingsMiddle}{' '}
-              <span className="font-semibold">{formatPrice(dealCents, { locale })}</span>
-              {f.savingsAfter(formatPrice(originalCents - dealCents, { locale }))}
-            </p>
-          </div>
-        ) : null}
-        <Field
-          id="capacity"
-          label={f.capacity}
-          hint={seatsTaken > 0 ? f.capacityTaken(seatsTaken) : undefined}
-          error={err('capacity')}
-        >
-          <input
-            id="capacity"
-            name="capacity"
-            type="number"
-            min={Math.max(1, seatsTaken)}
-            max={OFFER_LIMITS.capacityMax}
-            defaultValue={val('capacity') ?? '10'}
-            className={inputClass}
-            {...aria('capacity')}
-          />
-        </Field>
-        <Field
-          id="max_per_user"
-          label={f.maxPerUser}
-          hint={f.maxPerUserHint}
-          error={err('max_per_user')}
-        >
-          <input
-            id="max_per_user"
-            name="max_per_user"
-            type="number"
-            min={1}
-            max={OFFER_LIMITS.maxPerUserMax}
-            defaultValue={val('max_per_user') ?? '2'}
-            className={inputClass}
-            {...aria('max_per_user')}
-          />
-        </Field>
+        <PriceFields
+          prices={prices}
+          errors={errors}
+          minDiscountPercent={minDiscountPercent}
+          locked={locked('original_price')}
+        />
+        <SeatsFields values={values} errors={errors} seatsTaken={seatsTaken} />
       </>
     ),
     wo: (
@@ -436,207 +351,175 @@ export function OfferForm({
         <Field
           id="street"
           label={f.street}
-          hint={mode === 'create' ? f.streetHint : undefined}
-          error={err('street')}
+          hint={addressIsVenue ? f.streetHint : undefined}
+          error={errors.street}
           className="sm:col-span-2"
         >
-          <input
-            id="street"
-            name="street"
-            autoComplete="street-address"
-            defaultValue={val('street')}
-            disabled={locked('street')}
-            className={inputClass}
-            {...aria('street')}
-          />
+          {textInput('street', { autoComplete: 'street-address' })}
         </Field>
-        <Field id="postal_code" label={f.postalCode} error={err('postal_code')}>
-          <input
-            id="postal_code"
-            name="postal_code"
-            inputMode="numeric"
-            maxLength={5}
-            autoComplete="postal-code"
-            defaultValue={val('postal_code')}
-            disabled={locked('postal_code')}
-            className={inputClass}
-            {...aria('postal_code')}
-          />
+        <Field id="postal_code" label={f.postalCode} error={errors.postal_code}>
+          {textInput('postal_code', {
+            inputMode: 'numeric',
+            maxLength: 5,
+            autoComplete: 'postal-code',
+          })}
         </Field>
-        <Field id="city" label={f.city} error={err('city')}>
-          <input
-            id="city"
-            name="city"
-            autoComplete="address-level2"
-            defaultValue={val('city')}
-            disabled={locked('city')}
-            className={inputClass}
-            {...aria('city')}
-          />
+        <Field id="city" label={f.city} error={errors.city}>
+          {textInput('city', { autoComplete: 'address-level2' })}
         </Field>
       </>
     ),
   };
 
-  if (!wizard) {
-    return (
-      <form
-        ref={formRef}
-        action={formAction}
-        onSubmit={handleSubmit}
-        className="space-y-5"
-        noValidate
-      >
-        {template ? (
-          <p className="rounded-card bg-accent-subtle px-4 py-3 text-subhead text-accent-on-subtle">
-            {f.fromTemplate(template.name)}
-          </p>
-        ) : null}
-        {hasCodes ? (
-          <p className="rounded-card bg-accent-subtle px-4 py-3 text-subhead text-accent-on-subtle">
-            {f.lockedNotice}
-          </p>
-        ) : null}
-
-        {(fromTemplate ? TEMPLATE_STEP_ORDER : OFFER_STEPS).map((s) => (
-          <section key={s.id} aria-labelledby={`step-${s.id}`}>
-            <Card className="p-5 sm:p-6">
-              <h2 id={`step-${s.id}`} className="mb-4 text-headline text-text-primary">
-                {stepText[s.id].title}
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2">{content[s.id]}</div>
-            </Card>
-          </section>
-        ))}
-
-        {state.formError ? <Notice tone="error">{state.formError}</Notice> : null}
-        {state.saved ? <Notice tone="success">{t.common.changesSaved}</Notice> : null}
-
-        {fromTemplate ? (
-          <div className="flex items-center justify-between gap-3">
-            <Link
-              href="/vorlagen"
-              className={buttonClass(
-                'ghost',
-                'border border-border-default hover:border-border-strong',
-              )}
-            >
-              {t.common.cancel}
-            </Link>
-            <Button type="submit" disabled={pending} className="min-w-44">
-              {pending ? f.publishing : f.publish}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex justify-end">
-            <Button type="submit" disabled={pending}>
-              {pending ? t.common.saving : t.common.saveChanges}
-            </Button>
-          </div>
-        )}
-      </form>
-    );
-  }
-
-  const isLast = step === LAST_STEP;
+  const preview = (
+    <OfferPreview
+      title={title}
+      category={category}
+      type={type}
+      startsAt={startsAt}
+      endsAt={endsAt}
+      originalCents={prices.originalCents}
+      dealCents={prices.dealCents}
+      discount={prices.discount}
+      venue={venue}
+    />
+  );
+  const publishButton = (
+    <Button key="submit" type="submit" disabled={pending} className="min-w-44">
+      {pending ? <Spinner /> : null}
+      {pending ? f.publishing : f.publish}
+    </Button>
+  );
+  const cancelLink = (
+    <Link key="cancel" href="/angebote" className={buttonClass('ghost', '-ml-2')}>
+      {t.common.cancel}
+    </Link>
+  );
+  const formError = state.formError ? <Notice tone="error">{state.formError}</Notice> : null;
 
   return (
-    <form
-      ref={formRef}
-      action={formAction}
-      onSubmit={handleSubmit}
-      onKeyDown={handleKeyDown}
-      className="scroll-mt-6"
-      noValidate
-    >
-      <Card>
-        <div className="border-b border-border-subtle px-5 pb-5 pt-5 sm:px-8 sm:pt-6">
-          <StepProgress
-            steps={OFFER_STEPS.map((s) => ({ id: s.id, title: stepText[s.id].title }))}
-            current={step}
-            reached={reached}
-            onSelect={goTo}
-          />
-        </div>
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
+      <div className="min-w-0 space-y-5">
+        <form
+          ref={formRef}
+          action={formAction}
+          onSubmit={handleSubmit}
+          onKeyDown={handleKeyDown}
+          className="scroll-mt-6 space-y-5"
+          noValidate
+        >
+          {wizard ? (
+            <Card>
+              <div className="border-b border-border-subtle px-5 py-4 sm:px-7 sm:pb-4 sm:pt-5">
+                <StepProgress
+                  steps={OFFER_STEPS.map((s) => ({ id: s.id, title: stepText[s.id].title }))}
+                  current={step}
+                  reached={reached}
+                  onSelect={goTo}
+                />
+              </div>
 
-        <div className="px-5 py-6 sm:px-8 sm:py-8">
-          {OFFER_STEPS.map((s, i) => (
-            <section
-              key={s.id}
-              hidden={i !== step}
-              aria-labelledby={`step-${s.id}`}
-              className={
-                direction === 'forward'
-                  ? 'motion-safe:animate-step-in-forward'
-                  : 'motion-safe:animate-step-in-back'
-              }
-            >
-              <header className="mb-6">
-                <h2
-                  id={`step-${s.id}`}
-                  ref={(el) => {
-                    headingRefs.current[i] = el;
-                  }}
-                  tabIndex={-1}
-                  className="text-title3 text-text-primary outline-none"
-                >
-                  {stepText[s.id].title}
-                </h2>
-                <p className="mt-1 text-callout text-text-secondary">
-                  {stepText[s.id].description}
-                </p>
-              </header>
-              <div className="grid gap-5 sm:grid-cols-2">{content[s.id]}</div>
-            </section>
-          ))}
-        </div>
+              <div className="px-5 py-6 sm:px-7 sm:py-7">
+                {OFFER_STEPS.map((s, i) => (
+                  <section
+                    key={s.id}
+                    hidden={i !== step}
+                    aria-labelledby={`step-${s.id}`}
+                    className={
+                      direction === 'forward'
+                        ? 'motion-safe:animate-step-in-forward'
+                        : 'motion-safe:animate-step-in-back'
+                    }
+                  >
+                    <header className="mb-6">
+                      <h2
+                        id={`step-${s.id}`}
+                        ref={(el) => {
+                          headingRefs.current[i] = el;
+                        }}
+                        tabIndex={-1}
+                        className="text-title2 text-text-primary outline-none"
+                      >
+                        {stepText[s.id].title}
+                      </h2>
+                      <p className="mt-1 text-callout text-text-secondary">
+                        {stepText[s.id].description}
+                      </p>
+                    </header>
+                    <div className="grid gap-5 sm:grid-cols-2">{content[s.id]}</div>
+                    {i === LAST_STEP ? (
+                      <div className="mt-8 max-w-80 xl:hidden">{preview}</div>
+                    ) : null}
+                  </section>
+                ))}
+              </div>
 
-        <div className="sticky bottom-0 z-10 rounded-b-card border-t border-border-subtle bg-surface-raised/95 px-5 py-4 backdrop-blur sm:px-8">
-          {state.formError ? (
-            <div className="mb-4">
-              <Notice tone="error">{state.formError}</Notice>
-            </div>
-          ) : null}
-          <div className="flex items-center justify-between gap-3">
-            {step === 0 ? (
-              <Link
-                key="cancel"
-                href="/angebote"
-                className={buttonClass(
-                  'ghost',
-                  'border border-border-default hover:border-border-strong',
+              <div className="sticky bottom-(--shell-bottom) z-10 rounded-b-card border-t border-border-subtle bg-surface-raised px-5 py-3.5 sm:px-7">
+                {formError ? <div className="mb-3.5">{formError}</div> : null}
+                <div className="flex items-center justify-between gap-3">
+                  {step === 0 ? (
+                    cancelLink
+                  ) : (
+                    <Button
+                      key="back"
+                      type="button"
+                      variant="secondary"
+                      onClick={() => goTo(step - 1)}
+                      disabled={pending}
+                    >
+                      <ArrowLeft aria-hidden />
+                      {t.common.back}
+                    </Button>
+                  )}
+                  {/* Eigene keys, damit React den Weiter-Button nicht zum Submit-Button umbaut,
+                      während der Klick noch läuft (sonst würde das Formular sofort abgeschickt). */}
+                  {step === LAST_STEP ? (
+                    publishButton
+                  ) : (
+                    <Button key="next" type="button" onClick={goNext} className="min-w-32">
+                      {t.common.next}
+                      <ArrowRight aria-hidden />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </Card>
+          ) : (
+            <>
+              {prefill ? <Notice tone="accent">{prefill.notice}</Notice> : null}
+              {hasCodes ? <Notice tone="neutral">{f.lockedNotice}</Notice> : null}
+              {(prefill ? PREFILLED_ORDER : OFFER_STEPS).map((s) => (
+                <FormSection key={s.id} id={s.id} title={stepText[s.id].title}>
+                  {content[s.id]}
+                </FormSection>
+              ))}
+              <FormActions
+                notice={
+                  formError ??
+                  (state.saved ? <Notice tone="success">{t.common.changesSaved}</Notice> : null)
+                }
+              >
+                {mode === 'create' ? (
+                  <>
+                    {cancelLink}
+                    {publishButton}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-footnote text-text-tertiary max-sm:hidden">{f.editHint}</p>
+                    <Button type="submit" disabled={pending} className="max-sm:flex-1 sm:min-w-48">
+                      {pending ? <Spinner /> : null}
+                      {pending ? t.common.saving : t.common.saveChanges}
+                    </Button>
+                  </>
                 )}
-              >
-                {t.common.cancel}
-              </Link>
-            ) : (
-              <Button
-                key="back"
-                type="button"
-                variant="secondary"
-                onClick={() => goTo(step - 1)}
-                disabled={pending}
-              >
-                <ArrowIcon direction="left" />
-                {t.common.back}
-              </Button>
-            )}
-
-            {/* Eigene keys, damit React den Weiter-Button nicht zum Submit-Button umbaut,
-                während der Klick noch läuft (sonst würde das Formular sofort abgeschickt). */}
-            {isLast ? (
-              <Button key="submit" type="submit" disabled={pending} className="min-w-44">
-                {pending ? f.publishing : f.publish}
-              </Button>
-            ) : (
-              <Button key="next" type="button" onClick={goNext} className="min-w-32">
-                {t.common.next}
-                <ArrowIcon direction="right" />
-              </Button>
-            )}
-          </div>
-        </div>
-      </Card>
-    </form>
+              </FormActions>
+            </>
+          )}
+        </form>
+        {children}
+      </div>
+      <aside className="sticky top-10 max-xl:hidden">{preview}</aside>
+    </div>
   );
 }

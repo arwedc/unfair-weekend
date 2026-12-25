@@ -1,6 +1,11 @@
+import { Ban, CircleCheck, CircleDot, Clock } from 'lucide-react';
 import { type Enums, type Tables } from '@repo/shared';
 import { getLabels, type Locale } from '@repo/shared/i18n';
 import { formatDateRange, formatTimeRange } from '@repo/shared/utils';
+import { Badge } from '@/components/ui';
+import { getMessages } from '@/lib/i18n/messages';
+import { keepTogether } from '@/lib/keep-together';
+import { isOfferEnded } from '@/lib/offers/archive';
 
 export function OfferTime({
   offer,
@@ -10,36 +15,59 @@ export function OfferTime({
   locale: Locale;
 }) {
   return offer.type === 'einzeltermin'
-    ? formatTimeRange(offer.starts_at, offer.ends_at, undefined, locale)
+    ? keepTogether(formatTimeRange(offer.starts_at, offer.ends_at, undefined, locale))
     : formatDateRange(offer.starts_at, offer.ends_at, undefined, locale);
 }
 
-const STATUS_CLASS: Record<Enums<'offer_status'>, string> = {
-  aktiv: 'bg-status-success-subtle text-status-success-on-subtle',
-  abgesagt: 'bg-status-error-subtle text-status-error-on-subtle',
-  entfernt: 'bg-background-muted text-text-secondary',
-};
+type StatusFields = Pick<
+  Tables<'offers'>,
+  'status' | 'type' | 'starts_at' | 'ends_at' | 'capacity' | 'seats_taken'
+>;
 
-/** `endedLabel` gesetzt: ein zeitlich beendetes, aber nie abgesagtes Angebot. */
+/**
+ * Status eines Angebots als Schild. „Beendet“, „Läuft gerade“ und „Ausgebucht“ ergeben sich aus
+ * Zeit und Plätzen. Läuft alles normal, zeigt `quiet` gar kein Schild (Listen).
+ */
 export function OfferStatusBadge({
-  status,
+  offer,
+  now,
   locale,
-  endedLabel,
+  quiet = false,
 }: {
-  status: Enums<'offer_status'>;
+  offer: StatusFields;
+  now: Date;
   locale: Locale;
-  endedLabel?: string;
+  quiet?: boolean;
 }) {
-  if (status === 'aktiv' && endedLabel) {
+  const t = getMessages(locale);
+  const label = getLabels(locale).offerStatus[offer.status satisfies Enums<'offer_status'>];
+
+  if (offer.status === 'abgesagt') {
     return (
-      <span className="rounded-badge bg-background-muted px-1.5 py-0.5 text-caption text-text-secondary">
-        {endedLabel}
-      </span>
+      <Badge tone="error" icon={Ban}>
+        {label}
+      </Badge>
     );
   }
-  return (
-    <span className={`rounded-badge px-1.5 py-0.5 text-caption ${STATUS_CLASS[status]}`}>
-      {getLabels(locale).offerStatus[status]}
-    </span>
+  if (offer.status === 'entfernt') return <Badge icon={Ban}>{label}</Badge>;
+  if (isOfferEnded(offer, now)) return <Badge icon={Clock}>{t.offers.views.ended}</Badge>;
+  if (offer.seats_taken >= offer.capacity) {
+    return (
+      <Badge tone="success" icon={CircleCheck}>
+        {t.overview.soldOut}
+      </Badge>
+    );
+  }
+  if (offer.type === 'einzeltermin' && Date.parse(offer.starts_at) <= now.getTime()) {
+    return (
+      <Badge tone="accent" icon={CircleDot}>
+        {t.overview.running}
+      </Badge>
+    );
+  }
+  return quiet ? null : (
+    <Badge tone="success" icon={CircleDot}>
+      {label}
+    </Badge>
   );
 }
