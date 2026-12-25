@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button, Card, Field, inputClass, Notice } from '@/components/ui';
 import type { SettingsField, SettingsState, SettingsValues } from '@/lib/admin/settings';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFormAction } from '@/lib/use-form-action';
 
 export function SettingsForm({
   action,
@@ -15,10 +16,11 @@ export function SettingsForm({
 }) {
   const { t } = useT();
   const m = t.adminArea.settings;
-  const [state, formAction, pending] = useActionState(action, {
-    errors: {},
-    values: initialValues,
-  });
+  const [state, formAction, pending] = useFormAction(
+    action,
+    { errors: {}, values: initialValues },
+    ({ values }, formError) => ({ errors: {}, values, formError }),
+  );
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

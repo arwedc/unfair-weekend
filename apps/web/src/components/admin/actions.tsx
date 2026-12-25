@@ -1,18 +1,12 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import {
-  createContext,
-  use,
-  useActionState,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from 'react';
+import { createContext, use, useState, type ComponentProps, type ReactNode } from 'react';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { REASON_MAX, type AdminAction, type AdminActionState } from '@/lib/admin/action';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFormAction } from '@/lib/use-form-action';
 
 const FeedbackContext = createContext<(message: string | null) => void>(() => {});
 
@@ -45,12 +39,16 @@ function Feedback({ children }: { children: ReactNode }) {
 
 function useAdminAction(action: AdminAction) {
   const notify = use(FeedbackContext);
-  return useActionState(async (prev: AdminActionState, formData: FormData) => {
-    notify(null);
-    const state = await action(prev, formData);
-    if (state.done) notify(state.done);
-    return state;
-  }, {});
+  return useFormAction<AdminActionState>(
+    async (prev, formData) => {
+      notify(null);
+      const state = await action(prev, formData);
+      if (state.done) notify(state.done);
+      return state;
+    },
+    {},
+    (_, error) => ({ error }),
+  );
 }
 
 /** Ein Klick ohne Rückfrage: für alles, was sich leicht wieder ändern lässt. */

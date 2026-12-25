@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useEffect, useRef, type ComponentProps } from 'react';
+import { useEffect, useRef, type ComponentProps } from 'react';
 import { Button, Card, Field, inputClass, Notice } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import type { LocationFormField, LocationFormState, LocationFormValues } from '@/lib/location/form';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFormAction } from '@/lib/use-form-action';
 
 /** Längen wie in `locationSchema`, damit das Feld nichts abschneidet, was erlaubt ist. */
 const MAX_LENGTH: Record<LocationFormField, number> = {
@@ -25,10 +26,11 @@ export function LocationForm({
 }) {
   const { t } = useT();
   const m = t.account.location;
-  const [state, formAction, pending] = useActionState(action, {
-    errors: {},
-    values: initialValues,
-  });
+  const [state, formAction, pending] = useFormAction(
+    action,
+    { errors: {}, values: initialValues },
+    ({ values }, formError) => ({ errors: {}, values, formError }),
+  );
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

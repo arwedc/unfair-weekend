@@ -2,15 +2,12 @@
 
 import { Check, ChevronDown, ScanQrCode, Search, Undo2, Users, UserX } from 'lucide-react';
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
 import type { Enums } from '@repo/shared';
 import {
   markNoShowAction,
   redeemCodeAction,
   undoNoShowAction,
-  type NoShowState,
-  type RedeemState,
-  type UndoNoShowState,
 } from '@/app/(portal)/einloesen/actions';
 import {
   Button,
@@ -31,6 +28,7 @@ import {
 } from '@/lib/checkin/window';
 import { useT } from '@/lib/i18n/context';
 import { useConfirm } from '@/lib/use-confirm';
+import { useFormAction } from '@/lib/use-form-action';
 import { useServerClock } from '@/lib/use-server-clock';
 import { VoucherStatusBadge } from './voucher-status-badge';
 
@@ -60,6 +58,9 @@ interface GuestListProps {
 
 /** Ab so vielen Gästen lohnt sich die Suche. */
 const SEARCH_FROM = 8;
+
+/** Meldung in der Zeile, wenn der Server nicht antwortet. */
+const noAnswer = (_: unknown, error: string) => ({ error });
 
 /** Diese Codes zählen an der Tür nicht mehr und stehen eingeklappt am Ende. */
 const isInactive = (guest: Guest) => guest.status === 'storniert' || guest.status === 'abgelaufen';
@@ -244,18 +245,9 @@ function GuestRow({
   const { t, locale } = useT();
   const m = t.checkin.guests;
   const { open: asking, focusRef, ask, dismiss } = useConfirm();
-  const [redeemState, redeemAction, redeeming] = useActionState<RedeemState, FormData>(
-    redeemCodeAction,
-    {},
-  );
-  const [noShowState, noShowAction, marking] = useActionState<NoShowState, FormData>(
-    markNoShowAction,
-    {},
-  );
-  const [undoState, undoAction, undoing] = useActionState<UndoNoShowState, FormData>(
-    undoNoShowAction,
-    {},
-  );
+  const [redeemState, redeemAction, redeeming] = useFormAction(redeemCodeAction, {}, noAnswer);
+  const [noShowState, noShowAction, marking] = useFormAction(markNoShowAction, {}, noAnswer);
+  const [undoState, undoAction, undoing] = useFormAction(undoNoShowAction, {}, noAnswer);
   const active = guest.status === 'aktiv';
   const busy = redeeming || marking;
   const error = active

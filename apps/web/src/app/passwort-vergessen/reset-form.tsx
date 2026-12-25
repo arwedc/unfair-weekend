@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { PasswordInput } from '@/components/password-input';
 import { Button, buttonClass, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFormAction } from '@/lib/use-form-action';
 import { resetPasswordAction, type ResetState } from './actions';
 
 const START: ResetState = { step: 'email', email: '' };
@@ -13,7 +14,11 @@ const START: ResetState = { step: 'email', email: '' };
 export function ResetForm() {
   const { t } = useT();
   const m = t.account.reset;
-  const [state, action, pending] = useActionState(resetPasswordAction, START);
+  const [state, action, pending] = useFormAction(
+    resetPasswordAction,
+    START,
+    ({ step, email }, formError) => ({ step, email, formError }),
+  );
   const { step, email, errors = {} } = state;
   const rootRef = useRef<HTMLDivElement>(null);
 

@@ -102,14 +102,14 @@ function SummaryCard({
                   href={reviewsHref(filters, { rating: active ? undefined : stars })}
                   scroll={false}
                   aria-current={active ? 'true' : undefined}
-                  aria-label={r.filterAria(stars, count, active)}
                   className={`grid min-h-10 grid-cols-[2.25rem_1fr_2rem_1rem] items-center gap-3 rounded-input px-2.5 transition-colors ${
                     active ? 'bg-accent-subtle' : 'hover:bg-background-muted'
                   }`}
                 >
                   <span className="flex items-center gap-1.5 font-display text-headline text-text-primary">
-                    {stars}
+                    <span aria-hidden>{stars}</span>
                     <Star aria-hidden className="size-4 fill-accent-vivid text-accent-vivid" />
+                    <span className="sr-only">{r.stars(stars)}: </span>
                   </span>
                   <span className="h-2.5 overflow-hidden rounded-full bg-gold-100">
                     <span
@@ -120,7 +120,12 @@ function SummaryCard({
                   <span className="text-right text-subhead tabular-nums text-text-primary">
                     {count}
                   </span>
-                  {active ? <X aria-hidden className="size-4 text-text-accent" /> : null}
+                  {active ? (
+                    <>
+                      <X aria-hidden className="size-4 text-text-accent" />
+                      <span className="sr-only">{r.filterActive}</span>
+                    </>
+                  ) : null}
                 </Link>
               </li>
             );

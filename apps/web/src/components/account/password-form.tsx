@@ -1,19 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef } from 'react';
-import { changePasswordAction, type PasswordState } from '@/app/(portal)/profil/passwort/actions';
+import { useEffect, useRef } from 'react';
+import { changePasswordAction } from '@/app/(portal)/profil/passwort/actions';
 import { PasswordInput } from '@/components/password-input';
 import { Button, Card, Field, Notice } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFormAction } from '@/lib/use-form-action';
 
 export function PasswordForm({ email }: { email: string }) {
   const { t } = useT();
   const m = t.account.password;
-  const [state, action, pending] = useActionState<PasswordState, FormData>(changePasswordAction, {
-    errors: {},
-  });
+  const [state, action, pending] = useFormAction(
+    changePasswordAction,
+    { errors: {} },
+    (_, formError) => ({ errors: {}, formError }),
+  );
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

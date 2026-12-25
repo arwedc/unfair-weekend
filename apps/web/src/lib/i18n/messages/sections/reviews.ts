@@ -9,8 +9,7 @@ export const reviewsDe = {
   filterLabel: 'Nach Sternen filtern',
   filterHint: 'Tippe auf eine Zeile, um nur diese Bewertungen zu sehen.',
   stars: (n: number) => `${n} ${n === 1 ? 'Stern' : 'Sterne'}`,
-  filterAria: (n: number, count: number, active: boolean) =>
-    `${n} ${n === 1 ? 'Stern' : 'Sterne'}: ${count}${active ? ' (Filter aktiv, zum Aufheben klicken)' : ''}`,
+  filterActive: '(Filter aktiv, zum Aufheben klicken)',
   noText: 'Ohne Text',
   aboutOffer: 'Zu',
   hiddenBadge: 'Ausgeblendet',
@@ -75,8 +74,7 @@ export const reviewsEn: Widen<typeof reviewsDe> = {
   filterLabel: 'Filter by stars',
   filterHint: 'Tap a row to see only these reviews.',
   stars: (n) => `${n} ${n === 1 ? 'star' : 'stars'}`,
-  filterAria: (n, count, active) =>
-    `${n} ${n === 1 ? 'star' : 'stars'}: ${count}${active ? ' (filter active, click to clear)' : ''}`,
+  filterActive: '(filter active, click to clear)',
   noText: 'No text',
   aboutOffer: 'For',
   hiddenBadge: 'Hidden',

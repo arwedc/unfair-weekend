@@ -1,9 +1,9 @@
 'use client';
 
 import { CircleCheck, Clock, Flag } from 'lucide-react';
-import { useActionState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { REVIEW_REPORT_REASONS } from '@repo/shared';
-import { reportReviewAction, type ReportState } from '@/app/(portal)/bewertungen/actions';
+import { reportReviewAction } from '@/app/(portal)/bewertungen/actions';
 import { fieldAria, focusFirstInvalid } from '@/components/offers/form-parts';
 import { Button, Field, inputClass, Notice, Select, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -11,6 +11,7 @@ import type { ReportStatus } from '@/lib/reviews/queries';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useConfirm } from '@/lib/use-confirm';
 import { useFieldErrors } from '@/lib/use-field-errors';
+import { useFormAction } from '@/lib/use-form-action';
 
 /**
  * Eine Bewertung dem Kiepn-Team melden. Danach steht hier statt des Knopfs, dass die Meldung
@@ -29,9 +30,11 @@ export function ReportReview({
   const { t, labels } = useT();
   const m = t.reviews.report;
   const { open, focusRef, ask, dismiss } = useConfirm();
-  const [state, action, pending] = useActionState<ReportState, FormData>(reportReviewAction, {
-    errors: {},
-  });
+  const [state, action, pending] = useFormAction(
+    reportReviewAction,
+    { errors: {} },
+    (_, formError) => ({ errors: {}, formError }),
+  );
   const { errors, onChange } = useFieldErrors(state);
   const fieldsRef = useRef<HTMLDivElement>(null);
   useEffect(() => focusFirstInvalid(fieldsRef.current), [state]);
