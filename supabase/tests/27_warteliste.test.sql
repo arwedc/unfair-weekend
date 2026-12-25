@@ -133,15 +133,18 @@ select is(
 -- ---------------------------------------------------------------------------
 select public.update_waitlist_entry(tests.token('drei'), p_categories => array['sport_bewegung']::public.offer_category[]);
 select results_eq(
-  'select number, figure, category from public.list_waitlist_figures()',
+  'select number, figure, category, invited from public.list_waitlist_figures()',
   $$ values
-    (1, '00a1b2', null::public.offer_category), (2, '123456', null),
-    (3, '00a1b2', 'sport_bewegung'), (4, '00a1b2', null) $$,
-  'alle Figuren nach Nummer'
+    (1, '00a1b2', null::public.offer_category, 2), (2, '123456', null, 0),
+    (3, '00a1b2', 'sport_bewegung', 0), (4, '00a1b2', null, 0) $$,
+  'alle Figuren nach Nummer, mit der Zahl der Mitgebrachten'
 );
 select results_eq(
   'select number, figure, category from public.get_waitlist_figure(3)',
   $$ values (3, '00a1b2', 'sport_bewegung'::public.offer_category) $$, 'eine Figur für den Einladungslink'
+);
+select is(
+  (select invited from public.get_waitlist_figure(1)), 2, 'auch der Einladungslink zeigt, wen jemand mitgebracht hat'
 );
 select is_empty('select * from public.get_waitlist_figure(999)', 'unbekannte Nummer: nichts');
 

@@ -1848,6 +1848,7 @@ export type Database = {
         Returns: {
           category: Database['public']['Enums']['offer_category'];
           figure: string;
+          invited: number;
           number: number;
         }[];
       };
@@ -2040,6 +2041,7 @@ export type Database = {
         Returns: {
           category: Database['public']['Enums']['offer_category'];
           figure: string;
+          invited: number;
           number: number;
         }[];
       };
