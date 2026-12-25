@@ -8,11 +8,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { ComponentProps, ReactNode } from 'react';
+import { Children, type ComponentProps, type ReactNode } from 'react';
 
 /** Kleine Bausteine mit den semantischen Tokens aus @repo/shared (über Tailwind-Theme). */
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerSecondary';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const buttonBase =
@@ -24,6 +24,8 @@ const buttonVariants: Record<ButtonVariant, string> = {
     'border border-border-strong bg-surface-default text-text-primary hover:border-gray-400 hover:bg-background-muted',
   ghost: 'text-text-secondary hover:bg-background-muted hover:text-text-primary',
   danger: 'bg-status-error-solid text-status-error-on-solid hover:bg-status-error-on-subtle',
+  dangerSecondary:
+    'border border-border-strong bg-surface-default text-status-error-text hover:border-status-error-text hover:bg-status-error-subtle',
 };
 
 const buttonSizes: Record<ButtonSize, string> = { sm: 'btn-sm', md: '', lg: 'btn-lg' };
@@ -48,18 +50,39 @@ export function Button({
 export const inputClass =
   'block min-h-12 w-full rounded-input border border-border-strong bg-surface-default px-3.5 py-2.5 text-body text-text-primary transition-colors placeholder:text-text-tertiary hover:border-gray-400 focus:border-border-focus focus:outline-3 focus:outline-offset-0 focus:outline-border-focus/25 disabled:cursor-not-allowed disabled:bg-background-muted disabled:text-text-tertiary aria-invalid:border-status-error-solid aria-invalid:focus:outline-status-error-solid/20';
 
+/** Fehler unter einem Feld. Das Feld verweist mit `aria-describedby="<id>-error"` darauf. */
+export function FieldError({ id, error }: { id: string; error?: string }) {
+  if (!error) return null;
+  return (
+    <p
+      id={`${id}-error`}
+      className="mt-1.5 flex items-start gap-1.5 text-footnote text-status-error-text"
+    >
+      <CircleAlert aria-hidden className="mt-px size-4 shrink-0" />
+      {error}
+    </p>
+  );
+}
+
+/** Feld mit Beschriftung, darunter ein Hinweis oder der Fehler. */
 export function Field({
   id,
   label,
+  optional,
   hint,
   error,
+  counter,
   children,
   className = '',
 }: {
   id: string;
-  label: string;
+  label: ReactNode;
+  /** Zusatz hinter der Beschriftung, z. B. „(optional)“. */
+  optional?: string;
   hint?: ReactNode;
   error?: string;
+  /** Zeichenzähler rechts unter dem Feld, z. B. „12/80“. */
+  counter?: string;
   children: ReactNode;
   className?: string;
 }) {
@@ -67,20 +90,26 @@ export function Field({
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-subhead font-semibold text-text-primary">
         {label}
+        {optional ? <span className="font-normal text-text-tertiary"> {optional}</span> : null}
       </label>
       {children}
-      {error ? (
-        <p
-          id={`${id}-error`}
-          className="mt-1.5 flex items-start gap-1.5 text-footnote text-status-error-text"
-        >
-          <CircleAlert aria-hidden className="mt-px size-4 shrink-0" />
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-footnote text-text-tertiary">
-          {hint}
-        </p>
+      {error || hint || counter ? (
+        <div className="flex items-start justify-between gap-4">
+          {error ? (
+            <FieldError id={id} error={error} />
+          ) : hint ? (
+            <p id={`${id}-hint`} className="mt-1.5 text-footnote text-text-tertiary">
+              {hint}
+            </p>
+          ) : (
+            <span />
+          )}
+          {counter ? (
+            <span aria-hidden className="mt-1.5 text-footnote tabular-nums text-text-tertiary">
+              {counter}
+            </span>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -94,10 +123,10 @@ export function Select({
 }: ComponentProps<'select'> & { wrapperClassName?: string }) {
   return (
     <span className={`relative block ${wrapperClassName}`}>
-      <select className={`${inputClass} appearance-none pr-10 ${className}`} {...props} />
+      <select className={`${inputClass} appearance-none truncate pr-9 ${className}`} {...props} />
       <ChevronDown
         aria-hidden
-        className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-text-tertiary"
+        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-text-tertiary"
       />
     </span>
   );
@@ -207,6 +236,27 @@ export function Notice({
   );
 }
 
+/**
+ * Kurze Angaben in einer Zeile mit Punkten dazwischen, z. B. „2 Plätze · bezahlt“. Bricht die Zeile
+ * um, steht nie ein Punkt am Rand: Der erste jeder Zeile liegt außerhalb des sichtbaren Bereichs.
+ */
+export function DotList({ className = '', children }: { className?: string; children: ReactNode }) {
+  return (
+    <span className={`block overflow-hidden ${className}`}>
+      <span className="-ml-3 flex flex-wrap items-center">
+        {Children.toArray(children).map((child, index) => (
+          <span
+            key={index}
+            className="relative min-w-0 pl-3 before:absolute before:left-1 before:content-['·']"
+          >
+            {child}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** Kleines Schild für einen Status. */
 export function Badge({
   tone = 'neutral',
@@ -249,8 +299,11 @@ export function EmptyState({
   return (
     <Card className={`px-6 py-12 text-center ${className}`}>
       <span className="relative mx-auto mb-5 grid size-16 place-items-center">
-        <span aria-hidden className="absolute inset-0 -rotate-12 rounded-2xl bg-gold-200" />
-        <span aria-hidden className="absolute inset-0 rotate-3 rounded-2xl bg-accent-solid" />
+        <span
+          aria-hidden
+          className="absolute inset-0 -translate-x-2 -translate-y-1 -rotate-12 rounded-[18px] bg-gold-200"
+        />
+        <span aria-hidden className="absolute inset-0 rotate-6 rounded-[18px] bg-accent-solid" />
         <Icon aria-hidden className="relative size-7 text-accent-on-solid" strokeWidth={2} />
       </span>
       <p className="text-title3 text-text-primary">{title}</p>

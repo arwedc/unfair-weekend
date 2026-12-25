@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, EyeOff, SearchX, Star, Ticket, X } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -8,7 +9,16 @@ import {
   ReviewsNavigationProvider,
   ReviewsPending,
 } from '@/components/reviews/list-options';
-import { Card } from '@/components/ui';
+import {
+  Badge,
+  buttonClass,
+  Card,
+  EmptyState,
+  Loading,
+  Notice,
+  PageHeader,
+  Skeleton,
+} from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 import {
@@ -40,6 +50,7 @@ interface PageProps {
 
 const RATINGS = [5, 4, 3, 2, 1] as const;
 
+/** Durchschnitt groß in Gold, daneben die Verteilung. Jede Zeile filtert die Liste darunter. */
 function SummaryCard({
   summary,
   filters,
@@ -53,28 +64,32 @@ function SummaryCard({
   const r = t.reviews;
   const max = Math.max(1, ...summary.distribution);
   return (
-    <Card className="grid gap-6 p-5 sm:grid-cols-[auto_1fr] sm:gap-10 sm:p-6">
-      <div className="flex flex-col items-start justify-center gap-1.5 sm:min-w-40">
-        {summary.averageRating !== null ? (
-          <>
-            <p className="text-display text-text-primary">
-              {formatRating(summary.averageRating, locale)}
+    <div className="grid overflow-hidden rounded-[20px] border border-border-subtle bg-surface-raised md:grid-cols-[18rem_1fr]">
+      <div className="relative overflow-hidden bg-accent-solid p-6 text-accent-on-solid sm:p-8">
+        <span
+          aria-hidden
+          className="absolute -bottom-10 -right-8 size-36 rotate-12 rounded-[36px] bg-gold-300"
+        />
+        <div className="relative flex h-full flex-row items-center gap-5 md:flex-col md:items-start md:justify-center md:gap-3">
+          <p className="font-display text-[4.5rem] font-black leading-none tracking-tight md:text-[5.5rem]">
+            {summary.averageRating === null ? '–' : formatRating(summary.averageRating, locale)}
+          </p>
+          <div>
+            {summary.averageRating === null ? null : (
+              <Stars value={summary.averageRating} size={22} tone="ink" locale={locale} />
+            )}
+            <p className="mt-1.5 text-body-strong">
+              {reviewCountLabel(summary.reviewCount, locale)}
             </p>
-            <Stars value={summary.averageRating} size={20} locale={locale} />
-          </>
-        ) : (
-          <p className="text-title2 text-text-tertiary">–</p>
-        )}
-        <p className="text-subhead text-text-secondary">
-          {reviewCountLabel(summary.reviewCount, locale)}
-        </p>
-        {summary.last30Days > 0 ? (
-          <p className="text-footnote text-text-tertiary">{r.last30Days(summary.last30Days)}</p>
-        ) : null}
+            {summary.last30Days > 0 ? (
+              <p className="text-footnote">{r.last30Days(summary.last30Days)}</p>
+            ) : null}
+          </div>
+        </div>
       </div>
 
-      <nav aria-label={r.filterLabel}>
-        <ul className="space-y-1">
+      <nav aria-label={r.filterLabel} className="p-4 sm:p-6">
+        <ul className="space-y-0.5">
           {RATINGS.map((stars) => {
             const count = summary.distribution[stars - 1] ?? 0;
             const active = filters.rating === stars;
@@ -82,72 +97,97 @@ function SummaryCard({
               <li key={stars}>
                 <Link
                   href={reviewsHref(filters, { rating: active ? undefined : stars })}
+                  scroll={false}
                   aria-current={active ? 'true' : undefined}
                   aria-label={r.filterAria(stars, count, active)}
-                  className={`grid grid-cols-[3.5rem_1fr_2.5rem] items-center gap-3 rounded-input px-2 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-border-focus ${
+                  className={`grid min-h-10 grid-cols-[2.25rem_1fr_2rem_1rem] items-center gap-3 rounded-input px-2.5 transition-colors ${
                     active ? 'bg-accent-subtle' : 'hover:bg-background-muted'
                   }`}
                 >
-                  <span className="text-subhead text-text-secondary">{r.stars(stars)}</span>
-                  <span className="h-2 overflow-hidden rounded-full bg-background-muted">
+                  <span className="flex items-center gap-1.5 font-display text-headline text-text-primary">
+                    {stars}
+                    <Star aria-hidden className="size-4 fill-accent-vivid text-accent-vivid" />
+                  </span>
+                  <span className="h-2.5 overflow-hidden rounded-full bg-gold-100">
                     <span
-                      className="block h-full rounded-full bg-accent-vivid"
+                      className="block h-full rounded-full bg-gold-400"
                       style={{ width: `${Math.round((count / max) * 100)}%` }}
                     />
                   </span>
                   <span className="text-right text-subhead tabular-nums text-text-primary">
                     {count}
                   </span>
+                  {active ? <X aria-hidden className="size-4 text-text-accent" /> : null}
                 </Link>
               </li>
             );
           })}
         </ul>
+        <p className="mt-3 px-2.5 text-footnote text-text-tertiary">{r.filterHint}</p>
       </nav>
-    </Card>
+    </div>
   );
 }
 
 function ReviewItem({ review, i18n }: { review: LocationReview; i18n: I18n }) {
   const { locale, t } = i18n;
   return (
-    <Card className={`p-5 ${review.isHidden ? 'border-dashed bg-surface-default' : ''}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="flex items-center gap-3">
-          <Stars value={review.rating} locale={locale} />
-          <span className="text-body-strong text-text-primary">{review.authorName}</span>
-        </div>
-        <time
-          dateTime={review.createdAt}
-          title={formatDate(review.createdAt, { withYear: true, locale })}
-          className="text-footnote text-text-tertiary"
+    <article className="grid gap-x-8 gap-y-3 py-6 md:grid-cols-[13rem_1fr]">
+      <div className="flex items-center gap-3 self-start">
+        <span
+          aria-hidden
+          className={`grid size-11 shrink-0 place-items-center rounded-full font-display text-headline ${
+            review.isHidden ? 'bg-background-muted text-text-tertiary' : 'bg-gold-100 text-gold-800'
+          }`}
         >
-          {reviewDateLabel(review.createdAt, new Date(), locale)}
-        </time>
+          {review.authorName.charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-body-strong text-text-primary">{review.authorName}</p>
+          <time
+            dateTime={review.createdAt}
+            title={formatDate(review.createdAt, { withYear: true, locale })}
+            className="text-footnote text-text-tertiary"
+          >
+            {reviewDateLabel(review.createdAt, new Date(), locale)}
+          </time>
+        </div>
       </div>
 
-      {review.comment ? (
-        <p className="mt-3 whitespace-pre-line text-callout text-text-primary">{review.comment}</p>
-      ) : (
-        <p className="mt-3 text-callout italic text-text-tertiary">{t.reviews.noText}</p>
-      )}
-
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-footnote text-text-secondary">
+      <div className="min-w-0 max-w-2xl">
+        <div className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <Stars value={review.rating} size={18} locale={locale} />
+          {review.isHidden ? <Badge icon={EyeOff}>{t.reviews.hiddenBadge}</Badge> : null}
+        </div>
+        {review.comment ? (
+          <p className="mt-2 whitespace-pre-line break-words text-body text-text-primary">
+            {review.comment}
+          </p>
+        ) : (
+          <p className="mt-2 text-callout text-text-tertiary">{t.reviews.noText}</p>
+        )}
         {review.offerId && review.offerTitle ? (
-          <span>
-            {t.reviews.aboutOffer}{' '}
-            <Link href={`/angebote/${review.offerId}`} className="text-text-link hover:underline">
-              {review.offerTitle}
-            </Link>
-          </span>
-        ) : null}
-        {review.isHidden ? (
-          <span className="rounded-badge bg-background-muted px-1.5 py-0.5 text-caption text-text-secondary">
-            {t.reviews.hiddenBadge}
-          </span>
+          <Link
+            href={`/angebote/${review.offerId}`}
+            className="mt-3 inline-flex max-w-full items-center gap-1.5 text-footnote font-medium text-text-secondary hover:text-text-primary hover:underline"
+          >
+            <Ticket aria-hidden className="size-4 shrink-0 text-text-tertiary" />
+            <span className="sr-only">{t.reviews.aboutOffer} </span>
+            <span className="truncate">{review.offerTitle}</span>
+          </Link>
         ) : null}
       </div>
-    </Card>
+    </article>
+  );
+}
+
+function ReviewsSkeleton({ label }: { label: string }) {
+  return (
+    <Loading label={label}>
+      <Skeleton className="h-[26rem] rounded-[20px] md:h-72" />
+      <Skeleton className="mb-3 mt-10 h-7 w-52" />
+      <Skeleton className="h-80 rounded-card" />
+    </Loading>
   );
 }
 
@@ -169,82 +209,86 @@ async function Reviews({ searchParams }: PageProps) {
 
   if (summary.reviewCount === 0 && summary.hiddenCount === 0) {
     return (
-      <Card className="p-10 text-center">
-        <p className="text-headline text-text-primary">{r.emptyTitle}</p>
-        <p className="mx-auto mt-1 max-w-md text-callout text-text-secondary">{r.emptyText}</p>
-      </Card>
+      <EmptyState icon={Star} title={r.emptyTitle}>
+        {r.emptyText}
+      </EmptyState>
     );
   }
 
   return (
     <ReviewsNavigationProvider filters={filters}>
-      <div className="space-y-6">
-        <SummaryCard summary={summary} filters={filters} i18n={i18n} />
+      <SummaryCard summary={summary} filters={filters} i18n={i18n} />
+
+      <section aria-labelledby="reviews-list" className="mt-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex items-baseline gap-4">
+            <h2 id="reviews-list" className="text-title3 text-text-primary">
+              {rating ? r.stars(rating) : r.all}
+            </h2>
+            {hasActiveFilters(filters) ? (
+              <Link
+                href="/bewertungen"
+                scroll={false}
+                className="text-subhead font-semibold text-text-link hover:underline"
+              >
+                {r.clearFilter}
+              </Link>
+            ) : null}
+          </div>
+          <ReviewListOptions />
+        </div>
 
         {summary.hiddenCount > 0 ? (
-          <p className="text-footnote text-text-tertiary">
+          <Notice tone="neutral" className="mb-4">
             {r.hiddenCount(summary.hiddenCount)} {r.hiddenExplain}
-          </p>
+          </Notice>
         ) : null}
 
-        <section aria-labelledby="reviews-list">
-          <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-baseline gap-4">
-              <h2 id="reviews-list" className="text-headline text-text-primary">
-                {rating ? r.stars(rating) : r.all}
-              </h2>
-              {hasActiveFilters(filters) ? (
-                <Link href="/bewertungen" className="text-subhead text-text-link hover:underline">
-                  {r.clearFilter}
-                </Link>
-              ) : null}
-            </div>
-            <ReviewListOptions />
-          </div>
-
-          <ReviewsPending>
-            {reviews.length === 0 ? (
-              <Card className="p-6 text-center text-callout text-text-secondary">
-                {page > 1 ? r.noMoreOnPage : r.noneForFilters}
-              </Card>
-            ) : (
-              <ul className="space-y-3">
+        <ReviewsPending>
+          {reviews.length === 0 ? (
+            <EmptyState icon={SearchX} title={page > 1 ? r.noMoreOnPage : r.noneForFilters} />
+          ) : (
+            <Card>
+              <ul className="divide-y divide-border-subtle px-5 sm:px-7">
                 {reviews.map((review) => (
                   <li key={review.id}>
                     <ReviewItem review={review} i18n={i18n} />
                   </li>
                 ))}
               </ul>
-            )}
+            </Card>
+          )}
 
-            {page > 1 || hasMore ? (
-              <nav aria-label={r.pages} className="mt-5 flex items-center justify-between gap-3">
-                {page > 1 ? (
-                  <Link
-                    href={reviewsHref(filters, { page: page - 1 })}
-                    className="text-subhead text-text-link hover:underline"
-                  >
-                    {r.previous}
-                  </Link>
-                ) : (
-                  <span />
-                )}
-                <span className="text-footnote text-text-tertiary">{r.page(page)}</span>
-                {hasMore ? (
-                  <Link
-                    href={reviewsHref(filters, { page: page + 1 })}
-                    className="text-subhead text-text-link hover:underline"
-                  >
-                    {r.next}
-                  </Link>
-                ) : (
-                  <span />
-                )}
-              </nav>
-            ) : null}
-          </ReviewsPending>
-        </section>
-      </div>
+          {page > 1 || hasMore ? (
+            <nav
+              aria-label={r.pages}
+              className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3"
+            >
+              {page > 1 ? (
+                <Link
+                  href={reviewsHref(filters, { page: page - 1 })}
+                  className={buttonClass('secondary', 'justify-self-start', 'sm')}
+                >
+                  <ArrowLeft aria-hidden />
+                  {r.previous}
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span className="text-footnote text-text-secondary">{r.page(page)}</span>
+              {hasMore ? (
+                <Link
+                  href={reviewsHref(filters, { page: page + 1 })}
+                  className={buttonClass('secondary', 'justify-self-end', 'sm')}
+                >
+                  {r.next}
+                  <ArrowRight aria-hidden />
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </ReviewsPending>
+      </section>
     </ReviewsNavigationProvider>
   );
 }
@@ -253,11 +297,8 @@ export default async function ReviewsPage(props: PageProps) {
   const { t } = await getT();
   return (
     <>
-      <div className="mb-6">
-        <h1 className="text-title2 text-text-primary">{t.reviews.title}</h1>
-        <p className="mt-1 text-callout text-text-secondary">{t.reviews.intro}</p>
-      </div>
-      <Suspense fallback={<p className="text-callout text-text-tertiary">{t.reviews.loading}</p>}>
+      <PageHeader title={t.reviews.title} intro={t.reviews.intro} />
+      <Suspense fallback={<ReviewsSkeleton label={t.reviews.loading} />}>
         <Reviews {...props} />
       </Suspense>
     </>

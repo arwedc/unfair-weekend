@@ -1,104 +1,101 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-import { Button, Card, Field, inputClass } from '@/components/ui';
+import { useActionState } from 'react';
 import { LogoPicker } from '@/components/company/logo-picker';
+import { fieldAria } from '@/components/offers/form-parts';
+import { Button, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
+import type { CompanyFormState, CompanyFormValues } from '@/lib/company/form';
 import { useT } from '@/lib/i18n/context';
-import type { CompanyFormField, CompanyFormState, CompanyFormValues } from '@/lib/company/form';
 
+const NAME_MAX = 100;
 const DESCRIPTION_MAX = 2000;
 
+export type CompanyDraft = Required<CompanyFormValues>;
+
+/**
+ * Name, Logo und Beschreibung. Der Entwurf liegt in `ProfileEditor`, damit die Vorschau jede
+ * Änderung sofort zeigt.
+ */
 export function CompanyForm({
   action,
   companyId,
-  initialValues,
+  saved,
+  draft,
+  onDraftChange,
 }: {
   action: (prev: CompanyFormState, formData: FormData) => Promise<CompanyFormState>;
   companyId: string;
-  initialValues: CompanyFormValues;
+  /** Stand in der Datenbank. Kommt nach dem Speichern frisch vom Server. */
+  saved: CompanyDraft;
+  draft: CompanyDraft;
+  onDraftChange: (changes: Partial<CompanyDraft>) => void;
 }) {
   const { t } = useT();
-  const p = t.profile;
-  const [state, formAction, pending] = useActionState(action, {
-    errors: {},
-    values: initialValues,
-  });
-  const values = state.values ?? initialValues;
-  const [name, setName] = useState(values.name ?? '');
-  const [description, setDescription] = useState(values.description ?? '');
-
-  const err = (field: CompanyFormField) => state.errors[field];
-  const aria = (field: CompanyFormField) =>
-    err(field)
-      ? { 'aria-invalid': true as const, 'aria-describedby': `${field}-error` }
-      : { 'aria-describedby': `${field}-hint` };
+  const m = t.profile.company;
+  const [state, formAction, pending] = useActionState(action, { errors: {} });
+  const { errors } = state;
+  const changed =
+    draft.name.trim() !== saved.name.trim() ||
+    draft.description.trim() !== saved.description.trim() ||
+    draft.logo_path !== saved.logo_path;
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
-      <Card className="space-y-5 p-5 sm:p-6">
-        <LogoPicker
-          // initialValues kommt nach dem Speichern frisch vom Server (revalidatePath):
-          // dann neu aufbauen, damit der Picker vom gespeicherten Logo ausgeht.
-          key={initialValues.logo_path ?? ''}
-          companyId={companyId}
-          companyName={name}
-          initialPath={values.logo_path ?? ''}
-          savedPath={initialValues.logo_path ?? ''}
-          error={err('logo_path')}
-        />
-        <Field id="name" label={p.name} hint={p.nameHint} error={err('name')}>
-          <input
-            id="name"
-            name="name"
-            maxLength={100}
-            autoComplete="organization"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={inputClass}
-            {...aria('name')}
+    <Card id="unternehmen" className="scroll-mt-6">
+      <form action={formAction} noValidate>
+        <div className="space-y-6 p-5 sm:p-7">
+          <div>
+            <h2 className="text-title3 text-text-primary">{m.title}</h2>
+            <p className="mt-1 text-callout text-text-secondary">{m.intro}</p>
+          </div>
+          <LogoPicker
+            companyId={companyId}
+            companyName={draft.name}
+            path={draft.logo_path}
+            onPathChange={(logo_path) => onDraftChange({ logo_path })}
+            savedPath={saved.logo_path}
+            error={errors.logo_path}
           />
-        </Field>
-        <Field
-          id="description"
-          label={p.description}
-          hint={p.descriptionHint(description.length, DESCRIPTION_MAX)}
-          error={err('description')}
-        >
-          <textarea
+          <Field id="name" label={m.name} hint={m.nameHint} error={errors.name}>
+            <input
+              id="name"
+              name="name"
+              maxLength={NAME_MAX}
+              autoComplete="organization"
+              value={draft.name}
+              onChange={(e) => onDraftChange({ name: e.target.value })}
+              className={inputClass}
+              {...fieldAria('name', errors.name, true)}
+            />
+          </Field>
+          <Field
             id="description"
-            name="description"
-            rows={6}
-            maxLength={DESCRIPTION_MAX}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className={inputClass}
-            {...aria('description')}
-          />
-        </Field>
-      </Card>
-
-      {state.formError ? (
-        <p
-          role="alert"
-          className="rounded-card bg-status-error-subtle px-4 py-3 text-subhead text-status-error-on-subtle"
-        >
-          {state.formError}
-        </p>
-      ) : null}
-      {state.saved ? (
-        <p
-          role="status"
-          className="rounded-card bg-status-success-subtle px-4 py-3 text-subhead text-status-success-on-subtle"
-        >
-          {p.saved}
-        </p>
-      ) : null}
-
-      <div className="flex justify-end">
-        <Button type="submit" disabled={pending}>
-          {pending ? t.common.saving : t.common.saveChanges}
-        </Button>
-      </div>
-    </form>
+            label={m.description}
+            hint={m.descriptionHint}
+            error={errors.description}
+            counter={`${draft.description.length}/${DESCRIPTION_MAX}`}
+          >
+            <textarea
+              id="description"
+              name="description"
+              maxLength={DESCRIPTION_MAX}
+              value={draft.description}
+              onChange={(e) => onDraftChange({ description: e.target.value })}
+              className={`${inputClass} field-sizing-content min-h-32`}
+              {...fieldAria('description', errors.description, true)}
+            />
+          </Field>
+          {state.formError ? <Notice tone="error">{state.formError}</Notice> : null}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle px-5 py-4 sm:px-7">
+          <p role="status" className="text-footnote text-text-secondary">
+            {changed ? m.unsaved : state.saved ? m.saved : null}
+          </p>
+          <Button type="submit" disabled={pending} className="max-sm:w-full">
+            {pending ? <Spinner /> : null}
+            {pending ? t.common.saving : t.common.saveChanges}
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }

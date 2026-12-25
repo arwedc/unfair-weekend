@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
-import { CompanyForm } from '@/components/company/company-form';
-import { LocationImages } from '@/components/company/location-images';
+import { Suspense, type ReactNode } from 'react';
+import { ProfileEditor } from '@/components/company/profile-editor';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
+import { Card, Loading, PageHeader, Skeleton } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
-import { getT } from '@/lib/i18n/locale';
 import { companyToFormValues } from '@/lib/company/form';
-import { getMyCompany, getMyLocationImages } from '@/lib/company/queries';
+import { getMyCompany, getMyLocation, type MyLocation } from '@/lib/company/queries';
+import { getT } from '@/lib/i18n/locale';
+import type { Messages } from '@/lib/i18n/messages';
+import { keepTogether } from '@/lib/keep-together';
+import { formatRating } from '@/lib/reviews/format';
+import { getMyReviewSummary } from '@/lib/reviews/queries';
 import { updateCompanyAction, updateLocationImagesAction } from './actions';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,44 +19,83 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.profile.title };
 }
 
-async function CompanyProfile() {
-  const { location } = await requireAccount();
-  const [company, imagePaths] = await Promise.all([
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="py-3 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4">
+      <dt className="text-footnote text-text-secondary sm:text-callout">{label}</dt>
+      <dd className="min-w-0 break-words text-body text-text-primary">{children}</dd>
+    </div>
+  );
+}
+
+/** Angaben aus der Anmeldung, nur zum Nachsehen. */
+function LocationCard({ location, t }: { location: MyLocation; t: Messages }) {
+  const m = t.profile.location;
+  const missing = <span className="text-text-tertiary">{m.missing}</span>;
+  return (
+    <Card id="standort" className="scroll-mt-6 p-5 sm:p-7">
+      <h2 className="text-title3 text-text-primary">{m.title}</h2>
+      <p className="mt-1 text-callout text-text-secondary">{m.intro}</p>
+      <dl className="-mb-3 mt-3 divide-y divide-border-subtle">
+        <Detail label={m.name}>{location.name}</Detail>
+        <Detail label={m.address}>
+          {keepTogether(`${location.street}, ${location.postal_code} ${location.city}`)}
+        </Detail>
+        <Detail label={m.phone}>{location.phone || missing}</Detail>
+        <Detail label={m.website}>{location.website || missing}</Detail>
+      </dl>
+    </Card>
+  );
+}
+
+async function Profile() {
+  const [{ location }, { t, locale }] = await Promise.all([requireAccount(), getT()]);
+  const [company, details, reviews] = await Promise.all([
     getMyCompany(location.company_id),
-    getMyLocationImages(location.id),
+    getMyLocation(location.id),
+    // Nur für die Vorschau. Ohne Bewertungen geht das Profil trotzdem.
+    getMyReviewSummary().catch(() => null),
   ]);
-  if (!company) notFound();
+  if (!company || !details) notFound();
 
   return (
     <FreshOnVisit>
-      <CompanyForm
-        action={updateCompanyAction}
+      <ProfileEditor
         companyId={company.id}
-        initialValues={companyToFormValues(company)}
-      />
-      <LocationImages
+        company={companyToFormValues(company)}
         locationId={location.id}
-        initialPaths={imagePaths}
-        action={updateLocationImagesAction}
-      />
+        images={details.image_paths}
+        location={{
+          name: details.name,
+          city: details.city,
+          hasPhone: Boolean(details.phone),
+          hasWebsite: Boolean(details.website),
+          rating:
+            reviews && reviews.averageRating !== null
+              ? { average: formatRating(reviews.averageRating, locale), count: reviews.reviewCount }
+              : null,
+        }}
+        saveCompany={updateCompanyAction}
+        saveImages={updateLocationImagesAction}
+      >
+        <LocationCard location={details} t={t} />
+      </ProfileEditor>
     </FreshOnVisit>
   );
 }
 
-async function LocationCard() {
-  const [{ location }, { t, labels }] = await Promise.all([requireAccount(), getT()]);
+function ProfileSkeleton({ label }: { label: string }) {
   return (
-    <div className="mb-6 rounded-card border border-border-subtle bg-surface-default px-5 py-4">
-      <p className="text-footnote text-text-tertiary">{t.profile.location}</p>
-      <p className="mt-0.5 flex flex-wrap items-center gap-2 text-headline text-text-primary">
-        {location.name}
-        {location.status !== 'approved' && (
-          <span className="rounded-badge bg-accent-subtle px-1.5 py-0.5 text-caption text-accent-on-subtle">
-            {labels.locationStatus[location.status]}
-          </span>
-        )}
-      </p>
-    </div>
+    <Loading
+      label={label}
+      className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] [&>span:first-child]:absolute"
+    >
+      <div className="space-y-6">
+        <Skeleton className="h-80 rounded-card" />
+        <Skeleton className="h-[32rem] rounded-card" />
+      </div>
+      <Skeleton className="h-[34rem] rounded-[20px] max-xl:hidden" />
+    </Loading>
   );
 }
 
@@ -60,13 +103,9 @@ export default async function ProfilePage() {
   const { t } = await getT();
   return (
     <>
-      <h1 className="text-title2 text-text-primary">{t.profile.title}</h1>
-      <p className="mb-6 mt-1 text-subhead text-text-secondary">{t.profile.intro}</p>
-      <Suspense fallback={null}>
-        <LocationCard />
-      </Suspense>
-      <Suspense fallback={<p className="text-callout text-text-tertiary">{t.profile.loading}</p>}>
-        <CompanyProfile />
+      <PageHeader title={t.profile.title} intro={t.profile.intro} />
+      <Suspense fallback={<ProfileSkeleton label={t.profile.loading} />}>
+        <Profile />
       </Suspense>
     </>
   );

@@ -1,14 +1,35 @@
+import { ArrowRight, ChevronRight, Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
+import { bookingMode, type OfferCategory } from '@repo/shared';
+import { formatDate, formatPrice } from '@repo/shared/utils';
+import { FreshOnVisit } from '@/components/fresh-on-visit';
+import { CategoryTile } from '@/components/offers/category';
 import { OfferForm } from '@/components/offers/offer-form';
-import { buttonClass, Card } from '@/components/ui';
-import { requireAccount } from '@/lib/auth';
+import {
+  BackLink,
+  buttonClass,
+  Card,
+  Loading,
+  Notice,
+  PageHeader,
+  Skeleton,
+} from '@/components/ui';
+import { requireAccount, type PortalLocation } from '@/lib/auth';
+import { getMyLocationImages } from '@/lib/company/queries';
 import { getT } from '@/lib/i18n/locale';
-import { getMinDiscountPercent, getMyLocationAddress } from '@/lib/offers/queries';
-import { formatDuration, templateToOfferValues } from '@/lib/templates/form';
+import { splitOffers } from '@/lib/offers/archive';
+import { offerToFormValues, type OfferFormValues } from '@/lib/offers/form';
+import {
+  getMinDiscountPercent,
+  getMyLocationAddress,
+  getMyOffer,
+  listMyOffers,
+  type Offer,
+} from '@/lib/offers/queries';
+import { formatDuration, templateToOfferValues, type OfferTemplate } from '@/lib/templates/form';
 import { getMyTemplate, listMyTemplates } from '@/lib/templates/queries';
-import { bookingMode } from '@repo/shared';
 import { getLocationStripeAccount, getPaymentSettings } from '@/lib/zahlungen/queries';
 import { createOfferAction } from '../actions';
 
@@ -17,180 +38,317 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.offers.newOffer };
 }
 
+type I18n = Awaited<ReturnType<typeof getT>>;
+
 interface PageProps {
-  /** `vorlage`: Angebot aus dieser Vorlage erstellen (alles vorausgefüllt bis auf die Zeit). */
-  searchParams: Promise<{ vorlage?: string; modus?: string }>;
+  /**
+   * `vorlage` und `angebot`: alles vorausgefüllt bis auf die Zeit. `modus=custom`: leeres Formular.
+   * Ohne Angabe erst die Auswahl, falls es Vorlagen oder frühere Angebote gibt.
+   */
+  searchParams: Promise<{ vorlage?: string; angebot?: string; modus?: string }>;
+}
+
+/** Womit das Formular startet: Vorlage, früheres Angebot oder leer. */
+interface Source {
+  key: string;
+  values: OfferFormValues;
+  prefill?: { notice: string; durationMinutes: number };
+}
+
+function fromTemplate(template: OfferTemplate, { t }: I18n): Source {
+  return {
+    key: template.id,
+    values: templateToOfferValues(template),
+    prefill: {
+      notice: t.offers.form.fromTemplate(template.name),
+      durationMinutes: template.duration_minutes,
+    },
+  };
+}
+
+function fromOffer(offer: Offer, { t }: I18n): Source {
+  const minutes = Math.round((Date.parse(offer.ends_at) - Date.parse(offer.starts_at)) / 60_000);
+  return {
+    key: offer.id,
+    // Neuer Termin, sonst alles wie beim letzten Mal, auch die Adresse.
+    values: { ...offerToFormValues(offer), starts_at: '', ends_at: '' },
+    prefill: {
+      notice: t.overview.repeatNotice(offer.title),
+      durationMinutes: Math.max(1, minutes),
+    },
+  };
 }
 
 async function OfferFormView({
-  locationId,
-  templateId,
+  location,
+  source,
+  notice,
+  i18n,
 }: {
-  locationId: string;
-  templateId?: string;
+  location: PortalLocation;
+  source?: Source;
+  notice?: ReactNode;
+  i18n: I18n;
 }) {
-  const [{ t }, address, minDiscountPercent, template, paymentSettings, stripeAccount] =
-    await Promise.all([
-      getT(),
-      getMyLocationAddress(locationId),
-      getMinDiscountPercent(),
-      templateId ? getMyTemplate(templateId) : null,
-      getPaymentSettings(),
-      getLocationStripeAccount(locationId),
-    ]);
-
+  const { t } = i18n;
+  const [address, minDiscountPercent, paymentSettings, stripeAccount, images] = await Promise.all([
+    getMyLocationAddress(location.id),
+    getMinDiscountPercent(),
+    getPaymentSettings(),
+    getLocationStripeAccount(location.id),
+    getMyLocationImages(location.id).catch(() => []),
+  ]);
+  const initialValues = { type: 'einzeltermin' as const, ...address, ...source?.values };
   const needsPayoutSetup =
     bookingMode(paymentSettings) === 'bezahlung' && stripeAccount?.is_ready !== true;
-  const payoutSetupNotice = needsPayoutSetup ? (
-    <p className="mb-5 rounded-card bg-status-warning-subtle px-4 py-3 text-callout text-status-warning-on-subtle">
-      {t.offers.payoutSetupNotice}{' '}
-      <Link
-        href="/auszahlungen"
-        className="font-semibold text-text-link underline underline-offset-2"
-      >
-        {t.offers.payoutSetupLink}
-      </Link>
-    </p>
-  ) : null;
-
-  if (templateId && !template) {
-    return (
-      <>
-        <Link
-          href={templateId ? '/angebote/neu?modus=vorlage' : '/angebote/neu'}
-          className="mb-4 inline-block text-subhead text-text-link hover:underline"
-        >
-          {templateId ? t.offers.backToTemplateSelection : t.offers.backToOfferCreation}
-        </Link>
-        <p
-          role="alert"
-          className="mb-5 rounded-card bg-status-error-subtle px-4 py-3 text-subhead text-status-error-on-subtle"
-        >
-          {t.offers.templateMissing}
-        </p>
-        {payoutSetupNotice}
-        <OfferForm
-          mode="create"
-          action={createOfferAction}
-          minDiscountPercent={minDiscountPercent}
-          initialValues={{ ...address, type: 'einzeltermin' }}
-        />
-      </>
-    );
-  }
 
   return (
-    <>
-      <Link
-        href={templateId ? '/angebote/neu?modus=vorlage' : '/angebote/neu'}
-        className="mb-4 inline-block text-subhead text-text-link hover:underline"
-      >
-        {templateId ? t.offers.backToTemplateSelection : t.offers.backToOfferCreation}
-      </Link>
-      {payoutSetupNotice}
+    <div className="space-y-5">
+      {notice}
+      {needsPayoutSetup ? (
+        <Notice
+          tone="warning"
+          action={
+            <Link href="/auszahlungen" className={buttonClass('secondary', '', 'sm')}>
+              {t.offers.payoutSetupLink}
+              <ArrowRight aria-hidden />
+            </Link>
+          }
+        >
+          {t.offers.payoutSetupNotice}
+        </Notice>
+      ) : null}
       <OfferForm
-        key={template?.id ?? 'custom'}
+        key={source?.key ?? 'leer'}
         mode="create"
         action={createOfferAction}
         minDiscountPercent={minDiscountPercent}
-        initialValues={{
-          ...address,
-          ...(template ? templateToOfferValues(template) : { type: 'einzeltermin' as const }),
-        }}
-        template={
-          template ? { name: template.name, durationMinutes: template.duration_minutes } : undefined
+        initialValues={initialValues}
+        prefill={source?.prefill}
+        addressIsVenue={
+          initialValues.street === address.street &&
+          initialValues.postal_code === address.postal_code
         }
+        venue={{ name: location.name, image: images[0] }}
       />
-    </>
+    </div>
   );
 }
 
-async function NewOfferForm({ searchParams }: PageProps) {
-  const [{ location }, { vorlage, modus }, { locale, t }] = await Promise.all([
+/** Vorlage oder früheres Angebot als anklickbare Karte. */
+function SourceCard({
+  href,
+  category,
+  title,
+  text,
+  detail,
+}: {
+  href: string;
+  category: OfferCategory;
+  title: string;
+  text: string;
+  detail: string;
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="group flex h-full items-center gap-3.5 rounded-card border border-border-subtle bg-surface-raised p-3.5 pr-4 transition-colors hover:border-gold-500"
+      >
+        <CategoryTile
+          category={category}
+          className="size-12 rounded-[14px]"
+          iconClassName="size-6"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-headline text-text-primary">{title}</span>
+          <span className="block truncate text-subhead font-normal text-text-secondary">
+            {text}
+          </span>
+          <span className="block truncate text-footnote text-text-tertiary">{detail}</span>
+        </span>
+        <ChevronRight
+          aria-hidden
+          className="size-5 shrink-0 text-text-tertiary transition-transform motion-safe:group-hover:translate-x-0.5"
+        />
+      </Link>
+    </li>
+  );
+}
+
+function SourceSection({
+  title,
+  text,
+  link,
+  children,
+}: {
+  title: string;
+  text: string;
+  link?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section>
+      <div className="mb-3 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-title3 text-text-primary">{title}</h2>
+          <p className="text-callout text-text-secondary">{text}</p>
+        </div>
+        {link}
+      </div>
+      <ul className="grid gap-3 md:grid-cols-2">{children}</ul>
+    </section>
+  );
+}
+
+function StartChoice({
+  templates,
+  recent,
+  i18n,
+}: {
+  templates: OfferTemplate[];
+  recent: Offer[];
+  i18n: I18n;
+}) {
+  const { locale, t, labels } = i18n;
+  const m = t.offers.start;
+  const price = (cents: number) => formatPrice(cents, { locale, omitZeroCents: true });
+  return (
+    <div className="space-y-8">
+      <Link
+        href="/angebote/neu?modus=custom"
+        className="group flex items-center gap-4 rounded-card bg-accent-solid p-5 text-accent-on-solid transition-colors hover:bg-gold-300 sm:p-6"
+      >
+        <span
+          aria-hidden
+          className="grid size-14 shrink-0 -rotate-6 place-items-center rounded-[18px] bg-surface-default transition-transform motion-safe:group-hover:rotate-0"
+        >
+          <Plus className="size-7" strokeWidth={2.5} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-title3">{m.blank}</span>
+          <span className="block text-callout">{m.blankText}</span>
+        </span>
+        <ArrowRight
+          aria-hidden
+          className="size-6 shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
+        />
+      </Link>
+
+      {templates.length > 0 ? (
+        <SourceSection
+          title={m.templates}
+          text={m.templatesText}
+          link={
+            <Link
+              href="/vorlagen"
+              className="shrink-0 text-subhead font-semibold text-text-link hover:underline"
+            >
+              {m.allTemplates}
+            </Link>
+          }
+        >
+          {templates.map((template) => (
+            <SourceCard
+              key={template.id}
+              href={`/angebote/neu?vorlage=${template.id}`}
+              category={template.category}
+              title={template.name}
+              text={template.title}
+              detail={`${price(template.deal_price_cents)} · ${labels.offerType[template.type]} · ${formatDuration(template.duration_minutes, locale)}`}
+            />
+          ))}
+        </SourceSection>
+      ) : null}
+
+      {recent.length > 0 ? (
+        <SourceSection title={m.repeat} text={m.repeatText}>
+          {recent.map((offer) => (
+            <SourceCard
+              key={offer.id}
+              href={`/angebote/neu?angebot=${offer.id}`}
+              category={offer.category}
+              title={offer.title}
+              text={m.lastTime(formatDate(offer.starts_at, { locale }))}
+              detail={`${price(offer.deal_price_cents)} · ${t.offers.takenShort(offer.seats_taken, offer.capacity)}`}
+            />
+          ))}
+        </SourceSection>
+      ) : null}
+    </div>
+  );
+}
+
+/** Die letzten Angebote, jeder Titel einmal. Was das Team entfernt hat, kommt nicht infrage. */
+function recentOffers(offers: Offer[], now: Date): Offer[] {
+  const seen = new Set<string>();
+  return splitOffers(offers, now)
+    .archived.filter((offer) => {
+      const title = offer.title.trim().toLowerCase();
+      if (offer.status === 'entfernt' || seen.has(title)) return false;
+      seen.add(title);
+      return true;
+    })
+    .slice(0, 4);
+}
+
+async function NewOffer({ searchParams }: PageProps) {
+  const [{ location }, { vorlage, angebot, modus }, i18n] = await Promise.all([
     requireAccount(),
     searchParams,
     getT(),
   ]);
+  const { t } = i18n;
 
-  if (location.status !== 'approved') {
+  if (vorlage) {
+    const template = await getMyTemplate(vorlage);
     return (
-      <p className="rounded-card bg-accent-subtle px-4 py-3 text-callout text-accent-on-subtle">
-        {t.offers.notApproved}
-      </p>
+      <OfferFormView
+        location={location}
+        source={template ? fromTemplate(template, i18n) : undefined}
+        notice={template ? null : <Notice tone="error">{t.offers.templateMissing}</Notice>}
+        i18n={i18n}
+      />
+    );
+  }
+  if (angebot) {
+    const offer = await getMyOffer(angebot);
+    return (
+      <OfferFormView
+        location={location}
+        source={offer ? fromOffer(offer, i18n) : undefined}
+        notice={offer ? null : <Notice tone="error">{t.offers.repeatMissing}</Notice>}
+        i18n={i18n}
+      />
     );
   }
 
-  if (vorlage || modus === 'custom') {
-    return <OfferFormView locationId={location.id} templateId={vorlage} />;
+  if (modus !== 'custom') {
+    // Klappt eine der Abfragen nicht, fehlt nur diese Abkürzung.
+    const [templates, offers] = await Promise.all([
+      listMyTemplates().catch(() => []),
+      listMyOffers().catch(() => []),
+    ]);
+    const recent = recentOffers(offers, new Date());
+    if (templates.length > 0 || recent.length > 0) {
+      return <StartChoice templates={templates} recent={recent} i18n={i18n} />;
+    }
   }
+  return <OfferFormView location={location} i18n={i18n} />;
+}
 
-  if (modus === 'vorlage') {
-    const templates = await listMyTemplates();
-    return (
-      <>
-        <Link
-          href="/angebote/neu"
-          className="mb-4 inline-block text-subhead text-text-link hover:underline"
-        >
-          {t.offers.backToOfferCreation}
-        </Link>
-        <h2 className="mb-4 text-headline text-text-primary">{t.offers.chooseTemplate}</h2>
-        {templates.length > 0 ? (
-          <ul className="space-y-3">
-            {templates.map((template) => (
-              <li key={template.id}>
-                <Link
-                  href={`/angebote/neu?vorlage=${template.id}`}
-                  className="block rounded-card border border-border-subtle bg-surface-raised p-4 shadow-card transition-colors hover:border-accent-vivid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
-                >
-                  <span className="block text-headline text-text-primary">{template.name}</span>
-                  <span className="mt-1 block text-subhead text-text-secondary">
-                    {template.title} · {formatDuration(template.duration_minutes, locale)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Card className="p-6">
-            <p className="text-callout text-text-secondary">{t.offers.noTemplates}</p>
-            <Link href="/vorlagen/neu" className={buttonClass('secondary', 'mt-4 px-4')}>
-              {t.offers.createTemplate}
-            </Link>
-          </Card>
-        )}
-      </>
-    );
-  }
-
+function FormSkeleton({ label }: { label: string }) {
   return (
-    <>
-      <p className="mb-5 text-callout text-text-secondary">{t.offers.creationIntro}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Link
-          href="/angebote/neu?modus=vorlage"
-          className="group rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
-        >
-          <Card className="h-full p-5 transition-colors group-hover:border-accent-vivid">
-            <h2 className="text-headline text-text-primary">{t.offers.fromTemplate}</h2>
-            <p className="mt-2 text-subhead text-text-secondary">
-              {t.offers.fromTemplateDescription}
-            </p>
-          </Card>
-        </Link>
-        <Link
-          href="/angebote/neu?modus=custom"
-          className="group rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus"
-        >
-          <Card className="h-full p-5 transition-colors group-hover:border-accent-vivid">
-            <h2 className="text-headline text-text-primary">{t.offers.customOffer}</h2>
-            <p className="mt-2 text-subhead text-text-secondary">
-              {t.offers.customOfferDescription}
-            </p>
-          </Card>
-        </Link>
-      </div>
-    </>
+    <Loading label={label} className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <Card className="space-y-6 p-5 sm:p-7">
+        <Skeleton className="h-2 rounded-full" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-12" />
+        <Skeleton className="h-32" />
+        <Skeleton className="h-12" />
+      </Card>
+      <Skeleton className="h-80 rounded-card max-xl:hidden" />
+    </Loading>
   );
 }
 
@@ -198,14 +356,14 @@ export default async function NewOfferPage(props: PageProps) {
   const { t } = await getT();
   return (
     <>
-      <Link href="/angebote" className="text-subhead text-text-link hover:underline">
-        {t.common.backToOverview}
-      </Link>
-      <h1 className="mb-2 mt-2 text-title2 text-text-primary">{t.offers.newOffer}</h1>
-      <Suspense
-        fallback={<p className="text-callout text-text-tertiary">{t.offers.formLoading}</p>}
-      >
-        <NewOfferForm {...props} />
+      <PageHeader
+        title={t.offers.newOffer}
+        back={<BackLink href="/angebote">{t.common.nav.offers}</BackLink>}
+      />
+      <Suspense fallback={<FormSkeleton label={t.offers.formLoading} />}>
+        <FreshOnVisit>
+          <NewOffer {...props} />
+        </FreshOnVisit>
       </Suspense>
     </>
   );

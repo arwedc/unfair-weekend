@@ -105,6 +105,17 @@
 }
 
 @layer base {
+  :root {
+    /* Höhe der Leiste unten (Handy, Tablet). Klebende Knöpfe setzen sich darüber. */
+    --shell-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --shell-bottom: 0px;
+    }
+  }
+
   body {
     background: var(--color-background-subtle);
     color: var(--color-text-primary);
@@ -191,16 +202,18 @@
   /*
    * Abrisskante eines Tickets: gestrichelte Linie mit zwei Kerben im Rand der Karte.
    * Angebote und Codes sind Tickets, alles andere nicht. Die Kerben zeigen die Farbe hinter der
-   * Karte; liegt sie nicht auf dem Seitenhintergrund, `--ticket-canvas` setzen.
+   * Karte; liegt sie nicht auf dem Seitenhintergrund, `--ticket-canvas` setzen. Randfarbe und
+   * Strichfarbe kommen aus `--ticket-border` und `--ticket-dash`.
    * `ticket-cut` trennt links und rechts, mit `ticket-cut-x` oben und unten.
    */
   .ticket-cut {
     --notch: 9px;
     position: relative;
+    display: block;
     flex: none;
     width: 0;
     margin-block: 14px;
-    border-left: 1.5px dashed var(--color-border-strong);
+    border-left: 1.5px dashed var(--ticket-dash, var(--color-border-strong));
   }
 
   .ticket-cut::before,
@@ -232,7 +245,7 @@
     margin-block: 0;
     margin-inline: 14px;
     border-left: 0;
-    border-top: 1.5px dashed var(--color-border-strong);
+    border-top: 1.5px dashed var(--ticket-dash, var(--color-border-strong));
   }
 
   .ticket-cut-x::before,

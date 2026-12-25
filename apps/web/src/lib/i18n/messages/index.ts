@@ -9,7 +9,9 @@ import { paymentsDe, paymentsEn } from './sections/payments';
 import { checkinDe, checkinEn } from './sections/checkin';
 import { adminDe, adminEn } from './sections/admin';
 import { onboardingDe, onboardingEn } from './sections/onboarding';
+import { overviewDe, overviewEn } from './sections/overview';
 import { shellDe, shellEn } from './sections/shell';
+import { homeDe, homeEn } from './sections/home';
 
 /**
  * Texte der Website. Deutsch ist die Vorlage, Englisch muss dieselbe Form haben
@@ -27,6 +29,8 @@ const de = {
   admin: adminDe,
   onboarding: onboardingDe,
   shell: shellDe,
+  overview: overviewDe,
+  home: homeDe,
 };
 
 export type Messages = typeof de;
@@ -43,6 +47,8 @@ const en: Messages = {
   admin: adminEn,
   onboarding: onboardingEn,
   shell: shellEn,
+  overview: overviewEn,
+  home: homeEn,
 };
 
 const MESSAGES: Record<Locale, Messages> = { de, en };

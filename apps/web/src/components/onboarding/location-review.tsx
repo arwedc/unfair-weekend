@@ -6,8 +6,8 @@ import {
   rejectLocationAction,
   type ReviewLocationState,
 } from '@/app/(admin)/admin/standorte/actions';
-import { Notice } from '@/components/offers/form-parts';
-import { Button, Field, inputClass } from '@/components/ui';
+
+import { Button, Field, inputClass, Notice } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 
