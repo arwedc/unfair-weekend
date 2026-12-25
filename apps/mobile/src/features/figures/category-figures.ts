@@ -2,18 +2,20 @@ import type { OfferCategory } from '@repo/shared';
 
 import type { Block } from '@/theme';
 
-import type { FigureName } from './Figure';
+import type { FIGURES } from './figures.generated';
+
+type FigureName = keyof typeof FIGURES;
 
 interface CategoryLook {
   /** Halbfigur für die Kategorie-Kacheln und Angebote ohne Foto. */
   figure: FigureName;
-  /** Gegenstand, der nach dem Erlebnis in „Deine Kiepe“ landet. */
+  /** Gegenstand aus der Kiepe: auf den Nadeln der Karte und nach dem Erlebnis in „Deine Kiepe“. */
   good: FigureName;
   /** Farbfläche, wenn ein Angebot kein Foto hat. */
   block: Block;
 }
 
-/** Figur, Gegenstand und Farbe je Kategorie. In Filter und Karte stehen die ruhigen Lucide-Icons. */
+/** Figur, Gegenstand und Farbe je Kategorie. */
 export const CATEGORY_FIGURES = {
   kochen_essen: { figure: 'kochen', good: 'wareKochen', block: 'gold' },
   sport_bewegung: { figure: 'sport', good: 'wareSport', block: 'coral' },

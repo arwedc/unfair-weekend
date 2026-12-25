@@ -8,8 +8,6 @@ describe('buildMiniMapHtml', () => {
     styleUrl: 'https://tiles.openfreemap.org/styles/positron',
     lat: 51.9625,
     lng: 7.628,
-    pinColor: '#D63A0A',
-    background: '#F5F5F5',
   });
 
   it('zentriert auf den Ort und zeigt die Pflicht-Quellenangabe', () => {
@@ -31,8 +29,6 @@ describe('buildMiniMapHtml', () => {
       styleUrl: 'https://tiles.openfreemap.org/styles/positron',
       lat: 51.9625,
       lng: 7.628,
-      pinColor: '#D63A0A',
-      background: '#F5F5F5',
       label: '</script><b>Kochschule</b>',
     });
     expect(labelled).toContain('label.textContent = config.label');
@@ -42,5 +38,27 @@ describe('buildMiniMapHtml', () => {
 
   it('zeigt ohne Namen kein Schild', () => {
     expect(html).toContain('"label":""');
+  });
+
+  it('zeigt den Gegenstand der Kategorie und lädt nur diesen', () => {
+    const pottery = buildMiniMapHtml({
+      styleUrl: 'https://tiles.openfreemap.org/styles/positron',
+      lat: 51.9625,
+      lng: 7.628,
+      category: 'kreativ_workshops',
+    });
+    expect(pottery).toContain('"category":"kreativ_workshops"');
+    expect(pottery).toContain('"goods":{"kreativ_workshops":');
+    expect(pottery).not.toContain('"sport_bewegung"');
+    expect(html).toContain('"goods":{"sonstiges":');
+  });
+
+  it('enthält gültiges JavaScript', () => {
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    expect(scripts).toHaveLength(2);
+    for (const [, code = ''] of scripts) {
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval -- übersetzt den Code nur, er läuft nicht
+      expect(() => new Function(code)).not.toThrow();
+    }
   });
 });

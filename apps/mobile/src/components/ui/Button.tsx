@@ -2,13 +2,13 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import { colors, layout, radius, space } from '@/theme';
+import { colors, fonts, layout, radius, space } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-type Size = 'md' | 'lg';
+type Size = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
   label: string;
@@ -42,6 +42,8 @@ const variantColors: Record<Variant, { background: string; foreground: string; b
   };
 
 const sizes: Record<Size, { height: number; paddingX: number }> = {
+  /** In Hinweisen neben Text. Der hitSlop ergänzt auf die Mindestgröße. */
+  sm: { height: 38, paddingX: space[4] },
   md: { height: 48, paddingX: space[5] },
   lg: { height: 56, paddingX: space[6] },
 };
@@ -69,6 +71,7 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
+      hitSlop={size === 'sm' ? SMALL_HIT_SLOP : 0}
       onPress={() => {
         if (haptic) haptics.tap();
         onPress?.();
@@ -92,8 +95,8 @@ export function Button({
         <View style={styles.content}>
           {Icon ? <Icon size={20} color={palette.foreground} strokeWidth={2.25} /> : null}
           <Text
-            variant={size === 'lg' ? 'headline' : 'bodyStrong'}
-            style={{ color: palette.foreground }}
+            variant={size === 'lg' ? 'headline' : size === 'md' ? 'bodyStrong' : 'subhead'}
+            style={[size === 'sm' && styles.smallLabel, { color: palette.foreground }]}
             numberOfLines={1}
           >
             {label}
@@ -103,6 +106,8 @@ export function Button({
     </PressableScale>
   );
 }
+
+const SMALL_HIT_SLOP = (layout.minTouchTarget - sizes.sm.height) / 2;
 
 const styles = StyleSheet.create({
   base: {
@@ -114,4 +119,5 @@ const styles = StyleSheet.create({
   },
   fullWidth: { alignSelf: 'stretch' },
   content: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  smallLabel: { fontFamily: fonts.semibold },
 });

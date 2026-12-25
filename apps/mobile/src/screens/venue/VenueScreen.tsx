@@ -493,7 +493,13 @@ export function VenueScreen({ locationId, offerId }: VenueScreenProps) {
           {hasDirections ? (
             <View style={styles.section}>
               <SectionHeader title={v.directions} />
-              <LocationCard name={locationName} address={address} lat={lat} lng={lng} />
+              <LocationCard
+                name={locationName}
+                address={address}
+                lat={lat}
+                lng={lng}
+                category={categories[0] ?? 'sonstiges'}
+              />
             </View>
           ) : null}
 

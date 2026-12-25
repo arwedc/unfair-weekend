@@ -1,3 +1,4 @@
+import type { OfferCategory } from '@repo/shared';
 import { Navigation } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
@@ -15,13 +16,15 @@ export interface LocationCardProps {
   address: string;
   lat: number | null;
   lng: number | null;
+  /** Kategorie des Anbieters, bestimmt den Gegenstand auf der Nadel. */
+  category?: OfferCategory;
 }
 
 /**
  * Anfahrt auf der Angebotsseite: Kartenvorschau im Bogen, darunter Name, Adresse und „Route“.
  * Die ganze Fläche öffnet Apple Karten bzw. Google Maps. Ohne Koordinaten nur die Adresse.
  */
-export function LocationCard({ name, address, lat, lng }: LocationCardProps) {
+export function LocationCard({ name, address, lat, lng, category }: LocationCardProps) {
   const { t } = useT();
   const v = t.screens.venue;
   const hasCoords = lat !== null && lng !== null;
@@ -36,7 +39,14 @@ export function LocationCard({ name, address, lat, lng }: LocationCardProps) {
       style={styles.wrap}
     >
       {hasCoords ? (
-        <MiniMap lat={lat} lng={lng} label={name} height={MAP_HEIGHT} style={arcCorners('lg')} />
+        <MiniMap
+          lat={lat}
+          lng={lng}
+          label={name}
+          height={MAP_HEIGHT}
+          style={arcCorners('lg')}
+          {...(category ? { category } : {})}
+        />
       ) : null}
       <View style={styles.row}>
         <View style={styles.text}>

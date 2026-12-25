@@ -1,21 +1,24 @@
 import type { OfferCategory } from '@repo/shared';
-import { Search, X } from 'lucide-react-native';
+import { Check, Search, X } from 'lucide-react-native';
 import { useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 
-import { CATEGORY_ICONS } from '@/components/offers/category-icons';
+import { GoodSticker } from '@/components/figures';
 import { Input, PressableScale, Text } from '@/components/ui';
 import { categorySuggestions, toggleCategory } from '@/features/offers/feed-logic';
 import { useOfferFilters } from '@/features/offers/filters-context';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, duration, layout, radii, shadow, space } from '@/theme';
+import { arcCorners, colors, duration, layout, shadow, space } from '@/theme';
 
 export interface MapSearchBarProps {
   /** Die Filterleiste darunter. Sie verschwindet, solange gesucht wird. */
   children?: ReactNode;
 }
+
+/** Die goldene Scheibe darin ist gut 30 groß, der Gegenstand ragt darüber hinaus. */
+const GOOD_SIZE = 48;
 
 const fade = {
   entering: FadeIn.duration(duration.fast).reduceMotion(ReduceMotion.System),
@@ -23,8 +26,9 @@ const fade = {
 };
 
 /**
- * Suchleiste über der Karte. Beim Antippen schlägt sie Kategorien vor und blendet die
- * Filterleiste aus. Das graue Kreuz am Ende leert die Suche und schließt sie wieder.
+ * Suchleiste über der Karte. Beim Antippen schlägt sie Kategorien vor (mit denselben Gegenständen
+ * wie auf den Nadeln) und blendet die Filterleiste aus. Das Kreuz am Ende leert die Suche und
+ * schließt sie wieder.
  * Nutzt denselben Filterstand wie der Feed (Suchtext und Kategorie).
  */
 export function MapSearchBar({ children }: MapSearchBarProps) {
@@ -82,11 +86,7 @@ export function MapSearchBar({ children }: MapSearchBarProps) {
 
         {suggestions.length > 0 ? (
           <Animated.View {...fade} style={styles.suggestions}>
-            <Text variant="overline" color="tertiary" style={styles.suggestionsTitle}>
-              {m.categories}
-            </Text>
             {suggestions.map((category) => {
-              const Icon = CATEGORY_ICONS[category];
               const active = filters.categories.includes(category);
               return (
                 <PressableScale
@@ -98,14 +98,13 @@ export function MapSearchBar({ children }: MapSearchBarProps) {
                   onPress={() => pickCategory(category)}
                   style={styles.suggestion}
                 >
-                  <View style={[styles.suggestionIcon, active && styles.suggestionIconActive]}>
-                    <Icon
-                      size={18}
-                      color={active ? colors.accent.onSolid : colors.accent.strong}
-                      strokeWidth={2.25}
-                    />
-                  </View>
-                  <Text variant="bodyStrong">{labels.offerCategory[category]}</Text>
+                  <GoodSticker category={category} size={GOOD_SIZE} />
+                  <Text variant="bodyStrong" style={styles.suggestionLabel}>
+                    {labels.offerCategory[category]}
+                  </Text>
+                  {active ? (
+                    <Check size={20} color={colors.accent.strong} strokeWidth={2.5} />
+                  ) : null}
                 </PressableScale>
               );
             })}
@@ -126,26 +125,18 @@ const styles = StyleSheet.create({
   suggestions: {
     marginTop: space[2],
     paddingVertical: space[2],
-    borderRadius: radii.xl,
+    ...arcCorners('md'),
     borderCurve: 'continuous',
     backgroundColor: colors.surface.raised,
     boxShadow: shadow.floating,
   },
-  suggestionsTitle: { paddingHorizontal: space[4], paddingVertical: space[1] },
   suggestion: {
-    minHeight: layout.minTouchTarget + 4,
+    minHeight: layout.minTouchTarget + space[2],
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[3],
-    paddingHorizontal: space[4],
+    gap: space[2],
+    paddingLeft: space[2],
+    paddingRight: space[5],
   },
-  suggestionIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accent.subtle,
-  },
-  suggestionIconActive: { backgroundColor: colors.accent.solid },
+  suggestionLabel: { flex: 1 },
 });

@@ -6,11 +6,11 @@
  */
 import type { OfferCategory } from '@repo/shared';
 
-import { LOGO_MARK } from '../brand/logo-mark';
 import type { OfferPlace } from '../offers/feed-logic';
 
 import type { CitySummary } from './map-logic';
-import { PIN_ICON_PATHS, placeCategory } from './pin-icons';
+import { ATTRIBUTION_HALO, MAP_LOOK, MAP_LOOK_SCRIPT, MAP_PALETTE } from './map-look';
+import { placeCategory } from './pin-goods';
 
 /**
  * MapLibre GL JS aus der 5er-Reihe (wird weiter gepflegt, npm-Tag `latest-5`).
@@ -31,19 +31,6 @@ export const DEFAULT_ZOOM = 12.2;
 
 /** Pflichtangabe von OpenFreeMap. Steht zusätzlich fest in der Karte. */
 export const MAP_ATTRIBUTION = 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
-
-export interface MapColors {
-  /** Nadel (Markenfarbe). */
-  pin: string;
-  /** Nadel des gerade gezeigten Angebots. */
-  pinActive: string;
-  /** Kategorie-Symbol in der Nadel und Logo-K in der Stadt-Nadel. */
-  pinDot: string;
-  /** Kategorie-Symbol in der gewählten Nadel. */
-  pinActiveDot: string;
-  user: string;
-  background: string;
-}
 
 /** Freiraum am Kartenrand (Suchleiste oben, Kachel unten), damit die Nadel sichtbar mittig landet. */
 export interface MapPadding {
@@ -97,7 +84,7 @@ interface PlaceFeature {
   properties: { key: string; count: number; category: OfferCategory };
 }
 
-/** Standorte als GeoJSON für die Nadeln (eine Nadel pro Adresse, keine Gruppen, Symbol nach Kategorie). */
+/** Standorte als GeoJSON für die Nadeln (eine Nadel pro Adresse, keine Gruppen, Gegenstand nach Kategorie). */
 export function placesToGeoJson(places: readonly OfferPlace[]): {
   type: 'FeatureCollection';
   features: PlaceFeature[];
@@ -124,7 +111,6 @@ export function toScriptJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(LINE_SEPARATORS, '');
 }
 
-/** Befehl für die WebView: Pins ersetzen. */
 /**
  * Bis zu dieser Zoomstufe (weite Ansicht, z. B. Europa) zeigt die Karte eine Nadel pro
  * Stadt statt der einzelnen Angebote. Ein Tipp darauf zoomt in die Stadt.
@@ -144,6 +130,7 @@ export function setCitiesScript(cities: readonly CitySummary[]): string {
   return `window.setCities && window.setCities(${toScriptJson(geojson)}); true;`;
 }
 
+/** Befehl für die WebView: Nadeln ersetzen. */
 export function setPlacesScript(places: readonly OfferPlace[]): string {
   return `window.setPlaces && window.setPlaces(${toScriptJson(placesToGeoJson(places))}); true;`;
 }
@@ -157,33 +144,12 @@ export function selectPlaceScript(key: string | null, padding: MapPadding): stri
 }
 
 /**
- * Farben für die Karte (Grün für Parks, Blau für Wasser …), angelehnt an die Klarheit von
- * Karten-Apps, aber mit eigenen Tönen. Bewusst hier und nicht in @repo/shared: Sie gelten nur
- * für den Kartenstil, nicht für Komponenten. Wird auf den OpenFreeMap-Stil „Positron“
- * angewendet; fehlt eine Ebene (anderer Stil), wird sie einfach übersprungen.
+ * Befehl für die WebView: So viel Platz braucht die App unten (Tab-Leiste, Kachel). Die
+ * Quellenangabe rückt darüber und bleibt immer lesbar.
  */
-export const MAP_PALETTE = {
-  land: '#F6F4EF',
-  residential: '#F1EFE9',
-  building: '#E9E6E0',
-  buildingOutline: '#DDD9D2',
-  park: '#CFE8C3',
-  wood: '#BFDFB0',
-  grass: '#D9EECF',
-  cemetery: '#D4E4CB',
-  sport: '#C8E6BC',
-  hospital: '#F8EAEB',
-  education: '#F3EAD5',
-  water: '#A8D4F2',
-  waterLabel: '#2F6EA6',
-  roadMajor: '#FFFFFF',
-  roadMajorCasing: '#E3DED5',
-  motorway: '#FBE3A0',
-  motorwayCasing: '#E9C46A',
-  rail: '#C9CCD2',
-  /** Eigener Standort: Blau wie in Karten-Apps üblich, klar getrennt von den gelben Nadeln. */
-  userLocation: '#2F7FF0',
-} as const;
+export function setInsetScript(bottom: number): string {
+  return `window.setInset && window.setInset(${toScriptJson(Math.max(0, Math.round(bottom)))}); true;`;
+}
 
 /**
  * Befehl für die WebView: Ausschnitt so wählen, dass alle Orte zu sehen sind.
@@ -207,16 +173,17 @@ export function showUserScript(lat: number, lng: number, move = true): string {
   return `window.showUser && window.showUser(${toScriptJson([lng, lat])}, ${move}); true;`;
 }
 
-export function buildMapHtml(options: { styleUrl: string; colors: MapColors }): string {
+/** So viel größer ist die gewählte Nadel. */
+const PICKED_SCALE = 1.3;
+
+export function buildMapHtml(options: { styleUrl: string }): string {
   const config = toScriptJson({
     styleUrl: options.styleUrl,
     center: [MUENSTER_CENTER.lng, MUENSTER_CENTER.lat],
     zoom: DEFAULT_ZOOM,
     cityPinMaxZoom: CITY_PIN_MAX_ZOOM,
-    colors: options.colors,
-    palette: MAP_PALETTE,
-    icons: PIN_ICON_PATHS,
-    logo: LOGO_MARK,
+    pickedScale: PICKED_SCALE,
+    look: MAP_LOOK,
   });
   const [cdn, fallbackCdn] = MAPLIBRE_CDNS;
 
@@ -228,13 +195,24 @@ export function buildMapHtml(options: { styleUrl: string; colors: MapColors }): 
 <link rel="stylesheet" href="${cdn}/maplibre-gl.css" onerror="this.onerror=null;this.href='${fallbackCdn}/maplibre-gl.css'">
 <style>
   html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; }
-  body { background: ${options.colors.background}; -webkit-tap-highlight-color: transparent; }
+  body { background: ${MAP_PALETTE.land}; -webkit-tap-highlight-color: transparent; }
+  /* Schrift mit Rand in Papierfarbe statt Kasten: lesbar, ohne wie ein Etikett zu kleben. */
   #attribution {
-    position: absolute; left: 0; bottom: 0; z-index: 2; padding: 2px 6px;
-    font: 10px/1.4 -apple-system, Roboto, sans-serif; color: #333;
-    background: rgba(255, 255, 255, 0.85); border-top-right-radius: 6px;
+    position: absolute; left: 20px; right: 84px; bottom: 4px; z-index: 2;
+    font: 500 10px/1.4 -apple-system, Roboto, sans-serif; color: ${MAP_PALETTE.label};
+    text-shadow: ${ATTRIBUTION_HALO};
   }
   #attribution a { color: inherit; text-decoration: none; }
+  /* Gewählte Nadel: wächst aus der Spitze heraus und wackelt einmal. */
+  .picked { pointer-events: none; }
+  .picked > * { transform-origin: 50% 100%; animation: pick 420ms ease-out both; }
+  @keyframes pick {
+    0% { transform: scale(0.76); }
+    40% { transform: scale(1.1) rotate(-7deg); }
+    70% { transform: scale(0.97) rotate(3deg); }
+    100% { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .picked > * { animation: none; } }
 </style>
 </head>
 <body>
@@ -247,8 +225,10 @@ export function buildMapHtml(options: { styleUrl: string; colors: MapColors }): 
   if (!window.maplibregl) document.write('<script src="${fallbackCdn}/maplibre-gl.js"><\\/script>');
 </script>
 <script>
+${MAP_LOOK_SCRIPT}
 (function () {
   var config = ${config};
+  var look = Look(config.look);
   function send(message) {
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(message));
   }
@@ -281,17 +261,34 @@ export function buildMapHtml(options: { styleUrl: string; colors: MapColors }): 
   var current = empty;
   var selectedKey = null;
 
-  // Bildname der Nadel: pin-<kategorie>, für die gewählte pin-<kategorie>-active.
-  var pinImage = ['concat', 'pin-', ['get', 'category']];
+  function featureOf(key) {
+    return key ? current.features.find(function (f) { return f.properties.key === key; }) : undefined;
+  }
 
-  // Ausgewählte Nadel: kräftigerer Markenton, etwas größer und immer obenauf.
+  // Gewählte Nadel: in Tinte, größer und immer obenauf. Sie steht als eigenes Element über der
+  // Karte, damit sie sich bewegen kann; die goldene darunter ist so lange unsichtbar (bleibt aber
+  // antippbar).
+  var picked = null;
   function applySelection() {
     if (!loaded) return;
-    var isSelected = ['==', ['get', 'key'], selectedKey || ''];
-    map.setLayoutProperty('pins', 'icon-image', ['case', isSelected, ['concat', pinImage, '-active'], pinImage]);
-    map.setLayoutProperty('pins', 'icon-size', ['case', isSelected, 1.25, 1]);
-    map.setLayoutProperty('pins', 'symbol-sort-key', ['case', isSelected, 1, 0]);
+    var feature = featureOf(selectedKey);
+    var key = feature ? selectedKey : null;
+    map.setPaintProperty('pins', 'icon-opacity', ['case', ['==', ['get', 'key'], key || ''], 0, 1]);
+    if (picked && picked.key === key) { picked.marker.setLngLat(feature.geometry.coordinates); return; }
+    if (picked) { picked.marker.remove(); picked = null; }
+    if (!feature) return;
+    var holder = document.createElement('div');
+    holder.className = 'picked';
+    holder.appendChild(look.element(look.pin(feature.properties.category, true, config.pickedScale)));
+    picked = { key: key, holder: holder, marker: new maplibregl.Marker({ element: holder, anchor: 'bottom' })
+      .setLngLat(feature.geometry.coordinates).addTo(map) };
+    showPicked();
   }
+  // In der weiten Ansicht stehen nur die Städte.
+  function showPicked() {
+    if (picked) picked.holder.style.visibility = map.getZoom() < config.cityPinMaxZoom ? 'hidden' : 'visible';
+  }
+  map.on('zoom', showPicked);
 
   var pendingCities = null;
   window.setCities = function (geojson) {
@@ -303,13 +300,17 @@ export function buildMapHtml(options: { styleUrl: string; colors: MapColors }): 
     current = geojson;
     if (!loaded) { pending = geojson; return; }
     map.getSource('places').setData(geojson);
+    applySelection();
+  };
+
+  window.setInset = function (bottom) {
+    document.getElementById('attribution').style.bottom = bottom + 4 + 'px';
   };
 
   window.selectPlace = function (key, padding) {
     selectedKey = key;
     applySelection();
-    if (!key) return;
-    var feature = current.features.find(function (f) { return f.properties.key === key; });
+    var feature = featureOf(key);
     if (!feature) return;
     map.easeTo({
       center: feature.geometry.coordinates,
@@ -323,7 +324,7 @@ export function buildMapHtml(options: { styleUrl: string; colors: MapColors }): 
   window.showUser = function (lngLat, move) {
     if (!userMarker) {
       var dot = document.createElement('div');
-      dot.style.cssText = 'width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35);background:' + config.colors.user;
+      dot.style.cssText = 'width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:4px -3px 0 rgba(122,74,0,.2);background:' + config.look.palette.userLocation;
       userMarker = new maplibregl.Marker({ element: dot }).setLngLat(lngLat).addTo(map);
     } else {
       userMarker.setLngLat(lngLat);
@@ -358,132 +359,24 @@ export function buildMapHtml(options: { styleUrl: string; colors: MapColors }): 
     if (!loaded) send({ type: 'error', message: event && event.error ? String(event.error.message) : '' });
   });
 
-  // Kartennadel (Tropfenform mit weißem Rand) mit dem Symbol der Kategorie im Kopf,
-  // gezeichnet statt als Bilddatei. Maße in Punkten, dreifache Auflösung für scharfe Kanten.
-  function makePin(fill, iconColor, iconPaths) {
-    var ratio = 3, w = 32, h = 42, cx = 16, cy = 15, r = 12.5, tip = 39, icon = 14;
-    var canvas = document.createElement('canvas');
-    canvas.width = w * ratio; canvas.height = h * ratio;
-    var ctx = canvas.getContext('2d');
-    ctx.scale(ratio, ratio);
-    var beta = Math.acos(r / (tip - cy));
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, Math.PI / 2 + beta, Math.PI / 2 - beta + Math.PI * 2, false);
-    ctx.lineTo(cx, tip);
-    ctx.closePath();
-    ctx.shadowColor = 'rgba(10, 10, 10, 0.3)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
-    ctx.fillStyle = fill; ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    // Symbol: Lucide-Pfade im 24er-Raster, mittig in den Kopf skaliert.
-    ctx.save();
-    ctx.translate(cx - icon / 2, cy - icon / 2);
-    ctx.scale(icon / 24, icon / 24);
-    ctx.lineWidth = 2.25; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = iconColor;
-    (iconPaths || []).forEach(function (d) {
-      try { ctx.stroke(new Path2D(d)); } catch (e) {}
-    });
-    ctx.restore();
-    return { image: ctx.getImageData(0, 0, canvas.width, canvas.height), ratio: ratio };
-  }
-
-  // Nadel für eine ganze Stadt (weite Ansicht): etwas größer, mit dem Kiepn-K im Kopf.
-  function makeCityPin(fill) {
-    var ratio = 3, w = 44, h = 56, cx = 22, cy = 20, r = 17.5, tip = 52;
-    var canvas = document.createElement('canvas');
-    canvas.width = w * ratio; canvas.height = h * ratio;
-    var ctx = canvas.getContext('2d');
-    ctx.scale(ratio, ratio);
-    var beta = Math.acos(r / (tip - cy));
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, Math.PI / 2 + beta, Math.PI / 2 - beta + Math.PI * 2, false);
-    ctx.lineTo(cx, tip);
-    ctx.closePath();
-    ctx.shadowColor = 'rgba(10, 10, 10, 0.3)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
-    ctx.fillStyle = fill; ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    // Logo-K mittig in den Kopf, 20 Punkte hoch.
-    var logo = config.logo, size = 20, scale = size / logo.height;
-    ctx.save();
-    ctx.translate(cx - (logo.width * scale) / 2, cy - size / 2);
-    ctx.scale(scale, scale);
-    ctx.fillStyle = config.colors.pinDot; ctx.strokeStyle = config.colors.pinDot;
-    ctx.lineJoin = 'round';
-    logo.shapes.forEach(function (shape) {
-      try {
-        var path = new Path2D(shape.d);
-        ctx.fill(path, shape.fillRule);
-        if (shape.roundStroke > 0) { ctx.lineWidth = shape.roundStroke; ctx.stroke(path); }
-      } catch (e) {}
-    });
-    ctx.restore();
-    return { image: ctx.getImageData(0, 0, canvas.width, canvas.height), ratio: ratio };
-  }
-
-  // Farben statt Grautönen: Parks grün, Wasser blau, große Straßen gelblich.
-  // Jede Änderung einzeln abgesichert, damit ein anderer Stil die Karte nicht zerbricht.
-  function paint(id, prop, value) {
-    if (!map.getLayer(id)) return;
-    try { map.setPaintProperty(id, prop, value); } catch (e) {}
-  }
-  function addFill(id, sourceLayer, classes, color, minzoom) {
-    if (map.getLayer(id) || !map.getSource('openmaptiles')) return;
-    try {
-      map.addLayer({
-        id: id, type: 'fill', source: 'openmaptiles', 'source-layer': sourceLayer, minzoom: minzoom,
-        filter: ['match', ['get', 'class'], classes, true, false],
-        paint: { 'fill-color': color, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], minzoom, 0, minzoom + 1, 1] }
-      }, map.getLayer('park') ? 'park' : undefined);
-    } catch (e) {}
-  }
-  function colorize() {
-    var p = config.palette;
-    paint('background', 'background-color', p.land);
-    paint('landuse_residential', 'fill-color', p.residential);
-    addFill('unfair-grass', 'landcover', ['grass', 'farmland', 'wetland'], p.grass, 10);
-    addFill('unfair-cemetery', 'landuse', ['cemetery'], p.cemetery, 11);
-    addFill('unfair-sport', 'landuse', ['stadium', 'pitch', 'playground'], p.sport, 12);
-    addFill('unfair-hospital', 'landuse', ['hospital'], p.hospital, 12);
-    addFill('unfair-education', 'landuse', ['school', 'university', 'college', 'kindergarten'], p.education, 12);
-    paint('park', 'fill-color', p.park);
-    paint('landcover_wood', 'fill-color', p.wood);
-    paint('water', 'fill-color', p.water);
-    paint('waterway', 'line-color', p.water);
-    paint('building', 'fill-color', p.building);
-    paint('building', 'fill-outline-color', p.buildingOutline);
-    paint('road_area_pier', 'fill-color', p.land);
-    paint('road_pier', 'line-color', p.land);
-    paint('highway_major_casing', 'line-color', p.roadMajorCasing);
-    paint('highway_major_inner', 'line-color', p.roadMajor);
-    ['highway_motorway_casing', 'highway_motorway_bridge_casing'].forEach(function (id) { paint(id, 'line-color', p.motorwayCasing); });
-    ['highway_motorway_inner', 'highway_motorway_bridge_inner'].forEach(function (id) { paint(id, 'line-color', p.motorway); });
-    ['railway', 'railway_transit', 'railway_service'].forEach(function (id) { paint(id, 'line-color', p.rail); });
-    ['water_name_point_label', 'water_name_line_label', 'waterway_line_label'].forEach(function (id) { paint(id, 'text-color', p.waterLabel); });
-  }
+  // Farben, bevor die erste Kachel gezeichnet ist, sonst blitzt der graue Stil auf.
+  map.on('style.load', function () { look.colorize(map); });
 
   map.on('load', function () {
-    colorize();
-    // Pro Kategorie zwei Nadeln: normal und gewählt (kräftigere Farbe, damit sie heraussticht).
-    Object.keys(config.icons).forEach(function (category) {
-      var pin = makePin(config.colors.pin, config.colors.pinDot, config.icons[category]);
-      var pinActive = makePin(config.colors.pinActive, config.colors.pinActiveDot, config.icons[category]);
-      map.addImage('pin-' + category, pin.image, { pixelRatio: pin.ratio });
-      map.addImage('pin-' + category + '-active', pinActive.image, { pixelRatio: pinActive.ratio });
+    Object.keys(config.look.goods).forEach(function (category) {
+      look.addImage(map, 'pin-' + category, look.pin(category, false, 1));
     });
 
     // Jede Adresse bekommt eine eigene Nadel, auch wenn sie nah beieinanderliegen (keine Gruppen).
     map.addSource('places', { type: 'geojson', data: pending || empty });
 
-    // Nadelspitze sitzt genau auf der Adresse.
+    // Nadelspitze sitzt genau auf der Adresse. Was weiter vorn (südlicher) steht, liegt oben.
     map.addLayer({ id: 'pins', type: 'symbol', source: 'places', minzoom: config.cityPinMaxZoom, layout: {
-      'icon-image': pinImage, 'icon-anchor': 'bottom',
+      'icon-image': ['concat', 'pin-', ['get', 'category']], 'icon-anchor': 'bottom', 'symbol-z-order': 'viewport-y',
       'icon-allow-overlap': true, 'icon-ignore-placement': true } });
 
     // Weite Ansicht: eine schlichte Nadel pro Stadt (ohne Zahl).
-    var cityPin = makeCityPin(config.colors.pin);
-    map.addImage('pin-city', cityPin.image, { pixelRatio: cityPin.ratio });
+    look.addImage(map, 'pin-city', look.cityPin());
     map.addSource('cities', { type: 'geojson', data: pendingCities || empty });
     map.addLayer({ id: 'city-pins', type: 'symbol', source: 'cities', maxzoom: config.cityPinMaxZoom, layout: {
       'icon-image': 'pin-city', 'icon-anchor': 'bottom',

@@ -4,11 +4,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { OfferPhoto } from '@/components/offers/OfferPhoto';
 import { PriceTag } from '@/components/offers/PriceTag';
-import { PressableScale, Text } from '@/components/ui';
+import { Badge, PressableScale, Text } from '@/components/ui';
 import { offerWhenText } from '@/features/offers/feed-logic';
 import type { Offer } from '@/features/offers/types';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, radii, radius, shadow, space } from '@/theme';
+import { colors, radii, radius, shadow, space } from '@/theme';
 
 export const MAP_TILE_HEIGHT = 128;
 
@@ -46,14 +46,23 @@ export function MapOfferTile({ offer, width, position }: MapOfferTileProps) {
       onPress={() => router.push({ pathname: '/angebot/[id]', params: { id: offer.id } })}
       style={[styles.tile, { width }]}
     >
-      <OfferPhoto
-        offer={offer}
-        arc="sm"
-        corner={radii.md}
-        figureWidth={96}
-        priority="high"
-        style={styles.image}
-      />
+      <View>
+        <OfferPhoto
+          offer={offer}
+          arc="sm"
+          corner={radii.md}
+          figureWidth={96}
+          priority="high"
+          style={styles.image}
+        />
+        {fewSeats ? (
+          <Badge
+            label={t.parts.card.fewSeats(offer.free_seats)}
+            variant="neutral"
+            style={styles.badge}
+          />
+        ) : null}
+      </View>
 
       <View style={styles.body}>
         <Text variant="headline" numberOfLines={2}>
@@ -64,11 +73,6 @@ export function MapOfferTile({ offer, width, position }: MapOfferTileProps) {
         </Text>
         <Text variant="caption" color="secondary" numberOfLines={1}>
           {when}
-          {fewSeats ? (
-            <Text variant="caption" style={styles.fewSeats}>
-              {` · ${seatsLabel(offer.free_seats, locale)}`}
-            </Text>
-          ) : null}
         </Text>
         <PriceTag offer={offer} size="sm" style={styles.tag} />
       </View>
@@ -94,6 +98,6 @@ const styles = StyleSheet.create({
   },
   image: { width: IMAGE_SIZE, height: IMAGE_SIZE },
   body: { flex: 1, justifyContent: 'center', gap: space[0.5], paddingRight: space[1] },
-  fewSeats: { fontFamily: fonts.semibold, color: colors.spark.text },
+  badge: { position: 'absolute', left: space[1.5], bottom: space[1.5] },
   tag: { marginTop: space[1] },
 });

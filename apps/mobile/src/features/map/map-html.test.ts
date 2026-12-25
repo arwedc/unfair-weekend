@@ -1,34 +1,30 @@
 import { OFFER_CATEGORIES } from '@repo/shared';
 import { describe, expect, it } from 'vitest';
 
-import { LOGO_MARK } from '../brand/logo-mark';
 import type { OfferPlace } from '@/features/offers/feed-logic';
+
+import { LOGO_MARK } from '../brand/logo-mark';
 
 import {
   buildMapHtml,
   CITY_PIN_MAX_ZOOM,
   fitPlacesScript,
   MAP_ATTRIBUTION,
-  MAP_PALETTE,
   MAPLIBRE_CDNS,
   parseMapMessage,
   placesToGeoJson,
   selectPlaceScript,
   setCitiesScript,
   setCenterScript,
+  setInsetScript,
   setPlacesScript,
   showUserScript,
   toScriptJson,
 } from './map-html';
+import { MAP_LOOK_SCRIPT, MAP_PALETTE } from './map-look';
+import { PIN_GOODS } from './pin-goods';
 
-const colors = {
-  pin: '#111111',
-  pinActive: '#000000',
-  pinDot: '#ffffff',
-  pinActiveDot: '#ffff00',
-  user: '#333333',
-  background: '#ffffff',
-};
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 const place = (overrides: Partial<OfferPlace> = {}): OfferPlace => ({
   key: '51.96000,7.62000',
@@ -66,17 +62,50 @@ describe('placesToGeoJson', () => {
   });
 });
 
-describe('Nadeln mit Kategorie-Symbol', () => {
-  const html = buildMapHtml({ styleUrl: 'https://tiles.openfreemap.org/styles/positron', colors });
+describe('Nadeln mit Gegenständen aus der Kiepe', () => {
+  const html = buildMapHtml({ styleUrl: STYLE_URL });
 
-  it('legt pro Kategorie eine normale und eine gewählte Nadel an', () => {
+  it('legt pro Kategorie eine goldene Nadel an', () => {
     expect(html).toContain("'pin-' + category");
-    expect(html).toContain("'-active'");
-    expect(html).toContain('new Path2D(d)');
+    for (const category of OFFER_CATEGORIES) expect(html).toContain(`"${category}":{"box"`);
   });
 
-  it('bettet die Symbol-Pfade aller Kategorien ein', () => {
-    for (const category of OFFER_CATEGORIES) expect(html).toContain(`"${category}":[`);
+  it('bettet die Zeichnungen aller Gegenstände ein', () => {
+    for (const good of Object.values(PIN_GOODS)) {
+      expect(html).toContain(good.outline);
+      expect(html).toContain(good.shapes[0]?.d);
+    }
+  });
+
+  it('stellt die gewählte Nadel als eigenes Element über die Karte', () => {
+    expect(html).toContain('look.pin(feature.properties.category, true, config.pickedScale)');
+    expect(html).toContain('prefers-reduced-motion');
+  });
+});
+
+describe('Skripte der Seite', () => {
+  // Der Code steht als Text in TypeScript, ein Tippfehler fiele sonst erst in der WebView auf.
+  const scripts = [
+    ...buildMapHtml({ styleUrl: STYLE_URL }).matchAll(/<script>([\s\S]*?)<\/script>/g),
+  ];
+
+  it('sind gültiges JavaScript', () => {
+    expect(scripts).toHaveLength(2);
+    for (const [, code = ''] of scripts) {
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval -- übersetzt den Code nur, er läuft nicht
+      expect(() => new Function(code)).not.toThrow();
+    }
+  });
+
+  it('färben die Karte, bevor die erste Kachel gezeichnet ist', () => {
+    expect(scripts[1]?.[1]).toContain("map.on('style.load', function () { look.colorize(map); });");
+  });
+});
+
+describe('setInsetScript', () => {
+  it('schiebt die Quellenangabe über die Tab-Leiste', () => {
+    expect(setInsetScript(82.6)).toContain('window.setInset(83)');
+    expect(setInsetScript(-4)).toContain('window.setInset(0)');
   });
 });
 
@@ -118,7 +147,7 @@ describe('setCenterScript', () => {
 });
 
 describe('buildMapHtml', () => {
-  const html = buildMapHtml({ styleUrl: 'https://tiles.openfreemap.org/styles/positron', colors });
+  const html = buildMapHtml({ styleUrl: STYLE_URL });
 
   it('enthält die Stil-URL und die Pflicht-Quellenangabe', () => {
     expect(html).toContain('https://tiles.openfreemap.org/styles/positron');
@@ -126,10 +155,9 @@ describe('buildMapHtml', () => {
   });
 
   it('färbt Parks grün und Wasser blau ein', () => {
-    expect(html).toContain('colorize()');
     expect(html).toContain(MAP_PALETTE.park);
     expect(html).toContain(MAP_PALETTE.water);
-    expect(html).toContain("paint('water', 'fill-color', p.water)");
+    expect(MAP_LOOK_SCRIPT).toContain("paint(map, 'water', 'fill-color', p.water)");
   });
 
   it('zeichnet Nadeln statt Kreisen mit Rabatt', () => {
@@ -184,13 +212,11 @@ describe('setCitiesScript', () => {
     expect(script).toContain('window.setCities(');
     expect(script).toContain('"coordinates":[7.62,51.96]');
     expect(script).not.toContain('count');
-    expect(buildMapHtml({ styleUrl: 'https://example.org/style', colors })).not.toContain(
-      "['get', 'count']",
-    );
+    expect(buildMapHtml({ styleUrl: STYLE_URL })).not.toContain("['get', 'count']");
   });
 
   it('zeigt Städte nur in der weiten Ansicht, einzelne Angebote erst darunter', () => {
-    const html = buildMapHtml({ styleUrl: 'https://example.org/style', colors });
+    const html = buildMapHtml({ styleUrl: STYLE_URL });
     expect(html).toContain("id: 'city-pins'");
     expect(html).toContain('maxzoom: config.cityPinMaxZoom');
     expect(html).toContain("source: 'places', minzoom: config.cityPinMaxZoom");
@@ -198,9 +224,9 @@ describe('setCitiesScript', () => {
   });
 
   it('zeichnet das Logo-K in die Stadt-Nadel', () => {
-    const html = buildMapHtml({ styleUrl: 'https://example.org/style', colors });
+    const html = buildMapHtml({ styleUrl: STYLE_URL });
     for (const shape of LOGO_MARK.shapes) expect(html).toContain(shape.d);
-    expect(html).toContain('config.logo');
+    expect(html).toContain("look.addImage(map, 'pin-city', look.cityPin())");
   });
 });
 
@@ -219,7 +245,7 @@ describe('fitPlacesScript', () => {
   });
 
   it('kann in der Karte auf alle Nadeln zoomen', () => {
-    const html = buildMapHtml({ styleUrl: 'https://example.org/style', colors });
+    const html = buildMapHtml({ styleUrl: STYLE_URL });
     expect(html).toContain('window.fitPlaces = function');
     expect(html).toContain('fitBounds');
   });

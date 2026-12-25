@@ -16,8 +16,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { Figure } from '@/components/figures';
-import { CATEGORY_ICONS } from '@/components/offers/category-icons';
+import { Figure, GoodSticker } from '@/components/figures';
 import { OfferImage } from '@/components/offers/OfferImage';
 import { PressableScale } from '@/components/ui';
 import type { FeedOffer } from '@/features/offers/types';
@@ -33,7 +32,7 @@ import {
 } from '@/features/onboarding/stage-math';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, figureGhost, radii, soft } from '@/theme';
+import { colors, figureGhost, radii } from '@/theme';
 
 export interface CameraValues {
   progress: SharedValue<number>;
@@ -79,7 +78,6 @@ export function PhotoPin({
   onPress,
 }: PhotoPinProps) {
   const { t } = useT();
-  const CategoryIcon = CATEGORY_ICONS[offer.category];
   const drop = useSharedValue(reduceMotion ? 1 : 0);
   const active = useSharedValue(isSelected ? 1 : 0);
   const pulse = useSharedValue(0);
@@ -176,9 +174,9 @@ export function PhotoPin({
           style={styles.pressable}
         >
           <Animated.View style={[styles.photoFrame, frameStyle]}>
-            {/* Symbol liegt unter dem Foto: sichtbar, solange es lädt oder fehlt. */}
+            {/* Liegt unter dem Foto: sichtbar, solange es lädt oder fehlt. */}
             <View style={styles.photoFallback}>
-              <CategoryIcon size={20} color={colors.accent.onSubtle} strokeWidth={2.2} />
+              <GoodSticker category={offer.category} size={PIN_SIZE} />
             </View>
             {offer.cover_image_path ? (
               <OfferImage path={offer.cover_image_path} priority="high" style={styles.photo} />
@@ -293,7 +291,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: soft.tint,
+    backgroundColor: colors.accent.solid,
   },
   tail: {
     position: 'absolute',

@@ -1,7 +1,7 @@
 import { BottomSheetModal, BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import type { ReactNode, Ref } from 'react';
-import { StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { colors, layout, space } from '@/theme';
 
@@ -14,8 +14,18 @@ export interface SheetProps {
   ref?: Ref<SheetRef>;
   children: ReactNode;
   title?: string;
+  /** Kleiner Link rechts neben dem Titel, z. B. „Alles zeigen“. */
+  titleAction?: { label: string; onPress: () => void };
   onDismiss?: () => void;
 }
+
+/**
+ * Luft unter dem Inhalt. iOS hält den Rand des Geräts im nativen Sheet selbst frei, Android nicht.
+ * Bewusst der Rand des Fensters: `useSafeAreaInsets` zählt in den Tabs die Tab-Leiste mit, die das
+ * Sheet verdeckt, und ließe unten einen leeren Streifen.
+ */
+const BOTTOM =
+  Platform.OS === 'ios' ? space[2] : space[4] + (initialWindowMetrics?.insets.bottom ?? 0);
 
 /**
  * Bottom Sheet statt Modal (Designvorgabe).
@@ -24,9 +34,7 @@ export interface SheetProps {
  * und lauffähig in Expo Go). Die Höhe passt sich dem Inhalt an; Hintergrund und
  * Abdunklung kommen vom System.
  */
-export function Sheet({ ref, children, title, onDismiss }: SheetProps) {
-  const insets = useSafeAreaInsets();
-
+export function Sheet({ ref, children, title, titleAction, onDismiss }: SheetProps) {
   return (
     <BottomSheetModal
       ref={ref}
@@ -35,11 +43,24 @@ export function Sheet({ ref, children, title, onDismiss }: SheetProps) {
       onDismiss={onDismiss}
       backgroundStyle={styles.background}
     >
-      <BottomSheetView style={[styles.content, { paddingBottom: insets.bottom + space[4] }]}>
+      <BottomSheetView style={styles.content}>
         {title ? (
-          <Text variant="title3" accessibilityRole="header">
-            {title}
-          </Text>
+          <View style={styles.head}>
+            <Text variant="title2" accessibilityRole="header" style={styles.title}>
+              {title}
+            </Text>
+            {titleAction ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={titleAction.onPress}
+                hitSlop={space[3]}
+              >
+                <Text variant="subhead" color="secondary" style={styles.link}>
+                  {titleAction.label}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
         ) : null}
         {children}
       </BottomSheetView>
@@ -49,5 +70,19 @@ export function Sheet({ ref, children, title, onDismiss }: SheetProps) {
 
 const styles = StyleSheet.create({
   background: { backgroundColor: colors.surface.raised },
-  content: { paddingHorizontal: layout.screenPaddingX, paddingTop: space[6], gap: space[4] },
+  content: {
+    paddingHorizontal: layout.screenPaddingX,
+    paddingTop: space[8],
+    paddingBottom: BOTTOM,
+    gap: space[4],
+  },
+  head: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: space[4],
+  },
+  title: { flexShrink: 1 },
+  link: { textDecorationLine: 'underline' },
 });

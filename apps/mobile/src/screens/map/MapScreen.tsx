@@ -1,32 +1,33 @@
-import { LocateFixed, MapPin, X } from 'lucide-react-native';
+import { LocateFixed } from 'lucide-react-native';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeOut,
+  FadeOutDown,
+  ReduceMotion,
+} from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
-import { MapSearchBar } from '@/components/map/MapSearchBar';
-import { APP_MAP_HTML } from '@/features/map/app-map-html';
+import { MapNote, type MapNoteProps } from '@/components/map/MapNote';
 import { MapOfferCarousel } from '@/components/map/MapOfferCarousel';
+import { MapSearchBar } from '@/components/map/MapSearchBar';
 import { FilterBar } from '@/components/offers/FilterBar';
-import {
-  Button,
-  EmptyState,
-  IconButton,
-  Sheet,
-  Skeleton,
-  Text,
-  type SheetRef,
-} from '@/components/ui';
+import { Button, EmptyState, IconButton, Sheet, Text, type SheetRef } from '@/components/ui';
+import { APP_MAP_HTML } from '@/features/map/app-map-html';
 import {
   parseMapMessage,
   selectPlaceScript,
   setCenterScript,
   setCitiesScript,
+  setInsetScript,
   setPlacesScript,
   showUserScript,
 } from '@/features/map/map-html';
+import { MAP_PALETTE } from '@/features/map/map-look';
 import {
   citySummaries,
   firstIndexAtPlace,
@@ -48,9 +49,14 @@ import {
 import { openWebsite } from '@/lib/open-external';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, duration, layout, radii, shadow, space } from '@/theme';
+import { colors, duration, layout, space } from '@/theme';
 
 type LocationNotice = 'denied' | 'failed' | null;
+
+/** Länger dreht sich der Ladekreis im Standort-Knopf nie (falls die Karte nichts meldet). */
+const LOCATING_MAX_MS = 12_000;
+/** Meist ist die Karte schneller da, dann blitzt kein Ladekreis auf. */
+const SPINNER_DELAY_MS = 1_500;
 
 // Die Typen der Bibliothek brauchen einen Typparameter, sonst gelten alle Props als unzulässig.
 type MapWebView = WebView<object>;
@@ -59,9 +65,6 @@ type MapWebView = WebView<object>;
  * Tab „Karte“: jedes Angebot mit freien Plätzen als Nadel (passend zu den Filtern).
  * Tipp auf eine Nadel zeigt unten eine Kachel; Wischen führt zum Angebot links oder rechts daneben.
  */
-/** Länger dreht sich der Ladekreis im Standort-Knopf nie (falls die Karte nichts meldet). */
-const LOCATING_MAX_MS = 12_000;
-
 export function MapScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useT();
@@ -115,6 +118,12 @@ export function MapScreen() {
   useEffect(() => {
     if (mapReady) webview.current?.injectJavaScript(citiesScript);
   }, [mapReady, citiesScript]);
+
+  // Die Quellenangabe steht im Spalt über der Tab-Leiste, dort verdeckt sie nichts.
+  const insetScript = setInsetScript(insets.bottom);
+  useEffect(() => {
+    if (mapReady) webview.current?.injectJavaScript(insetScript);
+  }, [mapReady, insetScript]);
 
   // Auf die gewählte Stadt springen (beim Start und nach jedem Wechsel, auch aus „Entdecken“).
   // Kam der Wechsel vom Standort-Knopf, danach gleich zum eigenen Standort weiter.
@@ -246,6 +255,33 @@ export function MapScreen() {
             : m.noAddress
           : null;
 
+  // Unten steht immer nur eins: Kachel, sonst Fehler, sonst „hier ist nichts“, sonst der Tipp.
+  const note: MapNoteProps | null =
+    !mapReady || mapFailed
+      ? null
+      : error
+        ? {
+            figure: 'kabel',
+            title: errorMessage(error),
+            action: { label: t.common.retry, onPress: () => void refetch() },
+          }
+        : data && emptyMessage
+          ? {
+              figure: 'ausguck',
+              title: emptyMessage,
+              ...(visible.length === 0 && cityOffers.length > 0
+                ? { action: { label: t.parts.filter.showAll, onPress: resetFilters } }
+                : {}),
+            }
+          : data && mapHintVisible
+            ? {
+                figure: 'zeig',
+                title: m.hintTitle,
+                text: m.hintText,
+                close: { label: m.hintClose, onPress: dismissMapHint },
+              }
+            : null;
+
   return (
     <View
       style={styles.screen}
@@ -280,10 +316,17 @@ export function MapScreen() {
         />
       )}
 
+      {/* Leeres Papier, bis die Karte gezeichnet ist. Erst wenn es dauert, dreht sich etwas. */}
       {!mapReady && !mapFailed ? (
-        <View style={styles.loading} pointerEvents="none">
-          <Skeleton height="100%" radius={0} />
-        </View>
+        <Animated.View
+          exiting={FadeOut.duration(duration.base).reduceMotion(ReduceMotion.System)}
+          style={styles.loading}
+          pointerEvents="none"
+        >
+          <Animated.View entering={FadeIn.delay(SPINNER_DELAY_MS)}>
+            <ActivityIndicator color={colors.accent.strong} />
+          </Animated.View>
+        </Animated.View>
       ) : null}
 
       <View
@@ -295,53 +338,7 @@ export function MapScreen() {
           {/* Ohne Städtewahl: Die Stadt kommt aus „Entdecken“ oder vom Standort-Knopf. */}
           <FilterBar />
         </MapSearchBar>
-        {error ? (
-          <View style={styles.banner}>
-            <Text variant="footnote" color="secondary">
-              {errorMessage(error)}
-            </Text>
-          </View>
-        ) : data && emptyMessage ? (
-          <View style={styles.banner}>
-            <Text variant="footnote" color="secondary">
-              {emptyMessage}
-            </Text>
-            {visible.length === 0 && cityOffers.length > 0 ? (
-              <Text
-                variant="footnote"
-                color="accent"
-                accessibilityRole="button"
-                onPress={resetFilters}
-                suppressHighlighting
-              >
-                {m.resetFilters}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
       </View>
-
-      {mapReady && !mapFailed && mapHintVisible ? (
-        <Animated.View
-          entering={FadeInDown.duration(duration.base).reduceMotion(ReduceMotion.System)}
-          exiting={FadeOutDown.duration(duration.fast).reduceMotion(ReduceMotion.System)}
-          style={[styles.mapHint, { top: topInset + space[2] }]}
-        >
-          <MapPin size={20} color={colors.accent.solid} strokeWidth={2.2} />
-          <View style={styles.mapHintCopy}>
-            <Text variant="subhead">{t.parts.map.hintTitle}</Text>
-            <Text variant="footnote" color="secondary">
-              {t.parts.map.hintText}
-            </Text>
-          </View>
-          <IconButton
-            icon={X}
-            accessibilityLabel={t.parts.map.hintClose}
-            onPress={dismissMapHint}
-            variant="plain"
-          />
-        </Animated.View>
-      ) : null}
 
       {/* Unterer Bereich: SafeAreaView kennt hier auch die Tab-Leiste, die Kachel liegt darüber. */}
       <SafeAreaView
@@ -378,6 +375,8 @@ export function MapScreen() {
                 }}
               />
             </Animated.View>
+          ) : note ? (
+            <MapNote {...note} />
           ) : (
             <View style={styles.bottomSpacer} />
           )}
@@ -399,35 +398,16 @@ export function MapScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background.muted },
-  map: { flex: 1, backgroundColor: colors.background.muted },
-  loading: { ...StyleSheet.absoluteFill },
-  fallback: { flex: 1, backgroundColor: colors.background.default },
-  top: { position: 'absolute', top: 0, left: 0, right: 0, gap: space[2] },
-  banner: {
-    marginHorizontal: layout.screenPaddingX,
-    paddingHorizontal: space[4],
-    paddingVertical: space[3],
-    gap: space[1],
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface.raised,
-    boxShadow: shadow.floating,
-  },
-  mapHint: {
-    position: 'absolute',
-    left: layout.screenPaddingX,
-    right: layout.screenPaddingX,
-    flexDirection: 'row',
+  screen: { flex: 1, backgroundColor: MAP_PALETTE.land },
+  map: { flex: 1, backgroundColor: MAP_PALETTE.land },
+  loading: {
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
-    gap: space[2],
-    paddingLeft: space[3],
-    paddingVertical: space[2],
-    paddingRight: space[1],
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface.raised,
-    boxShadow: shadow.floating,
+    justifyContent: 'center',
+    backgroundColor: MAP_PALETTE.land,
   },
-  mapHintCopy: { flex: 1, gap: space[0.5] },
+  fallback: { flex: 1, backgroundColor: colors.background.default },
+  top: { position: 'absolute', top: 0, left: 0, right: 0 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   locate: { alignSelf: 'flex-end', marginRight: layout.screenPaddingX },
   // Ohne Kachel bleibt der Standort-Knopf mit etwas Abstand über dem unteren Rand.

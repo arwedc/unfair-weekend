@@ -32,7 +32,7 @@ export const partsDe = {
   },
   map: {
     hintTitle: 'Tippe auf einen Pin',
-    hintText: 'Wisch unten durch die Angebote. Dein Standort bleibt optional.',
+    hintText: 'Dann wischst du hier durch die Angebote.',
     hintClose: 'Hinweis schließen',
     noOffersInCity: (city: string) => `In ${city} gibt es gerade noch keine Angebote.`,
     noneForSelection: 'Für diese Auswahl gibt es gerade kein Angebot.',
@@ -43,7 +43,6 @@ export const partsDe = {
     notLoadedText:
       'Die Karte braucht eine Internetverbindung. Prüf dein Netz und versuch es nochmal.',
     mapOf: (city: string) => `Karte von ${city} mit Angeboten`,
-    resetFilters: 'Filter zurücksetzen',
     showMyLocation: 'Meinen Standort anzeigen',
     deniedTitle: 'Standort nicht freigegeben',
     notFoundTitle: 'Standort nicht gefunden',
@@ -54,7 +53,6 @@ export const partsDe = {
     searchPlaceholder: 'Deals & Kurse suchen',
     search: 'Angebote durchsuchen',
     closeSearch: 'Suche schließen',
-    categories: 'Kategorien',
     categoryAria: (name: string) => `Kategorie ${name}`,
   },
   favorites: {
@@ -122,7 +120,7 @@ export const partsDe = {
   filter: {
     count: (n: number) => (n === 0 ? 'gerade nichts' : n === 1 ? '1 Angebot' : `${n} Angebote`),
     title: 'Worauf hast du Lust?',
-    multi: 'Du kannst mehrere Kategorien wählen.',
+    multi: 'Du kannst mehrere wählen.',
     showAll: 'Alles zeigen',
     none: 'Keine Angebote',
     show: (count: string) => `${count} anzeigen`,
@@ -171,6 +169,8 @@ export const partsDe = {
     openAddressHint: 'Öffnet die Adresse in deiner Karten-App',
     mapPreview: (label: string) => `Kartenvorschau: ${label}`,
     position: (n: number, total: number) => `Angebot ${n} von ${total}`,
+    /** Kurzform für kleine Fotos. */
+    fewSeats: (n: number) => (n === 1 ? 'Letzter Platz' : `Noch ${n} Plätze`),
   },
 };
 
@@ -204,7 +204,7 @@ export const partsEn: Widen<typeof partsDe> = {
   },
   map: {
     hintTitle: 'Tap a pin',
-    hintText: 'Swipe through the offers below. Sharing your location is optional.',
+    hintText: 'Then swipe through the offers right here.',
     hintClose: 'Close hint',
     noOffersInCity: (city) => `There are no offers in ${city} yet.`,
     noneForSelection: 'There are no offers for this selection right now.',
@@ -214,7 +214,6 @@ export const partsEn: Widen<typeof partsDe> = {
     notLoadedTitle: 'Map not loaded',
     notLoadedText: 'The map needs an internet connection. Check your network and try again.',
     mapOf: (city) => `Map of ${city} with offers`,
-    resetFilters: 'Reset filters',
     showMyLocation: 'Show my location',
     deniedTitle: 'Location not allowed',
     notFoundTitle: 'Location not found',
@@ -225,7 +224,6 @@ export const partsEn: Widen<typeof partsDe> = {
     searchPlaceholder: 'Search deals & classes',
     search: 'Search offers',
     closeSearch: 'Close search',
-    categories: 'Categories',
     categoryAria: (name) => `Category ${name}`,
   },
   favorites: {
@@ -291,7 +289,7 @@ export const partsEn: Widen<typeof partsDe> = {
   filter: {
     count: (n) => (n === 0 ? 'nothing right now' : n === 1 ? '1 offer' : `${n} offers`),
     title: 'What are you in the mood for?',
-    multi: 'You can pick several categories.',
+    multi: 'Pick as many as you like.',
     showAll: 'Show everything',
     none: 'No offers',
     show: (count) => `Show ${count}`,
@@ -340,5 +338,6 @@ export const partsEn: Widen<typeof partsDe> = {
     openAddressHint: 'Opens the address in your maps app',
     mapPreview: (label) => `Map preview: ${label}`,
     position: (n, total) => `Offer ${n} of ${total}`,
+    fewSeats: (n) => (n === 1 ? 'Last spot' : `${n} spots left`),
   },
 };
