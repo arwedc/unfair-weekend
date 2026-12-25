@@ -20,6 +20,7 @@ import { OfferPreview, type PreviewVenue } from '@/components/offers/offer-previ
 import { Button, buttonClass, Field, inputClass, Notice, Select, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFieldErrors } from '@/lib/use-field-errors';
 import {
   DURATION_UNIT_LABELS,
   DURATION_UNITS,
@@ -57,7 +58,7 @@ export function TemplateForm({
     values: initialValues,
   });
   const values = state.values ?? initialValues;
-  const { errors } = state;
+  const { errors, stale, clear, onChange } = useFieldErrors(state);
   const formRef = useRef<HTMLFormElement>(null);
 
   const [title, setTitle] = useState(values.title ?? '');
@@ -79,6 +80,7 @@ export function TemplateForm({
           ref={formRef}
           action={formAction}
           onSubmit={(e) => submitWithoutReset(e, formAction)}
+          onChange={onChange}
           className="space-y-5"
           noValidate
         >
@@ -148,13 +150,18 @@ export function TemplateForm({
           </FormSection>
 
           <FormSection id="preis" title={tf.sectionPrice}>
-            <PriceFields prices={prices} errors={errors} minDiscountPercent={minDiscountPercent} />
-            <SeatsFields values={values} errors={errors} />
+            <PriceFields
+              prices={prices}
+              errors={errors}
+              minDiscountPercent={minDiscountPercent}
+              onPick={clear}
+            />
+            <SeatsFields values={values} errors={errors} onPick={clear} />
           </FormSection>
 
           <FormActions
             notice={
-              state.formError ? (
+              stale ? null : state.formError ? (
                 <Notice tone="error">{state.formError}</Notice>
               ) : state.saved ? (
                 <Notice tone="success">{t.templates.saved}</Notice>

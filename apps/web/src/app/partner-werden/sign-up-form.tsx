@@ -5,6 +5,7 @@ import { PasswordInput } from '@/components/password-input';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFieldErrors } from '@/lib/use-field-errors';
 import { signUpAction, type SignUpField, type SignUpState } from './actions';
 
 export function SignUpForm() {
@@ -14,6 +15,7 @@ export function SignUpForm() {
   const { t } = useT();
   const m = t.onboarding.signUp;
   const formRef = useRef<HTMLFormElement>(null);
+  const { errors, stale, onChange } = useFieldErrors(state);
 
   useEffect(() => {
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -21,7 +23,7 @@ export function SignUpForm() {
 
   /** Gemeinsame Angaben je Feld: Name, Fehler und Hinweis für Screenreader. */
   const field = (name: SignUpField, hint = false) => {
-    const error = state.errors[name];
+    const error = errors[name];
     return {
       id: name,
       name,
@@ -36,11 +38,12 @@ export function SignUpForm() {
       ref={formRef}
       action={action}
       onSubmit={(event) => submitWithoutReset(event, action)}
+      onChange={onChange}
       className="space-y-5"
     >
-      {state.formError ? <Notice tone="error">{state.formError}</Notice> : null}
+      {state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null}
       <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
-        <Field id="first_name" label={m.firstName} error={state.errors.first_name}>
+        <Field id="first_name" label={m.firstName} error={errors.first_name}>
           <input
             {...field('first_name')}
             autoComplete="given-name"
@@ -49,7 +52,7 @@ export function SignUpForm() {
             className={inputClass}
           />
         </Field>
-        <Field id="last_name" label={m.lastName} error={state.errors.last_name}>
+        <Field id="last_name" label={m.lastName} error={errors.last_name}>
           <input
             {...field('last_name')}
             autoComplete="family-name"
@@ -59,7 +62,7 @@ export function SignUpForm() {
           />
         </Field>
       </div>
-      <Field id="email" label={m.email} hint={m.emailHint} error={state.errors.email}>
+      <Field id="email" label={m.email} hint={m.emailHint} error={errors.email}>
         <input
           {...field('email', true)}
           type="email"
@@ -70,7 +73,7 @@ export function SignUpForm() {
           className={inputClass}
         />
       </Field>
-      <Field id="password" label={m.password} hint={m.passwordHint} error={state.errors.password}>
+      <Field id="password" label={m.password} hint={m.passwordHint} error={errors.password}>
         <PasswordInput
           {...field('password', true)}
           autoComplete="new-password"

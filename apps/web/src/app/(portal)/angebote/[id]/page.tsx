@@ -23,11 +23,6 @@ import { getMinDiscountPercent, getMyOffer, type Offer } from '@/lib/offers/quer
 import type { Messages } from '@/lib/i18n/messages';
 import { cancelOfferAction, updateOfferAction } from '../actions';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getT();
-  return { title: t.offers.editTitle };
-}
-
 /** Zeilen der Gästeliste, Zeiten schon in Europe/Berlin formatiert. */
 function toGuests(participants: Participant[], now: Date, locale: Locale): Guest[] {
   return participants.map((p) => ({
@@ -48,6 +43,13 @@ interface PageProps {
    * `ansicht=bearbeiten`: Formular statt Gästeliste (`Tabs`).
    */
   searchParams: Promise<{ abgesagt?: string; neu?: string }>;
+}
+
+/** Name des Angebots, damit sich mehrere offene Tabs unterscheiden lassen. */
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const [{ id }, { t }] = await Promise.all([params, getT()]);
+  const offer = await getMyOffer(id).catch(() => null);
+  return { title: offer?.title ?? t.offers.detailTitle };
 }
 
 function RepeatLink({ offer, t }: { offer: Offer; t: Messages }) {

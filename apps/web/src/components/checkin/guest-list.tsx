@@ -23,6 +23,7 @@ import {
 } from '@/components/ui';
 import { canMarkNoShow, redeemPhase, type CheckinWindow } from '@/lib/checkin/window';
 import { useT } from '@/lib/i18n/context';
+import { useConfirm } from '@/lib/use-confirm';
 import { useServerClock } from '@/lib/use-server-clock';
 import { VoucherStatusBadge } from './voucher-status-badge';
 
@@ -231,7 +232,7 @@ function GuestRow({
 }) {
   const { t, locale } = useT();
   const m = t.checkin.guests;
-  const [confirmNoShow, setConfirmNoShow] = useState(false);
+  const { open: asking, focusRef, ask, dismiss } = useConfirm();
   const [redeemState, redeemAction, redeeming] = useActionState<RedeemState, FormData>(
     redeemCodeAction,
     {},
@@ -260,15 +261,16 @@ function GuestRow({
         </div>
 
         {active ? (
-          (canRedeem || canNoShow) && !confirmNoShow ? (
+          (canRedeem || canNoShow) && !asking ? (
             <div className="flex items-center gap-1 max-sm:w-full max-sm:pl-[3.375rem]">
               {canNoShow ? (
                 <Button
+                  ref={focusRef}
                   type="button"
                   variant={canRedeem ? 'ghost' : 'secondary'}
                   size="sm"
                   disabled={busy}
-                  onClick={() => setConfirmNoShow(true)}
+                  onClick={ask}
                 >
                   <UserX aria-hidden />
                   {m.noShow}
@@ -299,10 +301,13 @@ function GuestRow({
         {redeemState.ok ? m.checkedIn(guest.name) : null}
       </p>
 
-      {active && confirmNoShow ? (
+      {active && asking ? (
         <form
+          ref={focusRef}
+          tabIndex={-1}
+          aria-label={`${guest.name}: ${m.noShowQuestion}`}
           action={noShowAction}
-          className="mt-3 rounded-input bg-status-warning-subtle p-4 text-status-warning-on-subtle motion-safe:animate-rise"
+          className="mt-3 rounded-input bg-status-warning-subtle p-4 text-status-warning-on-subtle focus:outline-none motion-safe:animate-rise"
         >
           <input type="hidden" name="voucher_id" value={guest.voucherId} />
           <input type="hidden" name="offer_id" value={offerId} />
@@ -321,7 +326,7 @@ function GuestRow({
               variant="ghost"
               className="text-status-warning-on-subtle hover:bg-gold-100"
               disabled={marking}
-              onClick={() => setConfirmNoShow(false)}
+              onClick={dismiss}
             >
               {t.common.cancel}
             </Button>

@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from 'react';
 import {
   approveLocationAction,
@@ -18,6 +19,7 @@ import {
 import { Button, buttonClass, Field, inputClass, Notice, Select } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useConfirm } from '@/lib/use-confirm';
 
 /** Der Antrag, soweit ihn die Entscheidung braucht. */
 export interface Application {
@@ -100,14 +102,15 @@ export function LocationReview({
   application: Application;
   companies: { id: string; name: string }[];
 }) {
-  const [rejecting, setRejecting] = useState(false);
+  const { open: rejecting, focusRef, ask, dismiss } = useConfirm();
   return rejecting ? (
-    <RejectLocation application={application} onCancel={() => setRejecting(false)} />
+    <RejectLocation application={application} onCancel={dismiss} />
   ) : (
     <ApproveLocation
       application={application}
       companies={companies}
-      onReject={() => setRejecting(true)}
+      rejectRef={focusRef}
+      onReject={ask}
     />
   );
 }
@@ -116,10 +119,12 @@ export function LocationReview({
 function ApproveLocation({
   application,
   companies,
+  rejectRef,
   onReject,
 }: {
   application: Application;
   companies: { id: string; name: string }[];
+  rejectRef: Ref<HTMLButtonElement>;
   onReject: () => void;
 }) {
   const { t } = useT();
@@ -196,6 +201,7 @@ function ApproveLocation({
               {pending ? t.common.saving : a.approve}
             </Button>
             <Button
+              ref={rejectRef}
               type="button"
               variant="dangerSecondary"
               disabled={pending}

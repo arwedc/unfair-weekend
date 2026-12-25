@@ -6,6 +6,7 @@ import { fieldAria } from '@/components/offers/form-parts';
 import { Button, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import type { CompanyFormState, CompanyFormValues } from '@/lib/company/form';
 import { useT } from '@/lib/i18n/context';
+import { useFieldErrors } from '@/lib/use-field-errors';
 
 const NAME_MAX = 100;
 const DESCRIPTION_MAX = 2000;
@@ -33,7 +34,7 @@ export function CompanyForm({
   const { t } = useT();
   const m = t.profile.company;
   const [state, formAction, pending] = useActionState(action, { errors: {} });
-  const { errors } = state;
+  const { errors, stale, onChange } = useFieldErrors(state);
   const changed =
     draft.name.trim() !== saved.name.trim() ||
     draft.description.trim() !== saved.description.trim() ||
@@ -41,7 +42,7 @@ export function CompanyForm({
 
   return (
     <Card id="unternehmen" className="scroll-mt-6">
-      <form action={formAction} noValidate>
+      <form action={formAction} onChange={onChange} noValidate>
         <div className="space-y-6 p-5 sm:p-7">
           <div>
             <h2 className="text-title3 text-text-primary">{m.title}</h2>
@@ -84,7 +85,7 @@ export function CompanyForm({
               {...fieldAria('description', errors.description, true)}
             />
           </Field>
-          {state.formError ? <Notice tone="error">{state.formError}</Notice> : null}
+          {state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle px-5 py-4 sm:px-7">
           <p role="status" className="text-footnote text-text-secondary">

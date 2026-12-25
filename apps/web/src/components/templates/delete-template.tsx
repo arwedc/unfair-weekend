@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import type { DeleteTemplateState } from '@/app/(portal)/vorlagen/actions';
 import { Button, Card, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
+import { useConfirm } from '@/lib/use-confirm';
 
 interface DeleteTemplateProps {
   action: () => Promise<DeleteTemplateState>;
@@ -13,7 +14,7 @@ interface DeleteTemplateProps {
 export function DeleteTemplate({ action }: DeleteTemplateProps) {
   const { t } = useT();
   const m = t.templates.delete;
-  const [open, setOpen] = useState(false);
+  const { open, focusRef, ask, dismiss } = useConfirm();
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
@@ -23,17 +24,23 @@ export function DeleteTemplate({ action }: DeleteTemplateProps) {
         <p className="mt-1 text-callout text-text-secondary">{m.text}</p>
       </div>
       {open ? (
-        <form action={formAction} className="flex flex-wrap gap-2 motion-safe:animate-rise">
+        <form
+          ref={focusRef}
+          tabIndex={-1}
+          aria-label={m.title}
+          action={formAction}
+          className="flex flex-wrap gap-2 focus:outline-none motion-safe:animate-rise"
+        >
           <Button type="submit" variant="danger" disabled={pending}>
             {pending ? <Spinner /> : null}
             {pending ? m.confirming : m.confirm}
           </Button>
-          <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
+          <Button type="button" variant="ghost" onClick={dismiss} disabled={pending}>
             {t.common.cancel}
           </Button>
         </form>
       ) : (
-        <Button type="button" variant="dangerSecondary" onClick={() => setOpen(true)}>
+        <Button ref={focusRef} type="button" variant="dangerSecondary" onClick={ask}>
           {m.open}
         </Button>
       )}
