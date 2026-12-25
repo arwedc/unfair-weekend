@@ -1,90 +1,274 @@
 'use client';
 
-import { useActionState } from 'react';
+import { ChevronDown, Mail } from 'lucide-react';
+import {
+  createContext,
+  useActionState,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   approveLocationAction,
   rejectLocationAction,
   type ReviewLocationState,
 } from '@/app/(admin)/admin/standorte/actions';
-
-import { Button, Field, inputClass, Notice } from '@/components/ui';
+import { Button, buttonClass, Field, inputClass, Notice, Select } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 
-/** Partnerantrag freischalten (approve_location), wahlweise für ein bestehendes Unternehmen. */
-export function ApproveLocation({
-  locationId,
+/** Der Antrag, soweit ihn die Entscheidung braucht. */
+export interface Application {
+  locationId: string;
+  venue: string;
+  company: string;
+  firstName: string;
+  email: string | null;
+}
+
+interface Decision {
+  application: Application;
+  /** Grund der Ablehnung. Ohne Grund: freigeschaltet. */
+  rejectedFor?: string;
+}
+
+const DecisionContext = createContext<(decision: Decision) => void>(() => {});
+
+/**
+ * Rückmeldung nach einer Entscheidung, über der Liste. Der Antrag selbst ist dann schon weg.
+ * Das Backend verschickt nichts, deshalb der Vorschlag für eine E-Mail an den Betrieb.
+ */
+export function ReviewDecisions({ loginUrl, children }: { loginUrl: string; children: ReactNode }) {
+  const { t } = useT();
+  const m = t.onboarding.admin.done;
+  const [decision, setDecision] = useState<Decision | null>(null);
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (decision) notice.current?.focus();
+  }, [decision]);
+
+  let mail: string | null = null;
+  if (decision?.application.email) {
+    const { application, rejectedFor } = decision;
+    const text = [
+      m.hello(application.firstName),
+      rejectedFor
+        ? m.rejectedMail(application.venue, rejectedFor)
+        : m.approvedMail(application.venue, loginUrl),
+      m.regards,
+    ].join('\n\n');
+    mail = `mailto:${application.email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(text)}`;
+  }
+
+  return (
+    <DecisionContext value={setDecision}>
+      {decision ? (
+        <div ref={notice} tabIndex={-1} className="mb-5 scroll-mt-6 focus:outline-none">
+          <Notice
+            key={decision.application.locationId}
+            tone="success"
+            title={
+              decision.rejectedFor
+                ? m.rejected(decision.application.venue)
+                : m.approved(decision.application.venue)
+            }
+            action={
+              mail ? (
+                <a href={mail} className={buttonClass('secondary', '', 'sm')}>
+                  <Mail aria-hidden />
+                  {m.write}
+                </a>
+              ) : undefined
+            }
+          >
+            {m.tell}
+          </Notice>
+        </div>
+      ) : null}
+      {children}
+    </DecisionContext>
+  );
+}
+
+/** Freischalten oder ablehnen. Es ist immer nur eines der beiden Formulare offen. */
+export function LocationReview({
+  application,
   companies,
 }: {
-  locationId: string;
+  application: Application;
   companies: { id: string; name: string }[];
+}) {
+  const [rejecting, setRejecting] = useState(false);
+  return rejecting ? (
+    <RejectLocation application={application} onCancel={() => setRejecting(false)} />
+  ) : (
+    <ApproveLocation
+      application={application}
+      companies={companies}
+      onReject={() => setRejecting(true)}
+    />
+  );
+}
+
+/** Antrag freischalten (approve_location), wahlweise für ein bestehendes Unternehmen. */
+function ApproveLocation({
+  application,
+  companies,
+  onReject,
+}: {
+  application: Application;
+  companies: { id: string; name: string }[];
+  onReject: () => void;
 }) {
   const { t } = useT();
   const a = t.onboarding.admin;
+  const id = application.locationId;
+  const decide = useContext(DecisionContext);
   const [state, action, pending] = useActionState<ReviewLocationState, FormData>(
-    approveLocationAction,
+    async (previous, formData) => {
+      const result = await approveLocationAction(previous, formData);
+      if (!result.error) decide({ application });
+      return result;
+    },
     {},
   );
 
   return (
-    <form action={action} onSubmit={(e) => submitWithoutReset(e, action)} className="space-y-3">
-      <input type="hidden" name="location_id" value={locationId} />
-      <p className="text-footnote text-text-secondary">{a.checkHint}</p>
-      <Field id={`merge-${locationId}`} label={a.mergeLabel} hint={a.mergeHint}>
-        <select
-          id={`merge-${locationId}`}
-          name="merge_company_id"
-          className={inputClass}
-          defaultValue=""
-        >
-          <option value="">{a.mergeNone}</option>
-          {companies.map((company) => (
-            <option key={company.id} value={company.id}>
-              {company.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <label className="flex items-start gap-2 text-footnote text-text-secondary">
-        <input type="checkbox" name="verified" required className="mt-1 accent-accent-solid" />
-        <span>{a.verified}</span>
-      </label>
-      {state.error ? <Notice tone="error">{state.error}</Notice> : null}
-      <Button type="submit" disabled={pending}>
-        {pending ? t.common.saving : a.approve}
-      </Button>
+    <form action={action} onSubmit={(event) => submitWithoutReset(event, action)}>
+      <input type="hidden" name="location_id" value={id} />
+      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+        <div>
+          <h3 className="font-sans text-subhead font-semibold text-text-primary">
+            {a.checks.title}
+          </h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-callout text-text-secondary marker:text-gold-600">
+            {a.checks.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="space-y-4">
+          {companies.length ? (
+            <details className="group">
+              <summary className="flex min-h-9 list-none items-center gap-1.5 text-subhead font-semibold text-text-link hover:underline [&::-webkit-details-marker]:hidden">
+                {a.merge}
+                <ChevronDown
+                  aria-hidden
+                  className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+              <Field
+                id={`merge-${id}`}
+                label={a.mergeLabel}
+                hint={a.mergeHint(application.company)}
+                className="mt-3"
+              >
+                <Select
+                  id={`merge-${id}`}
+                  name="merge_company_id"
+                  defaultValue=""
+                  aria-describedby={`merge-${id}-hint`}
+                >
+                  <option value="">{a.mergeNone}</option>
+                  {companies.map((company) => (
+                    <option key={company.id} value={company.id}>
+                      {company.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </details>
+          ) : null}
+          <label className="flex cursor-pointer items-start gap-3 text-callout text-text-primary">
+            <input
+              type="checkbox"
+              name="verified"
+              required
+              className="mt-0.5 size-5 shrink-0 accent-accent-solid"
+            />
+            {a.verified}
+          </label>
+          {state.error ? <Notice tone="error">{state.error}</Notice> : null}
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" disabled={pending} className="max-sm:flex-1">
+              {pending ? t.common.saving : a.approve}
+            </Button>
+            <Button
+              type="button"
+              variant="dangerSecondary"
+              disabled={pending}
+              onClick={onReject}
+              className="max-sm:flex-1"
+            >
+              {a.reject}
+            </Button>
+          </div>
+        </div>
+      </div>
     </form>
   );
 }
 
-/** Partnerantrag ablehnen (reject_location). Den Grund sieht das Unternehmen. */
-export function RejectLocation({ locationId }: { locationId: string }) {
+/** Antrag ablehnen (reject_location). Den Grund sieht das Unternehmen. */
+function RejectLocation({
+  application,
+  onCancel,
+}: {
+  application: Application;
+  onCancel: () => void;
+}) {
   const { t } = useT();
   const a = t.onboarding.admin;
+  const id = `reason-${application.locationId}`;
+  const decide = useContext(DecisionContext);
   const [state, action, pending] = useActionState<ReviewLocationState, FormData>(
-    rejectLocationAction,
+    async (previous, formData) => {
+      const result = await rejectLocationAction(previous, formData);
+      if (!result.error) {
+        decide({ application, rejectedFor: String(formData.get('reason') ?? '').trim() });
+      }
+      return result;
+    },
     {},
   );
 
   return (
-    <form action={action} onSubmit={(e) => submitWithoutReset(e, action)} className="space-y-3">
-      <input type="hidden" name="location_id" value={locationId} />
-      <Field id={`reason-${locationId}`} label={a.rejectReason}>
+    <form
+      action={action}
+      onSubmit={(event) => submitWithoutReset(event, action)}
+      className="max-w-2xl motion-safe:animate-fade-in"
+    >
+      <input type="hidden" name="location_id" value={application.locationId} />
+      <h3 className="mb-4 text-headline text-text-primary">{a.rejectTitle}</h3>
+      <Field id={id} label={a.rejectReason} hint={a.rejectHint}>
         <textarea
-          id={`reason-${locationId}`}
+          id={id}
           name="reason"
           required
+          autoFocus
           minLength={3}
           maxLength={500}
-          rows={2}
+          rows={3}
           className={inputClass}
           placeholder={a.rejectPlaceholder}
+          aria-describedby={`${id}-hint`}
         />
       </Field>
-      {state.error ? <Notice tone="error">{state.error}</Notice> : null}
-      <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? t.common.saving : a.reject}
-      </Button>
+      {state.error ? (
+        <Notice tone="error" className="mt-4">
+          {state.error}
+        </Notice>
+      ) : null}
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button type="submit" variant="danger" disabled={pending} className="max-sm:flex-1">
+          {pending ? t.common.saving : a.rejectSubmit}
+        </Button>
+        <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
+          {t.common.cancel}
+        </Button>
+      </div>
     </form>
   );
 }

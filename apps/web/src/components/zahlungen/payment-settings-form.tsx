@@ -1,16 +1,18 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { formatCommission } from '@repo/shared';
-import { Button, Field, inputClass } from '@/components/ui';
-import { useT } from '@/lib/i18n/context';
 import {
   savePaymentSettingsAction,
   type PaymentSettingsActionState,
 } from '@/app/(admin)/admin/zahlungen/actions';
+import { Button, Card, Field, inputClass, Notice, Switch } from '@/components/ui';
+import { useT } from '@/lib/i18n/context';
+import { submitWithoutReset } from '@/lib/submit-form';
 
 const INITIAL_STATE: PaymentSettingsActionState = {};
 
+/** Bezahlen für alle Standorte an- und ausschalten, dazu die Provision für neue Buchungen. */
 export function PaymentSettingsForm({
   paymentsEnabled,
   commissionBps,
@@ -21,89 +23,101 @@ export function PaymentSettingsForm({
   offersWithoutPayoutAccount: number;
 }) {
   const { locale, t } = useT();
-  const a = t.admin;
+  const m = t.admin.settings;
   const [state, action, pending] = useActionState(savePaymentSettingsAction, INITIAL_STATE);
-  const currentEnabled = state.values?.payments_enabled ?? paymentsEnabled;
-  const percentValue =
-    state.values?.commission_percent ??
-    (locale === 'en' ? String(commissionBps / 100) : String(commissionBps / 100).replace('.', ','));
+  const [enabled, setEnabled] = useState(state.values?.payments_enabled ?? paymentsEnabled);
+  const english = locale === 'en';
+  const percent = String(commissionBps / 100);
+  const current = formatCommission(commissionBps);
+  // Nur das Einschalten braucht eine Bestätigung: Es betrifft sofort alle Standorte.
+  const turningOn = enabled && !paymentsEnabled;
 
   return (
-    <form action={action} className="space-y-5">
-      <Field
-        id="commission_percent"
-        label={a.commissionForm}
-        hint={a.commissionHint(
-          locale === 'en'
-            ? formatCommission(commissionBps).replace(',', '.')
-            : formatCommission(commissionBps),
-        )}
-      >
-        <div className="flex max-w-xs items-center gap-2">
-          <input
-            id="commission_percent"
-            name="commission_percent"
-            type="text"
-            inputMode="decimal"
-            required
-            defaultValue={percentValue}
-            className={inputClass}
-            aria-describedby="commission_percent-hint"
-          />
-          <span aria-hidden className="text-body text-text-secondary">
-            %
-          </span>
-        </div>
-      </Field>
-
-      <div>
-        <label className="flex min-h-11 items-center gap-3 text-subhead text-text-primary">
-          <input
-            type="checkbox"
-            name="payments_enabled"
-            defaultChecked={currentEnabled}
-            className="size-5 accent-accent-solid"
-          />
-          {a.enablePayments}
-        </label>
-        {offersWithoutPayoutAccount > 0 ? (
-          <p
-            role="alert"
-            className="mt-2 rounded-card bg-status-warning-subtle px-4 py-3 text-callout text-status-warning-on-subtle"
+    <Card>
+      <form action={action} onSubmit={(event) => submitWithoutReset(event, action)}>
+        <div className="p-5 sm:p-7">
+          <label
+            htmlFor="payments_enabled"
+            className="flex cursor-pointer items-start justify-between gap-6"
           >
-            {a.offersWithoutAccount(offersWithoutPayoutAccount)}
-          </p>
-        ) : null}
-        <label className="mt-3 flex items-start gap-3 text-footnote text-text-secondary">
-          <input
-            type="checkbox"
-            name="confirm_enable"
-            defaultChecked={state.values?.confirm_enable ?? paymentsEnabled}
-            className="mt-0.5 size-4 accent-accent-solid"
-          />
-          <span>{a.confirmEnable}</span>
-        </label>
-      </div>
+            <span className="max-w-xl">
+              <span className="block text-body-strong text-text-primary">{m.payments}</span>
+              <span
+                id="payments_enabled-hint"
+                className="mt-1 block text-callout text-text-secondary"
+              >
+                {m.paymentsText}
+              </span>
+            </span>
+            <Switch
+              id="payments_enabled"
+              name="payments_enabled"
+              checked={enabled}
+              onChange={(event) => setEnabled(event.target.checked)}
+              aria-describedby="payments_enabled-hint"
+            />
+          </label>
+          {turningOn ? (
+            <div className="mt-5 space-y-4 motion-safe:animate-fade-in">
+              {offersWithoutPayoutAccount > 0 ? (
+                <Notice tone="warning">{m.offersBlocked(offersWithoutPayoutAccount)}</Notice>
+              ) : null}
+              <label className="flex cursor-pointer items-start gap-3 text-callout text-text-primary">
+                <input
+                  type="checkbox"
+                  name="confirm_enable"
+                  defaultChecked={state.values?.confirm_enable}
+                  className="mt-0.5 size-5 shrink-0 accent-accent-solid"
+                />
+                {m.confirm}
+              </label>
+            </div>
+          ) : enabled ? (
+            <input type="hidden" name="confirm_enable" value="on" />
+          ) : null}
+        </div>
 
-      {state.error ? (
-        <p
-          role="alert"
-          className="rounded-card bg-status-error-subtle px-4 py-3 text-callout text-status-error-on-subtle"
-        >
-          {state.error}
-        </p>
-      ) : state.saved ? (
-        <p
-          role="status"
-          className="rounded-card bg-status-success-subtle px-4 py-3 text-callout text-status-success-on-subtle"
-        >
-          {a.saved}
-        </p>
-      ) : null}
+        <div className="border-t border-border-subtle p-5 sm:p-7">
+          <Field
+            id="commission_percent"
+            label={m.commission}
+            hint={m.commissionHint(english ? current.replace(',', '.') : current)}
+          >
+            <span className="relative block max-w-40">
+              <input
+                id="commission_percent"
+                name="commission_percent"
+                type="text"
+                inputMode="decimal"
+                required
+                defaultValue={
+                  state.values?.commission_percent ??
+                  (english ? percent : percent.replace('.', ','))
+                }
+                className={`${inputClass} pr-10`}
+                aria-describedby="commission_percent-hint"
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-body text-text-secondary"
+              >
+                %
+              </span>
+            </span>
+          </Field>
+        </div>
 
-      <Button type="submit" disabled={pending}>
-        {pending ? a.saving : a.save}
-      </Button>
-    </form>
+        <div className="space-y-4 border-t border-border-subtle p-5 sm:px-7">
+          {state.error ? (
+            <Notice tone="error">{state.error}</Notice>
+          ) : state.saved ? (
+            <Notice tone="success">{m.saved}</Notice>
+          ) : null}
+          <Button type="submit" disabled={pending} className="max-sm:w-full">
+            {pending ? t.common.saving : m.save}
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }

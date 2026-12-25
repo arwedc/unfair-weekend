@@ -20,7 +20,7 @@ export async function savePaymentSettingsAction(
   formData: FormData,
 ): Promise<PaymentSettingsActionState> {
   const { locale, t } = await getT();
-  const a = t.admin;
+  const a = t.admin.settings;
   const supabase = await requirePaymentAdmin();
   const paymentsEnabled = formData.get('payments_enabled') === 'on';
   const confirmEnable = formData.get('confirm_enable') === 'on';
@@ -42,7 +42,7 @@ export async function savePaymentSettingsAction(
     payments_enabled: paymentsEnabled,
     commission_bps: commissionBps,
   });
-  if (!parsed.success) return { values, error: a.invalidInput };
+  if (!parsed.success) return { values, error: t.common.invalidInput };
 
   if (paymentsEnabled && !confirmEnable) {
     return {

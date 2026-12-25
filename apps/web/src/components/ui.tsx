@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   ChevronDown,
   CircleAlert,
   CircleCheck,
@@ -128,6 +129,30 @@ export function Select({
         aria-hidden
         className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-text-tertiary"
       />
+    </span>
+  );
+}
+
+/** Schalter für an und aus. Bleibt ein echtes Kontrollkästchen und geht mit dem Formular mit. */
+export function Switch({ className = '', ...props }: ComponentProps<'input'>) {
+  return (
+    <span className={`relative inline-block h-8 w-14 shrink-0 ${className}`}>
+      <input
+        type="checkbox"
+        role="switch"
+        className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        {...props}
+      />
+      <span
+        aria-hidden
+        className="absolute inset-0 rounded-full bg-gray-500 transition-colors peer-checked:bg-accent-solid peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-border-focus peer-disabled:opacity-60"
+      />
+      <span
+        aria-hidden
+        className="absolute left-1 top-1 grid size-6 place-items-center rounded-full bg-surface-default text-accent-on-subtle transition-transform *:opacity-0 peer-checked:translate-x-6 peer-checked:*:opacity-100 motion-reduce:transition-none"
+      >
+        <Check className="size-4" strokeWidth={3} />
+      </span>
     </span>
   );
 }
