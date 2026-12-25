@@ -255,7 +255,7 @@ export function VenueScreen({ locationId, offerId }: VenueScreenProps) {
             title={v.notFoundTitle}
             message={v.notFoundText}
             actionLabel={v.toOffers}
-            onAction={() => router.replace('/')}
+            onAction={() => router.dismissTo('/')}
           />
         )}
         <VenueTopBar />

@@ -223,7 +223,7 @@ export function FavoritesScreen() {
           title={f.noPlacesTitle}
           message={f.noPlacesText}
           actionLabel={f.discover}
-          onAction={() => router.navigate('/')}
+          onAction={() => router.dismissTo('/')}
         />
       ) : (
         <View style={styles.list}>

@@ -63,7 +63,7 @@ export function ClaimSheet({ ref, offer }: ClaimSheetProps) {
           haptics.success();
           ref.current?.dismiss();
           if (voucherId) router.push({ pathname: '/code/[id]', params: { id: voucherId } });
-          else router.navigate('/codes');
+          else router.dismissTo('/codes');
           // Guter Moment für die Push-Erlaubnis: jetzt geht es um die Erinnerung vor dem Start.
           void askForPushAfterClaim();
         },

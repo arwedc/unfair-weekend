@@ -180,7 +180,9 @@ function OnboardingFlow({ onFinish }: { onFinish: () => void }) {
   };
 
   const finishExploring = () => {
-    router.navigate('/');
+    // Aus „Hilfe“ gestartet liegen noch Seiten über den Tabs: erst dorthin zurück.
+    if (router.canDismiss()) router.dismissTo('/');
+    else router.navigate('/');
     onFinish();
   };
 

@@ -137,7 +137,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
           title={m.notFoundTitle}
           message={m.notFoundText}
           actionLabel={m.toCodes}
-          onAction={() => router.navigate('/codes')}
+          onAction={() => router.dismissTo('/codes')}
         />
       </View>
     );

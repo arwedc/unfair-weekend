@@ -103,7 +103,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     void refresh();
     const id = setTimeout(() => {
       if (voucherId) router.replace({ pathname: '/code/[id]', params: { id: voucherId } });
-      else router.replace('/codes');
+      else router.dismissTo('/codes');
       void askForPushAfterClaim();
     }, 1200);
     return () => clearTimeout(id);
