@@ -124,9 +124,9 @@ export function RedeemForm() {
                   className="size-4 shrink-0 text-status-success-text"
                   strokeWidth={3}
                 />
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-0 flex-1">
                   <span className="font-semibold text-text-primary">{code.guest}</span>
-                  <span className="text-text-secondary"> · {m.seats(code.seats)}</span>
+                  <span className="whitespace-nowrap text-text-secondary">{` · ${m.seats(code.seats)}`}</span>
                 </span>
                 <span className="shrink-0 font-display text-footnote font-bold tracking-wide text-text-tertiary">
                   {code.shortCode}

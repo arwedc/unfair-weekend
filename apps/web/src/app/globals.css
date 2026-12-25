@@ -284,3 +284,47 @@
     border-radius: var(--notch) 0 0 var(--notch);
   }
 }
+
+/*
+ * Kontrastmodus (Windows): Dort fallen alle Flächen weg. Deshalb zeigen Ränder, was ein Knopf und
+ * was gerade gewählt ist.
+ */
+@media (forced-colors: active) {
+  .btn,
+  [role='switch'] + span {
+    border: 1px solid;
+  }
+
+  [aria-current]:not(:focus-visible),
+  [aria-pressed='true']:not(:focus-visible),
+  label:has(input[type='radio']:checked:not(:focus-visible)) {
+    outline: 2px solid Highlight;
+  }
+}
+
+/*
+ * Papier, z. B. die Gästeliste am Einlass: ohne Knöpfe und Suche, Einträge brechen nicht mitten
+ * durch. Menüs und Reiter tragen `print:hidden`. Steht außerhalb der Ebenen und gewinnt so gegen
+ * Klassen wie `inline-flex`.
+ */
+@media print {
+  body {
+    background: none;
+  }
+
+  button,
+  .btn,
+  div:has(> [type='search']) {
+    display: none;
+  }
+
+  li,
+  tr {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

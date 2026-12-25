@@ -133,7 +133,7 @@ export function OfferTicket({
             </span>
             <OfferStatusBadge offer={offer} now={now} locale={locale} quiet />
           </p>
-          <h3 className="mt-0.5 line-clamp-2 text-headline text-text-primary">
+          <h3 className="mt-0.5 line-clamp-3 text-headline text-text-primary">
             <Link
               href={`/angebote/${offer.id}`}
               className="rounded-card after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-border-focus"

@@ -10,7 +10,7 @@ import { VenueBox, VenueBoxSkeleton, VenueChip } from './venue-box';
 
 /**
  * Grundgerüst für Portal und Admin. Am Rechner Seitenleiste links, auf Handy und Tablet ein
- * schmaler Kopf und eine Leiste unten. Die Menüpunkte stehen in `nav.ts`.
+ * schmaler Kopf und eine Leiste unten, auf Papier nur der Kopf. Die Menüpunkte stehen in `nav.ts`.
  */
 export async function AppShell({ area, children }: { area: ShellArea; children: ReactNode }) {
   const { t } = await getT();
@@ -23,7 +23,7 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] print:block">
       <a
         href="#inhalt"
         className="btn sr-only bg-accent-solid text-accent-on-solid focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
@@ -31,7 +31,7 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
         {t.shell.skip}
       </a>
 
-      <header className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border-subtle bg-surface-default px-4 py-6 lg:flex">
+      <header className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border-subtle bg-surface-default px-4 py-6 lg:flex print:hidden">
         <div className="flex items-center justify-between gap-2 pl-2">
           <LogoLink href={AREA_HOME[area]} label={homeLabel} />
           {area === 'admin' ? areaBadge : null}
@@ -48,8 +48,8 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
         </div>
       </header>
 
-      <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="flex min-h-14 items-center justify-between gap-3 border-b border-border-subtle bg-surface-default px-4 sm:px-6 lg:hidden">
+      <div className="flex min-h-dvh min-w-0 flex-col print:block print:min-h-0">
+        <header className="flex min-h-14 items-center justify-between gap-3 border-b border-border-subtle bg-surface-default px-4 sm:px-6 lg:hidden print:flex print:px-0">
           <LogoLink href={AREA_HOME[area]} label={homeLabel} />
           {area === 'portal' ? (
             <Suspense fallback={null}>
@@ -62,7 +62,7 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
         <main
           id="inhalt"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 focus:outline-none sm:px-6 sm:pt-8 lg:px-10 lg:pb-16 lg:pt-10"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 focus:outline-none sm:px-6 sm:pt-8 lg:px-10 lg:pb-16 lg:pt-10 print:px-0 print:pb-0 print:pt-6"
         >
           {children}
         </main>
