@@ -233,11 +233,14 @@ export function PriceFields({
   errors,
   minDiscountPercent,
   locked = false,
+  onPick,
 }: {
   prices: ReturnType<typeof usePrices>;
   errors: { original_price?: string; deal_price?: string };
   minDiscountPercent: number;
   locked?: boolean;
+  /** Ein Knopf hat den Wert des Felds gesetzt. Beim Tippen meldet sich das Feld selbst. */
+  onPick: (field: 'deal_price') => void;
 }) {
   const { locale, t } = useT();
   const f = t.offers.form;
@@ -300,7 +303,10 @@ export function PriceFields({
                   key={percent}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => prices.setDeal(centsToEuroInput(cents))}
+                  onClick={() => {
+                    prices.setDeal(centsToEuroInput(cents));
+                    onPick('deal_price');
+                  }}
                   className={`min-h-10 rounded-full border px-4 text-subhead font-semibold transition-colors ${
                     active
                       ? 'border-accent-solid bg-accent-solid text-accent-on-solid'
@@ -330,6 +336,7 @@ function Stepper({
   defaultValue,
   min,
   max,
+  onPick,
   ...aria
 }: {
   id: string;
@@ -337,13 +344,17 @@ function Stepper({
   defaultValue: string;
   min: number;
   max: number;
+  onPick: () => void;
   'aria-invalid'?: true;
   'aria-describedby'?: string;
 }) {
   const { t } = useT();
   const [value, setValue] = useState(defaultValue);
   const number = /^\d+$/.test(value) ? Number(value) : min;
-  const change = (by: number) => setValue(String(Math.min(max, Math.max(min, number + by))));
+  const change = (by: number) => {
+    setValue(String(Math.min(max, Math.max(min, number + by))));
+    onPick();
+  };
   const buttonClass =
     'grid w-12 shrink-0 place-items-center border border-border-strong bg-surface-default text-text-primary transition-colors hover:bg-background-muted disabled:cursor-not-allowed disabled:bg-surface-default disabled:text-text-disabled';
   return (
@@ -387,11 +398,14 @@ export function SeatsFields({
   values,
   errors,
   seatsTaken = 0,
+  onPick,
 }: {
   values: { capacity?: string; max_per_user?: string };
   errors: { capacity?: string; max_per_user?: string };
   /** Vergebene Plätze, das Kontingent kann nicht darunter sinken. */
   seatsTaken?: number;
+  /** Minus oder Plus hat den Wert des Felds geändert, siehe `PriceFields`. */
+  onPick: (field: 'capacity' | 'max_per_user') => void;
 }) {
   const { t } = useT();
   const f = t.offers.form;
@@ -409,6 +423,7 @@ export function SeatsFields({
           defaultValue={values.capacity ?? '10'}
           min={Math.max(1, seatsTaken)}
           max={OFFER_LIMITS.capacityMax}
+          onPick={() => onPick('capacity')}
           {...fieldAria('capacity', errors.capacity, true)}
         />
       </Field>
@@ -424,6 +439,7 @@ export function SeatsFields({
           defaultValue={values.max_per_user ?? '2'}
           min={1}
           max={OFFER_LIMITS.maxPerUserMax}
+          onPick={() => onPick('max_per_user')}
           {...fieldAria('max_per_user', errors.max_per_user, true)}
         />
       </Field>

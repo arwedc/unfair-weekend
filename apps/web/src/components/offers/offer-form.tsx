@@ -43,6 +43,7 @@ import {
   firstStepWithError,
   OFFER_STEPS,
   readFormValues,
+  remainingErrors,
   validateStep,
   type OfferStepId,
   type StepErrors,
@@ -124,6 +125,8 @@ export function OfferForm({
   const [reached, setReached] = useState(0);
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
   const [errors, setErrors] = useState<StepErrors>(state.errors);
+  /** Seit der letzten Antwort des Servers hat jemand etwas geändert. */
+  const [changed, setChanged] = useState(false);
   const [navigated, setNavigated] = useState(false);
 
   const [title, setTitle] = useState(values.title ?? '');
@@ -176,6 +179,7 @@ export function OfferForm({
   if (state !== seenState) {
     setSeenState(state);
     setErrors(state.errors);
+    setChanged(false);
     const target = firstStepWithError(state.errors);
     if (wizard && target !== null && target !== step) {
       setDirection(target < step ? 'back' : 'forward');
@@ -205,21 +209,31 @@ export function OfferForm({
   }, [isPrefilled]);
 
   const locked = (field: OfferFormField) => hasCodes && LOCKED_WHEN_CODES.includes(field);
+  const rules = { minDiscountPercent, messages: t.offers.validation };
 
   /** Prüft einen Schritt und ersetzt dessen Fehler. Gibt `true` zurück, wenn alles passt. */
   function checkStep(index: number): boolean {
     const def = OFFER_STEPS[index];
     if (!def || !formRef.current) return true;
-    const found = validateStep(def.id, readFormValues(formRef.current), {
-      minDiscountPercent,
-      messages: t.offers.validation,
-    });
+    const found = validateStep(def.id, readFormValues(formRef.current), rules);
     setErrors((prev) => {
       const next = { ...prev };
       for (const field of def.fields) delete next[field];
       return { ...next, ...found };
     });
     return Object.keys(found).length === 0;
+  }
+
+  /** Meldungen, die nach einer Änderung nicht mehr stimmen, verschwinden sofort. */
+  function handleFieldChange(field: string) {
+    setChanged(true);
+    if (Object.keys(errors).length === 0) return;
+    // Erst nach dem Zeichnen lesen: Das Ende geht mit dem Beginn mit, und Knöpfe setzen Preise.
+    requestAnimationFrame(() => {
+      if (!formRef.current) return;
+      const current = readFormValues(formRef.current);
+      setErrors((prev) => remainingErrors(prev, field as OfferFormField, current, rules));
+    });
   }
 
   function goTo(index: number) {
@@ -342,8 +356,14 @@ export function OfferForm({
           errors={errors}
           minDiscountPercent={minDiscountPercent}
           locked={locked('original_price')}
+          onPick={handleFieldChange}
         />
-        <SeatsFields values={values} errors={errors} seatsTaken={seatsTaken} />
+        <SeatsFields
+          values={values}
+          errors={errors}
+          seatsTaken={seatsTaken}
+          onPick={handleFieldChange}
+        />
       </>
     ),
     wo: (
@@ -395,7 +415,10 @@ export function OfferForm({
       {t.common.cancel}
     </Link>
   );
-  const formError = state.formError ? <Notice tone="error">{state.formError}</Notice> : null;
+  // Meldungen zum ganzen Formular gelten, bis jemand etwas ändert und kein Fehler mehr offen ist.
+  const stale = changed && Object.keys(errors).length === 0;
+  const formError =
+    state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null;
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
@@ -404,6 +427,7 @@ export function OfferForm({
           ref={formRef}
           action={formAction}
           onSubmit={handleSubmit}
+          onChange={({ target }) => handleFieldChange(target.name)}
           onKeyDown={handleKeyDown}
           className="scroll-mt-6 space-y-5"
           noValidate
@@ -496,7 +520,9 @@ export function OfferForm({
               <FormActions
                 notice={
                   formError ??
-                  (state.saved ? <Notice tone="success">{t.common.changesSaved}</Notice> : null)
+                  (state.saved && !stale ? (
+                    <Notice tone="success">{t.common.changesSaved}</Notice>
+                  ) : null)
                 }
               >
                 {mode === 'create' ? (

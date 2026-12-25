@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import type { CancelOfferState } from '@/app/(portal)/angebote/actions';
 import { Button, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useConfirm } from '@/lib/use-confirm';
 
 interface CancelOfferProps {
   action: (prev: CancelOfferState, formData: FormData) => Promise<CancelOfferState>;
@@ -15,7 +16,7 @@ interface CancelOfferProps {
 export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
   const { t } = useT();
   const m = t.offers.cancel;
-  const [open, setOpen] = useState(false);
+  const { open, focusRef, ask, dismiss } = useConfirm();
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
@@ -28,7 +29,7 @@ export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
           </p>
         </div>
         {open ? null : (
-          <Button type="button" variant="dangerSecondary" onClick={() => setOpen(true)}>
+          <Button ref={focusRef} type="button" variant="dangerSecondary" onClick={ask}>
             {m.open}
           </Button>
         )}
@@ -36,9 +37,12 @@ export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
 
       {open ? (
         <form
+          ref={focusRef}
+          tabIndex={-1}
+          aria-label={m.title}
           action={formAction}
           onSubmit={(e) => submitWithoutReset(e, formAction)}
-          className="mt-5 space-y-4 border-t border-border-subtle pt-5 motion-safe:animate-rise"
+          className="mt-5 space-y-4 border-t border-border-subtle pt-5 focus:outline-none motion-safe:animate-rise"
         >
           <Field id="cancel-reason" label={m.reason} hint={m.reasonHint}>
             <textarea
@@ -56,7 +60,7 @@ export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
               {pending ? <Spinner /> : null}
               {pending ? m.confirming : m.confirm}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
+            <Button type="button" variant="ghost" onClick={dismiss} disabled={pending}>
               {t.common.cancel}
             </Button>
           </div>

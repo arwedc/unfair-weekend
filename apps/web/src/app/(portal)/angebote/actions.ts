@@ -105,8 +105,8 @@ async function buildInput(
   const address = joinAddress(street, postalCode, city);
 
   // Koordinaten: unveränderte Adresse behält ihre Koordinaten, sonst Geocoding.
-  let lat = Number.NaN;
-  let lng = Number.NaN;
+  let lat = 0;
+  let lng = 0;
   if (!errors.street && !errors.postal_code && !errors.city) {
     if (context.existing && context.existing.address === address) {
       lat = context.existing.lat;
@@ -123,8 +123,7 @@ async function buildInput(
     }
   }
 
-  if (Object.keys(errors).length > 0) return { errors };
-
+  // Trotzdem alles prüfen, damit alle Fehler auf einmal erscheinen. Die Texte von oben gehen vor.
   const schema = context.strict
     ? createOfferInputSchema({ minDiscountPercent: context.minDiscountPercent })
     : offerInputSchema;
@@ -145,15 +144,12 @@ async function buildInput(
     ends_at: endsAt,
   });
 
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? '');
-      const field = SCHEMA_FIELD_TO_FORM[key] ?? (key as OfferFormField);
-      errors[field] ??= translateValidationMessage(issue.message, locale);
-    }
-    return { errors };
+  for (const issue of parsed.error?.issues ?? []) {
+    const key = String(issue.path[0] ?? '');
+    const field = SCHEMA_FIELD_TO_FORM[key] ?? (key as OfferFormField);
+    errors[field] ??= translateValidationMessage(issue.message, locale);
   }
-  return { input: parsed.data, errors };
+  return Object.keys(errors).length === 0 ? { input: parsed.data, errors } : { errors };
 }
 
 function rpcFailure(

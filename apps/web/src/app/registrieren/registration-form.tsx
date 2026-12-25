@@ -13,6 +13,7 @@ import { SplitLayout } from '@/components/public/split-layout';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFieldErrors } from '@/lib/use-field-errors';
 import { registerCompanyAction, type RegistrationField, type RegistrationState } from './actions';
 
 /** Längen wie in `registerCompanySchema`, damit das Feld nichts abschneidet, was erlaubt ist. */
@@ -48,6 +49,7 @@ export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions
     { errors: {} },
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const { errors, stale, onChange } = useFieldErrors(state);
   const [company, setCompany] = useState('');
   /** `null`: noch nicht selbst geändert. Dann gilt der Name des Unternehmens auch hier. */
   const [location, setLocation] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions
     label: string,
     { hint, className, optional, ...input }: FieldOptions = {},
   ) => {
-    const error = state.errors[name];
+    const error = errors[name];
     return (
       <Field
         id={name}
@@ -127,9 +129,10 @@ export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions
         ref={formRef}
         action={action}
         onSubmit={(event) => submitWithoutReset(event, action)}
+        onChange={onChange}
         className="space-y-7"
       >
-        {state.formError ? <Notice tone="error">{state.formError}</Notice> : null}
+        {state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null}
 
         <Section title={m.companyTitle}>
           {field('company_name', m.companyName, {
@@ -144,7 +147,7 @@ export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions
             label={m.description}
             optional={t.common.optional}
             hint={m.descriptionHint}
-            error={state.errors.company_description}
+            error={errors.company_description}
             className="sm:col-span-3"
           >
             <textarea

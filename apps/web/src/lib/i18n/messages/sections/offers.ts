@@ -3,7 +3,7 @@ import type { Widen } from '../widen';
 export const offersDe = {
   listTitle: 'Meine Angebote',
   newOffer: 'Neues Angebot',
-  editTitle: 'Angebot bearbeiten',
+  detailTitle: 'Angebot',
   listLoading: 'Angebote werden geladen …',
   detailLoading: 'Angebot wird geladen …',
   formLoading: 'Formular wird geladen …',
@@ -101,7 +101,9 @@ export const offersDe = {
     end: 'Ende',
     redeemFrom: 'Einlösbar ab',
     redeemUntil: 'Einlösbar bis',
-    duration: (duration: string) => `Dauer: ${duration}. Du kannst das Ende jederzeit anpassen.`,
+    /** „3 Std.“ bringt den Punkt am Satzende schon mit. */
+    duration: (duration: string) =>
+      `Dauer: ${duration.replace(/\.$/, '')}. Du kannst das Ende jederzeit anpassen.`,
     timeHint: (days: number) => `Uhrzeiten in deutscher Zeit, höchstens ${days} Tage.`,
     originalPrice: 'Originalpreis',
     dealPrice: 'Deal-Preis',
@@ -184,7 +186,7 @@ export const offersDe = {
 export const offersEn: Widen<typeof offersDe> = {
   listTitle: 'My offers',
   newOffer: 'New offer',
-  editTitle: 'Edit offer',
+  detailTitle: 'Offer',
   listLoading: 'Loading offers …',
   detailLoading: 'Loading offer …',
   formLoading: 'Loading form …',

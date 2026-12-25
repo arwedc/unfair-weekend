@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import type { Tables } from '@repo/shared';
 import { SEAT_HOLDING_STATUSES } from '@/lib/offers/form';
 import { createClient } from '@/lib/supabase/server';
@@ -17,14 +18,17 @@ export async function listMyOffers(): Promise<Offer[]> {
   return data;
 }
 
-/** Eigenes Angebot. `null` heißt: gibt es nicht oder gehört einem anderen Standort. */
-export async function getMyOffer(id: string): Promise<Offer | null> {
+/**
+ * Eigenes Angebot. `null` heißt: gibt es nicht oder gehört einem anderen Standort. Seite und
+ * Seitentitel fragen beide danach, `cache` macht daraus eine Anfrage.
+ */
+export const getMyOffer = cache(async (id: string): Promise<Offer | null> => {
   if (!isUuid(id)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.from('offers').select('*').eq('id', id).maybeSingle();
   if (error) throw new Error(`Angebot konnte nicht geladen werden: ${error.message}`);
   return data;
-}
+});
 
 /**
  * Gibt es schon Codes (aktiv, eingelöst oder No-Show)? Dann sperrt `update_offer`

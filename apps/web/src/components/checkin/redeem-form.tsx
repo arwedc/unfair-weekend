@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
-import { useActionState, useEffect, useRef, type FormEvent } from 'react';
+import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   redeemCodeAction,
   type RedeemedCode,
@@ -43,6 +43,9 @@ export function RedeemForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(redeemAndRemember, {
     history: [],
   });
+  /** Antwort, nach der schon weitergetippt wurde: Ihre Fehlermeldung ist überholt. */
+  const [typedAfter, setTypedAfter] = useState<FormState | null>(null);
+  const error = typedAfter === state ? undefined : state.error;
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Statt autoFocus: Das greift nicht, wenn Next die Seite aus dem Hintergrund zurückholt.
@@ -64,7 +67,7 @@ export function RedeemForm() {
           id="code"
           label={<span className="text-title3">{m.codeLabel}</span>}
           hint={m.codeHint}
-          error={state.error}
+          error={error}
         >
           <input
             ref={inputRef}
@@ -80,8 +83,9 @@ export function RedeemForm() {
             placeholder="•••-•••"
             defaultValue={state.input}
             onInput={formatWhileTyping}
-            aria-invalid={state.error ? true : undefined}
-            aria-describedby={state.error ? 'code-error' : 'code-hint'}
+            onChange={() => setTypedAfter(state)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'code-error' : 'code-hint'}
             className={`${inputClass} h-20 text-center text-[2rem] uppercase text-voucher-code placeholder:text-gray-400! sm:h-24 sm:text-[2.75rem] sm:tracking-[0.12em]`}
           />
         </Field>

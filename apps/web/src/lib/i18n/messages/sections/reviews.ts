@@ -71,7 +71,7 @@ export const reviewsEn: Widen<typeof reviewsDe> = {
     'After redeeming a code, guests can rate your venue in the app with 1 to 5 stars. Their reviews will show up here.',
   hiddenCount: (n) =>
     n === 1 ? '1 review was hidden by the team.' : `${n} reviews were hidden by the team.`,
-  hiddenExplain: 'They are not shown in the app and do not count towards the average.',
+  hiddenExplain: 'Hidden reviews are not shown in the app and do not count towards the average.',
   all: 'All reviews',
   clearFilter: 'Reset filters',
   noMoreOnPage: 'There are no more reviews on this page.',
