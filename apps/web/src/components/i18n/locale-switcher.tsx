@@ -5,11 +5,8 @@ import { setLocaleAction } from '@/lib/i18n/actions';
 import { useT } from '@/lib/i18n/context';
 
 /**
- * Speichert die Sprache. Ohne Antwort (kein Netz) bleibt die Seite einfach, wie sie ist.
- *
- * Nicht `setLocaleAction` direkt ans Formular hängen: Wer klickt, bevor das Skript geladen ist,
- * schickt es sonst ohne React ab. Next antwortet dann bei vorab gerenderten Seiten ohne deren
- * Gerüst, und die Seite bleibt leer. Eine eigene Funktion ruft React nach dem Laden selbst auf.
+ * Speichert die Sprache. Ohne Antwort (kein Netz) bleibt die Seite einfach, wie sie ist. Hinge
+ * `setLocaleAction` direkt am Formular, käme stattdessen die Fehlerseite.
  */
 async function switchLocale(formData: FormData) {
   await setLocaleAction(formData).catch(() => {});
