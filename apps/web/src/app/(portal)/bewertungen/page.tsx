@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { formatDate } from '@repo/shared/utils';
+import { ReportReview } from '@/components/reviews/report-review';
 import { Stars } from '@/components/reviews/stars';
 import {
   ReviewListOptions,
@@ -31,9 +32,11 @@ import {
 } from '@/lib/reviews/filters';
 import { formatRating, reviewCountLabel, reviewDateLabel } from '@/lib/reviews/format';
 import {
+  getMyReviewReports,
   getMyReviewSummary,
   listMyReviews,
   type LocationReview,
+  type ReportStatus,
   type ReviewSummary,
 } from '@/lib/reviews/queries';
 
@@ -129,7 +132,15 @@ function SummaryCard({
   );
 }
 
-function ReviewItem({ review, i18n }: { review: LocationReview; i18n: I18n }) {
+function ReviewItem({
+  review,
+  reported,
+  i18n,
+}: {
+  review: LocationReview;
+  reported: ReportStatus | null;
+  i18n: I18n;
+}) {
   const { locale, t } = i18n;
   return (
     <article className="grid gap-x-8 gap-y-3 py-6 md:grid-cols-[13rem_1fr]">
@@ -176,6 +187,11 @@ function ReviewItem({ review, i18n }: { review: LocationReview; i18n: I18n }) {
             <span className="truncate">{review.offerTitle}</span>
           </Link>
         ) : null}
+        {review.isHidden ? null : (
+          <div className="mt-1.5">
+            <ReportReview reviewId={review.id} authorName={review.authorName} reported={reported} />
+          </div>
+        )}
       </div>
     </article>
   );
@@ -197,13 +213,18 @@ async function Reviews({ searchParams }: PageProps) {
   const filters = parseReviewFilters(params);
   const { rating, page } = filters;
 
-  const [summary, { reviews, hasMore }] = await Promise.all([
+  const [summary, { reviews, hasMore }, reports] = await Promise.all([
     getMyReviewSummary(),
     listMyReviews({
       rating,
       sort: filters.sort,
       since: periodSince(filters.period, new Date()),
       page,
+    }),
+    // Nur ein Zusatz. Die Bewertungen selbst stehen auch ohne ihn da.
+    getMyReviewReports().catch((error: unknown) => {
+      console.error(error);
+      return new Map<string, ReportStatus>();
     }),
   ]);
 
@@ -252,7 +273,11 @@ async function Reviews({ searchParams }: PageProps) {
               <ul className="divide-y divide-border-subtle px-5 sm:px-7">
                 {reviews.map((review) => (
                   <li key={review.id}>
-                    <ReviewItem review={review} i18n={i18n} />
+                    <ReviewItem
+                      review={review}
+                      reported={reports.get(review.id) ?? null}
+                      i18n={i18n}
+                    />
                   </li>
                 ))}
               </ul>
