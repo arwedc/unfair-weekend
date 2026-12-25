@@ -258,7 +258,7 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 5. **TypeScript 6.0**, nicht 7.0: typescript-eslint unterstützt TS 7 noch nicht, und das Expo-SDK-58-Template nutzt ebenfalls 6.0.
 6. **Paket-Scope `@repo/*`**, unabhängig vom Produktnamen.
 7. **pnpm-Catalog** für gemeinsame Versionen (zod, typescript …), damit App und Web dieselben Versionen nutzen.
-8. **CI** (GitHub Actions: Format, Lint, Typecheck, Unit-Tests, ohne DB), damit der Branch-Schutz einen Pflicht-Check hat.
+8. **CI** (GitHub Actions: Audit, Format, Lint, Typecheck, Unit-Tests, Build von Website und App, ohne DB), damit der Branch-Schutz einen Pflicht-Check hat.
 9. **CODEOWNERS:** Die eigenen Bereiche (`apps/mobile`, `apps/web`) haben keinen Owner, damit jeder dort ohne Review mergen kann. Die gemeinsamen Bereiche gehören beiden, sodass immer der andere reviewt.
 10. **Phase-1-PR** darf Ben ohne Review mergen (Bootstrap, Branch-Schutz noch nicht aktiv).
 
