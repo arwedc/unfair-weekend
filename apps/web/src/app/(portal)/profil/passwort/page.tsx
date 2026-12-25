@@ -28,7 +28,7 @@ export default async function PasswordPage() {
       <PageHeader
         title={t.account.password.title}
         intro={<PasswordIntro />}
-        back={<BackLink href="/profil">{t.common.nav.profile}</BackLink>}
+        back={<BackLink href="/profil#zugang">{t.common.nav.profile}</BackLink>}
       />
       <Suspense
         fallback={

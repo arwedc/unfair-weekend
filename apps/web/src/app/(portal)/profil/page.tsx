@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
+import { AccountCard } from '@/components/account/account-card';
 import { ProfileEditor } from '@/components/company/profile-editor';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
-import { Card, Loading, PageHeader, Skeleton } from '@/components/ui';
+import { buttonClass, Card, Loading, PageHeader, Skeleton } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
 import { companyToFormValues } from '@/lib/company/form';
 import { getMyCompany, getMyLocation, type MyLocation } from '@/lib/company/queries';
@@ -28,14 +30,25 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Angaben aus der Anmeldung, nur zum Nachsehen. */
+/** Adresse und Kontakt. Geändert wird auf einer eigenen Seite. */
 function LocationCard({ location, t }: { location: MyLocation; t: Messages }) {
   const m = t.profile.location;
   const missing = <span className="text-text-tertiary">{m.missing}</span>;
   return (
     <Card id="standort" className="scroll-mt-6 p-5 sm:p-7">
-      <h2 className="text-title3 text-text-primary">{m.title}</h2>
-      <p className="mt-1 text-callout text-text-secondary">{m.intro}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-title3 text-text-primary">{m.title}</h2>
+          <p className="mt-1 text-callout text-text-secondary">{m.intro}</p>
+        </div>
+        <Link
+          href="/profil/standort"
+          aria-label={t.account.location.title}
+          className={buttonClass('secondary', 'shrink-0', 'sm')}
+        >
+          {m.edit}
+        </Link>
+      </div>
       <dl className="-mb-3 mt-3 divide-y divide-border-subtle">
         <Detail label={m.name}>{location.name}</Detail>
         <Detail label={m.address}>
@@ -79,6 +92,7 @@ async function Profile() {
         saveImages={updateLocationImagesAction}
       >
         <LocationCard location={details} t={t} />
+        <AccountCard passwordHref="/profil/passwort" />
       </ProfileEditor>
     </FreshOnVisit>
   );

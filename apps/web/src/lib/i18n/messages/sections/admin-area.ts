@@ -218,8 +218,6 @@ export const adminAreaDe = {
     save: 'Einstellungen speichern',
     saved: 'Einstellungen gespeichert.',
     lastChange: (date: string) => `Zuletzt geändert: ${date}`,
-    accountTitle: 'Dein Zugang',
-    changePassword: 'Passwort ändern',
   },
   operations: {
     title: 'Betrieb',
@@ -471,8 +469,6 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
     save: 'Save settings',
     saved: 'Settings saved.',
     lastChange: (date) => `Last changed: ${date}`,
-    accountTitle: 'Your account',
-    changePassword: 'Change password',
   },
   operations: {
     title: 'Operations',

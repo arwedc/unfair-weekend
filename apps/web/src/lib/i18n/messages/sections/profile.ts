@@ -18,6 +18,7 @@ export const profileDe = {
   location: {
     title: 'Standort',
     intro: 'Hier findet statt, was du anbietest.',
+    edit: 'Bearbeiten',
     name: 'Name',
     address: 'Adresse',
     phone: 'Telefon',
@@ -91,6 +92,7 @@ export const profileEn: Widen<typeof profileDe> = {
   location: {
     title: 'Venue',
     intro: 'This is where your offers take place.',
+    edit: 'Edit',
     name: 'Name',
     address: 'Address',
     phone: 'Phone',

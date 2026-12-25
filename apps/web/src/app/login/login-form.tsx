@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useEffect, useRef } from 'react';
 import { login, type LoginState } from '@/app/actions';
 import { PasswordInput } from '@/components/password-input';
@@ -40,15 +41,23 @@ export function LoginForm({ next }: { next?: string | null }) {
           className={inputClass}
         />
       </Field>
-      <Field id="password" label={m.password}>
-        <PasswordInput
-          ref={passwordRef}
-          id="password"
-          name="password"
-          autoComplete="current-password"
-          required
-        />
-      </Field>
+      <div>
+        <Field id="password" label={m.password}>
+          <PasswordInput
+            ref={passwordRef}
+            id="password"
+            name="password"
+            autoComplete="current-password"
+            required
+          />
+        </Field>
+        <Link
+          href="/passwort-vergessen"
+          className="mt-1 inline-flex min-h-9 items-center text-subhead font-semibold text-text-link hover:underline"
+        >
+          {m.forgot}
+        </Link>
+      </div>
       <Button type="submit" size="lg" disabled={pending} className="w-full">
         {pending ? <Spinner /> : null}
         {pending ? m.submitting : m.submit}

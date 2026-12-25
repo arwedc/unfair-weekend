@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
-import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { Logo } from '@/components/logo';
+import { Showcase } from '@/components/public/showcase';
+import { SplitLayout } from '@/components/public/split-layout';
 import { getT } from '@/lib/i18n/locale';
 import { ResetForm } from './reset-form';
 
@@ -10,18 +10,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.account.reset.title };
 }
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  const i18n = await getT();
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
-      <div className="mb-4 flex justify-end">
-        <LocaleSwitcher />
-      </div>
-      <div className="mb-6 text-center">
-        <Logo size="lg" />
-      </div>
+    <SplitLayout homeLabel={i18n.t.shell.toHome} aside={<Showcase i18n={i18n} />}>
       <FreshOnVisit>
         <ResetForm />
       </FreshOnVisit>
-    </main>
+    </SplitLayout>
   );
 }

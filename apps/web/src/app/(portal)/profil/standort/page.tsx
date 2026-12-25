@@ -31,7 +31,7 @@ export default async function LocationPage() {
       <PageHeader
         title={t.account.location.title}
         intro={t.account.location.intro}
-        back={<BackLink href="/profil">{t.common.nav.profile}</BackLink>}
+        back={<BackLink href="/profil#standort">{t.common.nav.profile}</BackLink>}
       />
       <Suspense
         fallback={

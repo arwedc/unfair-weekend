@@ -2,6 +2,7 @@ import type { Widen } from '../widen';
 
 /** Zugang und Stammdaten: Passwort zurücksetzen und ändern, Angaben zum Standort. */
 export const accountDe = {
+  access: 'Dein Zugang',
   /** Gilt für jedes neue Passwort. */
   passwordHint: 'Mindestens 8 Zeichen, mit Groß- und Kleinbuchstaben und einer Zahl.',
   newPassword: 'Neues Passwort',
@@ -77,6 +78,7 @@ export const accountDe = {
 };
 
 export const accountEn: Widen<typeof accountDe> = {
+  access: 'Your account',
   passwordHint: 'At least 8 characters, with upper and lower case letters and a number.',
   newPassword: 'New password',
   savePassword: 'Save password',
