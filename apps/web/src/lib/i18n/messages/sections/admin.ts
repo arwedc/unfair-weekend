@@ -3,9 +3,6 @@ import type { Widen } from '../widen';
 export const adminDe = {
   title: 'Zahlungen',
   intro: 'Bezahlte Buchungen aller Standorte, von der Zahlung bis zur Auszahlung.',
-  paymentsOn: 'Bezahlen ist an',
-  paymentsOff: 'Bezahlen ist aus',
-  show: 'Ansehen',
   attention: {
     title: 'Das braucht dich',
     disputes: (n: number) =>
@@ -63,7 +60,6 @@ export const adminDe = {
     openStripe: 'Stripe öffnen',
   },
   booking: 'Buchung',
-  venue: 'Standort',
   paidOn: 'Bezahlt',
   amount: 'Betrag',
   commissionPart: (value: string) => `davon ${value} Provision`,
@@ -103,7 +99,6 @@ export const adminDe = {
   } as Record<string, string>,
   job: 'Vorgang',
   attempts: 'Versuche',
-  error: 'Fehler',
   noErrorDetails: 'Keine Details',
   settings: {
     title: 'Einstellungen',
@@ -129,9 +124,6 @@ export const adminDe = {
 export const adminEn: Widen<typeof adminDe> = {
   title: 'Payments',
   intro: 'Paid bookings of all venues, from payment to payout.',
-  paymentsOn: 'Payments are on',
-  paymentsOff: 'Payments are off',
-  show: 'View',
   attention: {
     title: 'This needs you',
     disputes: (n) => (n === 1 ? 'One dispute needs a response' : `${n} disputes need a response`),
@@ -182,7 +174,6 @@ export const adminEn: Widen<typeof adminDe> = {
     openStripe: 'Open Stripe',
   },
   booking: 'Booking',
-  venue: 'Venue',
   paidOn: 'Paid',
   amount: 'Amount',
   commissionPart: (value) => `including ${value} commission`,
@@ -222,7 +213,6 @@ export const adminEn: Widen<typeof adminDe> = {
   },
   job: 'Process',
   attempts: 'Attempts',
-  error: 'Error',
   noErrorDetails: 'No details',
   settings: {
     title: 'Settings',
