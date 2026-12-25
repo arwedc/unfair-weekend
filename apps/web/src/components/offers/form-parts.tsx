@@ -1,6 +1,14 @@
 'use client';
 
-import { CalendarClock, CalendarRange, Check, Minus, Plus, type LucideIcon } from 'lucide-react';
+import {
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  Check,
+  Minus,
+  Plus,
+  type LucideIcon,
+} from 'lucide-react';
 import { useState, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { OFFER_CATEGORIES, OFFER_LIMITS, OFFER_TYPES, type Enums } from '@repo/shared';
 import {
@@ -194,6 +202,22 @@ export function CategoryPicker({
       </div>
       <FieldError id="category" error={error} />
     </fieldset>
+  );
+}
+
+/**
+ * Datum und Uhrzeit. Safari auf dem iPhone macht das Feld sonst breiter als alle anderen und zeigt
+ * es leer ganz ohne Hinweis. Deshalb `appearance-none` und nur dort ein Kalender.
+ */
+export function DateTimeInput(props: ComponentProps<'input'>) {
+  return (
+    <span className="relative block">
+      <input type="datetime-local" {...props} className={`${inputClass} appearance-none`} />
+      <CalendarDays
+        aria-hidden
+        className="pointer-events-none absolute right-3.5 top-1/2 hidden size-5 -translate-y-1/2 text-text-tertiary supports-[-webkit-touch-callout:none]:block"
+      />
+    </span>
   );
 }
 

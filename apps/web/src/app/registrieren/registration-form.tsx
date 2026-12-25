@@ -6,6 +6,7 @@ import { SplitLayout } from '@/components/public/split-layout';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useEarlyInput } from '@/lib/use-early-input';
 import { useFieldErrors } from '@/lib/use-field-errors';
 import { useFormAction } from '@/lib/use-form-action';
 import { registerCompanyAction, type RegistrationField } from './actions';
@@ -44,6 +45,7 @@ export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions
     (state, formError) => ({ ...state, errors: {}, formError }),
   );
   const formRef = useRef<HTMLFormElement>(null);
+  useEarlyInput(formRef);
   const { errors, stale, onChange } = useFieldErrors(state);
   const [company, setCompany] = useState('');
   /** `null`: noch nicht selbst geändert. Dann gilt der Name des Unternehmens auch hier. */

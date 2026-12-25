@@ -1,10 +1,12 @@
 'use client';
 
+import { useRef } from 'react';
 import { LogoPicker } from '@/components/company/logo-picker';
 import { fieldAria } from '@/components/offers/form-parts';
 import { Button, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import type { CompanyFormState, CompanyFormValues } from '@/lib/company/form';
 import { useT } from '@/lib/i18n/context';
+import { useEarlyInput } from '@/lib/use-early-input';
 import { useFieldErrors } from '@/lib/use-field-errors';
 import { useFormAction } from '@/lib/use-form-action';
 
@@ -39,6 +41,8 @@ export function CompanyForm({
     ({ values }, formError) => ({ errors: {}, values, formError }),
   );
   const { errors, stale, onChange } = useFieldErrors(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEarlyInput(formRef);
   const changed =
     draft.name.trim() !== saved.name.trim() ||
     draft.description.trim() !== saved.description.trim() ||
@@ -46,7 +50,7 @@ export function CompanyForm({
 
   return (
     <Card id="unternehmen" className="scroll-mt-6">
-      <form action={formAction} onChange={onChange} noValidate>
+      <form ref={formRef} action={formAction} onChange={onChange} noValidate>
         <div className="space-y-6 p-5 sm:p-7">
           <div>
             <h2 className="text-title3 text-text-primary">{m.title}</h2>
