@@ -5,6 +5,8 @@
 --
 -- Unternehmen und Angebote sind erfunden, die Adressen sind echte Straßen
 -- in Münster (Koordinaten aus OpenStreetMap). Angebotsbilder kommen von Unsplash.
+-- Ausnahme: Der Block „Köln“ am Ende enthält echte Betriebe als mögliche Partner
+-- (nur öffentliche Angaben, Status pending, ohne Konto und ohne Angebote).
 -- Zeiten sind relativ zum Zeitpunkt des Einspielens (Europe/Berlin).
 --
 -- Seed-Daten nicht von Hand ändern (Regel in CLAUDE.md).
@@ -287,3 +289,63 @@ begin
   raise notice 'Seed eingespielt: 8 Unternehmen, 10 Standorte, 18 Angebote, 11 Codes.';
 end;
 $seed$;
+
+-- ============================================================================
+-- Köln: mögliche Partner (Recherche vom 24.12.2026)
+--
+-- ECHTE Betriebe, noch nicht kontaktiert, KEINE Zusage. Deshalb:
+--   * Status pending: nur Admins sehen sie, in App und Feed tauchen sie nicht auf
+--   * kein Login-Konto, damit nie eine E-Mail an einen echten Betrieb geht
+--   * keine E-Mail-Adressen, Telefonnummern, Logos oder Fotos (Repo ist öffentlich)
+--   * keine Angebote, weil Preise und Rabatte erfunden wären
+--
+-- Name, Adresse und Website stammen von den Websites der Betriebe, die
+-- Koordinaten aus OpenStreetMap. IDs: Unternehmen …04xx, Standorte …05xx.
+-- Eigener Block, damit er auch läuft, wenn der Münster-Seed schon da ist.
+-- ============================================================================
+do $koeln$
+declare
+  c constant text := '5eed0000-0000-4000-8000-0000000004';
+  l constant text := '5eed0000-0000-4000-8000-0000000005';
+  v_new integer;
+begin
+  create temporary table seed_koeln on commit drop as
+  select *
+  from (values
+      (1, 'Kochschule Marieneck', 'Kochschule und Eventküche in Ehrenfeld mit Kochkursen in Gruppen.', 'Marienstraße 1c', '50825', 50.952759, 6.915390, 'https://kochkurs-koeln.de/'),
+      (2, 'BioGourmetClub Akademie', 'Vegane Kochschule und Akademie in Ehrenfeld.', 'Venloer Straße 193', '50823', 50.945605, 6.926280, 'https://www.biogourmetclub.de/'),
+      (3, 'IMI Winery', 'Kölner Weingut mit Weinladen in Ehrenfeld und Weinproben.', 'Körnerstraße 20', '50823', 50.948539, 6.922224, 'https://www.imi-winery.de/'),
+      (4, 'Weinhaus Sued', 'Weinhandlung im Kölner Süden mit Weinproben und Verkostungen.', 'Marktstraße 27', '50968', 50.910485, 6.958268, 'https://weinhaus-sued.de/'),
+      (5, 'Van Dyck Rösterei', 'Bio-Kaffeerösterei in Mülheim mit Barista-Kursen und Röstereiführungen.', 'Schanzenstraße 36', '51063', 50.968189, 7.015724, 'https://vandyckkaffee.de/'),
+      (6, 'Braustelle', 'Kleine Brauerei in Ehrenfeld mit Brauseminaren und Craftbeer-Tastings.', 'Christianstraße 2', '50825', 50.953847, 6.910702, 'https://braustelle.com/'),
+      (7, 'Ceramicz', 'Keramikstudio am Hansaring mit Töpferkursen an der Drehscheibe.', 'Hansaring 83', '50670', 50.948331, 6.949716, 'https://www.ceramicz.de/'),
+      (8, 'Klāii', 'Community-Töpferwerkstatt am Gereonswall, Töpferkurse in denselben Räumen.', 'Gereonswall 5', '50668', 50.949092, 6.956127, 'https://www.klaii.de/'),
+      (9, 'a mano keramik', 'Töpferkurse und Keramik-Workshops in Sülz.', 'Lechenicher Straße 2', '50937', 50.920451, 6.919449, 'https://www.amanokeramik.de/'),
+      (10, 'Impro Köln', 'Improtheater im Belgischen Viertel mit Shows und Schnupperkursen.', 'Aachener Straße 65', '50674', 50.936393, 6.931969, 'https://improkoeln.de/'),
+      (11, 'Atelier Theater', 'Comedy- und Kabarettbühne an der Roonstraße.', 'Roonstraße 78', '50674', 50.932656, 6.935478, 'https://www.ateliertheater.de/'),
+      (12, 'Klüngelpütz', 'Kabarett-Theater in der Innenstadt.', 'Gertrudenstraße 24', '50667', 50.938130, 6.945806, 'https://kluengelpuetz.de/'),
+      (13, 'Boulderplanet', 'Boulderhalle in Ehrenfeld mit Boulderkursen.', 'Oskar-Jäger-Straße 143h', '50825', 50.944914, 6.905029, 'https://boulderplanet.de/'),
+      (14, 'Kletterfabrik Köln', 'Kletter- und Boulderhalle in Ehrenfeld mit Schnupper- und Technikkursen.', 'Oskar-Jäger-Straße 173', '50825', 50.947344, 6.905840, 'https://www.kletterfabrik.koeln/'),
+      (15, 'The Cube Padel', 'Padel-Anlage im Carlswerk in Mülheim mit Indoor- und Outdoor-Courts.', 'Schanzenstraße 6-20', '51063', 50.966507, 7.010007, 'https://thecubepadel.de/'),
+      (16, 'Blackfoot Beach', 'Strandbad und Hochseilgarten am Fühlinger See.', 'Stallagsbergweg 1', '50769', 51.021624, 6.919586, 'https://www.blackfoot.de/'),
+      (17, 'Prana Place', 'Yogastudio für Kundalini und Vinyasa, Standort Ehrenfeld.', 'Melatengürtel 129a', '50825', 50.947756, 6.913971, 'https://pranaplace.de/'),
+      (18, 'The Yogaloft Cologne', 'Yogastudio im Agnesviertel mit Klassen und Workshops.', 'Neusser Straße 27-29', '50670', 50.952270, 6.956886, 'https://www.theyogaloft.de/'),
+      (19, 'Neptunbad', 'Sauna, Massage und Fitness im historischen Bad in Ehrenfeld.', 'Neptunplatz 1', '50823', 50.947001, 6.918654, 'https://www.neptunbad.de/'),
+      (20, 'TeamEscape Köln', 'Escape Rooms und Stadtrallyes am Rheinauhafen.', 'Im Zollhafen 5', '50678', 50.930098, 6.965031, 'https://teamescape.com/koeln/')
+  ) as x(nr, name, description, street, postal_code, lat, lng, website);
+
+  insert into public.companies (id, name, description)
+  select (c || lpad(nr::text, 2, '0'))::uuid, name, description
+  from seed_koeln
+  on conflict (id) do nothing;
+
+  insert into public.locations (id, company_id, name, street, postal_code, city, lat, lng, website, status)
+  select (l || lpad(nr::text, 2, '0'))::uuid, (c || lpad(nr::text, 2, '0'))::uuid, name, street, postal_code,
+    'Köln', lat, lng, website, 'pending'
+  from seed_koeln
+  on conflict (id) do nothing;
+
+  get diagnostics v_new = row_count;
+  raise notice 'Köln: % mögliche Partner neu angelegt (Status pending).', v_new;
+end;
+$koeln$;
