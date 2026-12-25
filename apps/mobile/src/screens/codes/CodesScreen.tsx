@@ -16,8 +16,8 @@ import { PastVoucherRow, VoucherTicket } from '@/components/vouchers/VoucherTick
 import { useAuth } from '@/features/auth/auth-context';
 import { useMyCodes } from '@/features/vouchers/queries';
 import { splitVouchers } from '@/features/vouchers/voucher-logic';
-import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
+import { usePullRefresh } from '@/lib/use-pull-refresh';
 import { arcCorners, colors, radii, space, type Block } from '@/theme';
 
 function Header() {
@@ -38,8 +38,8 @@ export function CodesScreen() {
   const { t } = useT();
   const m = t.screens.codes;
   const { ready, userId } = useAuth();
-  const { vouchers, error, isPending, staleSince, onlyActive, isRefetching, refetch } =
-    useMyCodes();
+  const { vouchers, error, isPending, staleSince, onlyActive, refetch } = useMyCodes();
+  const pull = usePullRefresh(refetch);
   // Vergangene Codes sind zunächst eingeklappt, damit die aktiven im Blick bleiben.
   const [showPast, setShowPast] = useState(false);
 
@@ -74,11 +74,7 @@ export function CodesScreen() {
     <Screen
       refreshControl={
         <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => {
-            haptics.selection();
-            void refetch();
-          }}
+          {...pull}
           tintColor={colors.accent.strong}
           colors={[colors.accent.strong]}
         />

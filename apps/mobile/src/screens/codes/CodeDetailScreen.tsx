@@ -40,6 +40,7 @@ import { env } from '@/lib/env';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { openInMaps } from '@/lib/open-external';
+import { usePullRefresh } from '@/lib/use-pull-refresh';
 import { arc, arcCorners, blocks, colors, layout, radii, space, textStyle } from '@/theme';
 
 const QR_SIZE = 216;
@@ -81,6 +82,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   const cancelSheet = useRef<SheetRef>(null);
   const { ready, userId } = useAuth();
   const { vouchers, error, isPending, staleSince, isRefetching, refetch } = useMyCodes();
+  const pull = usePullRefresh(refetch);
   const cancelCode = useCancelVoucher();
   const cancelPaid = useCancelPaidBooking();
   const { data: paidBookings } = useMyPaidBookings();
@@ -189,11 +191,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => {
-            haptics.selection();
-            void refetch();
-          }}
+          {...pull}
           tintColor={colors.accent.strong}
           colors={[colors.accent.strong]}
         />
