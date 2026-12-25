@@ -55,6 +55,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Mit dem gemerkten Stand vom letzten Mal fehlen neue Regeln aus `globals.css` manchmal im
+  // Ergebnis (Next 16.4.6 mit dem Tailwind-Loader). Ohne ihn dauert es nur Sekunden länger.
+  experimental: {
+    turbopackFileSystemCacheForBuild: false,
+    turbopackFileSystemCacheForDev: false,
+  },
   headers: async () => [{ source: '/:path*', headers: securityHeaders }],
 };
 
