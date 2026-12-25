@@ -1,7 +1,8 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { emailSchema } from '@repo/shared';
+import { emailSchema, parseRpcError } from '@repo/shared';
+import { loginError } from '@/lib/account/password';
 import { loginDestination, type AccountRouting } from '@/lib/account-home';
 import { getT } from '@/lib/i18n/locale';
 import { NEXT_PARAM, safeNext } from '@/lib/safe-redirect';
@@ -23,13 +24,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    return {
-      error:
-        error.code === 'email_not_confirmed' ? t.common.login.notConfirmed : t.common.login.wrong,
-      email,
-    };
-  }
+  if (error) return { error: loginError(error, t), email };
 
   const { data: accountData, error: accountError } = await supabase.rpc('get_my_account');
   const account = accountError ? null : (accountData as unknown as AccountRouting | null);
@@ -39,7 +34,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   // Nur die Sitzung dieses Browsers: Die App auf dem Handy bleibt angemeldet.
   if (!destination) {
     await supabase.auth.signOut({ scope: 'local' });
-    return { error: t.common.login.noLocation, email };
+    // Antwortet die Datenbank nicht, sagt das nichts über das Konto aus.
+    const unreachable = accountError && parseRpcError(accountError)?.code === 'UNBEKANNT';
+    return { error: unreachable ? t.account.errors.failed : t.common.login.noLocation, email };
   }
 
   redirect(destination);

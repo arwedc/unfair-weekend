@@ -47,6 +47,13 @@ export function authFailure(error: AuthErrorLike, t: Messages): string {
     : t.account.errors.failed;
 }
 
+/** Text, wenn die Anmeldung scheitert. „Stimmt nicht“ nur, wenn der Server das auch gesagt hat. */
+export function loginError(error: AuthErrorLike, t: Messages): string {
+  if (error.code === 'invalid_credentials') return t.common.login.wrong;
+  if (error.code === 'email_not_confirmed') return t.common.login.notConfirmed;
+  return authFailure(error, t);
+}
+
 /**
  * Wurde die Sitzung gerade eben mit einem Code aus einer E-Mail geöffnet? Nur dann lässt sich ein
  * neues Passwort ohne das bisherige setzen. `amr` steht im Zugangstoken und nennt, wie und wann

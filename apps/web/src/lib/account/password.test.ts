@@ -4,6 +4,7 @@ import {
   authFailure,
   cleanEmailCode,
   isFreshEmailSession,
+  loginError,
   newPasswordError,
   revealsAccount,
 } from './password';
@@ -47,6 +48,16 @@ describe('newPasswordError', () => {
     expect(newPasswordError({ code: 'unexpected_failure' }, t)).toBeNull();
     expect(authFailure({ code: 'unexpected_failure' }, t)).toBe(t.account.errors.failed);
     expect(authFailure({ code: 'over_request_rate_limit' }, t)).toBe(t.account.errors.tooMany);
+  });
+});
+
+describe('loginError', () => {
+  it('sagt nur bei falschen Daten, dass etwas nicht stimmt', () => {
+    expect(loginError({ code: 'invalid_credentials' }, t)).toBe(t.common.login.wrong);
+    expect(loginError({ code: 'email_not_confirmed' }, t)).toBe(t.common.login.notConfirmed);
+    expect(loginError({ code: 'over_request_rate_limit' }, t)).toBe(t.account.errors.tooMany);
+    // Server nicht erreichbar: Der Fehler hat keinen Code.
+    expect(loginError({}, t)).toBe(t.account.errors.failed);
   });
 });
 
