@@ -1907,12 +1907,7 @@ export type Database = {
         }[];
       };
       list_users: {
-        Args: {
-          p_limit?: number;
-          p_offset?: number;
-          p_only_blocked?: boolean;
-          p_search?: string;
-        };
+        Args: { p_limit?: number; p_offset?: number; p_only_blocked?: boolean; p_search?: string };
         Returns: {
           active_vouchers: number;
           blocked_until: string;
@@ -2174,12 +2169,14 @@ export type Database = {
         Returns: {
           age: number | null;
           avatar_path: string | null;
+          block_no_shows: number;
           blocked_until: string | null;
           created_at: string;
           first_name: string | null;
           id: string;
           last_name: string | null;
           no_show_count: number;
+          no_show_reset_at: string | null;
           role: Database['public']['Enums']['app_role'];
           updated_at: string;
         };
