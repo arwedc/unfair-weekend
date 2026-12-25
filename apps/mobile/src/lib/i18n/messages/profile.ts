@@ -111,7 +111,7 @@ export const profileDe = {
       },
       {
         q: 'In welchen Städten gibt es Angebote?',
-        a: 'Wir starten in Münster. Die Stadt wechselst du oben in „Entdecken“. Neue Städte und Anbieter kommen nach und nach dazu.',
+        a: 'Wir starten in Münster und Köln. Die Stadt wechselst du oben in „Entdecken“. Neue Städte und Anbieter kommen nach und nach dazu.',
       },
       {
         q: 'Wie erfahre ich von neuen Angeboten?',
@@ -249,7 +249,7 @@ export const profileEn: Widen<typeof profileDe> = {
       },
       {
         q: 'Which cities have offers?',
-        a: 'We are starting in Münster. You can switch the city at the top of “Discover”. New cities and businesses are added over time.',
+        a: 'We are starting in Münster and Cologne. You can switch the city at the top of “Discover”. New cities and businesses are added over time.',
       },
       {
         q: 'How do I hear about new offers?',
