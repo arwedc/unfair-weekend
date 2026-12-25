@@ -10,18 +10,18 @@ catalog:
   '@eslint/js': ^10.0.1
   '@types/node': ^26.6.12
   '@types/pg': ^8.23.1
-  eslint: ^10.14.0
-  eslint-config-prettier: ^10.1.8
-  globals: ^17.14.0
+  eslint: ^10.17.0
+  eslint-config-prettier: ^10.2.0
+  globals: ^17.15.1
   pg: ^8.23.1
-  prettier: ~3.9.10
-  supabase: ^3.1.0
-  tsx: ^4.23.15
+  prettier: ~3.10.3
+  supabase: ^3.7.0
+  tsx: ^4.23.16
   # TypeScript 7 wird von typescript-eslint noch nicht unterstützt;
   # 6.0 entspricht auch dem Expo-SDK-58-Template.
   typescript: ~6.0.3
-  typescript-eslint: ^8.72.2
-  vitest: ^5.1.0
+  typescript-eslint: ^8.77.0
+  vitest: ^5.1.2
   zod: ^4.6.7
 
 # Install-Skripte von Abhängigkeiten: ausdrücklich erlauben (true) oder ablehnen (false).
