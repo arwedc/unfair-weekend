@@ -1,4 +1,6 @@
-# Prüft jeden PR und jeden Push auf main: Abhängigkeiten (Audit), Formatierung, Lint, Typen, Unit-Tests.
+# Prüft jeden PR und jeden Push auf main: Abhängigkeiten (Audit), Formatierung, Lint, Typen,
+# Unit-Tests und ob Website und App bauen. Einmal pro Woche auch ohne Änderung, damit neu bekannt
+# gewordene Sicherheitslücken in Abhängigkeiten auffallen.
 # Ohne Datenbankzugriff (keine Secrets in CI). DB-Tests laufen lokal mit `pnpm db:test`.
 name: CI
 
@@ -6,6 +8,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 5 * * 1' # montags, 5 Uhr UTC
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -38,3 +42,46 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+  # Beim Bauen wird nichts abgefragt, deshalb reichen Platzhalter statt echter Zugangsdaten.
+  web:
+    name: Website bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://beispiel.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_platzhalter
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @repo/web build
+
+  app:
+    name: App bündeln (iOS und Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://beispiel.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_platzhalter
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @repo/mobile exec expo export --platform ios --platform android

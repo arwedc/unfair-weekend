@@ -28,3 +28,12 @@ catalog:
 # esbuild (über tsx) bringt sein Binary als optionales Paket mit, das Skript ist unnötig.
 allowBuilds:
   esbuild: false
+
+# Gemeldete Sicherheitslücken, die uns nicht betreffen. Nur mit Begründung eintragen,
+# sonst schlägt `pnpm audit` in der CI zu Recht fehl.
+auditConfig:
+  ignoreGhsas:
+    # domutils: kommt über react-native-qrcode-svg in die App, läuft aber nur, wenn der QR-Code
+    # ein SVG-Logo bekommt (`logoSVG`). Das nutzen wir nicht.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
