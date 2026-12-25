@@ -41,6 +41,18 @@ export const LOCATION_STATUS_LABELS = {
   rejected: 'Abgelehnt',
 } as const satisfies Record<LocationStatus, string>;
 
+/** Grund für das Melden einer Bewertung (Postgres-Enum `review_report_reason`). */
+export const REVIEW_REPORT_REASONS = Constants.public.Enums.review_report_reason;
+export type ReviewReportReason = Enums<'review_report_reason'>;
+
+export const REVIEW_REPORT_REASON_LABELS = {
+  beleidigung: 'Beleidigend oder hasserfüllt',
+  falsch: 'Falsche Behauptung',
+  spam: 'Werbung oder Spam',
+  persoenliche_daten: 'Enthält persönliche Daten',
+  sonstiges: 'Etwas anderes',
+} as const satisfies Record<ReviewReportReason, string>;
+
 export type NotificationType = Enums<'notification_type'>;
 export type PushPlatform = Enums<'push_platform'>;
 export type EventType = Enums<'event_type'>;

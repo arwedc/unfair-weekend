@@ -891,12 +891,14 @@ export type Database = {
         Row: {
           age: number | null;
           avatar_path: string | null;
+          block_no_shows: number;
           blocked_until: string | null;
           created_at: string;
           first_name: string | null;
           id: string;
           last_name: string | null;
           no_show_count: number;
+          no_show_reset_at: string | null;
           role: Database['public']['Enums']['app_role'];
           updated_at: string;
         };
@@ -904,24 +906,28 @@ export type Database = {
         Insert: {
           age?: number | null;
           avatar_path?: string | null;
+          block_no_shows?: number;
           blocked_until?: string | null;
           created_at?: string;
           first_name?: string | null;
           id: string;
           last_name?: string | null;
           no_show_count?: number;
+          no_show_reset_at?: string | null;
           role?: Database['public']['Enums']['app_role'];
           updated_at?: string;
         };
         Update: {
           age?: number | null;
           avatar_path?: string | null;
+          block_no_shows?: number;
           blocked_until?: string | null;
           created_at?: string;
           first_name?: string | null;
           id?: string;
           last_name?: string | null;
           no_show_count?: number;
+          no_show_reset_at?: string | null;
           role?: Database['public']['Enums']['app_role'];
           updated_at?: string;
         };
@@ -959,6 +965,55 @@ export type Database = {
             columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      review_reports: {
+        Row: {
+          comment: string | null;
+          created_at: string;
+          id: number;
+          reason: Database['public']['Enums']['review_report_reason'];
+          reporter_id: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          review_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment?: string | null;
+          created_at?: string;
+          id?: never;
+          reason: Database['public']['Enums']['review_report_reason'];
+          reporter_id?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          review_id: string;
+        };
+        Update: {
+          comment?: string | null;
+          created_at?: string;
+          id?: never;
+          reason?: Database['public']['Enums']['review_report_reason'];
+          reporter_id?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          review_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'review_reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'review_reports_review_id_fkey';
+            columns: ['review_id'];
+            isOneToOne: false;
+            referencedRelation: 'reviews';
             referencedColumns: ['id'];
           },
         ];
@@ -1475,6 +1530,7 @@ export type Database = {
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_offer_template: { Args: { p_template_id: string }; Returns: undefined };
+      dismiss_review_reports: { Args: { p_review_id: string }; Returns: number };
       finish_payment_job: {
         Args: {
           p_error?: string;
@@ -1567,6 +1623,14 @@ export type Database = {
         }[];
       };
       get_my_account: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_review_reports: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          reported_at: string;
+          resolved_at: string;
+          review_id: string;
+        }[];
+      };
       get_my_review_summary: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1680,6 +1744,7 @@ export type Database = {
           voucher_id: string;
         }[];
       };
+      get_operating_status: { Args: Record<PropertyKey, never>; Returns: Json };
       get_payment_settings: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1825,6 +1890,45 @@ export type Database = {
           type: Database['public']['Enums']['offer_type'];
         }[];
       };
+      list_reported_reviews: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          author_id: string;
+          author_name: string;
+          comment: string;
+          created_at: string;
+          first_reported_at: string;
+          location_id: string;
+          location_name: string;
+          rating: number;
+          report_count: number;
+          reports: Json;
+          review_id: string;
+        }[];
+      };
+      list_users: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_only_blocked?: boolean;
+          p_search?: string;
+        };
+        Returns: {
+          active_vouchers: number;
+          blocked_until: string;
+          created_at: string;
+          email: string;
+          first_name: string;
+          last_name: string;
+          location_name: string;
+          no_show_count: number;
+          no_shows: number;
+          redeemed_vouchers: number;
+          role: Database['public']['Enums']['app_role'];
+          total_count: number;
+          user_id: string;
+        }[];
+      };
       log_offer_view: { Args: { p_offer_id: string }; Returns: undefined };
       mark_no_show: {
         Args: { p_voucher_id: string };
@@ -1937,6 +2041,14 @@ export type Database = {
       };
       reject_location: { Args: { p_location_id: string; p_reason?: string }; Returns: Json };
       remove_offer: { Args: { p_offer_id: string; p_reason?: string }; Returns: Json };
+      report_review: {
+        Args: {
+          p_comment?: string;
+          p_reason: Database['public']['Enums']['review_report_reason'];
+          p_review_id: string;
+        };
+        Returns: undefined;
+      };
       set_review_hidden: {
         Args: { p_hidden: boolean; p_reason?: string; p_review_id: string };
         Returns: {
@@ -1989,6 +2101,15 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      unblock_user: { Args: { p_user_id: string }; Returns: undefined };
+      undo_no_show: {
+        Args: { p_voucher_id: string };
+        Returns: {
+          id: string;
+          status: Database['public']['Enums']['voucher_status'];
+          user_unblocked: boolean;
+        }[];
       };
       unregister_push_token: { Args: { p_token: string }; Returns: undefined };
       update_my_avatar: { Args: { p_path: string }; Returns: string };
@@ -2177,6 +2298,8 @@ export type Database = {
         Args: {
           p_block_days: number;
           p_cancel_deadline_hours: number;
+          p_max_active_vouchers?: number;
+          p_max_claims_per_day?: number;
           p_min_discount_percent: number;
           p_no_show_limit: number;
           p_reminder_hours_before: number;
@@ -2232,6 +2355,7 @@ export type Database = {
       payment_job_status: 'offen' | 'laeuft' | 'erledigt' | 'fehlgeschlagen';
       push_platform: 'ios' | 'android' | 'web';
       refund_status: 'offen' | 'angefragt' | 'erstattet' | 'fehlgeschlagen';
+      review_report_reason: 'beleidigung' | 'falsch' | 'spam' | 'persoenliche_daten' | 'sonstiges';
       transfer_status: 'ueberwiesen' | 'zurueckholen' | 'zurueckgeholt' | 'fehlgeschlagen';
       voucher_cancel_reason: 'nutzer' | 'angebot_abgesagt' | 'angebot_entfernt' | 'konto_geloescht';
       voucher_status: 'aktiv' | 'storniert' | 'eingeloest' | 'no_show' | 'abgelaufen';
@@ -2388,6 +2512,7 @@ export const Constants = {
       payment_job_status: ['offen', 'laeuft', 'erledigt', 'fehlgeschlagen'],
       push_platform: ['ios', 'android', 'web'],
       refund_status: ['offen', 'angefragt', 'erstattet', 'fehlgeschlagen'],
+      review_report_reason: ['beleidigung', 'falsch', 'spam', 'persoenliche_daten', 'sonstiges'],
       transfer_status: ['ueberwiesen', 'zurueckholen', 'zurueckgeholt', 'fehlgeschlagen'],
       voucher_cancel_reason: ['nutzer', 'angebot_abgesagt', 'angebot_entfernt', 'konto_geloescht'],
       voucher_status: ['aktiv', 'storniert', 'eingeloest', 'no_show', 'abgelaufen'],
