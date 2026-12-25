@@ -46,6 +46,8 @@ export interface OfferFormState {
   values?: OfferFormValues;
   /** Erfolgsmeldung beim Bearbeiten (die Seite bleibt offen). */
   saved?: boolean;
+  /** Auf den letzten Versuch kam keine Antwort. Vielleicht steht das Angebot trotzdem schon da. */
+  unanswered?: boolean;
 }
 
 /** „29,90“, „29.90“, „29“ → Cent. `null`, wenn keine gültige Zahl. */

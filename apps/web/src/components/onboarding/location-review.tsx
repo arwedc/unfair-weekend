@@ -3,7 +3,6 @@
 import { ChevronDown, Mail } from 'lucide-react';
 import {
   createContext,
-  useActionState,
   useContext,
   useEffect,
   useRef,
@@ -20,6 +19,7 @@ import { Button, buttonClass, Field, inputClass, Notice, Select } from '@/compon
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useConfirm } from '@/lib/use-confirm';
+import { useFormAction } from '@/lib/use-form-action';
 
 /** Der Antrag, soweit ihn die Entscheidung braucht. */
 export interface Application {
@@ -133,13 +133,14 @@ function ApproveLocation({
   const a = t.onboarding.admin;
   const id = application.locationId;
   const decide = useContext(DecisionContext);
-  const [state, action, pending] = useActionState<ReviewLocationState, FormData>(
+  const [state, action, pending] = useFormAction<ReviewLocationState>(
     async (previous, formData) => {
       const result = await approveLocationAction(previous, formData);
       if (!result.error) decide({ application });
       return result;
     },
     {},
+    (_, error) => ({ error }),
   );
 
   return (
@@ -231,7 +232,7 @@ function RejectLocation({
   const a = t.onboarding.admin;
   const id = `reason-${application.locationId}`;
   const decide = useContext(DecisionContext);
-  const [state, action, pending] = useActionState<ReviewLocationState, FormData>(
+  const [state, action, pending] = useFormAction<ReviewLocationState>(
     async (previous, formData) => {
       const result = await rejectLocationAction(previous, formData);
       if (!result.error) {
@@ -240,6 +241,7 @@ function RejectLocation({
       return result;
     },
     {},
+    (_, error) => ({ error }),
   );
 
   return (

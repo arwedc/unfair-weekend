@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, ImagePlus, Images, Star, Trash2 } from 'lucide-react';
-import { startTransition, useActionState, useRef, useState, type DragEvent } from 'react';
+import { startTransition, useRef, useState, type DragEvent } from 'react';
 import { OFFER_LIMITS, STORAGE_BUCKETS, STORAGE_LIMITS } from '@repo/shared';
 import { storageImageUrl } from '@repo/shared/utils';
 import type { LocationImagesState } from '@/app/(portal)/profil/actions';
@@ -11,6 +11,7 @@ import { useT } from '@/lib/i18n/context';
 import { createClient } from '@/lib/supabase/client';
 import { SUPABASE_URL } from '@/lib/supabase/env';
 import { useConfirm } from '@/lib/use-confirm';
+import { useFormAction } from '@/lib/use-form-action';
 
 /**
  * Bilder des Standorts. Hochladen, Reihenfolge und Entfernen speichern sich von selbst. Klappt das
@@ -30,7 +31,11 @@ export function LocationImages({
 }) {
   const { t } = useT();
   const m = t.profile.locationImages;
-  const [state, saveAction, saving] = useActionState(action, { paths: initialPaths });
+  const [state, saveAction, saving] = useFormAction(
+    action,
+    { paths: initialPaths },
+    ({ paths }, error) => ({ paths, error }),
+  );
   const [paths, setPaths] = useState(initialPaths);
   // Der neueste Stand auch dann, wenn während eines Uploads ein Bild entfernt wird.
   const latest = useRef(initialPaths);

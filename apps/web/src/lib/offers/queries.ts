@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import type { Tables } from '@repo/shared';
+import type { OfferInput, Tables } from '@repo/shared';
 import { SEAT_HOLDING_STATUSES } from '@/lib/offers/form';
 import { createClient } from '@/lib/supabase/server';
 import { isUuid } from '@/lib/uuid';
@@ -29,6 +29,23 @@ export const getMyOffer = cache(async (id: string): Promise<Offer | null> => {
   if (error) throw new Error(`Angebot konnte nicht geladen werden: ${error.message}`);
   return data;
 });
+
+/** Steht genau dieses Angebot schon in der App? Dann seine Kennung, sonst `null`. */
+export async function findSameOffer(input: OfferInput): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('offers')
+    .select('id')
+    .eq('status', 'aktiv')
+    .eq('title', input.title)
+    .eq('deal_price_cents', input.deal_price_cents)
+    .eq('starts_at', input.starts_at)
+    .eq('ends_at', input.ends_at)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Angebote konnten nicht geladen werden: ${error.message}`);
+  return data?.id ?? null;
+}
 
 /**
  * Gibt es schon Codes (aktiv, eingelöst oder No-Show)? Dann sperrt `update_offer`

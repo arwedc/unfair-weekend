@@ -1,11 +1,11 @@
 'use client';
 
-import { useActionState } from 'react';
 import type { CancelOfferState } from '@/app/(portal)/angebote/actions';
 import { Button, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useConfirm } from '@/lib/use-confirm';
+import { useFormAction } from '@/lib/use-form-action';
 
 interface CancelOfferProps {
   action: (prev: CancelOfferState, formData: FormData) => Promise<CancelOfferState>;
@@ -17,7 +17,7 @@ export function CancelOffer({ action, seatsTaken }: CancelOfferProps) {
   const { t } = useT();
   const m = t.offers.cancel;
   const { open, focusRef, ask, dismiss } = useConfirm();
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useFormAction(action, {}, (_, error) => ({ error }));
 
   return (
     <Card className="p-5 sm:p-7">

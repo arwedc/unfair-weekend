@@ -47,6 +47,7 @@ src/
 - **Neue Seite im Portal oder Admin-Bereich:** in `src/lib/protected-paths.ts` **und** im `matcher` von `src/proxy.ts` eintragen, sonst läuft die Sitzung dort ab. Ein Test prüft das.
 - **Rechte prüft die Datenbank.** `requireAccount()` und `requireAdmin()` (`src/lib/auth.ts`) sorgen nur dafür, dass niemand auf der falschen Seite landet.
 - **Fehler:** Erwartete Fehler als Text im Formular zeigen (`parseRpcError`), Störungen werfen. Dann erscheint die Fehlerseite des Bereichs mit „Erneut versuchen“.
+- **Formulare:** Server Actions über `useFormAction` (`src/lib/use-form-action.ts`) aufrufen, nicht direkt mit `useActionState` oder `<form action>`. Sonst sind ohne Netz alle Eingaben weg, und wer vor dem Laden des Skripts klickt, landet auf einer leeren Seite.
 - **Abmelden** immer mit `scope: 'local'`, sonst fliegen alle Geräte des Standorts raus.
 - **Externe Quellen** (Skripte, Schnittstellen, eingebettete Seiten) sind durch die Header in `next.config.ts` gesperrt und müssen dort erlaubt werden.
 

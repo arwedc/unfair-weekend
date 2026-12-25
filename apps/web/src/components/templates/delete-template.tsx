@@ -1,10 +1,10 @@
 'use client';
 
-import { useActionState } from 'react';
 import type { DeleteTemplateState } from '@/app/(portal)/vorlagen/actions';
 import { Button, Card, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { useConfirm } from '@/lib/use-confirm';
+import { useFormAction } from '@/lib/use-form-action';
 
 interface DeleteTemplateProps {
   action: () => Promise<DeleteTemplateState>;
@@ -15,7 +15,7 @@ export function DeleteTemplate({ action }: DeleteTemplateProps) {
   const { t } = useT();
   const m = t.templates.delete;
   const { open, focusRef, ask, dismiss } = useConfirm();
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useFormAction(action, {}, (_, error) => ({ error }));
 
   return (
     <Card className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5 sm:p-7">

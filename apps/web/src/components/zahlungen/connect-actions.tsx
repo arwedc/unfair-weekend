@@ -1,7 +1,6 @@
 'use client';
 
 import { ExternalLink } from 'lucide-react';
-import { useActionState } from 'react';
 import {
   openStripeDashboardAction,
   startOnboardingAction,
@@ -9,8 +8,7 @@ import {
 } from '@/app/(portal)/auszahlungen/actions';
 import { Button, FieldError, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
-
-const INITIAL_STATE: ConnectActionState = {};
+import { useFormAction } from '@/lib/use-form-action';
 
 /** Knopf, der zu Stripe weiterleitet. Der Link dorthin gilt nur kurz und entsteht erst beim Klick. */
 function StripeButton({
@@ -23,7 +21,7 @@ function StripeButton({
   variant: 'primary' | 'secondary';
 }) {
   const { t } = useT();
-  const [state, action, pending] = useActionState(serverAction, INITIAL_STATE);
+  const [state, action, pending] = useFormAction(serverAction, {}, (_, error) => ({ error }));
   return (
     <form action={action}>
       <Button type="submit" variant={variant} disabled={pending} className="whitespace-nowrap">

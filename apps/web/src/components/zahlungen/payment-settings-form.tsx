@@ -1,16 +1,12 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
 import { formatCommission } from '@repo/shared';
-import {
-  savePaymentSettingsAction,
-  type PaymentSettingsActionState,
-} from '@/app/(admin)/admin/zahlungen/actions';
+import { savePaymentSettingsAction } from '@/app/(admin)/admin/zahlungen/actions';
 import { Button, Card, Field, inputClass, Notice, Switch } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
-
-const INITIAL_STATE: PaymentSettingsActionState = {};
+import { useFormAction } from '@/lib/use-form-action';
 
 /** Bezahlen für alle Standorte an- und ausschalten, dazu die Provision für neue Buchungen. */
 export function PaymentSettingsForm({
@@ -24,7 +20,11 @@ export function PaymentSettingsForm({
 }) {
   const { locale, t } = useT();
   const m = t.admin.settings;
-  const [state, action, pending] = useActionState(savePaymentSettingsAction, INITIAL_STATE);
+  const [state, action, pending] = useFormAction(
+    savePaymentSettingsAction,
+    {},
+    ({ values }, error) => ({ values, error }),
+  );
   const [enabled, setEnabled] = useState(state.values?.payments_enabled ?? paymentsEnabled);
   const english = locale === 'en';
   const percent = String(commissionBps / 100);
