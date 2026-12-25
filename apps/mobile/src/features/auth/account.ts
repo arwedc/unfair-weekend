@@ -87,6 +87,21 @@ export function cleanEmailCode(input: string): string {
   return input.replace(/\s+/g, '');
 }
 
+/** Beim Anfordern eines Codes gibt es diese Fehler nur, wenn zu der Adresse ein Konto existiert. */
+const ONLY_FOR_EXISTING_ACCOUNTS: readonly string[] = [
+  'over_email_send_rate_limit',
+  'email_address_not_authorized',
+  'email_address_invalid',
+];
+
+/**
+ * Verrät dieser Fehler, dass es das Konto gibt? Bei unbekannten Adressen meldet Supabase immer
+ * Erfolg. Wer solche Fehler anzeigt, macht abfragbar, wer hier registriert ist.
+ */
+export function revealsAccount(code: string | null | undefined): boolean {
+  return ONLY_FOR_EXISTING_ACCOUNTS.includes(code ?? '');
+}
+
 /** Zerlegt einen vollen Namen (z. B. von Apple) grob in Vor- und Nachname. */
 export function splitName(full: string): { firstName: string; lastName: string } {
   const parts = full.trim().split(/\s+/).filter(Boolean);

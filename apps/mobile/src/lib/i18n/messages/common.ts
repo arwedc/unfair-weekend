@@ -41,6 +41,8 @@ export const commonDe = {
     emailNotConfirmed:
       'Bitte bestätige zuerst deine E-Mail-Adresse. Gib den Code aus der E-Mail ein oder lass dir einen neuen schicken.',
     weakPassword: 'Das Passwort ist zu schwach. Verwende mindestens 8 Zeichen.',
+    leakedPassword:
+      'Dieses Passwort steht in einer Liste gestohlener Passwörter. Bitte wähl ein anderes.',
     samePassword: 'Das neue Passwort muss sich vom alten unterscheiden.',
     userExists:
       'Für diese E-Mail-Adresse gibt es schon ein Konto. Melde dich an oder setz dein Passwort zurück.',
@@ -77,6 +79,8 @@ export const commonDe = {
     sendCode: 'Code senden',
     resendCode: 'Code nochmal senden',
     codeResent: 'Wir haben dir eine neue E-Mail geschickt.',
+    resetResent:
+      'Wenn es das Konto gibt, ist ein neuer Code unterwegs. Das kann eine Minute dauern.',
     code: 'Code aus der E-Mail',
     newPassword: 'Neues Passwort',
     savePassword: 'Passwort speichern',
@@ -261,6 +265,7 @@ export const commonEn: Widen<typeof commonDe> = {
     emailNotConfirmed:
       'Please confirm your email address first. Enter the code from the email or request a new one.',
     weakPassword: 'This password is too weak. Use at least 8 characters.',
+    leakedPassword: 'This password is on a list of stolen passwords. Please choose another one.',
     samePassword: 'Your new password must be different from the old one.',
     userExists:
       'There is already an account for this email address. Sign in or reset your password.',
@@ -295,6 +300,7 @@ export const commonEn: Widen<typeof commonDe> = {
     sendCode: 'Send code',
     resendCode: 'Send code again',
     codeResent: 'We sent you a new email.',
+    resetResent: 'If the account exists, a new code is on its way. This can take a minute.',
     code: 'Code from the email',
     newPassword: 'New password',
     savePassword: 'Save password',

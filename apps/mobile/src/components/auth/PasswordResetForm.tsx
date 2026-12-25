@@ -65,7 +65,7 @@ export function PasswordResetForm({ initialEmail = '', onDone, onCancel }: Passw
       await requestPasswordReset(parsed.data);
       setEmail(parsed.data);
       setStep('code');
-      if (again) setNotice(a.codeResent);
+      if (again) setNotice(a.resetResent);
     });
   };
 

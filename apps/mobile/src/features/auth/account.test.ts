@@ -10,6 +10,7 @@ import {
   fullName,
   parseAccount,
   parseStoredSession,
+  revealsAccount,
   splitName,
   supabaseSafeRedirectUrl,
 } from './account';
@@ -177,5 +178,19 @@ describe('Code aus der E-Mail', () => {
       'Bitte gib den Code aus der E-Mail ein.',
     );
     expect(firstIssueMessage({ issues: [] }, 'de', 'Ersatz')).toBe('Ersatz');
+  });
+});
+
+describe('revealsAccount', () => {
+  it('erkennt Fehler, die es nur bei bestehenden Konten gibt', () => {
+    expect(revealsAccount('over_email_send_rate_limit')).toBe(true);
+    expect(revealsAccount('email_address_not_authorized')).toBe(true);
+    expect(revealsAccount('email_address_invalid')).toBe(true);
+  });
+
+  it('lässt Fehler durch, die mit dem Konto nichts zu tun haben', () => {
+    expect(revealsAccount('over_request_rate_limit')).toBe(false);
+    expect(revealsAccount(undefined)).toBe(false);
+    expect(revealsAccount(null)).toBe(false);
   });
 });

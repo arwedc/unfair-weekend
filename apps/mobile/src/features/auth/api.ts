@@ -12,7 +12,13 @@ import { getLocale } from '@/lib/i18n/locale-store';
 import { getMessages } from '@/lib/i18n/messages';
 import { supabase } from '@/lib/supabase';
 
-import { authCodeFromUrl, parseAccount, supabaseSafeRedirectUrl, type Account } from './account';
+import {
+  authCodeFromUrl,
+  parseAccount,
+  revealsAccount,
+  supabaseSafeRedirectUrl,
+  type Account,
+} from './account';
 
 /** Der Nutzer hat den Login selbst abgebrochen. Dafür zeigen wir keinen Fehler. */
 export const CANCELLED = 'ABGEBROCHEN';
@@ -40,10 +46,19 @@ function authMessage(code: string): string | undefined {
   return map[code];
 }
 
+interface AuthErrorLike {
+  message?: string;
+  code?: string | null;
+  /** Nur bei `weak_password`: `length`, `characters` oder `pwned`. */
+  reasons?: readonly string[];
+}
+
 /** Fehler von Supabase Auth in einen verständlichen Text übersetzen (nie den Rohtext zeigen). */
-function toAuthError(error: { message?: string; code?: string | null }): ApiError {
+function toAuthError(error: AuthErrorLike): ApiError {
   const code = error.code ?? '';
-  const known = authMessage(code);
+  // Länge und Zeichen prüft die App schon selbst, übrig bleibt meist die Liste der Lecks.
+  const onlyLeaked = error.reasons?.length === 1 && error.reasons[0] === 'pwned';
+  const known = onlyLeaked ? authText().leakedPassword : authMessage(code);
   if (known) return new ApiError(code, known);
   const fallback = toApiError({ message: error.message });
   return fallback.code === 'OFFLINE' ? fallback : new ApiError(code || 'AUTH', authText().failed);
@@ -130,11 +145,13 @@ export async function resendSignUpConfirmation(email: string): Promise<void> {
 
 /**
  * Schickt einen Code zum Zurücksetzen des Passworts (Vorlage „Reset Password“ mit `{{ .Token }}`).
- * Supabase verrät dabei nicht, ob es das Konto gibt.
+ * Verrät nicht, ob es das Konto gibt: Auch dann läuft die App weiter zur Eingabe des Codes.
  */
 export async function requestPasswordReset(email: string): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email);
-  if (error) throw toAuthError(error);
+  if (!error) return;
+  if (!revealsAccount(error.code)) throw toAuthError(error);
+  if (__DEV__) console.warn(`Es ging keine E-Mail raus: ${error.code}`);
 }
 
 /** Prüft den Code zum Zurücksetzen. Danach ist der Nutzer angemeldet und darf ein neues Passwort setzen. */
