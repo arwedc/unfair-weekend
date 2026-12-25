@@ -89,7 +89,7 @@ export function AppOfferCard({
               ) : null}
             </p>
           ) : (
-            <p className="text-price text-text-disabled">{pricePlaceholder}</p>
+            <p className="text-price text-text-tertiary">{pricePlaceholder}</p>
           )}
         </div>
       </div>

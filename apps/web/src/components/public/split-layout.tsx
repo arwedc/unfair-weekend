@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { Logo } from '@/components/logo';
+import { LogoLink } from '@/components/logo';
 
 /**
  * Rahmen für Login und Registrierung: oben Logo und Sprache, darunter das Formular. Am Rechner
@@ -28,9 +27,7 @@ export function SplitLayout({
     <div className="min-h-dvh bg-surface-default lg:grid lg:grid-cols-2">
       <div className="flex min-h-dvh min-w-0 flex-col px-4 sm:px-8 lg:px-12">
         <header className="flex min-h-16 items-center justify-between gap-3 py-3 lg:min-h-20">
-          <Link href="/" aria-label={homeLabel} className="rounded-[12px]">
-            <Logo />
-          </Link>
+          <LogoLink href="/" label={homeLabel} />
           <div className="flex items-center gap-2">
             {actions}
             <LocaleSwitcher />
@@ -44,11 +41,11 @@ export function SplitLayout({
           {children}
         </main>
       </div>
-      <div className="sticky top-0 hidden h-dvh p-3 lg:block">
+      <aside className="sticky top-0 hidden h-dvh p-3 lg:block">
         <div className="relative size-full overflow-hidden rounded-[28px] bg-accent-solid text-accent-on-solid">
           {aside}
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

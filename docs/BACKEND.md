@@ -646,10 +646,11 @@ Seit dem 12.11.2026 im Dev-Projekt. **Alle Konten haben dasselbe Passwort: `SEED
 - 18 Angebote (15 im Feed, alle Kategorien, beide Arten)
 - 11 Codes in allen 5 Status
 - etwa 250 Kennzahlen-Events
+- 20 mögliche Partner in Köln (echte Betriebe, nicht kontaktiert, keine Zusage): Status `pending`, ohne Konto, ohne Angebote. Sie stehen nur in der Freischalt-Liste der Admins. E-Mail-Adressen gehören nicht ins Repo
 
 Die Zeiten sind relativ zum Einspielen, nach einigen Wochen läuft der Feed deshalb leer. Seed-Daten nicht von Hand ändern. Eigene Testdaten mit Präfix anlegen („TEST Ben …“, „TEST Arwed …“).
 
-**Seed-IDs** beginnen mit `5eed0000-0000-4000-8000-…`, z. B. Kochwerk Altstadt `…000000000201`, Pasta-Abend `…000000000301`.
+**Seed-IDs** beginnen mit `5eed0000-0000-4000-8000-…`, z. B. Kochwerk Altstadt `…000000000201`, Pasta-Abend `…000000000301`. Köln: Unternehmen `…0000000004xx`, Standorte `…0000000005xx`.
 
 ## 12. Befehle und Ablauf bei Schemaänderungen
 

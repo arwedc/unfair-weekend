@@ -83,7 +83,7 @@ export function VenuePreview({
         </div>
         <div className="p-5">
           <p className="text-title2 text-text-primary">
-            {name.trim() || <span className="text-text-disabled">{m.noName}</span>}
+            {name.trim() || <span className="text-text-tertiary">{m.noName}</span>}
           </p>
           {subtitle ? <p className="text-callout text-text-secondary">{subtitle}</p> : null}
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-footnote text-text-secondary">
@@ -114,7 +114,7 @@ export function VenuePreview({
               <CompanyLogo name={name} path={logoPath} className="size-14 rounded-full" />
             ) : null}
             <p className="line-clamp-6 min-w-0 flex-1 whitespace-pre-line text-callout text-text-secondary">
-              {description.trim() || <span className="text-text-disabled">{m.noDescription}</span>}
+              {description.trim() || <span className="text-text-tertiary">{m.noDescription}</span>}
             </p>
           </div>
           {actions.length > 0 ? (

@@ -42,7 +42,7 @@ const DecisionContext = createContext<(decision: Decision) => void>(() => {});
  * Rückmeldung nach einer Entscheidung, über der Liste. Der Antrag selbst ist dann schon weg.
  * Das Backend verschickt nichts, deshalb der Vorschlag für eine E-Mail an den Betrieb.
  */
-export function ReviewDecisions({ loginUrl, children }: { loginUrl: string; children: ReactNode }) {
+export function ReviewDecisions({ children }: { children: ReactNode }) {
   const { t } = useT();
   const m = t.onboarding.admin.done;
   const [decision, setDecision] = useState<Decision | null>(null);
@@ -54,6 +54,8 @@ export function ReviewDecisions({ loginUrl, children }: { loginUrl: string; chil
   let mail: string | null = null;
   if (decision?.application.email) {
     const { application, rejectedFor } = decision;
+    // Entschieden wird erst im Browser, die Adresse der Website ist hier also immer bekannt.
+    const loginUrl = `${window.location.origin}/login`;
     const text = [
       m.hello(application.firstName),
       rejectedFor

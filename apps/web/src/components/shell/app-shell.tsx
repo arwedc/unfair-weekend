@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { Logo } from '@/components/logo';
+import { LogoLink } from '@/components/logo';
 import { getT } from '@/lib/i18n/locale';
 import { LogoutButton } from './logout-button';
 import { AREA_HOME, type ShellArea } from './nav';
@@ -32,11 +31,9 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
         {t.shell.skip}
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border-subtle bg-surface-default px-4 py-6 lg:flex">
+      <header className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border-subtle bg-surface-default px-4 py-6 lg:flex">
         <div className="flex items-center justify-between gap-2 pl-2">
-          <Link href={AREA_HOME[area]} aria-label={homeLabel} className="rounded-[12px]">
-            <Logo />
-          </Link>
+          <LogoLink href={AREA_HOME[area]} label={homeLabel} />
           {area === 'admin' ? areaBadge : null}
         </div>
         {area === 'portal' ? (
@@ -49,13 +46,11 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
           <LogoutButton label={t.common.nav.logout} />
           <LocaleSwitcher />
         </div>
-      </aside>
+      </header>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
         <header className="flex min-h-14 items-center justify-between gap-3 border-b border-border-subtle bg-surface-default px-4 sm:px-6 lg:hidden">
-          <Link href={AREA_HOME[area]} aria-label={homeLabel} className="rounded-[12px]">
-            <Logo />
-          </Link>
+          <LogoLink href={AREA_HOME[area]} label={homeLabel} />
           {area === 'portal' ? (
             <Suspense fallback={null}>
               <VenueChip />

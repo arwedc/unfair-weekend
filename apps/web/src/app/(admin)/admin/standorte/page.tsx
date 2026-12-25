@@ -17,7 +17,6 @@ import { requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 import { keepTogether } from '@/lib/keep-together';
 import { similarities } from '@/lib/onboarding/similar';
-import { siteUrl } from '@/lib/site-url';
 import { createClient } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,17 +59,17 @@ function Fact({
   children: ReactNode;
 }) {
   return (
-    <div className="flex gap-3">
-      <span
-        aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-gold-100 text-accent-on-subtle"
-      >
-        <Icon className="size-[18px]" />
-      </span>
-      <div className="min-w-0">
-        <dt className="text-footnote text-text-tertiary">{label}</dt>
-        <dd className="text-callout text-text-primary">{children}</dd>
-      </div>
+    <div className="relative min-h-9 pl-12">
+      <dt className="text-footnote text-text-tertiary">
+        <span
+          aria-hidden
+          className="absolute left-0 top-0 grid size-9 place-items-center rounded-[12px] bg-gold-100 text-accent-on-subtle"
+        >
+          <Icon className="size-[18px]" />
+        </span>
+        {label}
+      </dt>
+      <dd className="text-callout text-text-primary">{children}</dd>
     </div>
   );
 }
@@ -250,7 +249,7 @@ export default async function AdminLocationsPage() {
   return (
     <>
       <PageHeader title={t.onboarding.admin.title} intro={t.onboarding.admin.intro} />
-      <ReviewDecisions loginUrl={`${siteUrl()}/login`}>
+      <ReviewDecisions>
         <Suspense
           fallback={
             <Loading label={t.common.loading} className="space-y-6">

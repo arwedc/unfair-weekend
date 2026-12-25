@@ -1,7 +1,7 @@
 'use client';
 
 import { Upload } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { STORAGE_BUCKETS, STORAGE_LIMITS } from '@repo/shared';
 import { CompanyLogo } from '@/components/company/company-logo';
 import { Button, buttonClass, FieldError, Spinner } from '@/components/ui';
@@ -34,6 +34,7 @@ export function LogoPicker({
   const m = t.profile.logo;
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string>();
+  const input = useRef<HTMLInputElement>(null);
 
   /** Noch nicht gespeicherten Upload wieder löschen, wenn er ersetzt oder entfernt wird. */
   function discardUnsaved(oldPath: string) {
@@ -82,6 +83,7 @@ export function LogoPicker({
             {uploading ? <Spinner /> : <Upload aria-hidden />}
             {uploading ? m.uploading : path ? m.change : m.upload}
             <input
+              ref={input}
               type="file"
               accept={IMAGE_ACCEPT}
               className="sr-only"
@@ -103,6 +105,8 @@ export function LogoPicker({
                 discardUnsaved(path);
                 onPathChange('');
                 setUploadError(undefined);
+                // Der Knopf verschwindet gleich, der Fokus soll in der Nähe bleiben.
+                input.current?.focus();
               }}
             >
               {m.remove}

@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { Logo } from '@/components/logo';
+import { LogoLink } from '@/components/logo';
 import { RefreshOnFocus } from '@/components/refresh-on-focus';
 import { LogoutButton } from '@/components/shell/logout-button';
 import { Card, Loading, Skeleton } from '@/components/ui';
@@ -225,9 +225,7 @@ export default async function ApplicationStatusPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-8">
       <header className="flex min-h-16 items-center justify-between gap-3 py-3 lg:min-h-20">
-        <Link href="/antrag" aria-label={t.onboarding.application.title} className="rounded-[12px]">
-          <Logo />
-        </Link>
+        <LogoLink href="/antrag" label={t.onboarding.application.title} />
         <div className="flex items-center gap-2">
           <LogoutButton label={t.common.nav.logout} />
           <LocaleSwitcher />
