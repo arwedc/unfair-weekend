@@ -198,7 +198,7 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
   return (
     <Link
       href={href}
-      className="group -ml-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-subhead font-semibold text-text-secondary transition-colors hover:text-text-primary"
+      className="group -ml-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-full py-1 pl-1.5 pr-3 text-subhead font-semibold text-text-secondary transition-colors hover:text-text-primary print:hidden"
     >
       <ArrowLeft
         aria-hidden
@@ -358,7 +358,7 @@ export function Meter({
     <span
       role="img"
       aria-label={label}
-      className={`block h-2 overflow-hidden rounded-full bg-gold-100 ${className}`}
+      className={`block h-2 overflow-hidden rounded-full bg-gold-100 print:hidden ${className}`}
     >
       <span
         className="block h-full rounded-full bg-gold-400"

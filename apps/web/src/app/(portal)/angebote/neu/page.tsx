@@ -162,10 +162,8 @@ function SourceCard({
           iconClassName="size-6"
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-headline text-text-primary">{title}</span>
-          <span className="block truncate text-subhead font-normal text-text-secondary">
-            {text}
-          </span>
+          <span className="line-clamp-2 text-headline text-text-primary">{title}</span>
+          <span className="line-clamp-2 text-subhead font-normal text-text-secondary">{text}</span>
           <DotList className="text-footnote text-text-tertiary">{detail}</DotList>
         </span>
         <ChevronRight

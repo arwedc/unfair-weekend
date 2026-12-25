@@ -2,6 +2,7 @@
 
 import { Check } from 'lucide-react';
 import type { RedeemedCode } from '@/app/(portal)/einloesen/actions';
+import { DotList } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 
 /**
@@ -20,12 +21,13 @@ export function RedeemedNotice({ code }: { code: RedeemedCode }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-caption font-semibold">{t.checkin.redeemed}</p>
-        <p className="truncate text-title3">
-          {code.guest}, {t.checkin.seats(code.seats)}
+        <p className="text-wrap text-title3">
+          {code.guest}, <span className="whitespace-nowrap">{t.checkin.seats(code.seats)}</span>
         </p>
-        <p className="truncate text-footnote">
-          {code.offerTitle} · {code.shortCode}
-        </p>
+        <DotList className="mt-0.5 text-footnote">
+          {code.offerTitle}
+          {code.shortCode}
+        </DotList>
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 px-3.5 py-3 @md:px-5">
       <dt className="text-caption text-text-tertiary">{label}</dt>
-      <dd className="mt-0.5 truncate text-subhead font-semibold text-text-primary">{children}</dd>
+      <dd className="mt-0.5 text-subhead font-semibold text-text-primary">{children}</dd>
     </div>
   );
 }
@@ -53,8 +53,8 @@ function TemplateCard({ template, i18n }: { template: OfferTemplate; i18n: I18n 
           iconClassName="size-7"
         />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-title3 text-text-primary">{template.name}</h2>
-          <p className="truncate text-callout text-text-secondary">{template.title}</p>
+          <h2 className="line-clamp-2 text-title3 text-text-primary">{template.name}</h2>
+          <p className="line-clamp-2 text-callout text-text-secondary">{template.title}</p>
           <p className="mt-1 text-footnote text-text-tertiary">
             {labels.offerCategory[template.category]} · {labels.offerType[template.type]}
           </p>

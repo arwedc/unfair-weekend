@@ -72,7 +72,7 @@ function Tabs({
     <>
       <nav
         aria-label={area === 'admin' ? t.common.nav.admin : t.common.nav.portal}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface-default pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface-default pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <ul className="mx-auto flex max-w-lg [&>li]:flex-1">
           {before.map((item) => (

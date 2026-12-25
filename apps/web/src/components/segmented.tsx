@@ -40,7 +40,7 @@ export function Segmented({
     <nav
       ref={bar}
       aria-label={label}
-      className="max-w-full overflow-x-auto rounded-full [scrollbar-width:none]"
+      className="max-w-full overflow-x-auto rounded-full [scrollbar-width:none] print:hidden"
     >
       <ul className="inline-flex gap-1 rounded-full bg-gray-100 p-1">
         {segments.map((segment) => {
