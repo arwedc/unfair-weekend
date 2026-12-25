@@ -10,8 +10,13 @@ export interface IconButtonProps {
   /** Pflicht: Icons allein sagen Screenreadern nichts. */
   accessibilityLabel: string;
   onPress?: () => void;
-  /** „floating“ = weißer Kreis mit Schatten, z. B. über Fotos oder der Karte. */
-  variant?: 'floating' | 'plain';
+  /**
+   * „floating“ = weißer Kreis mit Schatten, z. B. über Fotos oder der Karte.
+   * „quiet“ = blass, für Nebensachen in Listen, z. B. „Melden“.
+   */
+  variant?: 'floating' | 'plain' | 'quiet';
+  /** Größer für schmale Zeichen, z. B. den Pfeil zurück. Standard: 22. */
+  iconSize?: number;
   /** Aktiv, z. B. Herz gefüllt. */
   active?: boolean;
   /** Zeigt statt des Icons ein Ladesymbol, z. B. während der Ortung. */
@@ -25,11 +30,16 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   variant = 'floating',
+  iconSize = 22,
   active = false,
   loading = false,
   style,
 }: IconButtonProps) {
-  const color = active ? colors.accent.strong : colors.text.primary;
+  const color = active
+    ? colors.accent.strong
+    : variant === 'quiet'
+      ? colors.text.tertiary
+      : colors.text.primary;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -44,7 +54,7 @@ export function IconButton({
         <ActivityIndicator size="small" color={colors.accent.strong} />
       ) : (
         <Icon
-          size={22}
+          size={iconSize}
           color={color}
           fill={active ? colors.accent.solid : 'none'}
           strokeWidth={2.25}

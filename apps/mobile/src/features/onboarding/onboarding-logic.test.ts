@@ -88,6 +88,26 @@ describe('layoutPins', () => {
     }
   });
 
+  it('stellt keinen Pin hinter den Bogen unten rechts', () => {
+    const corner = 0.36;
+    const points = layoutPins(
+      [
+        { lat: 51.99, lng: 7.58 },
+        { lat: 51.93, lng: 7.68 },
+        { lat: 51.931, lng: 7.679 },
+      ],
+      { ...options, padBottom: 0.05, padX: 0.05, corner },
+    );
+    for (const point of points) {
+      const dx = point.x * options.aspect - (options.aspect - corner);
+      const dy = point.y - (1 - corner);
+      if (dx > 0 && dy > 0) expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(corner - 0.05 + 1e-9);
+    }
+    // Der südöstlichste Ort bleibt trotzdem rechts unten.
+    expect(points[1]!.x).toBeGreaterThan(0.6);
+    expect(points[1]!.y).toBeGreaterThan(0.6);
+  });
+
   it('nutzt feste Plätze, wenn Koordinaten fehlen', () => {
     const points = layoutPins([null, null], options);
     expect(points).toHaveLength(2);

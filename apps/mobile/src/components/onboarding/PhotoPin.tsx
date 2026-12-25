@@ -1,4 +1,3 @@
-import { Pointer } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -17,7 +16,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { CATEGORY_ICONS } from '@/components/offers/category-icons';
+import { Figure, GoodSticker } from '@/components/figures';
 import { OfferImage } from '@/components/offers/OfferImage';
 import { PressableScale } from '@/components/ui';
 import type { FeedOffer } from '@/features/offers/types';
@@ -33,7 +32,7 @@ import {
 } from '@/features/onboarding/stage-math';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, radii, shadow, soft } from '@/theme';
+import { colors, figureGhost, radii } from '@/theme';
 
 export interface CameraValues {
   progress: SharedValue<number>;
@@ -55,12 +54,15 @@ interface PhotoPinProps {
   camera: CameraValues;
   geometry: StageGeometry;
   reduceMotion: boolean;
+  /** So lange wartet der erste Pin, bis der Stadtplan steht (ms). */
+  dropDelay: number;
   onPress: (offer: FeedOffer) => void;
 }
 
 /**
- * Pin mit Foto des Angebots. Fällt beim Start auf die Karte, wächst beim Antippen leicht,
- * färbt sich gold und sendet einen Ring aus. Folgt der Kamera, bleibt dabei aber gleich groß.
+ * Pin mit Foto des Angebots und versetztem Schatten wie die Figuren. Fällt beim Start auf den
+ * Plan, wächst beim Antippen leicht, bekommt einen Rand in Tinte und sendet einen Ring aus.
+ * Folgt der Kamera, bleibt dabei aber gleich groß.
  */
 export function PhotoPin({
   offer,
@@ -72,19 +74,19 @@ export function PhotoPin({
   camera,
   geometry,
   reduceMotion,
+  dropDelay,
   onPress,
 }: PhotoPinProps) {
   const { t } = useT();
-  const CategoryIcon = CATEGORY_ICONS[offer.category];
   const drop = useSharedValue(reduceMotion ? 1 : 0);
   const active = useSharedValue(isSelected ? 1 : 0);
   const pulse = useSharedValue(0);
 
   useEffect(() => {
     if (reduceMotion) return;
-    drop.set(withDelay(180 + index * 110, withSpring(1, { damping: 11, stiffness: 170 })));
+    drop.set(withDelay(dropDelay + index * 110, withSpring(1, { damping: 11, stiffness: 170 })));
     return () => cancelAnimation(drop);
-  }, [drop, index, reduceMotion]);
+  }, [drop, dropDelay, index, reduceMotion]);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -131,14 +133,14 @@ export function PhotoPin({
     borderColor: interpolateColor(
       active.get(),
       [0, 1],
-      [colors.surface.raised, colors.accent.solid],
+      [colors.surface.raised, colors.background.inverse],
     ),
   }));
   const tailStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
       active.get(),
       [0, 1],
-      [colors.surface.raised, colors.accent.solid],
+      [colors.surface.raised, colors.background.inverse],
     ),
   }));
   const ringStyle = useAnimatedStyle(() => ({
@@ -152,6 +154,10 @@ export function PhotoPin({
       style={[styles.pin, isSelected && styles.pinSelected, positionStyle]}
     >
       <Animated.View style={[styles.pinScale, scaleStyle]}>
+        <View style={styles.ghost} needsOffscreenAlphaCompositing pointerEvents="none">
+          <View style={styles.ghostHead} />
+          <View style={[styles.tail, styles.ghostTail]} />
+        </View>
         <Animated.View style={[styles.ring, ringStyle]} />
         <Animated.View style={[styles.tail, tailStyle]} />
         <PressableScale
@@ -168,9 +174,9 @@ export function PhotoPin({
           style={styles.pressable}
         >
           <Animated.View style={[styles.photoFrame, frameStyle]}>
-            {/* Symbol liegt unter dem Foto: sichtbar, solange es lädt oder fehlt. */}
+            {/* Liegt unter dem Foto: sichtbar, solange es lädt oder fehlt. */}
             <View style={styles.photoFallback}>
-              <CategoryIcon size={20} color={colors.accent.onSubtle} strokeWidth={2.2} />
+              <GoodSticker category={offer.category} size={PIN_SIZE} />
             </View>
             {offer.cover_image_path ? (
               <OfferImage path={offer.cover_image_path} priority="high" style={styles.photo} />
@@ -182,19 +188,26 @@ export function PhotoPin({
   );
 }
 
-/** Tippt wiederholt auf den aktuellen Hinweis, bis der Nutzer selbst weitermacht. */
+/** Breite der Hand und wo ihre Fingerspitze liegt (in der Zeichnung bei 10, 8 von 112). */
+const HAND_WIDTH = 78;
+const FINGERTIP = { x: (HAND_WIDTH * 10) / 112, y: (HAND_WIDTH * 8) / 112 } as const;
+
+/** Die Hand des Kiepenkerls tippt auf den nächsten Schritt, bis man selbst weitermacht. */
 export function CoachHand({
   cycle,
   targetX,
   targetY,
   visible,
   showTapRing,
+  delay,
 }: {
   cycle: SharedValue<number>;
   targetX: number;
   targetY: number;
   visible: boolean;
   showTapRing: boolean;
+  /** So lange wartet die Hand, bevor sie hereinkommt (ms). */
+  delay: number;
 }) {
   useEffect(() => {
     if (!visible) {
@@ -213,20 +226,21 @@ export function CoachHand({
       -1,
       false,
     );
-    cycle.set(withDelay(900, withSequence(arrive, taps)));
+    cycle.set(withDelay(delay, withSequence(arrive, taps)));
     return () => cancelAnimation(cycle);
-  }, [cycle, visible]);
+  }, [cycle, delay, visible]);
 
-  // Fingerspitze des Icons (40 px) liegt etwa bei (16, 3).
+  // Die Fingerspitze bleibt beim Tippen auf dem Ziel, die Hand dreht sich um sie.
   const handStyle = useAnimatedStyle(() => {
     const c = cycle.get();
     const travel = clamp01(c);
     return {
       opacity: interpolate(c, [0, 0.35, 3], [0, 1, 1], Extrapolation.CLAMP),
       transform: [
-        { translateX: lerp(targetX + 48, targetX - 16, travel) },
-        { translateY: lerp(targetY + 80, targetY - 3, travel) },
-        { scale: interpolate(c, [1, 2, 3], [1, 0.84, 1], Extrapolation.CLAMP) },
+        { translateX: lerp(targetX + 90, targetX + 4, travel) - FINGERTIP.x },
+        { translateY: lerp(targetY + 150, targetY + 4, travel) - FINGERTIP.y },
+        { rotateZ: `${interpolate(c, [1, 2, 3], [0, -5, 0], Extrapolation.CLAMP)}deg` },
+        { scale: interpolate(c, [1, 2, 3], [1, 0.92, 1], Extrapolation.CLAMP) },
       ],
     };
   });
@@ -246,12 +260,7 @@ export function CoachHand({
     <View pointerEvents="none" style={StyleSheet.absoluteFill} collapsable={false}>
       {showTapRing ? <Animated.View style={[styles.tapRing, tapStyle]} /> : null}
       <Animated.View style={[styles.hand, handStyle]}>
-        <Pointer
-          size={40}
-          color={colors.text.primary}
-          fill={colors.surface.raised}
-          strokeWidth={1.5}
-        />
+        <Figure name="zeig" width={HAND_WIDTH} plane={false} />
       </Animated.View>
     </View>
   );
@@ -276,14 +285,13 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     overflow: 'hidden',
     backgroundColor: colors.surface.raised,
-    boxShadow: shadow.badge,
   },
   photo: { ...StyleSheet.absoluteFill, backgroundColor: 'transparent' },
   photoFallback: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: soft.tint,
+    backgroundColor: colors.accent.solid,
   },
   tail: {
     position: 'absolute',
@@ -294,6 +302,21 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     transform: [{ rotate: '45deg' }],
   },
+  ghost: {
+    position: 'absolute',
+    left: 7,
+    top: -4,
+    width: PIN_SIZE,
+    height: PIN_HEIGHT,
+    opacity: figureGhost.opacity,
+  },
+  ghostHead: {
+    width: PIN_SIZE,
+    height: PIN_SIZE,
+    borderRadius: radii.full,
+    backgroundColor: figureGhost.color,
+  },
+  ghostTail: { backgroundColor: figureGhost.color },
   ring: {
     position: 'absolute',
     left: 0,
@@ -302,7 +325,7 @@ const styles = StyleSheet.create({
     height: PIN_SIZE,
     borderRadius: radii.full,
     borderWidth: 2,
-    borderColor: colors.accent.solid,
+    borderColor: colors.accent.strong,
   },
   tapRing: {
     position: 'absolute',
@@ -314,5 +337,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.accent.strong,
   },
-  hand: { position: 'absolute', left: 0, top: 0 },
+  hand: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    transformOrigin: [FINGERTIP.x, FINGERTIP.y, 0],
+  },
 });

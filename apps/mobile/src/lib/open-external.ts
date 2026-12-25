@@ -1,6 +1,8 @@
-/** Öffnet Ziele außerhalb der App: Karten-App, Telefon, Webseiten. */
+/** Öffnet Ziele außerhalb der App: Karten-App, Telefon, E-Mail, Webseiten. */
 import * as WebBrowser from 'expo-web-browser';
 import { Linking, Platform } from 'react-native';
+
+import { mailtoUrl } from './mailto';
 
 async function tryOpen(url: string): Promise<boolean> {
   try {
@@ -35,6 +37,11 @@ export async function openInMaps(target: {
 
 export async function callPhone(phone: string): Promise<void> {
   await tryOpen(`tel:${phone.replace(/[^\d+]/g, '')}`);
+}
+
+/** Mail-App mit angefangener E-Mail. `false`, wenn auf dem Gerät keine eingerichtet ist. */
+export async function openEmail(mail: Parameters<typeof mailtoUrl>[0]): Promise<boolean> {
+  return tryOpen(mailtoUrl(mail));
 }
 
 /** Webseite im In-App-Browser. Ergänzt https://, falls es fehlt. */

@@ -1,3 +1,4 @@
+import type { OfferCategory } from '@repo/shared';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { WebView } from 'react-native-webview';
 
@@ -9,22 +10,22 @@ import { colors, radii } from '@/theme';
 export interface MiniMapProps {
   lat: number;
   lng: number;
-  /** Name des Ortes: Schild am Pin und Text für Screenreader. */
+  /** Name des Ortes für Screenreader. Sichtbar steht er unter der Karte. */
   label: string;
+  /** Kategorie des Anbieters, bestimmt den Gegenstand auf der Nadel. */
+  category?: OfferCategory;
   height?: number;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Kleine, nicht antippbare Kartenvorschau mit einem Pin und Namensschild. */
-export function MiniMap({ lat, lng, label, height = 168, style }: MiniMapProps) {
+/** Kleine, nicht antippbare Kartenvorschau mit einer Nadel. */
+export function MiniMap({ lat, lng, label, category, height = 168, style }: MiniMapProps) {
   const { t } = useT();
   const html = buildMiniMapHtml({
     styleUrl: env.mapStyleUrl,
     lat,
     lng,
-    pinColor: colors.accent.solid,
-    background: colors.background.muted,
-    label,
+    ...(category ? { category } : {}),
   });
 
   return (

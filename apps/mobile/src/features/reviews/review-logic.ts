@@ -7,6 +7,8 @@ import { DEFAULT_LOCALE, type Locale } from '@repo/shared/i18n';
 
 import { getMessages } from '../../lib/i18n/messages';
 
+/** Höchstens so viele Zeichen hat der Text einer Meldung (wie `reportReviewSchema`). */
+export const REPORT_COMMENT_MAX = 500;
 export const REVIEW_COMMENT_MAX = 1000;
 
 /** „4,7“ auf Deutsch, „4.7“ auf Englisch (immer eine Nachkommastelle). */
@@ -18,6 +20,14 @@ export function formatRating(value: number, locale: Locale = DEFAULT_LOCALE): st
 /** „1 Bewertung“, „12 Bewertungen“. */
 export function reviewCountLabel(count: number, locale: Locale = DEFAULT_LOCALE): string {
   return getMessages(locale).logic.reviewCount(count);
+}
+
+/**
+ * Seiten aus `list_location_reviews` zu einer Liste. Kommt zwischen zwei Seiten eine neue Bewertung
+ * dazu, rutscht alles um eins weiter und die nächste Seite beginnt mit einer, die schon da ist.
+ */
+export function mergeReviewPages<T extends { id: string }>(pages: readonly (readonly T[])[]): T[] {
+  return [...new Map(pages.flat().map((review) => [review.id, review])).values()];
 }
 
 /** Wie viele Sterne voll gezeichnet werden (auf halbe Sterne gerundet). */

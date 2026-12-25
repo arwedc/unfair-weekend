@@ -12,7 +12,10 @@ export interface TextProps extends RNTextProps {
   align?: 'left' | 'center' | 'right';
 }
 
-/** Einheitlicher Text mit Inter und den Typografie-Tokens. Skaliert mit der Systemschriftgröße. */
+/**
+ * Einheitlicher Text mit Inter und den Typografie-Tokens. Skaliert mit der Systemschriftgröße.
+ * Kein einzelnes Wort bleibt allein in der letzten Zeile (wie bei Beschriftungen von iOS selbst).
+ */
 export function Text({
   variant = 'body',
   color = 'primary',
@@ -24,6 +27,8 @@ export function Text({
   return (
     <RNText
       maxFontSizeMultiplier={maxFontSizeMultiplier}
+      lineBreakStrategyIOS="push-out"
+      textBreakStrategy={variant.startsWith('title') ? 'balanced' : 'highQuality'}
       style={[
         textStyle(variant),
         { color: colors.text[color] },

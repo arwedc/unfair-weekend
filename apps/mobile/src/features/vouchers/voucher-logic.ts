@@ -1,5 +1,6 @@
 /** Reine Logik rund um Gutscheincodes: Status, Storno-Hinweise, Sortierung. Ohne React, mit Tests. */
 import {
+  calendarDaysBetween,
   formatDateRange,
   formatDateTime,
   formatDay,
@@ -99,6 +100,20 @@ export function cancelHint(
   return m.none;
 }
 
+/** „Heute eingelöst“, „Gestern eingelöst“ oder „Eingelöst am Sa., 14.11.“. */
+function doneText(
+  at: DateInput,
+  now: DateInput,
+  locale: Locale,
+  m: { today: string; yesterday: string; on: (date: string) => string },
+): string {
+  // Geht die Uhr des Handys nach, liegt der Zeitpunkt in der Zukunft: Das ist trotzdem heute.
+  const days = calendarDaysBetween(at, now);
+  if (days <= 0) return m.today;
+  if (days === 1) return m.yesterday;
+  return m.on(formatDay(at, now, locale));
+}
+
 /** Was mit einem vergangenen Code passiert ist, als kurze Zeile. */
 export function pastSummary(
   voucher: Pick<Voucher, 'status' | 'offer_status' | 'redeemed_at' | 'cancelled_at'>,
@@ -110,10 +125,10 @@ export function pastSummary(
   const cancelled = optional(voucher.cancelled_at);
   switch (voucher.status) {
     case 'eingeloest':
-      return redeemed ? m.redeemedOn(formatDay(redeemed, now, locale)) : m.redeemed;
+      return redeemed ? doneText(redeemed, now, locale, m.redeemedAt) : m.redeemed;
     case 'storniert':
       if (voucher.offer_status !== 'aktiv') return m.offerCancelled;
-      return cancelled ? m.cancelledOn(formatDay(cancelled, now, locale)) : m.cancelled;
+      return cancelled ? doneText(cancelled, now, locale, m.cancelledAt) : m.cancelled;
     case 'no_show':
       return m.noShow;
     case 'abgelaufen':

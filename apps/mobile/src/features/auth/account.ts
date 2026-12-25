@@ -4,6 +4,7 @@
  */
 import { formatDate, OFFER_CATEGORIES, type OfferCategory } from '@repo/shared';
 import { DEFAULT_LOCALE, translateValidationMessage, type Locale } from '@repo/shared/i18n';
+import type { Session } from '@supabase/supabase-js';
 
 import { getMessages } from '../../lib/i18n/messages';
 
@@ -86,6 +87,21 @@ export function cleanEmailCode(input: string): string {
   return input.replace(/\s+/g, '');
 }
 
+/** Beim Anfordern eines Codes gibt es diese Fehler nur, wenn zu der Adresse ein Konto existiert. */
+const ONLY_FOR_EXISTING_ACCOUNTS: readonly string[] = [
+  'over_email_send_rate_limit',
+  'email_address_not_authorized',
+  'email_address_invalid',
+];
+
+/**
+ * Verrät dieser Fehler, dass es das Konto gibt? Bei unbekannten Adressen meldet Supabase immer
+ * Erfolg. Wer solche Fehler anzeigt, macht abfragbar, wer hier registriert ist.
+ */
+export function revealsAccount(code: string | null | undefined): boolean {
+  return ONLY_FOR_EXISTING_ACCOUNTS.includes(code ?? '');
+}
+
 /** Zerlegt einen vollen Namen (z. B. von Apple) grob in Vor- und Nachname. */
 export function splitName(full: string): { firstName: string; lastName: string } {
   const parts = full.trim().split(/\s+/).filter(Boolean);
@@ -95,25 +111,21 @@ export function splitName(full: string): { firstName: string; lastName: string }
 }
 
 /**
- * Tokens aus der Rücksprung-URL nach dem Browser-Login (Google).
- * Supabase hängt sie als Fragment (#access_token=…) oder Query an.
+ * Session, wie sie im Speicher des Geräts liegt. Prüft nur den Aufbau, nicht, ob sie noch gilt:
+ * Das weiß allein der Server. Liefert null, wenn nichts Brauchbares da ist.
  */
-export function sessionTokensFromUrl(
-  url: string,
-): { accessToken: string; refreshToken: string } | { error: string } | null {
-  const [beforeHash, hash = ''] = url.split('#');
-  const query = (beforeHash ?? '').split('?')[1] ?? '';
-  const params = new Map<string, string>();
-  for (const part of `${query}&${hash}`.split('&')) {
-    const [key, value] = part.split('=');
-    if (key && value !== undefined) params.set(key, decodeURIComponent(value.replace(/\+/g, ' ')));
+export function parseStoredSession(raw: string | null): Session | null {
+  if (!raw) return null;
+  try {
+    const session = JSON.parse(raw) as Partial<Session> | null;
+    const complete =
+      typeof session?.access_token === 'string' &&
+      typeof session.refresh_token === 'string' &&
+      typeof session.user?.id === 'string';
+    return complete ? (session as Session) : null;
+  } catch {
+    return null;
   }
-  const error = params.get('error_description') ?? params.get('error');
-  if (error) return { error };
-  const accessToken = params.get('access_token');
-  const refreshToken = params.get('refresh_token');
-  if (!accessToken || !refreshToken) return null;
-  return { accessToken, refreshToken };
 }
 
 /**
@@ -136,7 +148,7 @@ export function supabaseSafeRedirectUrl(linkingUrl: string, scheme: string, path
   return `${scheme}://${path.replace(/^\/+/, '')}`;
 }
 
-/** Bestätigungscode aus der Query der Supabase-E-Mail-Redirect-URL. */
+/** Einmal-Code aus der Rücksprung-URL (E-Mail-Link oder Browser-Login). */
 export function authCodeFromUrl(url: string): string | null {
   const [beforeHash, hash = ''] = url.split('#');
   const query = (beforeHash ?? '').split('?')[1] ?? '';

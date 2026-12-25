@@ -2,10 +2,18 @@ import { emailSchema, otpVerifySchema } from '@repo/shared';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
 import { KeyRound, Mail, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AuthStage, INTRO_WIDTH, type AuthScene } from '@/components/auth/AuthStage';
 import { NameForm } from '@/components/auth/NameForm';
 import { PasswordResetForm } from '@/components/auth/PasswordResetForm';
 import { RegisterFlow } from '@/components/auth/RegisterFlow';
@@ -48,6 +56,7 @@ export function LoginScreen() {
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const passwordRef = useRef<TextInputInstance>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [confirmationCode, setConfirmationCode] = useState('');
   const [devEmail, setDevEmail] = useState(DEV_EMAIL);
@@ -183,8 +192,7 @@ export function LoginScreen() {
   } else if (signedIn && !account) {
     body = (
       <EmptyState
-        tone="error"
-        icon={Mail}
+        figure="kabel"
         title={t.common.accountNotLoaded}
         message={errorMessage(accountError)}
         actionLabel={t.common.retry}
@@ -296,7 +304,7 @@ export function LoginScreen() {
       <View style={styles.block}>
         <View style={styles.intro}>
           <Text variant="title1" accessibilityRole="header">
-            {t.common.signIn}
+            {a.loginTitle}
           </Text>
           <Text variant="body" color="secondary">
             {a.loginIntro}
@@ -350,9 +358,21 @@ export function LoginScreen() {
           autoComplete="email"
           textContentType="emailAddress"
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
         />
         <Input
+          ref={passwordRef}
           label={a.password}
+          labelAction={{
+            label: a.forgotPassword,
+            disabled: busy !== null,
+            onPress: () => {
+              setError(null);
+              setNotice(null);
+              setMode('reset');
+            },
+          }}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -362,17 +382,6 @@ export function LoginScreen() {
           textContentType="password"
           returnKeyType="done"
           onSubmitEditing={login}
-        />
-        <Button
-          label={a.forgotPassword}
-          variant="ghost"
-          style={styles.forgot}
-          disabled={busy !== null}
-          onPress={() => {
-            setError(null);
-            setNotice(null);
-            setMode('reset');
-          }}
         />
         {feedback}
         <Button
@@ -433,29 +442,31 @@ export function LoginScreen() {
     );
   }
 
+  // Wer über die Kante schaut: beim Anmelden die Freunde, bei Codes per E-Mail der Brief. Beim
+  // Tippen vieler Felder nur ein schmaler Streifen, damit die Tastatur Platz hat.
+  const scene: AuthScene =
+    signedIn || mode === 'register' ? 'lugt' : mode === 'reset' ? 'post' : 'crew';
+  const topInset = Platform.OS === 'ios' ? space[4] : insets.top + space[2];
+
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: (Platform.OS === 'ios' ? space[4] : insets.top + space[2]) + space[12],
-            paddingBottom: insets.bottom + space[8],
-          },
-        ]}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
       >
-        {body}
+        <AuthStage scene={confirmationSent && !signedIn ? 'post' : scene} topInset={topInset}>
+          <View style={[styles.body, { paddingBottom: insets.bottom + space[8] }]}>{body}</View>
+        </AuthStage>
       </ScrollView>
       <IconButton
         icon={X}
         variant="plain"
         accessibilityLabel={t.common.close}
         onPress={close}
-        style={[styles.close, { top: Platform.OS === 'ios' ? space[3] : insets.top + space[2] }]}
+        style={[styles.close, { top: topInset }]}
       />
     </View>
   );
@@ -476,13 +487,14 @@ function ErrorText({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background.default },
-  content: { flexGrow: 1, paddingHorizontal: layout.screenPaddingX, gap: space[4] },
+  content: { flexGrow: 1 },
+  body: { flexGrow: 1 },
   close: { position: 'absolute', right: layout.screenPaddingX - space[2] },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: space[16] },
   block: { gap: space[4] },
-  intro: { gap: space[2], marginBottom: space[2] },
+  // Schmal genug, dass keine Zeile an den Bogen des Blatts stößt.
+  intro: { maxWidth: INTRO_WIDTH, gap: space[2], marginBottom: space[2] },
   providers: { gap: space[3] },
-  forgot: { alignSelf: 'flex-end', marginTop: -space[2] },
   appleButton: { height: 56, alignSelf: 'stretch' },
   divider: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginVertical: space[1] },
   line: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border.strong },

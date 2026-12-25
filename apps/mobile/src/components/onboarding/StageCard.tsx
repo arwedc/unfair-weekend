@@ -1,5 +1,3 @@
-import { formatDiscount, formatPrice } from '@repo/shared';
-import { MapPin, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -10,8 +8,9 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { CATEGORY_ICONS } from '@/components/offers/category-icons';
-import { OfferImage } from '@/components/offers/OfferImage';
+import { LogoMark } from '@/components/brand/LogoMark';
+import { OfferPhoto } from '@/components/offers/OfferPhoto';
+import { PriceTag } from '@/components/offers/PriceTag';
 import { PressableScale, Text } from '@/components/ui';
 import { offerWhenText } from '@/features/offers/feed-logic';
 import type { FeedOffer } from '@/features/offers/types';
@@ -21,24 +20,36 @@ import {
   leadCardPose,
   orbitCardPose,
   project,
-  STICKER_OUT,
   type StageGeometry,
 } from '@/features/onboarding/stage-math';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, radii, shadow, soft, space } from '@/theme';
+import {
+  arcCorners,
+  blocks,
+  colors,
+  figureGhost,
+  radii,
+  space,
+  textStyle,
+  type Block,
+} from '@/theme';
 
 import type { CameraValues } from './PhotoPin';
 
 /** Die Karten sind eine Illustration: Schrift wächst mit, aber nicht unbegrenzt. */
 const CARD_FONT_SCALE = 1.2;
+/** So weit hängt das Preisschild über die untere Fotokante. */
+const TAG_OVERHANG = space[3];
+/** Farben der Karten im Kreis. Das gewählte Angebot (Karte 0) ist weiß. */
+const ORBIT_BLOCKS: readonly Block[] = ['coral', 'sky', 'cream', 'blue'];
 
 export interface StageValues extends CameraValues {
   rotation: SharedValue<number>;
   /** Vorschau springt aus dem Pin (0 → 1). */
   pop: SharedValue<number>;
-  /** Auftritt des großen Angebots: Sticker, Preis-Strich (0 → 1). */
+  /** Auftritt des großen Angebots: Das Preisschild klappt auf (0 → 1). */
   heroIntro: SharedValue<number>;
-  /** Tippzyklus des Fingers, damit die Angebotsumrandung synchron aufklappt. */
+  /** Tippzyklus der Hand, damit der Rand der Vorschau synchron aufklappt. */
   coachTap: SharedValue<number>;
 }
 
@@ -74,10 +85,13 @@ export function StageCard({
   onOpen,
 }: StageCardProps) {
   const { t, locale } = useT();
+  const [tagWidth, setTagWidth] = useState(0);
   const lead = index === 0;
-  const CategoryIcon = CATEGORY_ICONS[offer.category];
-  const [oldPriceWidth, setOldPriceWidth] = useState(0);
   const inviting = lead && Boolean(onOpen);
+  const block = ORBIT_BLOCKS[(index - 1) % ORBIT_BLOCKS.length] ?? 'cream';
+  const paint = lead
+    ? { bg: colors.surface.raised, on: colors.text.primary }
+    : { bg: blocks[block].bg, on: blocks[block].on };
 
   const pose = useDerivedValue(() => {
     const progress = values.progress.get();
@@ -108,53 +122,34 @@ export function StageCard({
   const backStyle = useAnimatedStyle(() => ({
     transform: [{ perspective: 1100 }, { rotateY: `${pose.get().rotateY + 180}deg` }],
   }));
-  // Hintere Karten wirken wie im Dunst, das gibt dem Kreis Tiefe.
+  // Hintere Karten treten in die Farbe der Bühne zurück, das gibt dem Kreis Tiefe.
   const fogStyle = useAnimatedStyle(() => ({
-    opacity: (1 - pose.get().depth) * 0.55 * clamp01(values.progress.get() - 1),
+    opacity: (1 - pose.get().depth) * 0.45 * clamp01(values.progress.get() - 1),
   }));
-
-  // Nur rund um Schritt 2 sichtbar: Ort-Sticker.
-  const venueStyle = useAnimatedStyle(() => {
-    const visible = 1 - clamp01(Math.abs(values.progress.get() - 1) * 3);
-    return {
-      opacity: visible,
-      transform: [{ translateY: (1 - visible) * 14 }, { rotateZ: '-4deg' }],
-    };
-  });
-  // Auftritt des großen Angebots: Rabatt-Sticker klebt sich drauf, alter Preis wird durchgestrichen.
-  const discountStyle = useAnimatedStyle(() => {
-    const intro = values.heroIntro.get();
+  // Versetzter Schatten wie bei den Figuren, solange die Karte flach liegt.
+  const ghostStyle = useAnimatedStyle(() => ({
+    opacity: figureGhost.opacity * (1 - clamp01((values.progress.get() - 1) * 3)),
+  }));
+  // Auftritt des großen Angebots: Das Preisschild klappt von links auf.
+  const tagStyle = useAnimatedStyle(() => {
+    const intro = lead ? values.heroIntro.get() : 1;
     return {
       transform: [
-        { scale: interpolate(intro, [0, 1], [0.2, 1]) },
-        { rotateZ: `${interpolate(intro, [0, 1], [-50, 8])}deg` },
+        { translateX: (-tagWidth * (1 - intro)) / 2 },
+        { scaleX: interpolate(intro, [0, 1], [0.02, 1]) },
+        { scaleY: interpolate(intro, [0, 0.4, 1], [0.6, 1, 1], Extrapolation.CLAMP) },
       ],
+      opacity: interpolate(intro, [0, 0.12], [0, 1], Extrapolation.CLAMP),
     };
   });
-  const strikeStyle = useAnimatedStyle(() => ({
-    width:
-      oldPriceWidth * interpolate(values.heroIntro.get(), [0.1, 0.55], [0, 1], Extrapolation.CLAMP),
-  }));
   const haloStyle = useAnimatedStyle(() => {
     const amount = interpolate(values.coachTap.get(), [2, 3], [0, 1], Extrapolation.CLAMP);
     const atPreview = clamp01(1 - values.progress.get()) * clamp01(values.pop.get());
     return {
-      opacity: inviting ? atPreview * 0.72 * (1 - amount) : 0,
+      opacity: inviting ? atPreview * (1 - amount) : 0,
       transform: [{ scale: 1 + amount * 0.2 }],
     };
   });
-  const dealStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        scale: interpolate(
-          values.heroIntro.get(),
-          [0.45, 0.75, 1],
-          [1, 1.22, 1],
-          Extrapolation.CLAMP,
-        ),
-      },
-    ],
-  }));
 
   return (
     <Animated.View
@@ -170,229 +165,118 @@ export function StageCard({
         pressedScale={0.98}
         onPress={onOpen}
       >
+        {lead ? (
+          <>
+            <Animated.View pointerEvents="none" style={[styles.ghost, ghostStyle]} />
+            <Animated.View pointerEvents="none" style={[styles.halo, haloStyle]} />
+          </>
+        ) : null}
         <Animated.View style={[styles.face, frontStyle]}>
           <View
-            style={styles.card}
+            style={[styles.card, { backgroundColor: paint.bg }]}
             onLayout={lead ? (event) => onMeasure?.(event.nativeEvent.layout.height) : undefined}
           >
-            {lead ? (
-              <Animated.View pointerEvents="none" style={[styles.previewHalo, haloStyle]} />
-            ) : null}
-            <View style={[styles.image, { height: imageHeight }]}>
-              <View style={[StyleSheet.absoluteFill, styles.imageFallback]}>
-                <CategoryIcon size={44} color={colors.accent.onSubtle} strokeWidth={1.8} />
-              </View>
-              {offer.cover_image_path ? (
-                <OfferImage
-                  path={offer.cover_image_path}
-                  priority={lead ? 'high' : 'normal'}
-                  style={styles.photo}
-                />
-              ) : null}
-              <View style={styles.whenChip}>
-                <Text
-                  variant="caption"
-                  numberOfLines={1}
-                  style={styles.whenText}
-                  maxFontSizeMultiplier={CARD_FONT_SCALE}
-                >
-                  {offerWhenText(offer, undefined, locale)}
-                </Text>
-              </View>
-            </View>
+            <OfferPhoto
+              offer={offer}
+              arc="lg"
+              corner={0}
+              figureWidth={imageHeight * 0.92}
+              priority={lead ? 'high' : 'normal'}
+              style={{ height: imageHeight }}
+            />
             <View style={styles.info}>
               <Text
-                variant="title3"
                 numberOfLines={2}
-                style={styles.title}
+                style={[styles.title, { color: paint.on }]}
                 maxFontSizeMultiplier={CARD_FONT_SCALE}
               >
                 {offer.title}
               </Text>
               <Text
-                variant="footnote"
-                color="secondary"
+                variant="subhead"
                 numberOfLines={1}
+                style={{ color: paint.on }}
+                maxFontSizeMultiplier={CARD_FONT_SCALE}
+              >
+                {offerWhenText(offer, undefined, locale)}
+              </Text>
+              <Text
+                variant="subhead"
+                numberOfLines={1}
+                style={{ color: paint.on }}
                 maxFontSizeMultiplier={CARD_FONT_SCALE}
               >
                 {offer.company_name}
               </Text>
-              <View style={styles.priceRow}>
-                <Animated.View style={[styles.dealPrice, dealStyle]}>
-                  <Text
-                    variant="headline"
-                    style={styles.dealText}
-                    maxFontSizeMultiplier={CARD_FONT_SCALE}
-                  >
-                    {formatPrice(offer.deal_price_cents, { locale })}
-                  </Text>
-                </Animated.View>
-                <View>
-                  <Text
-                    variant="footnote"
-                    color="tertiary"
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={CARD_FONT_SCALE}
-                    onLayout={(event) => setOldPriceWidth(event.nativeEvent.layout.width)}
-                  >
-                    {formatPrice(offer.original_price_cents, { locale })}
-                  </Text>
-                  <Animated.View
-                    pointerEvents="none"
-                    accessible={false}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={[styles.strikeClip, strikeStyle]}
-                  >
-                    <Text
-                      variant="footnote"
-                      color="tertiary"
-                      numberOfLines={1}
-                      maxFontSizeMultiplier={CARD_FONT_SCALE}
-                      style={[styles.struck, oldPriceWidth > 0 && { width: oldPriceWidth }]}
-                    >
-                      {formatPrice(offer.original_price_cents, { locale })}
-                    </Text>
-                  </Animated.View>
-                </View>
-              </View>
             </View>
             <Animated.View style={[styles.fog, fogStyle]} />
           </View>
-
-          <Animated.View style={[styles.discount, discountStyle]}>
-            <Text
-              variant="subhead"
-              style={styles.discountText}
-              maxFontSizeMultiplier={CARD_FONT_SCALE}
-            >
-              {formatDiscount(offer.discount_percent, locale)}
-            </Text>
+          <Animated.View
+            onLayout={(event) => setTagWidth(event.nativeEvent.layout.width)}
+            style={[styles.tag, { top: imageHeight - TAG_HEIGHT + TAG_OVERHANG }, tagStyle]}
+          >
+            <PriceTag offer={offer} />
           </Animated.View>
-
-          {lead ? (
-            <Animated.View style={[styles.venue, venueStyle]}>
-              <MapPin size={14} color={colors.accent.strong} fill={colors.accent.solid} />
-              <Text
-                variant="caption"
-                numberOfLines={1}
-                style={styles.venueText}
-                maxFontSizeMultiplier={CARD_FONT_SCALE}
-              >
-                {offer.location_name || offer.company_name}
-              </Text>
-            </Animated.View>
-          ) : null}
         </Animated.View>
 
-        <Animated.View style={[styles.back, backStyle]}>
-          <View style={styles.backMark}>
-            <Sparkles size={30} color={colors.accent.onSubtle} strokeWidth={2} />
-          </View>
-          <Text variant="subhead" style={styles.backText} maxFontSizeMultiplier={CARD_FONT_SCALE}>
-            Kiepn
-          </Text>
+        <Animated.View style={[styles.back, { backgroundColor: paint.bg }, backStyle]}>
+          <LogoMark size={64} color={paint.on} />
+          <Animated.View style={[styles.fog, fogStyle]} />
         </Animated.View>
       </PressableScale>
     </Animated.View>
   );
 }
 
+/** Höhe von `PriceTag` in der mittleren Größe. */
+const TAG_HEIGHT = 38;
+const shape = arcCorners('lg', radii['2xl']);
+const title = textStyle('title3');
+
 const styles = StyleSheet.create({
   place: { position: 'absolute', left: 0, top: 0 },
   face: { backfaceVisibility: 'hidden' },
-  card: {
-    padding: space[3],
-    borderRadius: radii['2xl'],
-    backgroundColor: colors.surface.raised,
-    boxShadow: shadow.floating,
-  },
-  previewHalo: {
-    position: 'absolute',
-    left: -space[2],
-    right: -space[2],
-    top: -space[2],
-    bottom: -space[2],
-    borderRadius: radii['2xl'] + space[2],
-    borderWidth: space[1.5],
-    borderColor: colors.accent.solid,
-  },
-  image: {
-    overflow: 'hidden',
-    borderRadius: radii.xl,
-    backgroundColor: soft.tint,
-  },
-  imageFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: soft.tint },
-  photo: { ...StyleSheet.absoluteFill, backgroundColor: 'transparent' },
-  whenChip: {
-    position: 'absolute',
-    left: space[2],
-    bottom: space[2],
-    maxWidth: '86%',
-    paddingHorizontal: space[2],
-    paddingVertical: space[1],
-    borderRadius: radii.full,
-    backgroundColor: colors.badge.neutral.background,
-  },
-  whenText: { color: colors.badge.neutral.foreground, fontFamily: fonts.semibold },
-  info: { gap: space[1], paddingTop: space[3], paddingHorizontal: space[1] },
-  title: { minHeight: 52 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingTop: space[1] },
-  dealPrice: { transformOrigin: '0% 50%' },
-  dealText: { color: colors.text.accent, fontFamily: fonts.extrabold },
-  strikeClip: { position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' },
-  struck: {
-    color: 'transparent',
-    textDecorationLine: 'line-through',
-    textDecorationColor: colors.text.secondary,
-  },
-  fog: {
+  card: { ...shape, overflow: 'hidden' },
+  ghost: {
     ...StyleSheet.absoluteFill,
-    borderRadius: radii['2xl'],
-    backgroundColor: colors.background.default,
+    ...shape,
+    left: space[5],
+    right: -space[5],
+    top: -space[3],
+    bottom: space[3],
+    backgroundColor: figureGhost.color,
   },
-  discount: {
+  halo: {
     position: 'absolute',
-    top: space[1],
-    right: -space[2],
-    paddingHorizontal: space[3],
-    paddingVertical: space[1.5],
-    borderRadius: radii.full,
-    backgroundColor: colors.badge.deal.background,
-    boxShadow: shadow.badge,
+    left: -space[3],
+    right: -space[3],
+    top: -space[3],
+    bottom: -space[3],
+    ...arcCorners('lg', radii['2xl'] + space[3]),
+    borderWidth: space[1.5],
+    borderColor: colors.surface.raised,
   },
-  discountText: { color: colors.badge.deal.foreground, fontFamily: fonts.extrabold },
-  venue: {
-    position: 'absolute',
-    top: -STICKER_OUT,
-    left: space[3],
-    maxWidth: '78%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[1],
-    paddingHorizontal: space[3],
-    paddingVertical: space[1.5],
-    borderRadius: radii.full,
-    backgroundColor: colors.surface.raised,
-    boxShadow: shadow.badge,
+  // Immer Platz für zwei Titelzeilen, damit alle Karten gleich hoch sind. Kurze Titel stehen mittig.
+  info: {
+    justifyContent: 'center',
+    minHeight: (title.lineHeight ?? 0) * 2 + space[20] + space[1],
+    paddingTop: TAG_OVERHANG + space[3],
+    paddingHorizontal: space[5],
+    paddingBottom: space[4],
+    gap: space[0.5],
   },
-  venueText: { flexShrink: 1, fontFamily: fonts.bold },
+  title,
+  tag: { position: 'absolute', left: space[5] },
+  fog: { ...StyleSheet.absoluteFill, ...shape, backgroundColor: colors.accent.solid },
   back: {
     ...StyleSheet.absoluteFill,
+    ...arcCorners('lg', radii['2xl']),
+    // Von hinten gesehen liegt der Bogen auf der anderen Seite.
+    borderTopLeftRadius: shape.borderTopRightRadius,
+    borderTopRightRadius: radii['2xl'],
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space[2],
-    borderRadius: radii['2xl'],
-    backgroundColor: soft.tint,
+    overflow: 'hidden',
     backfaceVisibility: 'hidden',
   },
-  backMark: {
-    width: space[16],
-    height: space[16],
-    borderRadius: radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: soft.tintStrong,
-  },
-  backText: { color: colors.accent.onSubtle, fontFamily: fonts.bold },
 });

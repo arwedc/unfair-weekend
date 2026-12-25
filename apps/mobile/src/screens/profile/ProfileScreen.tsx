@@ -10,7 +10,7 @@ import { errorMessage } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/context';
 import { colors, radius, space } from '@/theme';
 
-import { GuestCard, InterestCircles, ProfileHero, StatsSection } from './ProfileParts';
+import { GuestCard, Interests, ProfileHero, StatsSection } from './ProfileParts';
 import { InviteCard, ProfileMenu } from './ProfileMenu';
 
 /**
@@ -59,8 +59,7 @@ export function ProfileScreen() {
           {p.title}
         </Text>
         <EmptyState
-          tone="error"
-          icon={TriangleAlert}
+          figure="kabel"
           title={t.common.accountNotLoaded}
           message={errorMessage(auth.accountError)}
           actionLabel={t.common.retry}
@@ -97,7 +96,7 @@ export function ProfileScreen() {
       ) : null}
 
       <StatsSection />
-      <InterestCircles />
+      <Interests />
       <InviteCard />
       <ProfileMenu signedIn />
     </Screen>

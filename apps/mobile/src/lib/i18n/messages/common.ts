@@ -10,6 +10,8 @@ export const commonDe = {
   next: 'Weiter',
   back: 'Zurück',
   all: 'Alle',
+  more: 'Mehr',
+  less: 'Weniger',
   signIn: 'Anmelden',
   signOut: 'Abmelden',
   accountNotLoaded: 'Konto nicht geladen',
@@ -19,6 +21,10 @@ export const commonDe = {
   clearInput: 'Eingabe löschen',
   noNetwork: 'Kein Netz',
   failed: 'Das hat nicht geklappt',
+  crash: {
+    title: 'Da ist etwas schiefgelaufen',
+    text: 'Diese Seite lässt sich gerade nicht anzeigen. Versuch es nochmal. Hilft das nicht, starte die App neu.',
+  },
   tabs: {
     discover: 'Entdecken',
     map: 'Karte',
@@ -37,6 +43,8 @@ export const commonDe = {
     emailNotConfirmed:
       'Bitte bestätige zuerst deine E-Mail-Adresse. Gib den Code aus der E-Mail ein oder lass dir einen neuen schicken.',
     weakPassword: 'Das Passwort ist zu schwach. Verwende mindestens 8 Zeichen.',
+    leakedPassword:
+      'Dieses Passwort steht in einer Liste gestohlener Passwörter. Bitte wähl ein anderes.',
     samePassword: 'Das neue Passwort muss sich vom alten unterscheiden.',
     userExists:
       'Für diese E-Mail-Adresse gibt es schon ein Konto. Melde dich an oder setz dein Passwort zurück.',
@@ -59,7 +67,7 @@ export const commonDe = {
     nameOptionalIntro:
       'Dein Name ist für die Registrierung nicht nötig. Wenn du einen Code holst, steht er auf der Teilnehmerliste. Du kannst ihn jetzt oder später im Profil ergänzen.',
     addLater: 'Später im Profil ergänzen',
-    confirmTitle: 'Bestätige deine E-Mail',
+    confirmTitle: 'Schau in dein Postfach',
     confirmText: (email: string) =>
       `Wir haben dir eine E-Mail an ${email} geschickt. Gib den Code daraus hier ein oder öffne den Link auf diesem Gerät. Schau auch im Spam-Ordner nach.`,
     confirmSubmit: 'Bestätigen',
@@ -69,10 +77,12 @@ export const commonDe = {
     resetIntro:
       'Gib deine E-Mail-Adresse ein. Wir schicken dir einen Code, mit dem du ein neues Passwort festlegst.',
     resetCodeIntro: (email: string) =>
-      `Wenn es zu ${email} ein Konto gibt, bekommst du gleich eine E-Mail mit einem Code. Gib ihn hier ein und wähl ein neues Passwort.`,
+      `Wenn es zu ${email} ein Konto gibt, liegt gleich ein Code in deinem Postfach. Gib ihn hier ein und wähl ein neues Passwort.`,
     sendCode: 'Code senden',
     resendCode: 'Code nochmal senden',
     codeResent: 'Wir haben dir eine neue E-Mail geschickt.',
+    resetResent:
+      'Wenn es das Konto gibt, ist ein neuer Code unterwegs. Das kann eine Minute dauern.',
     code: 'Code aus der E-Mail',
     newPassword: 'Neues Passwort',
     savePassword: 'Passwort speichern',
@@ -91,7 +101,8 @@ export const commonDe = {
     interestsTitle: 'Worauf hast du Lust?',
     interestsIntro:
       'Wähl aus, was dir Spaß macht. Das ist freiwillig und lässt sich jederzeit im Profil ändern.',
-    loginIntro: 'Melde dich an, um deine Codes und Favoriten wiederzufinden.',
+    loginTitle: 'Da bist du ja!',
+    loginIntro: 'Melde dich an, dann findest du deine Codes und Favoriten wieder.',
     google: 'Mit Google anmelden',
     orEmail: 'oder mit E-Mail',
     emailLabel: 'E-Mail-Adresse',
@@ -167,7 +178,7 @@ export const commonDe = {
     ] as readonly string[],
     memberSince: (month: string, year: number) => `Dabei seit ${month} ${year}`,
     editProfile: 'Profil bearbeiten',
-    statsTitle: 'Deine Bilanz',
+    basketTitle: 'Deine Kiepe',
     statSaved: 'Gespart',
     statExperienced: 'Erlebt',
     statReviewed: 'Bewertet',
@@ -179,21 +190,22 @@ export const commonDe = {
     },
     levelStep: (n: number, total: number) => `Stufe ${n} von ${total}`,
     stampsLeft: (n: number, next: string) =>
-      n === 1 ? `Noch 1 Stempel bis „${next}“` : `Noch ${n} Stempel bis „${next}“`,
-    firstStamp: 'Jedes eingelöste Erlebnis gibt einen Stempel.',
+      n === 1 ? `Noch 1 Erlebnis bis „${next}“` : `Noch ${n} Erlebnisse bis „${next}“`,
+    firstStamp: 'Jedes eingelöste Erlebnis landet hier drin.',
     topLevel: 'Höchste Stufe erreicht. Respekt!',
     stampCardA11y: (step: string, level: string, filled: number, total: number, hint: string) =>
-      `Stempelkarte, ${step}: ${level}. ${filled} von ${total} Stempeln. ${hint}`,
+      `Deine Kiepe, ${step}: ${level}. ${filled} von ${total} Erlebnissen. ${hint}`,
     levelShowAll: 'Zeigt alle Stufen',
-    stampsCollected: (n: number) => (n === 1 ? '1 Stempel gesammelt' : `${n} Stempel gesammelt`),
+    stampsCollected: (n: number) =>
+      n === 1 ? '1 Erlebnis gesammelt' : `${n} Erlebnisse gesammelt`,
     levelIntro:
-      'Jedes eingelöste Erlebnis gibt einen Stempel. Sind fünf Stempel auf der Karte, steigst du eine Stufe auf.',
-    levelFrom: (n: number) => (n === 0 ? 'Hier startet jeder' : `Ab ${n} Stempeln`),
+      'Jedes eingelöste Erlebnis landet in deiner Kiepe. Sind fünf drin, steigst du eine Stufe auf.',
+    levelFrom: (n: number) => (n === 0 ? 'Hier startet jeder' : `Ab ${n} Erlebnissen`),
     levelCurrent: 'Du bist hier',
     levelUpTitle: 'Level up!',
-    levelUpText: (level: string) => `Karte voll! Du bist jetzt „${level}“.`,
+    levelUpText: (level: string) => `Kiepe voll! Du bist jetzt „${level}“.`,
     levelUpButton: 'Weiter sammeln',
-    guestTitle: 'Hol dir deinen ersten Deal 🎉',
+    guestTitle: 'Hol dir deinen ersten Deal',
     guestText:
       'Mit Konto sicherst du dir Codes, merkst dir Lieblingsorte und siehst, wie viel du sparst.',
     settings: 'Einstellungen',
@@ -205,7 +217,6 @@ export const commonDe = {
     version: (v: string) => `Version ${v}`,
   },
   legal: {
-    placeholder: 'Platzhalter',
     privacyIntro:
       'Hier steht später die Datenschutzerklärung: welche Daten die App speichert (Name, E-Mail, Codes, Favoriten), wofür und wie du sie löschen kannst.',
     imprintIntro: 'Hier stehen später Anbieter, Anschrift und Kontakt nach § 5 DDG.',
@@ -225,6 +236,8 @@ export const commonEn: Widen<typeof commonDe> = {
   next: 'Next',
   back: 'Back',
   all: 'All',
+  more: 'More',
+  less: 'Fewer',
   signIn: 'Sign in',
   signOut: 'Sign out',
   accountNotLoaded: "Couldn't load your account",
@@ -234,6 +247,10 @@ export const commonEn: Widen<typeof commonDe> = {
   clearInput: 'Clear input',
   noNetwork: 'No connection',
   failed: "That didn't work",
+  crash: {
+    title: 'Something went wrong',
+    text: "This page can't be shown right now. Try again. If that doesn't help, restart the app.",
+  },
   tabs: {
     discover: 'Discover',
     map: 'Map',
@@ -252,6 +269,7 @@ export const commonEn: Widen<typeof commonDe> = {
     emailNotConfirmed:
       'Please confirm your email address first. Enter the code from the email or request a new one.',
     weakPassword: 'This password is too weak. Use at least 8 characters.',
+    leakedPassword: 'This password is on a list of stolen passwords. Please choose another one.',
     samePassword: 'Your new password must be different from the old one.',
     userExists:
       'There is already an account for this email address. Sign in or reset your password.',
@@ -273,7 +291,7 @@ export const commonEn: Widen<typeof commonDe> = {
     nameOptionalIntro:
       "You don't need your name to sign up. When you get a code, it appears on the guest list. You can add it now or later in your profile.",
     addLater: 'Add later in profile',
-    confirmTitle: 'Confirm your email',
+    confirmTitle: 'Check your inbox',
     confirmText: (email) =>
       `We sent an email to ${email}. Enter the code from it here or open the link on this device. Please also check your spam folder.`,
     confirmSubmit: 'Confirm',
@@ -286,6 +304,7 @@ export const commonEn: Widen<typeof commonDe> = {
     sendCode: 'Send code',
     resendCode: 'Send code again',
     codeResent: 'We sent you a new email.',
+    resetResent: 'If the account exists, a new code is on its way. This can take a minute.',
     code: 'Code from the email',
     newPassword: 'New password',
     savePassword: 'Save password',
@@ -304,6 +323,7 @@ export const commonEn: Widen<typeof commonDe> = {
     interestsTitle: 'What are you into?',
     interestsIntro:
       'Pick what you enjoy. This is optional and you can change it any time in your profile.',
+    loginTitle: 'There you are!',
     loginIntro: 'Sign in to find your codes and favourites again.',
     google: 'Sign in with Google',
     orEmail: 'or with email',
@@ -379,7 +399,7 @@ export const commonEn: Widen<typeof commonDe> = {
     ],
     memberSince: (month, year) => `Member since ${month} ${year}`,
     editProfile: 'Edit profile',
-    statsTitle: 'Your stats',
+    basketTitle: 'Your basket',
     statSaved: 'Saved',
     statExperienced: 'Experienced',
     statReviewed: 'Reviewed',
@@ -391,21 +411,21 @@ export const commonEn: Widen<typeof commonDe> = {
     },
     levelStep: (n, total) => `Level ${n} of ${total}`,
     stampsLeft: (n, next) =>
-      n === 1 ? `1 more stamp to “${next}”` : `${n} more stamps to “${next}”`,
-    firstStamp: 'Every redeemed experience earns a stamp.',
+      n === 1 ? `1 more experience to “${next}”` : `${n} more experiences to “${next}”`,
+    firstStamp: 'Every redeemed experience lands in here.',
     topLevel: 'Top level reached. Respect!',
     stampCardA11y: (step, level, filled, total, hint) =>
-      `Stamp card, ${step}: ${level}. ${filled} of ${total} stamps. ${hint}`,
+      `Your basket, ${step}: ${level}. ${filled} of ${total} experiences. ${hint}`,
     levelShowAll: 'Shows all levels',
-    stampsCollected: (n) => (n === 1 ? '1 stamp collected' : `${n} stamps collected`),
+    stampsCollected: (n) => (n === 1 ? '1 experience collected' : `${n} experiences collected`),
     levelIntro:
-      'Every redeemed experience earns a stamp. Once there are five stamps on the card, you level up.',
-    levelFrom: (n) => (n === 0 ? 'Where everyone starts' : `From ${n} stamps`),
+      'Every redeemed experience lands in your basket. Once there are five in it, you level up.',
+    levelFrom: (n) => (n === 0 ? 'Where everyone starts' : `From ${n} experiences`),
     levelCurrent: 'You are here',
     levelUpTitle: 'Level up!',
-    levelUpText: (level) => `Card full! You're now “${level}”.`,
+    levelUpText: (level) => `Basket full! You're now “${level}”.`,
     levelUpButton: 'Keep collecting',
-    guestTitle: 'Grab your first deal 🎉',
+    guestTitle: 'Grab your first deal',
     guestText: 'With an account you get codes, save favourite places and see how much you save.',
     settings: 'Settings',
     help: 'Help & info',
@@ -415,7 +435,6 @@ export const commonEn: Widen<typeof commonDe> = {
     version: (v) => `Version ${v}`,
   },
   legal: {
-    placeholder: 'Placeholder',
     privacyIntro:
       'The privacy policy will go here: what data the app stores (name, email, codes, favourites), why, and how you can delete it.',
     imprintIntro: 'The provider, address and contact details (§ 5 DDG) will go here.',

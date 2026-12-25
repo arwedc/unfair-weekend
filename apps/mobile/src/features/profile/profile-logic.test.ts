@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   avatarStoragePath,
-  avatarTint,
+  avatarBlock,
   explorerLevel,
   currentCard,
   EXPLORER_LEVELS,
@@ -23,9 +23,9 @@ describe('initials', () => {
   });
 });
 
-describe('avatarTint', () => {
-  it('liefert für dieselbe Person immer denselben Ton', () => {
-    expect(avatarTint('user-1')).toBe(avatarTint('user-1'));
+describe('avatarBlock', () => {
+  it('liefert für dieselbe Person immer dieselbe Farbe', () => {
+    expect(avatarBlock('user-1')).toBe(avatarBlock('user-1'));
   });
 });
 
@@ -77,16 +77,14 @@ describe('explorerLevel', () => {
 });
 
 describe('levelProgress', () => {
-  it('nennt die nächste Stufe mit Emoji', () => {
+  it('nennt die nächste Stufe', () => {
     expect(levelProgress(7)).toEqual({
       level: 'explorer',
-      emoji: '🧭',
       index: 1,
       next: 'cityExplorer',
-      nextEmoji: '🏙️',
       left: 3,
     });
-    expect(levelProgress(15)).toMatchObject({ next: null, nextEmoji: null, left: null });
+    expect(levelProgress(15)).toMatchObject({ next: null, left: null });
   });
 });
 

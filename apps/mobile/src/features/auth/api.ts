@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import {
   authCodeFromUrl,
   parseAccount,
-  sessionTokensFromUrl,
+  revealsAccount,
   supabaseSafeRedirectUrl,
   type Account,
 } from './account';
@@ -46,10 +46,19 @@ function authMessage(code: string): string | undefined {
   return map[code];
 }
 
+interface AuthErrorLike {
+  message?: string;
+  code?: string | null;
+  /** Nur bei `weak_password`: `length`, `characters` oder `pwned`. */
+  reasons?: readonly string[];
+}
+
 /** Fehler von Supabase Auth in einen verständlichen Text übersetzen (nie den Rohtext zeigen). */
-function toAuthError(error: { message?: string; code?: string | null }): ApiError {
+function toAuthError(error: AuthErrorLike): ApiError {
   const code = error.code ?? '';
-  const known = authMessage(code);
+  // Länge und Zeichen prüft die App schon selbst, übrig bleibt meist die Liste der Lecks.
+  const onlyLeaked = error.reasons?.length === 1 && error.reasons[0] === 'pwned';
+  const known = onlyLeaked ? authText().leakedPassword : authMessage(code);
   if (known) return new ApiError(code, known);
   const fallback = toApiError({ message: error.message });
   return fallback.code === 'OFFLINE' ? fallback : new ApiError(code || 'AUTH', authText().failed);
@@ -136,11 +145,13 @@ export async function resendSignUpConfirmation(email: string): Promise<void> {
 
 /**
  * Schickt einen Code zum Zurücksetzen des Passworts (Vorlage „Reset Password“ mit `{{ .Token }}`).
- * Supabase verrät dabei nicht, ob es das Konto gibt.
+ * Verrät nicht, ob es das Konto gibt: Auch dann läuft die App weiter zur Eingabe des Codes.
  */
 export async function requestPasswordReset(email: string): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email);
-  if (error) throw toAuthError(error);
+  if (!error) return;
+  if (!revealsAccount(error.code)) throw toAuthError(error);
+  if (__DEV__) console.warn(`Es ging keine E-Mail raus: ${error.code}`);
 }
 
 /** Prüft den Code zum Zurücksetzen. Danach ist der Nutzer angemeldet und darf ein neues Passwort setzen. */
@@ -226,26 +237,18 @@ export async function signInWithGoogle(): Promise<void> {
 }
 
 /**
- * Schließt OAuth oder E-Mail-Bestätigung ab und setzt die Session aus der Rücksprung-URL.
- * Wird auch von der Route /auth/callback genutzt, falls die URL als Deep Link ankommt.
+ * Schließt OAuth oder E-Mail-Bestätigung ab: tauscht den Einmal-Code aus der Rücksprung-URL
+ * gegen eine Session. Wird auch von der Route /auth/callback genutzt, falls die URL als
+ * Deep Link ankommt.
+ *
+ * Fertige Tokens aus einer URL nehmen wir nie an. Sonst könnte ein fremder Link die App
+ * unbemerkt in ein anderes Konto einloggen.
  */
 export async function completeSignInFromUrl(url: string): Promise<void> {
   const code = authCodeFromUrl(url);
-  if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) throw toAuthError(error);
-    return;
-  }
-
-  const tokens = sessionTokensFromUrl(url);
-  if (!tokens || 'error' in tokens) {
-    throw new ApiError('GOOGLE', authText().googleFailed);
-  }
-  const session = await supabase.auth.setSession({
-    access_token: tokens.accessToken,
-    refresh_token: tokens.refreshToken,
-  });
-  if (session.error) throw toAuthError(session.error);
+  if (!code) throw new ApiError('AUTH', authText().failed);
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw toAuthError(error);
 }
 
 export async function signOut(): Promise<void> {

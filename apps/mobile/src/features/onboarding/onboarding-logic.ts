@@ -83,6 +83,8 @@ export interface PinLayoutOptions {
   padX?: number;
   /** Mindestabstand zwischen zwei Pins (Anteil der Höhe). */
   minDistance?: number;
+  /** Radius des Bogens unten rechts (Anteil der Höhe). Dahinter endet die Bühne, dort steht kein Pin. */
+  corner?: number;
 }
 
 function validPoint(point: Located | null | undefined): { lat: number; lng: number } | null {
@@ -160,7 +162,10 @@ export function layoutPins(
     });
   }
 
-  relax(placed, { minX, maxX, minY, maxY, minDistance });
+  // Mitte des Bogens und wie weit ein Pin von dort höchstens entfernt sein darf.
+  const corner = options.corner ?? 0;
+  const bow = { x: aspect - corner, y: 1 - corner, reach: corner - padBottom };
+  relax(placed, { minX, maxX, minY, maxY, minDistance }, bow.reach > 0 ? bow : null);
   return placed.map((point) => ({ x: point.x / aspect, y: point.y }));
 }
 
@@ -168,6 +173,7 @@ export function layoutPins(
 function relax(
   points: { x: number; y: number }[],
   box: { minX: number; maxX: number; minY: number; maxY: number; minDistance: number },
+  bow: { x: number; y: number; reach: number } | null,
 ): void {
   const { minX, maxX, minY, maxY, minDistance } = box;
   for (let round = 0; round < 60; round++) {
@@ -201,6 +207,11 @@ function relax(
     for (const point of points) {
       point.x = Math.min(maxX, Math.max(minX, point.x));
       point.y = Math.min(maxY, Math.max(minY, point.y));
+      if (!bow || point.x <= bow.x || point.y <= bow.y) continue;
+      const distance = Math.hypot(point.x - bow.x, point.y - bow.y);
+      if (distance <= bow.reach) continue;
+      point.x = bow.x + ((point.x - bow.x) * bow.reach) / distance;
+      point.y = bow.y + ((point.y - bow.y) * bow.reach) / distance;
     }
     if (!moved) break;
   }

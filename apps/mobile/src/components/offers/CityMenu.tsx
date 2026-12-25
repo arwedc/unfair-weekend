@@ -30,10 +30,14 @@ export function CityMenu({ children, style }: CityMenuProps) {
       style={style}
       actions={CITIES.map((city) => {
         const count = counts[city.id];
-        const suffix = count > 0 ? ` · ${count}` : city.launched ? '' : ' · bald';
         return {
           id: city.id,
-          title: `${city.name}${suffix}`,
+          title:
+            count > 0
+              ? `${city.name} · ${count}`
+              : city.launched
+                ? city.name
+                : t.parts.filter.citySoon(city.name),
           image: 'mappin.and.ellipse',
           state: city.id === cityId ? 'on' : 'off',
         };

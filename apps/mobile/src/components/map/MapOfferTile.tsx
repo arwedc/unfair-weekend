@@ -1,16 +1,14 @@
 import { formatPrice, isFewSeatsLeft, seatsLabel } from '@repo/shared';
 import { useRouter } from 'expo-router';
-import { MapPin } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { DiscountBand } from '@/components/offers/DiscountBand';
-import { OfferImage } from '@/components/offers/OfferImage';
-import { PriceRow } from '@/components/offers/PriceRow';
-import { PressableScale, Text } from '@/components/ui';
+import { OfferPhoto } from '@/components/offers/OfferPhoto';
+import { PriceTag } from '@/components/offers/PriceTag';
+import { Badge, PressableScale, Text } from '@/components/ui';
 import { offerWhenText } from '@/features/offers/feed-logic';
 import type { Offer } from '@/features/offers/types';
 import { useT } from '@/lib/i18n/context';
-import { colors, radius, shadow, space } from '@/theme';
+import { colors, radii, radius, shadow, space } from '@/theme';
 
 export const MAP_TILE_HEIGHT = 128;
 
@@ -48,33 +46,35 @@ export function MapOfferTile({ offer, width, position }: MapOfferTileProps) {
       onPress={() => router.push({ pathname: '/angebot/[id]', params: { id: offer.id } })}
       style={[styles.tile, { width }]}
     >
-      <OfferImage path={offer.cover_image_path} priority="high" style={styles.image} />
+      <View>
+        <OfferPhoto
+          offer={offer}
+          arc="sm"
+          corner={radii.md}
+          figureWidth={96}
+          priority="high"
+          style={styles.image}
+        />
+        {fewSeats ? (
+          <Badge
+            label={t.parts.card.fewSeats(offer.free_seats)}
+            variant="neutral"
+            style={styles.badge}
+          />
+        ) : null}
+      </View>
 
       <View style={styles.body}>
-        <Text variant="bodyStrong" numberOfLines={2}>
+        <Text variant="headline" numberOfLines={2}>
           {offer.title}
         </Text>
-        <View style={styles.metaRow}>
-          <MapPin size={13} color={colors.text.tertiary} />
-          <Text variant="caption" color="secondary" numberOfLines={1} style={styles.shrink}>
-            {offer.location_name}
-          </Text>
-        </View>
+        <Text variant="caption" color="secondary" numberOfLines={1}>
+          {offer.location_name}
+        </Text>
         <Text variant="caption" color="secondary" numberOfLines={1}>
           {when}
-          {fewSeats ? (
-            <Text variant="caption" color="accent">
-              {` · ${seatsLabel(offer.free_seats, locale)}`}
-            </Text>
-          ) : null}
         </Text>
-        <View style={styles.bottomRow}>
-          <PriceRow
-            originalPriceCents={offer.original_price_cents}
-            dealPriceCents={offer.deal_price_cents}
-          />
-          <DiscountBand percent={offer.discount_percent} compact inline />
-        </View>
+        <PriceTag offer={offer} size="sm" style={styles.tag} />
       </View>
     </PressableScale>
   );
@@ -96,21 +96,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border.subtle,
   },
-  image: {
-    width: IMAGE_SIZE,
-    height: IMAGE_SIZE,
-    borderRadius: radius.image,
-    borderCurve: 'continuous',
-  },
+  image: { width: IMAGE_SIZE, height: IMAGE_SIZE },
   body: { flex: 1, justifyContent: 'center', gap: space[0.5], paddingRight: space[1] },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
-  shrink: { flexShrink: 1 },
-  // Preis und Rabatt direkt nebeneinander, mittig auf einer Linie.
-  bottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: space[2],
-    marginTop: space[1],
-  },
+  badge: { position: 'absolute', left: space[1.5], bottom: space[1.5] },
+  tag: { marginTop: space[1] },
 });

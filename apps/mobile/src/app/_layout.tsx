@@ -21,26 +21,33 @@ import { OnboardingProvider } from '@/features/onboarding/onboarding-context';
 import { OfferFiltersProvider } from '@/features/offers/filters-context';
 import { PaymentsProvider } from '@/features/payments/stripe-provider';
 import { usePushSetup } from '@/features/push/use-push';
+import { useKeepCodesOffline } from '@/features/vouchers/queries';
 import { hideDevToolsButton } from '@/lib/dev-tools';
 import { useLoadLocale, useT } from '@/lib/i18n/context';
 import { queryClient } from '@/lib/query-client';
-import { colors } from '@/theme';
+import { ErrorScreen } from '@/screens/error/ErrorScreen';
+import { colors, displayFont } from '@/theme';
 import { satoshiFonts } from '@/theme/satoshi.generated';
-
-/** Großer Titel für die Ordner aus dem Profil (Einstellungen, Hilfe & Support …). */
-const largeTitle = {
-  headerLargeTitle: true,
-  headerLargeTitleShadowVisible: false,
-  headerLargeStyle: { backgroundColor: colors.background.default },
-} as const;
 
 // Splash bleibt sichtbar, bis die Schrift geladen ist (sonst springt der Text).
 void SplashScreen.preventAutoHideAsync();
+
+/** Scheitert eine Seite, bleiben Kopfzeile und Tab-Leiste stehen, und man kommt weiter. */
+export const unstable_settings = { screenErrorBoundary: ErrorScreen };
+
+/** Fängt, was außerhalb der Seiten scheitert, z. B. im Rundgang. */
+export { ErrorScreen as ErrorBoundary };
 
 /** Push-Einrichtung. Steht hinter dem Stack, damit ein Tap auf eine Benachrichtigung navigieren kann. */
 function PushBridge() {
   const { userId } = useAuth();
   usePushSetup(userId);
+  return null;
+}
+
+/** Legt die aktiven Codes auf dem Gerät ab, damit man sie vor Ort auch ohne Netz zeigen kann. */
+function OfflineCodesBridge() {
+  useKeepCodesOffline();
   return null;
 }
 
@@ -89,18 +96,18 @@ export default function RootLayout() {
                   <StatusBar style="dark" />
                   <Stack
                     screenOptions={{
+                      // Unterseiten mit `Page` tragen ihre Überschrift im Inhalt und setzen den
+                      // Titel selbst, sobald sie weggescrollt ist. Sonst stünde hier der Routenname.
+                      title: '',
                       contentStyle: { backgroundColor: colors.background.default },
                       headerTintColor: colors.text.primary,
                       headerBackButtonDisplayMode: 'minimal',
                       headerShadowVisible: false,
                       headerStyle: { backgroundColor: colors.background.default },
+                      headerTitleStyle: { fontFamily: displayFont(600), fontSize: 17 },
                     }}
                   >
                     <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                    <Stack.Screen
-                      name="favoriten"
-                      options={{ title: t.profile.menu.favorites, ...largeTitle }}
-                    />
                     <Stack.Screen name="angebot/[id]" options={{ headerShown: false }} />
                     <Stack.Screen name="standort/[id]" options={{ headerShown: false }} />
                     <Stack.Screen name="abschnitt/[key]" options={{ headerShown: false }} />
@@ -113,44 +120,12 @@ export default function RootLayout() {
                       name="anmelden"
                       options={{ headerShown: false, presentation: 'modal' }}
                     />
-                    <Stack.Screen
-                      name="name"
-                      options={{ title: t.common.screens.name, presentation: 'modal' }}
-                    />
-                    <Stack.Screen name="stufen" options={{ title: '' }} />
-                    <Stack.Screen
-                      name="einstellungen"
-                      options={{ title: t.profile.settings.title, ...largeTitle }}
-                    />
-                    <Stack.Screen
-                      name="mitgliedschaft"
-                      options={{ title: t.profile.membership.title, ...largeTitle }}
-                    />
-                    <Stack.Screen
-                      name="geschenkkarte"
-                      options={{ title: t.profile.giftCard.title }}
-                    />
-                    <Stack.Screen
-                      name="hilfe/index"
-                      options={{ title: t.profile.help.title, ...largeTitle }}
-                    />
-                    <Stack.Screen
-                      name="hilfe/faq"
-                      options={{ title: t.profile.faq.title, ...largeTitle }}
-                    />
-                    <Stack.Screen
-                      name="hilfe/kontakt"
-                      options={{ title: t.profile.contact.title, ...largeTitle }}
-                    />
-                    <Stack.Screen
-                      name="rechtliches/index"
-                      options={{ title: t.profile.legal.title, ...largeTitle }}
-                    />
-                    <Stack.Screen name="rechtliches/[seite]" options={{ title: '' }} />
+                    <Stack.Screen name="name" options={{ presentation: 'modal' }} />
                     <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
                   </Stack>
                   <OnboardingExperience />
                   <PushBridge />
+                  <OfflineCodesBridge />
                 </BottomSheetModalProvider>
               </OnboardingProvider>
             </OfferFiltersProvider>

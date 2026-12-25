@@ -1,14 +1,24 @@
-import { MessageSquareText } from 'lucide-react-native';
-import { useState } from 'react';
+import { Flag } from 'lucide-react-native';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, HighlightTitle, Skeleton, Text } from '@/components/ui';
+import {
+  Button,
+  IconButton,
+  LoadError,
+  SectionHeader,
+  type SheetRef,
+  Skeleton,
+  Text,
+} from '@/components/ui';
+import { avatarBlock } from '@/features/profile/profile-logic';
 import type { LocationReview } from '@/features/reviews/api';
-import { useLocationRating, useLocationReviews } from '@/features/reviews/queries';
+import { useLocationRating, useLocationReviews, useMyReviews } from '@/features/reviews/queries';
 import { formatRating, reviewCountLabel, reviewDateLabel } from '@/features/reviews/review-logic';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, radii, soft, space } from '@/theme';
+import { blocks, colors, displayFont, radii, space } from '@/theme';
 
+import { ReportReviewSheet } from './ReportReviewSheet';
 import { Stars } from './Stars';
 
 /** So viele Bewertungen stehen sofort da, der Rest hinter „Alle Bewertungen“. */
@@ -18,34 +28,48 @@ function initial(name: string): string {
   return name.trim().charAt(0).toUpperCase() || '?';
 }
 
-function ReviewItem({ review, last }: { review: LocationReview; last: boolean }) {
-  const { locale } = useT();
+interface ReviewItemProps {
+  review: LocationReview;
+  /** Fehlt bei der eigenen Bewertung, die lässt sich nicht melden. */
+  onReport?: () => void;
+}
+
+function ReviewItem({ review, onReport }: ReviewItemProps) {
+  const { t, locale } = useT();
+  const block = blocks[avatarBlock(review.author_name)];
   return (
-    <View style={[styles.item, !last && styles.itemDivider]}>
-      <View style={styles.author}>
-        <View style={styles.avatar}>
-          <Text variant="headline" style={styles.avatarLetter}>
-            {initial(review.author_name)}
-          </Text>
-        </View>
-        <View style={styles.flex}>
-          <Text variant="bodyStrong">{review.author_name}</Text>
-          <Text variant="footnote" color="tertiary" numberOfLines={1}>
-            {review.offer_title}
-          </Text>
-        </View>
+    <View style={styles.item}>
+      <View style={[styles.avatar, { backgroundColor: block.bg }]}>
+        <Text variant="headline" maxFontSizeMultiplier={1.2} style={{ color: block.on }}>
+          {initial(review.author_name)}
+        </Text>
       </View>
-      <View style={styles.meta}>
+      <View style={styles.itemBody}>
+        <View style={styles.meta}>
+          <Text variant="bodyStrong" numberOfLines={1} style={styles.author}>
+            {review.author_name}
+          </Text>
+          <Text variant="footnote" color="tertiary" style={styles.date}>
+            {reviewDateLabel(review.created_at, undefined, locale)}
+          </Text>
+          {onReport ? (
+            <IconButton
+              icon={Flag}
+              iconSize={16}
+              variant="quiet"
+              accessibilityLabel={t.parts.report.action(review.author_name)}
+              onPress={onReport}
+              style={styles.report}
+            />
+          ) : null}
+        </View>
         <Stars value={review.rating} size={14} />
-        <Text variant="footnote" color="tertiary">
-          · {reviewDateLabel(review.created_at, undefined, locale)}
-        </Text>
+        {review.comment ? (
+          <Text variant="body" color="secondary" style={styles.comment}>
+            {review.comment}
+          </Text>
+        ) : null}
       </View>
-      {review.comment ? (
-        <Text variant="body" color="secondary">
-          {review.comment}
-        </Text>
-      ) : null}
     </View>
   );
 }
@@ -57,27 +81,45 @@ export interface ReviewsSectionProps {
 }
 
 /**
- * „Bewertungen & Rezensionen“: großer Durchschnitt mit Sternen, die neuesten Bewertungen
- * und „Alle Bewertungen“. Ohne Bewertungen ein freundlicher Hinweis, wie man bewertet.
+ * „Das sagen andere“: großer Durchschnitt mit Sternen, die neuesten Bewertungen und
+ * „Alle Bewertungen“. Ohne Bewertungen ein freundlicher Hinweis, wie man bewertet.
  */
 export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps) {
   const rating = useLocationRating(locationId);
   const reviews = useLocationReviews(locationId);
+  const mine = useMyReviews();
   const [showAll, setShowAll] = useState(false);
+  const reportSheet = useRef<SheetRef>(null);
+  const [toReport, setToReport] = useState<LocationReview | null>(null);
   const { t, locale } = useT();
 
   const items = reviews.data ?? [];
   const visible = showAll ? items : items.slice(0, PREVIEW_COUNT);
+  const hasMore = showAll && reviews.hasNextPage && items.length < (rating.data?.review_count ?? 0);
+
+  const report = (review: LocationReview) => {
+    setToReport(review);
+    reportSheet.current?.present();
+  };
 
   return (
     <View style={styles.section}>
-      <HighlightTitle>{t.parts.review.sectionTitle}</HighlightTitle>
+      <SectionHeader title={t.parts.review.sectionTitle} />
 
       {rating.isPending || reviews.isPending ? (
         <View style={styles.loading}>
           <Skeleton width="45%" height={44} />
           <Skeleton height={88} />
         </View>
+      ) : rating.isLoadingError || reviews.isLoadingError ? (
+        <LoadError
+          compact
+          error={rating.error ?? reviews.error}
+          onRetry={() => {
+            if (rating.isError) void rating.refetch();
+            if (reviews.isError) void reviews.refetch();
+          }}
+        />
       ) : rating.data ? (
         <>
           <View style={styles.summary}>
@@ -90,30 +132,43 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
             </View>
           </View>
 
-          <View>
-            {visible.map((review, index) => (
-              <ReviewItem key={review.id} review={review} last={index === visible.length - 1} />
+          <View style={styles.items}>
+            {visible.map((review) => (
+              <ReviewItem
+                key={review.id}
+                review={review}
+                onReport={
+                  mine.data?.some((own) => own.id === review.id) ? undefined : () => report(review)
+                }
+              />
             ))}
           </View>
 
+          {hasMore ? (
+            <Button
+              label={t.parts.review.showMore}
+              variant="secondary"
+              fullWidth
+              loading={reviews.isFetchingNextPage}
+              onPress={() => void reviews.fetchNextPage()}
+            />
+          ) : null}
           {items.length > PREVIEW_COUNT ? (
             <Button
               label={showAll ? t.parts.review.showLess : t.parts.review.showAll}
-              variant="secondary"
+              variant={hasMore ? 'ghost' : 'secondary'}
               fullWidth
               onPress={() => setShowAll((value) => !value)}
             />
           ) : null}
         </>
       ) : (
-        <View style={styles.empty}>
-          <MessageSquareText size={22} strokeWidth={2} color={colors.text.tertiary} />
-          <Text variant="callout" color="secondary" style={styles.flex}>
-            {locationName} hat noch keine Bewertungen. Nach deinem Besuch kannst du den Ort unter
-            „Meine Buchungen“ bewerten.
-          </Text>
-        </View>
+        <Text variant="body" color="secondary">
+          {t.parts.review.none(locationName)}
+        </Text>
       )}
+
+      <ReportReviewSheet sheetRef={reportSheet} review={toReport} locationName={locationName} />
     </View>
   );
 }
@@ -122,38 +177,31 @@ const AVATAR_SIZE = space[10];
 
 const styles = StyleSheet.create({
   section: { gap: space[4] },
-  flex: { flex: 1 },
   loading: { gap: space[3] },
   summary: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
   average: {
-    fontFamily: fonts.extrabold,
-    fontSize: space[12],
-    lineHeight: space[12] + space[2],
+    fontFamily: displayFont(800),
+    fontSize: 64,
+    lineHeight: 68,
+    letterSpacing: -2.5,
     color: colors.text.primary,
+    fontVariant: ['tabular-nums'],
   },
   summaryText: { gap: space[1] },
-  item: { gap: space[2], paddingVertical: space[4] },
-  itemDivider: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border.default,
-  },
-  author: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  items: { gap: space[6], paddingTop: space[2] },
+  item: { flexDirection: 'row', gap: space[3] },
+  itemBody: { flex: 1, gap: space[1] },
   avatar: {
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: soft.tint,
   },
-  avatarLetter: { color: colors.accent.onSubtle },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
-  empty: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    padding: space[4],
-    borderRadius: radii.lg,
-    backgroundColor: soft.warm,
-  },
+  meta: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
+  author: { flexShrink: 1 },
+  date: { flexShrink: 0 },
+  // Die Touch-Fläche ist höher als die Zeile und soll sie nicht auseinanderschieben.
+  report: { marginLeft: 'auto', marginRight: -space[3], marginVertical: -space[3] },
+  comment: { paddingTop: space[1] },
 });

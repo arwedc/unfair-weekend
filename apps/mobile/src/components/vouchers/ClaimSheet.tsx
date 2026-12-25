@@ -1,10 +1,9 @@
-import { claimVoucherSchema } from '@repo/shared';
+import { claimVoucherSchema, formatPrice } from '@repo/shared';
 import { useRouter } from 'expo-router';
-import { CreditCard, Ticket } from 'lucide-react-native';
 import { useState, type RefObject } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { Button, Sheet, Stepper, Text, type SheetRef } from '@/components/ui';
+import { PriceButton } from '@/components/offers/BuyBar';
+import { Button, Sheet, Text, type SheetRef } from '@/components/ui';
 import { blockedNotice } from '@/features/auth/account';
 import { useAuth } from '@/features/auth/auth-context';
 import { cancelPolicyText } from '@/features/offers/feed-logic';
@@ -17,7 +16,9 @@ import { maxSelectableSeats, seatsText } from '@/features/vouchers/voucher-logic
 import { errorMessage } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, space } from '@/theme';
+import { colors } from '@/theme';
+
+import { SeatPicker } from './SeatPicker';
 
 export interface ClaimSheetProps {
   ref: RefObject<SheetRef | null>;
@@ -40,6 +41,8 @@ export function ClaimSheet({ ref, offer }: ClaimSheetProps) {
 
   const max = maxSelectableSeats(offer);
   const seats = Math.min(Math.max(wanted, 1), Math.max(max, 1));
+  const chosen = seatsText(seats, locale);
+  const price = (cents: number) => formatPrice(cents * seats, { omitZeroCents: true, locale });
   const blocked = account ? blockedNotice(account, locale) : null;
 
   const submit = () => {
@@ -60,7 +63,7 @@ export function ClaimSheet({ ref, offer }: ClaimSheetProps) {
           haptics.success();
           ref.current?.dismiss();
           if (voucherId) router.push({ pathname: '/code/[id]', params: { id: voucherId } });
-          else router.navigate('/codes');
+          else router.dismissTo('/codes');
           // Guter Moment für die Push-Erlaubnis: jetzt geht es um die Erinnerung vor dem Start.
           void askForPushAfterClaim();
         },
@@ -88,47 +91,37 @@ export function ClaimSheet({ ref, offer }: ClaimSheetProps) {
         {max > 1 ? m.upTo(seatsText(max, locale)) : m.onePerPerson}
       </Text>
 
-      <Stepper value={seats} min={1} max={Math.max(max, 1)} onChange={setWanted} label={m.seats} />
+      <SeatPicker value={seats} max={Math.max(max, 1)} onChange={setWanted} label={m.seats} />
 
-      <View style={styles.notes}>
-        <Text variant="footnote" color="secondary" align="center">
-          {paid ? m.payInApp : m.payOnSite}{' '}
-          {cancelPolicyText(offer.type, settings?.cancel_deadline_hours, locale)}
+      {claim.error ? (
+        <Text
+          variant="callout"
+          align="center"
+          accessibilityLiveRegion="polite"
+          style={{ color: colors.status.error.text }}
+        >
+          {errorMessage(claim.error)}
         </Text>
-        {claim.error ? (
-          <Text
-            variant="callout"
-            align="center"
-            accessibilityLiveRegion="polite"
-            style={{ color: colors.status.error.text }}
-          >
-            {errorMessage(claim.error)}
-          </Text>
-        ) : null}
-      </View>
+      ) : null}
 
-      <Button
-        label={
-          paid
-            ? seats === 1
-              ? m.toCheckout
-              : m.toCheckoutFor(seatsText(seats, locale))
-            : seats === 1
-              ? m.getCode
-              : m.getCodeFor(seatsText(seats, locale))
-        }
-        icon={paid ? CreditCard : Ticket}
-        size="lg"
-        fullWidth
-        haptic
+      {/* Dasselbe Preisschild wie auf der Angebotsseite, jetzt mit der Summe. */}
+      <PriceButton
+        lead={price(offer.deal_price_cents)}
+        was={price(offer.original_price_cents)}
+        label={paid ? m.toCheckout : m.getCode}
+        accessibilityLabel={[
+          paid ? m.toCheckoutFor(chosen) : m.getCodeFor(chosen),
+          t.parts.card.priceAria(price(offer.deal_price_cents), price(offer.original_price_cents)),
+        ].join(', ')}
         loading={claim.isPending}
         disabled={max < 1}
         onPress={submit}
       />
+
+      <Text variant="footnote" color="secondary" align="center">
+        {paid ? m.payInApp : m.payOnSite}{' '}
+        {cancelPolicyText(offer.type, settings?.cancel_deadline_hours, locale)}
+      </Text>
     </Sheet>
   );
 }
-
-const styles = StyleSheet.create({
-  notes: { gap: space[2] },
-});

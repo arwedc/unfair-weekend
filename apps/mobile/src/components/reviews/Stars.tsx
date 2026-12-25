@@ -72,7 +72,7 @@ export function StarInput({ value, onChange }: StarInputProps) {
           <PressableScale
             key={index}
             accessibilityRole="button"
-            accessibilityLabel={index === 1 ? '1 Stern' : `${index} Sterne`}
+            accessibilityLabel={t.parts.review.starCount(index)}
             accessibilityState={{ selected: value === index }}
             pressedScale={0.85}
             onPress={() => {

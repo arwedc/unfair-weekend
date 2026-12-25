@@ -1,6 +1,7 @@
 /**
- * Geometrie der Onboarding-Bühne: Kamera über der Stadtkarte, Lage der Angebotskarte
+ * Geometrie der Onboarding-Bühne: Kamera über dem Stadtplan, Lage der Angebotskarte
  * in den drei Schritten (Vorschau am Pin, großes Angebot, 3D-Kreis) und die Übergänge.
+ * Im dritten Schritt steht der Kiepenkerl auf einem Drehteller, die Karten kreisen um ihn.
  *
  * Alles sind reine Funktionen. Die mit 'worklet' laufen auch im UI-Thread (Reanimated).
  * `progress` geht von 0 (Karte) über 1 (Ort) bis 2 (Kreis) und darf Zwischenwerte haben.
@@ -15,8 +16,6 @@ export const PIN_TAIL = 10;
 export const PIN_HEIGHT = PIN_SIZE + PIN_TAIL;
 /** So stark wächst der gewählte Pin. */
 export const PIN_SELECTED_SCALE = 1.18;
-/** So weit ragt der Ort-Sticker über die große Karte hinaus (ungescaled). */
-export const STICKER_OUT = 18;
 /** Kamera-Zoom auf den Ort im zweiten Schritt. */
 export const PLACE_ZOOM = 2.4;
 
@@ -29,18 +28,20 @@ export interface StageGeometry {
   heroX: number;
   heroY: number;
   heroScale: number;
-  /** Wo die Pin-Spitze im Schritt 2 steht: frei über Sticker und Karte. */
+  /** Wo die Pin-Spitze im Schritt 2 steht: frei über der Karte. */
   placeY: number;
   /** Größe der Vorschau am Pin (Schritt 1). */
   bubbleScale: number;
-  /** Angebotskreis (Schritt 3). */
+  /** Angebotskreis (Schritt 3): Mitte, Abstand und Größe der vorderen Karte. */
   wheelX: number;
-  wheelY: number;
   wheelScale: number;
   wheelRadius: number;
-  /** So weit stehen hintere Karten höher, damit der Kreis nach Raum aussieht. */
-  wheelLift: number;
+  /** Drehteller: Mitte und halbe Breite und Höhe der Ellipse. */
   floorY: number;
+  floorRadiusX: number;
+  floorRadiusY: number;
+  /** Kantenlänge der Figur in der Mitte, sie steht mit den Füßen auf `floorY`. */
+  figureSize: number;
 }
 
 export interface GeometryInput {
@@ -50,6 +51,11 @@ export interface GeometryInput {
   cardHeight: number;
 }
 
+/** Anteil der Figur zwischen Fußsohle und Kopf, gemessen an ihrer Zeichnung. */
+const FIGURE_REACH = 0.93;
+/** So weit innen stehen die Karten auf dem Drehteller. */
+const FLOOR_INSET = 0.72;
+
 /** Berechnet alle festen Maße der Bühne aus ihrer Größe und der Kartengröße. */
 export function stageGeometry({
   width,
@@ -58,22 +64,24 @@ export function stageGeometry({
   cardHeight,
 }: GeometryInput): StageGeometry {
   const margin = 12;
-  // Oben steht der gewählte Pin in voller Größe, darunter Sticker und Karte (skaliert).
+  // Oben steht der gewählte Pin in voller Größe, darunter die Karte (skaliert).
   const pinTop = PIN_HEIGHT * PIN_SELECTED_SCALE;
-  const pinZone = pinTop + 8;
-  const heroBlock = STICKER_OUT + cardHeight;
+  const pinZone = pinTop + 10;
   const heroScale = Math.max(
     0.3,
-    Math.min(1, (height - margin * 2 - pinZone) / heroBlock, (width - margin * 2) / cardWidth),
+    Math.min(1, (height - margin * 2 - pinZone) / cardHeight, (width - margin * 2) / cardWidth),
   );
-  const top = (height - pinZone - heroBlock * heroScale) / 2;
-  const heroY = top + pinZone + (STICKER_OUT + cardHeight / 2) * heroScale;
+  const top = (height - pinZone - cardHeight * heroScale) / 2;
+  const heroY = top + pinZone + (cardHeight / 2) * heroScale;
 
   const wheelScale = Math.max(
     0.3,
-    Math.min(0.72, (height - 64) / (cardHeight * 1.04), (width * 0.58) / cardWidth),
+    Math.min(0.68, (height * 0.5) / cardHeight, (width * 0.56) / cardWidth),
   );
-  const wheelY = height / 2 - 10;
+  // Eng genug, dass die seitlichen Karten nicht am Rand abgeschnitten werden.
+  const wheelRadius = Math.min(cardWidth * wheelScale * 1.1, width * 0.42);
+  const floorRadiusY = cardHeight * wheelScale * 0.28;
+  const floorY = height - floorRadiusY - margin * 2;
 
   return {
     width,
@@ -86,12 +94,12 @@ export function stageGeometry({
     placeY: top + pinTop,
     bubbleScale: Math.max(0.3, Math.min(0.46, (height * 0.46) / cardHeight)),
     wheelX: width / 2,
-    wheelY,
     wheelScale,
-    // Eng genug, dass die seitlichen Karten nicht am Rand abgeschnitten werden.
-    wheelRadius: Math.min(cardWidth * wheelScale * 1.1, width * 0.42),
-    wheelLift: cardHeight * wheelScale * 0.28,
-    floorY: wheelY + (cardHeight * wheelScale) / 2 + 6,
+    wheelRadius,
+    floorY,
+    floorRadiusX: Math.min(width / 2 - margin, wheelRadius + cardWidth * wheelScale * 0.12),
+    floorRadiusY,
+    figureSize: Math.min(width * 0.86, (floorY - margin) / FIGURE_REACH),
   };
 }
 
@@ -240,11 +248,15 @@ export function wheelPose(index: number, count: number, rotation: number, g: Sta
   'worklet';
   const angle = rotation + index * stepAngle(count);
   const radians = (angle * Math.PI) / 180;
-  const depth = (Math.cos(radians) + 1) / 2;
+  const front = Math.cos(radians);
+  const depth = (front + 1) / 2;
+  const scale = g.wheelScale * (0.6 + 0.4 * depth);
+  // Jede Karte steht mit der Unterkante auf dem Drehteller, vorne tiefer, hinten höher.
+  const bottom = g.floorY + front * g.floorRadiusY * FLOOR_INSET;
   return {
     x: g.wheelX + Math.sin(radians) * g.wheelRadius,
-    y: g.wheelY - (1 - depth) * g.wheelLift,
-    scale: g.wheelScale * (0.6 + 0.4 * depth),
+    y: bottom - (g.cardHeight * scale) / 2,
+    scale,
     rotateY: normalizeAngle(angle),
     rotateZ: 0,
     opacity: 1,

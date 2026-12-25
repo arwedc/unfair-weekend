@@ -43,11 +43,19 @@ export const logicDe = {
     none: 'Dieser Code lässt sich nicht mehr stornieren.',
   },
   past: {
-    redeemedOn: (day: string) => `Eingelöst am ${day}`,
     redeemed: 'Eingelöst',
+    redeemedAt: {
+      today: 'Heute eingelöst',
+      yesterday: 'Gestern eingelöst',
+      on: (date: string) => `Eingelöst am ${date}`,
+    },
     offerCancelled: 'Der Anbieter hat das Angebot abgesagt.',
-    cancelledOn: (day: string) => `Storniert am ${day}`,
     cancelled: 'Storniert',
+    cancelledAt: {
+      today: 'Heute storniert',
+      yesterday: 'Gestern storniert',
+      on: (date: string) => `Storniert am ${date}`,
+    },
     noShow: 'Du bist nicht erschienen.',
     expired: 'Nicht eingelöst.',
   },
@@ -121,11 +129,19 @@ export const logicEn: Widen<typeof logicDe> = {
     none: 'This code can no longer be cancelled.',
   },
   past: {
-    redeemedOn: (day) => `Redeemed on ${day}`,
     redeemed: 'Redeemed',
+    redeemedAt: {
+      today: 'Redeemed today',
+      yesterday: 'Redeemed yesterday',
+      on: (date) => `Redeemed on ${date}`,
+    },
     offerCancelled: 'The venue called off the offer.',
-    cancelledOn: (day) => `Cancelled on ${day}`,
     cancelled: 'Cancelled',
+    cancelledAt: {
+      today: 'Cancelled today',
+      yesterday: 'Cancelled yesterday',
+      on: (date) => `Cancelled on ${date}`,
+    },
     noShow: 'You didn’t show up.',
     expired: 'Not redeemed.',
   },

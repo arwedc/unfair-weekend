@@ -15,7 +15,7 @@ import { colors, radii } from '@/theme';
 const DOT = 10;
 
 /**
- * Pulsierender Punkt in der Markenfarbe, z. B. neben „Last Minute“: zeigt „läuft gerade“,
+ * Pulsierender Punkt in Koralle, z. B. neben „Last Minute“: zeigt „läuft gerade“,
  * ohne Emoji. Bei „Bewegung reduzieren“ bleibt er ruhig stehen.
  */
 export function LiveDot() {
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     width: DOT,
     height: DOT,
     borderRadius: radii.full,
-    backgroundColor: colors.accent.solidPressed,
+    backgroundColor: colors.spark.solid,
   },
   ring: { position: 'absolute' },
 });

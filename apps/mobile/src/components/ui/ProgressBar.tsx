@@ -47,10 +47,10 @@ export function ProgressBar({ value, accessibilityLabel, style }: ProgressBarPro
 
 const styles = StyleSheet.create({
   track: {
-    height: space[2],
+    height: space[1.5],
     borderRadius: radii.full,
-    backgroundColor: soft.tint,
+    backgroundColor: soft.tintStrong,
     overflow: 'hidden',
   },
-  fill: { height: '100%', borderRadius: radii.full, backgroundColor: colors.accent.solid },
+  fill: { height: '100%', borderRadius: radii.full, backgroundColor: colors.background.inverse },
 });

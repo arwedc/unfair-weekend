@@ -1,65 +1,36 @@
-/**
- * Support kontaktieren: Nachricht schreiben und senden, darunter die E-Mail-Adresse.
- * Das Senden ist noch nicht angebunden (kein Backend). Ein Tipp erklärt das und verweist auf die E-Mail.
- */
-import { Send } from 'lucide-react-native';
+/** Support kontaktieren: öffnet die Mail-App mit einer angefangenen E-Mail an uns. */
+import { Redirect } from 'expo-router';
+import { Mail } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Input, Page, Text } from '@/components/ui';
+import { Button, Page, Text } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
-import { SUPPORT_EMAIL } from '@/lib/support';
+import { SUPPORT_EMAIL, writeToSupport } from '@/lib/support';
 import { colors, space } from '@/theme';
-
-const MESSAGE_MAX = 2000;
 
 export function ContactScreen() {
   const { t } = useT();
   const m = t.profile.contact;
-  const [message, setMessage] = useState('');
-  const [triedToSend, setTriedToSend] = useState(false);
+  const [noMailApp, setNoMailApp] = useState(false);
+
+  // Ohne Adresse gibt es nichts zu zeigen, die Hilfe verlinkt dann auch nicht hierher.
+  if (!SUPPORT_EMAIL) return <Redirect href="/hilfe" />;
+
+  const write = async () => setNoMailApp(!(await writeToSupport({ subject: m.subject })));
 
   return (
-    <Page>
-      <Text variant="body" color="secondary">
-        {m.intro}
-      </Text>
-
-      <View style={styles.form}>
-        <Text variant="title3" accessibilityRole="header">
-          {m.messageLabel}
+    <Page title={m.title} intro={m.intro}>
+      <Button label={m.write} icon={Mail} size="lg" fullWidth onPress={() => void write()} />
+      {noMailApp ? (
+        <Text variant="callout" accessibilityLiveRegion="polite">
+          {m.noMailApp(SUPPORT_EMAIL)}
         </Text>
-        <Input
-          tall
-          accessibilityLabel={m.messageLabel}
-          placeholder={m.placeholder}
-          value={message}
-          onChangeText={setMessage}
-          maxLength={MESSAGE_MAX}
-        />
-        <Button
-          label={m.send}
-          icon={Send}
-          size="lg"
-          fullWidth
-          disabled={message.trim().length === 0}
-          onPress={() => setTriedToSend(true)}
-        />
-        {triedToSend ? (
-          <Text variant="footnote" color="secondary" accessibilityLiveRegion="polite">
-            {m.notYet}
-          </Text>
-        ) : null}
-      </View>
+      ) : null}
 
-      <View style={styles.divider} />
-
-      <View style={styles.email}>
-        <Text variant="title3" accessibilityRole="header">
-          {m.emailTitle}
-        </Text>
-        <Text variant="body" color="secondary">
-          {m.emailText}
+      <View style={styles.address}>
+        <Text variant="callout" color="secondary">
+          {m.address}
         </Text>
         <Text variant="headline" selectable>
           {SUPPORT_EMAIL}
@@ -70,7 +41,10 @@ export function ContactScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: space[3] },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border.default },
-  email: { gap: space[1] },
+  address: {
+    gap: space[0.5],
+    paddingTop: space[4],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border.strong,
+  },
 });

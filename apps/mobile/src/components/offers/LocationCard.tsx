@@ -1,27 +1,30 @@
-import { ChevronRight, MapPin, Navigation } from 'lucide-react-native';
+import type { OfferCategory } from '@repo/shared';
+import { Navigation } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { MiniMap } from '@/components/offers/MiniMap';
 import { PressableScale, Text } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { openInMaps } from '@/lib/open-external';
-import { colors, fonts, radii, shadow, space } from '@/theme';
+import { arcCorners, colors, layout, radii, space } from '@/theme';
 
 /** Höhe der Kartenvorschau: genug Platz für Straßen rund um den Pin. */
-const MAP_HEIGHT = 200;
+const MAP_HEIGHT = 216;
 
 export interface LocationCardProps {
   name: string;
   address: string;
   lat: number | null;
   lng: number | null;
+  /** Kategorie des Anbieters, bestimmt den Gegenstand auf der Nadel. */
+  category?: OfferCategory;
 }
 
 /**
- * Anfahrt-Kachel der Standortseite: Kartenvorschau, Name und Adresse.
- * Die ganze Kachel öffnet Apple Karten bzw. Google Maps. Ohne Koordinaten nur die Adresszeile.
+ * Anfahrt auf der Angebotsseite: Kartenvorschau im Bogen, darunter Name, Adresse und „Route“.
+ * Die ganze Fläche öffnet Apple Karten bzw. Google Maps. Ohne Koordinaten nur die Adresse.
  */
-export function LocationCard({ name, address, lat, lng }: LocationCardProps) {
+export function LocationCard({ name, address, lat, lng, category }: LocationCardProps) {
   const { t } = useT();
   const v = t.screens.venue;
   const hasCoords = lat !== null && lng !== null;
@@ -33,54 +36,49 @@ export function LocationCard({ name, address, lat, lng }: LocationCardProps) {
       accessibilityHint={v.routeHint}
       onPress={() => void openInMaps({ label: name, address, lat, lng })}
       pressedScale={0.99}
-      style={styles.card}
+      style={styles.wrap}
     >
       {hasCoords ? (
-        <MiniMap lat={lat} lng={lng} label={name} height={MAP_HEIGHT} style={styles.map} />
+        <MiniMap
+          lat={lat}
+          lng={lng}
+          label={name}
+          height={MAP_HEIGHT}
+          style={arcCorners('lg')}
+          {...(category ? { category } : {})}
+        />
       ) : null}
       <View style={styles.row}>
-        <MapPin size={22} color={colors.accent.strong} strokeWidth={2} />
         <View style={styles.text}>
-          <Text variant="bodyStrong" numberOfLines={2}>
+          <Text variant="headline" numberOfLines={2}>
             {name}
           </Text>
           {address ? (
-            <Text variant="footnote" color="secondary">
+            <Text variant="subhead" color="secondary">
               {address}
             </Text>
           ) : null}
         </View>
-      </View>
-      <View style={[styles.row, styles.routeRow]}>
-        <Navigation size={18} color={colors.accent.strong} strokeWidth={2.25} />
-        <Text variant="subhead" color="accent" style={[styles.text, styles.semibold]}>
-          {v.openRoute}
-        </Text>
-        <ChevronRight size={20} color={colors.text.tertiary} />
+        <View style={styles.route}>
+          <Navigation size={17} color={colors.text.primary} strokeWidth={2.25} />
+          <Text variant="bodyStrong">{v.openRoute}</Text>
+        </View>
       </View>
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: radii.xl,
-    backgroundColor: colors.surface.raised,
-    boxShadow: shadow.card,
-    overflow: 'hidden',
-  },
-  map: { borderRadius: 0 },
-  row: {
+  wrap: { gap: space[4] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
+  text: { flex: 1, gap: space[0.5] },
+  route: {
+    minHeight: layout.minTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[3],
+    gap: space[2],
     paddingHorizontal: space[4],
-    paddingVertical: space[3],
+    borderRadius: radii.full,
+    backgroundColor: colors.background.muted,
   },
-  routeRow: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border.default,
-  },
-  text: { flex: 1, gap: space[0.5] },
-  semibold: { fontFamily: fonts.semibold },
 });

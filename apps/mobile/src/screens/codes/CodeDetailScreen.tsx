@@ -1,37 +1,32 @@
 import { formatPrice } from '@repo/shared';
 import * as Brightness from 'expo-brightness';
 import { Stack, useRouter } from 'expo-router';
-import {
-  CalendarClock,
-  CloudOff,
-  CreditCard,
-  MapPin,
-  SearchX,
-  Star,
-  Ticket,
-  Users,
-} from 'lucide-react-native';
+import { Navigation, Star, Ticket } from 'lucide-react-native';
 import { useEffect, useRef } from 'react';
 import { Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { Figure, figureHeight } from '@/components/figures';
 import {
   Button,
   EmptyState,
-  ListRow,
+  type Fact,
+  FactList,
+  LoadError,
   Sheet,
-  Skeleton,
-  StatusPill,
-  Text,
   type SheetRef,
+  Skeleton,
+  Text,
 } from '@/components/ui';
+import { Perforation } from '@/components/vouchers/Perforation';
 import { ReviewSheet } from '@/components/reviews/ReviewSheet';
 import { Stars } from '@/components/reviews/Stars';
+import { StaleCodesNotice } from '@/components/vouchers/StaleCodesNotice';
 import { useAuth } from '@/features/auth/auth-context';
 import { bookingForVoucher } from '@/features/payments/checkout-logic';
 import { useCancelPaidBooking, useMyPaidBookings } from '@/features/payments/queries';
 import { useMyReviewForLocation } from '@/features/reviews/queries';
-import { useCancelVoucher, useMyVouchers } from '@/features/vouchers/queries';
+import { useCancelVoucher, useMyCodes } from '@/features/vouchers/queries';
 import {
   cancelHint,
   pastSummary,
@@ -40,14 +35,17 @@ import {
   voucherStatusInfo,
   voucherWhenText,
 } from '@/features/vouchers/voucher-logic';
-import { errorMessage, isOffline } from '@/lib/api-error';
+import { errorMessage } from '@/lib/api-error';
 import { env } from '@/lib/env';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { openInMaps } from '@/lib/open-external';
-import { colors, layout, radius, shadow, soft, space, textStyle } from '@/theme';
+import { usePullRefresh } from '@/lib/use-pull-refresh';
+import { arc, arcCorners, blocks, colors, layout, radii, space, textStyle } from '@/theme';
 
-const QR_SIZE = 232;
+const QR_SIZE = 216;
+/** Breite des Kiepenkerls, der hinter dem Ticket hervorschaut. */
+const PEEK_WIDTH = 252;
 
 /** Bildschirm hell stellen, solange der QR-Code gezeigt wird, damit der Scanner ihn gut liest. */
 function useMaxBrightness(enabled: boolean) {
@@ -83,7 +81,8 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   const m = t.screens.code;
   const cancelSheet = useRef<SheetRef>(null);
   const { ready, userId } = useAuth();
-  const { data, error, isPending, isRefetching, refetch } = useMyVouchers();
+  const { vouchers, error, isPending, staleSince, isRefetching, refetch } = useMyCodes();
+  const pull = usePullRefresh(refetch);
   const cancelCode = useCancelVoucher();
   const cancelPaid = useCancelPaidBooking();
   const { data: paidBookings } = useMyPaidBookings();
@@ -91,7 +90,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   // Bezahlte Codes storniert die Function: Sie erstattet sofort statt erst per Worker.
   const cancel = paidBooking ? cancelPaid : cancelCode;
 
-  const voucher = data?.find((entry) => entry.id === voucherId) ?? null;
+  const voucher = vouchers?.find((entry) => entry.id === voucherId) ?? null;
   const reviewSheet = useRef<SheetRef>(null);
   const myReview = useMyReviewForLocation(voucher?.location_id ?? '');
   const active = voucher?.status === 'aktiv';
@@ -104,7 +103,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
       <View style={styles.screen}>
         {header}
         <EmptyState
-          icon={Ticket}
+          figure="ticket"
           title={m.signInTitle}
           message={m.signInText}
           actionLabel={t.common.signIn}
@@ -114,29 +113,23 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
     );
   }
 
-  if (!ready || isPending) {
+  // Laden und Fehler nur, solange der Code fehlt. Wer ihn gerade vorzeigt, soll ihn behalten,
+  // auch wenn das Netz vor Ort schlecht ist.
+  // `isRefetching`: Ein gerade geholter Code fehlt noch in der alten Liste.
+  if (!voucher && (!ready || isPending || isRefetching)) {
     return (
       <View style={[styles.screen, styles.content]} accessible accessibilityLabel={m.loading}>
         {header}
-        <Skeleton height={QR_SIZE + space[12]} radius={radius.card} />
-        <Skeleton width="70%" height={28} />
-        <Skeleton height={56} />
+        <Skeleton height={520} style={arcCorners('md', radii['2xl'])} />
       </View>
     );
   }
 
-  if (error) {
+  if (!voucher && error) {
     return (
       <View style={styles.screen}>
         {header}
-        <EmptyState
-          tone="error"
-          icon={CloudOff}
-          title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-          message={errorMessage(error)}
-          actionLabel={t.common.retry}
-          onAction={() => void refetch()}
-        />
+        <LoadError error={error} onRetry={() => void refetch()} />
       </View>
     );
   }
@@ -146,11 +139,11 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
       <View style={styles.screen}>
         {header}
         <EmptyState
-          icon={SearchX}
+          figure="ausguck"
           title={m.notFoundTitle}
           message={m.notFoundText}
           actionLabel={m.toCodes}
-          onAction={() => router.navigate('/codes')}
+          onAction={() => router.dismissTo('/codes')}
         />
       </View>
     );
@@ -160,12 +153,23 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   const hint = cancelHint(voucher, undefined, locale);
 
   const paidAmount = paidBooking ? formatPrice(paidBooking.amount_cents, { locale }) : null;
-  const paidLabel =
-    paidBooking && paidAmount
-      ? paidBooking.status === 'erstattet'
-        ? m.refunded(paidAmount)
-        : m.paid(paidAmount)
-      : null;
+  const place = voucher.location_name || voucher.company_name;
+  // Hinter dem gültigen Code steht Gold, vergangene Codes liegen ruhig auf Weiß.
+  const page = active ? colors.accent.solid : colors.background.default;
+
+  const facts: Fact[] = [
+    { label: m.factWhen, value: voucherWhenText(voucher, undefined, locale) },
+    { label: m.factPlace, value: place, note: voucher.address },
+    { label: m.factSeats, value: seatsText(voucher.seats, locale) },
+    ...(paidBooking && paidAmount
+      ? [
+          {
+            label: paidBooking.status === 'erstattet' ? m.factRefunded : m.factPaid,
+            value: paidAmount,
+          },
+        ]
+      : []),
+  ];
 
   const confirmCancel = () => {
     cancel.mutate(paidBooking?.id ?? voucher.id, {
@@ -181,46 +185,39 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen, { backgroundColor: page }]}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => {
-            haptics.selection();
-            void refetch();
-          }}
+          {...pull}
           tintColor={colors.accent.strong}
           colors={[colors.accent.strong]}
         />
       }
     >
-      {header}
+      <Stack.Screen
+        options={{ title: t.common.screens.code, headerStyle: { backgroundColor: page } }}
+      />
 
-      <View style={[styles.ticket, !active && styles.ticketPast]}>
-        <StatusPill label={status.label} tone={status.tone} />
+      <View style={active && { paddingTop: figureHeight('lugt', PEEK_WIDTH) + space[1] }}>
         {active ? (
-          <>
-            <View
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={m.qrAria}
-              style={styles.qr}
-            >
-              <QRCode
-                value={voucherQrValue(voucher.token, env.webUrl)}
-                size={QR_SIZE}
-                color={colors.text.primary}
-                backgroundColor={colors.surface.default}
-                ecl="M"
-              />
-            </View>
-            <View style={styles.codeBlock}>
-              <Text variant="caption" color="secondary">
-                {m.orSay}
-              </Text>
+          <Figure name="lugt" width={PEEK_WIDTH} plane={false} style={styles.peek} />
+        ) : null}
+
+        <View style={[styles.ticket, !active && styles.ticketPast]}>
+          {active ? (
+            <View style={styles.top}>
+              <View accessible accessibilityRole="image" accessibilityLabel={m.qrAria}>
+                <QRCode
+                  value={voucherQrValue(voucher.token, env.webUrl)}
+                  size={QR_SIZE}
+                  color={colors.text.primary}
+                  backgroundColor={colors.surface.default}
+                  ecl="M"
+                />
+              </View>
               <Text
                 selectable
                 style={styles.shortCode}
@@ -228,70 +225,91 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
               >
                 {voucher.short_code}
               </Text>
+              <Text variant="subhead" color="secondary" align="center" style={styles.hint}>
+                {m.showOnSite}
+              </Text>
             </View>
-            <Text variant="footnote" color="secondary" align="center">
-              {m.showOnSite}
+          ) : (
+            <View style={styles.pastTop}>
+              <Text variant="headline">
+                {pastSummary(voucher, undefined, locale) || status.label}
+              </Text>
+            </View>
+          )}
+
+          {staleSince !== null ? (
+            <View style={styles.stale}>
+              <StaleCodesNotice
+                error={error}
+                since={staleSince}
+                hint={active ? m.staleHint : undefined}
+              />
+            </View>
+          ) : null}
+
+          <Perforation color={page} />
+
+          <View style={styles.stub}>
+            <Text variant="title3" accessibilityRole="header">
+              {voucher.offer_title}
             </Text>
-          </>
-        ) : (
-          <Text variant="body" color="secondary" align="center">
-            {pastSummary(voucher, undefined, locale)}
-          </Text>
-        )}
-      </View>
+            <FactList facts={facts} />
+            <View style={styles.actions}>
+              <Button
+                label={m.route}
+                icon={Navigation}
+                variant="secondary"
+                style={[styles.action, !active && styles.actionPast]}
+                onPress={() =>
+                  void openInMaps({
+                    label: place,
+                    address: voucher.address,
+                    lat: voucher.lat,
+                    lng: voucher.lng,
+                  })
+                }
+              />
+              <Button
+                label={m.toOffer}
+                icon={Ticket}
+                variant="secondary"
+                style={[styles.action, !active && styles.actionPast]}
+                onPress={() =>
+                  router.push({ pathname: '/angebot/[id]', params: { id: voucher.offer_id } })
+                }
+              />
+            </View>
+          </View>
+        </View>
 
-      <Text variant="title2" accessibilityRole="header">
-        {voucher.offer_title}
-      </Text>
-
-      <View>
-        <ListRow icon={CalendarClock} title={voucherWhenText(voucher, undefined, locale)} />
-        <ListRow icon={Users} title={seatsText(voucher.seats, locale)} />
-        {paidLabel ? <ListRow icon={CreditCard} title={paidLabel} /> : null}
-        <ListRow
-          icon={MapPin}
-          title={voucher.location_name || voucher.company_name}
-          detail={voucher.address}
-          onPress={() =>
-            void openInMaps({
-              label: voucher.location_name || voucher.company_name,
-              address: voucher.address,
-              lat: voucher.lat,
-              lng: voucher.lng,
-            })
-          }
-        />
-        <ListRow
-          icon={Ticket}
-          title={m.toOffer}
-          onPress={() =>
-            router.push({ pathname: '/angebot/[id]', params: { id: voucher.offer_id } })
-          }
-        />
+        {active ? (
+          <Figure name="griff" width={PEEK_WIDTH} ghost={false} style={styles.hands} />
+        ) : null}
       </View>
 
       {voucher.status === 'eingeloest' ? (
-        <View style={styles.reviewCard}>
-          {myReview ? (
-            <>
-              <Stars value={myReview.rating} size={20} />
-              <Text variant="callout" color="secondary">
-                {m.thanks(voucher.location_name || voucher.company_name)}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text variant="headline">{m.howWasIt}</Text>
-              <Text variant="callout" color="secondary">
-                {m.helpOthers(voucher.location_name || voucher.company_name)}
-              </Text>
-              <Button
-                label={m.rateNow}
-                icon={Star}
-                fullWidth
-                onPress={() => reviewSheet.current?.present()}
-              />
-            </>
+        <View style={styles.review}>
+          <Figure name="jubel" width={REVIEW_FIGURE} plane={false} style={styles.reviewFigure} />
+          <View style={styles.reviewText}>
+            {myReview ? (
+              <>
+                <Stars value={myReview.rating} size={22} />
+                <Text variant="body">{m.thanks(place)}</Text>
+              </>
+            ) : (
+              <>
+                <Text variant="title2">{m.howWasIt}</Text>
+                <Text variant="body">{m.helpOthers(place)}</Text>
+              </>
+            )}
+          </View>
+          {myReview ? null : (
+            <Button
+              label={m.rateNow}
+              icon={Star}
+              style={styles.reviewButton}
+              onPress={() => reviewSheet.current?.present()}
+            />
           )}
         </View>
       ) : null}
@@ -299,15 +317,14 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
       {active ? (
         <View style={styles.cancelBlock}>
           {hint ? (
-            <Text variant="footnote" color="secondary" align="center">
+            <Text variant="subhead" align="center">
               {hint}
             </Text>
           ) : null}
           {voucher.can_cancel ? (
             <Button
               label={m.cancelCode}
-              variant="outline"
-              fullWidth
+              variant="ghost"
               onPress={() => {
                 cancelCode.reset();
                 cancelPaid.reset();
@@ -319,11 +336,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
       ) : null}
 
       {voucher.status === 'eingeloest' && !myReview ? (
-        <ReviewSheet
-          sheetRef={reviewSheet}
-          voucherId={voucher.id}
-          locationName={voucher.location_name || voucher.company_name}
-        />
+        <ReviewSheet sheetRef={reviewSheet} voucherId={voucher.id} locationName={place} />
       ) : null}
 
       <Sheet ref={cancelSheet} title={m.cancelTitle}>
@@ -360,32 +373,46 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   );
 }
 
+const REVIEW_FIGURE = 176;
+
 const styles = StyleSheet.create({
-  reviewCard: {
-    gap: space[3],
-    padding: space[4],
-    borderRadius: radius.card,
-    backgroundColor: soft.tint,
-  },
   screen: { flex: 1, backgroundColor: colors.background.default },
   content: {
+    flexGrow: 1,
     paddingHorizontal: layout.screenPaddingX,
-    paddingTop: space[4],
+    paddingTop: space[3],
     paddingBottom: space[12],
-    gap: space[5],
+    gap: space[6],
   },
+  peek: { position: 'absolute', top: space[1], left: space[5] },
+  // Die Finger liegen genau auf der Ticketkante.
+  hands: { position: 'absolute', top: figureHeight('lugt', PEEK_WIDTH) + space[1], left: space[5] },
   ticket: {
-    alignItems: 'center',
-    gap: space[4],
-    padding: space[5],
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
+    borderRadius: radii['2xl'],
+    borderTopRightRadius: arc.md,
     backgroundColor: colors.surface.default,
-    boxShadow: shadow.card,
+    overflow: 'hidden',
   },
-  ticketPast: { backgroundColor: colors.background.subtle, boxShadow: undefined },
-  qr: { padding: space[3], backgroundColor: colors.surface.default, borderRadius: radius.image },
-  codeBlock: { alignItems: 'center', gap: space[1] },
-  shortCode: { ...textStyle('voucherCode'), color: colors.text.primary },
-  cancelBlock: { gap: space[3], marginTop: space[2] },
+  ticketPast: { backgroundColor: colors.background.muted },
+  top: { alignItems: 'center', gap: space[3], paddingTop: space[10], paddingBottom: space[3] },
+  shortCode: { ...textStyle('voucherCode'), fontSize: 34, lineHeight: 40, paddingTop: space[2] },
+  hint: { maxWidth: 260 },
+  stale: { paddingHorizontal: space[5], paddingVertical: space[2] },
+  pastTop: { padding: space[5], paddingRight: arc.md, paddingBottom: space[3] },
+  stub: { gap: space[2], padding: space[5], paddingTop: space[3] },
+  actions: { flexDirection: 'row', gap: space[2], paddingTop: space[2] },
+  action: { flex: 1, paddingHorizontal: space[3] },
+  actionPast: { backgroundColor: colors.background.default },
+
+  review: {
+    ...arcCorners('md', radii['2xl']),
+    minHeight: 172,
+    padding: space[5],
+    gap: space[4],
+    backgroundColor: blocks.sky.bg,
+  },
+  reviewText: { gap: space[1], paddingRight: REVIEW_FIGURE * 0.74 },
+  reviewFigure: { position: 'absolute', right: -space[2], top: -space[6] },
+  reviewButton: { alignSelf: 'flex-start' },
+  cancelBlock: { alignItems: 'center', gap: space[1] },
 });

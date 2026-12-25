@@ -2,7 +2,7 @@
  * Reine Logik für das Profil: Initialen, Bilanz (gespart, erlebt) und Entdecker-Stufe.
  * Ohne React und ohne Netzwerk, damit sie sich testen lässt.
  */
-import type { FunTint } from '../../theme';
+import type { Block } from '../../theme';
 
 /** Initialen für den runden Avatar: „Mia Müller“ → „MM“, nur Vorname → „M“. */
 export function initials(firstName: string, lastName: string): string {
@@ -13,13 +13,13 @@ export function initials(firstName: string, lastName: string): string {
   return letters || '?';
 }
 
-const AVATAR_TINTS: readonly FunTint[] = ['peach', 'mint', 'lilac', 'sky', 'pink', 'lemon'];
+const AVATAR_BLOCKS: readonly Block[] = ['gold', 'coral', 'sky', 'blue'];
 
-/** Fester bunter Ton pro Person, damit der Avatar nicht bei jedem Öffnen wechselt. */
-export function avatarTint(seed: string): FunTint {
+/** Feste Farbe pro Person, damit der Avatar nicht bei jedem Öffnen wechselt. */
+export function avatarBlock(seed: string): Block {
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return AVATAR_TINTS[hash % AVATAR_TINTS.length] ?? 'lemon';
+  return AVATAR_BLOCKS[hash % AVATAR_BLOCKS.length] ?? 'gold';
 }
 
 interface RedeemedVoucher {
@@ -56,28 +56,26 @@ export function savedCents(
 
 export type ExplorerLevel = 'newbie' | 'explorer' | 'cityExplorer' | 'legend';
 
-/** Eine Stempelkarte hat 5 Felder. Ist sie voll, kommt die nächste Stufe und eine neue Karte. */
+/** In die Kiepe passen fünf Erlebnisse. Ist sie voll, kommt die nächste Stufe und eine leere Kiepe. */
 export const STAMPS_PER_CARD = 5;
 
 /**
- * Stufen in Reihenfolge: ab wie vielen Stempeln (eingelösten Erlebnissen) sie gelten und
- * ihr Emoji. Das Emoji ist sprachunabhängig, die Namen kommen aus den Texten (`profile.levels`).
+ * Stufen in Reihenfolge und ab wie vielen Stempeln (eingelösten Erlebnissen) sie gelten.
+ * Die Namen kommen aus den Texten (`profile.levels`), die Abzeichen aus `components/figures`.
  */
 export const EXPLORER_LEVELS = [
-  { key: 'newbie', from: 0, emoji: '🌱' },
-  { key: 'explorer', from: STAMPS_PER_CARD, emoji: '🧭' },
-  { key: 'cityExplorer', from: 2 * STAMPS_PER_CARD, emoji: '🏙️' },
-  { key: 'legend', from: 3 * STAMPS_PER_CARD, emoji: '🏆' },
-] as const satisfies readonly { key: ExplorerLevel; from: number; emoji: string }[];
+  { key: 'newbie', from: 0 },
+  { key: 'explorer', from: STAMPS_PER_CARD },
+  { key: 'cityExplorer', from: 2 * STAMPS_PER_CARD },
+  { key: 'legend', from: 3 * STAMPS_PER_CARD },
+] as const satisfies readonly { key: ExplorerLevel; from: number }[];
 
 export interface LevelProgress {
   level: ExplorerLevel;
-  emoji: string;
   /** Position in `EXPLORER_LEVELS`, also Stufe 1 = 0. */
   index: number;
   /** Nächste Stufe, null auf der höchsten. */
   next: ExplorerLevel | null;
-  nextEmoji: string | null;
   /** Wie viele Stempel bis zur nächsten Stufe fehlen, null auf der höchsten. */
   left: number | null;
 }
@@ -93,10 +91,8 @@ export function levelProgress(stamps: number): LevelProgress {
   const next = EXPLORER_LEVELS[index + 1];
   return {
     level: current.key,
-    emoji: current.emoji,
     index,
     next: next?.key ?? null,
-    nextEmoji: next?.emoji ?? null,
     left: next ? next.from - count : null,
   };
 }

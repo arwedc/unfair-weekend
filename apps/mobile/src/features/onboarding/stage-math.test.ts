@@ -10,21 +10,32 @@ import {
   PIN_SELECTED_SCALE,
   project,
   stageGeometry,
-  STICKER_OUT,
   wheelPose,
 } from './stage-math';
 
 const g = stageGeometry({ width: 340, height: 360, cardWidth: 280, cardHeight: 300 });
 
 describe('stageGeometry', () => {
-  it('passt Pin, Sticker und großes Angebot untereinander in die Bühne', () => {
+  it('passt Pin und großes Angebot untereinander in die Bühne', () => {
     expect(g.heroScale).toBeLessThanOrEqual(1);
     const pinTop = g.placeY - PIN_HEIGHT * PIN_SELECTED_SCALE;
-    const stickerTop = g.heroY - (g.cardHeight / 2 + STICKER_OUT) * g.heroScale;
+    const cardTop = g.heroY - (g.cardHeight / 2) * g.heroScale;
     const cardBottom = g.heroY + (g.cardHeight / 2) * g.heroScale;
     expect(pinTop).toBeGreaterThanOrEqual(0);
-    expect(g.placeY).toBeLessThanOrEqual(stickerTop);
+    expect(g.placeY).toBeLessThanOrEqual(cardTop);
     expect(cardBottom).toBeLessThanOrEqual(g.height);
+  });
+
+  it('lässt die Figur über der vorderen Karte herausschauen und in der Bühne stehen', () => {
+    for (const height of [300, 360, 470, 560]) {
+      const stage = stageGeometry({ width: 390, height, cardWidth: 330, cardHeight: 330 });
+      const head = stage.floorY - stage.figureSize * 0.93;
+      const front = wheelPose(0, 5, 0, stage);
+      const cardTop = front.y - (stage.cardHeight * front.scale) / 2;
+      expect(head).toBeGreaterThanOrEqual(0);
+      expect(cardTop - head).toBeGreaterThan(60);
+      expect(stage.floorY + stage.floorRadiusY).toBeLessThanOrEqual(height);
+    }
   });
 
   it('macht die Karten im Kreis kleiner als das große Angebot', () => {
@@ -100,5 +111,8 @@ describe('Lage der Karten', () => {
     expect(back.depth).toBeCloseTo(0);
     expect(back.scale).toBeLessThan(front.scale);
     expect(Math.abs(back.rotateY)).toBeCloseTo(180);
+    const bottom = (pose: typeof front) => pose.y + (g.cardHeight * pose.scale) / 2;
+    expect(bottom(front)).toBeGreaterThan(g.floorY);
+    expect(bottom(back)).toBeLessThan(g.floorY);
   });
 });

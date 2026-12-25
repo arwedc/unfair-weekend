@@ -9,12 +9,8 @@ import { useOfferFilters } from '@/features/offers/filters-context';
 import { useT } from '@/lib/i18n/context';
 import { colors, fonts, layout, radius, space } from '@/theme';
 
-import { CATEGORY_ICONS } from './category-icons';
 import { CityMenu } from './CityMenu';
 import { FilterSheet } from './FilterSheet';
-import { TIME_ICONS } from './time-icons';
-
-export { CATEGORY_ICONS } from './category-icons';
 
 export interface FilterBarProps {
   /** Stadt als erste Pille, z. B. auf der Karte (im Feed steht sie in der Kopfzeile). */
@@ -55,7 +51,7 @@ export function FilterBar({ showCity = false }: FilterBarProps) {
               style={styles.cityChip}
               accessible
               accessibilityRole="button"
-              accessibilityLabel={`Stadt: ${getCity(cityId).name}`}
+              accessibilityLabel={t.screens.feed.cityAria(getCity(cityId).name)}
               accessibilityHint={m.cityHint}
             >
               <MapPin size={14} strokeWidth={2.25} color={colors.text.inverse} />
@@ -69,7 +65,7 @@ export function FilterBar({ showCity = false }: FilterBarProps) {
         <Chip
           size="sm"
           label={filterLabel}
-          icon={single ? CATEGORY_ICONS[single] : SlidersHorizontal}
+          icon={SlidersHorizontal}
           selected={categories.length > 0}
           accessibilityHint={m.filterHint}
           onPress={() => filterSheet.current?.present()}
@@ -80,7 +76,6 @@ export function FilterBar({ showCity = false }: FilterBarProps) {
             key={time}
             size="sm"
             label={timeFilterLabels(locale)[time]}
-            icon={TIME_ICONS[time]}
             selected={filters.times.includes(time)}
             onPress={() => setFilters({ times: toggleTime(filters.times, time) })}
           />

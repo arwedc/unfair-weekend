@@ -1,12 +1,10 @@
-import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import { X } from 'lucide-react-native';
 
 import { NameForm } from '@/components/auth/NameForm';
-import { EmptyState, Text } from '@/components/ui';
+import { EmptyState, IconButton, Page } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/lib/i18n/context';
-import { colors, layout, space } from '@/theme';
-import { UserRound } from 'lucide-react-native';
 
 /** Vor- und Nachname ändern (aus dem Profil heraus). */
 export function NameScreen() {
@@ -15,40 +13,46 @@ export function NameScreen() {
   const { t } = useT();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/profil'));
 
+  // Das Blatt lässt sich herunterziehen. Der Knopf zeigt, dass man auch ohne Speichern rauskommt.
+  const closeButton = (
+    <Stack.Screen
+      options={{
+        headerRight: () => (
+          <IconButton
+            icon={X}
+            variant="plain"
+            accessibilityLabel={t.common.close}
+            onPress={close}
+          />
+        ),
+      }}
+    />
+  );
+
   if (!account) {
     return (
-      <EmptyState
-        icon={UserRound}
-        title={t.common.auth.pleaseSignIn}
-        message={t.common.auth.nameNeedsSignIn}
-        actionLabel={t.common.signIn}
-        onAction={() => router.replace('/anmelden')}
-      />
+      <Page>
+        {closeButton}
+        <EmptyState
+          figure="kiepe"
+          title={t.common.auth.pleaseSignIn}
+          message={t.common.auth.nameNeedsSignIn}
+          actionLabel={t.common.signIn}
+          onAction={() => router.replace('/anmelden')}
+        />
+      </Page>
     );
   }
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-    >
-      <Text variant="body" color="secondary">
-        {t.common.auth.nameIntro}
-      </Text>
+    <Page title={t.common.screens.name} intro={t.common.auth.nameIntro}>
+      {closeButton}
       <NameForm
         initialFirstName={account.firstName}
         initialLastName={account.lastName}
         submitLabel={t.common.save}
         onSaved={close}
       />
-    </ScrollView>
+    </Page>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background.default },
-  content: { paddingHorizontal: layout.screenPaddingX, paddingVertical: space[4], gap: space[5] },
-});

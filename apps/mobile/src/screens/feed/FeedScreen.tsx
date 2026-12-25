@@ -1,21 +1,41 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { ChevronDown, CloudOff, MapPin, Search, SearchX, Sparkles, X } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Fragment, useRef, useState } from 'react';
-import { FlatList, Keyboard, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ChevronDown, MapPin, Search, X } from 'lucide-react-native';
+import { Fragment, useState } from 'react';
+import { Keyboard, RefreshControl, StyleSheet, View } from 'react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CategoryCircles } from '@/components/feed/CategoryCircles';
+import { CategoryRow } from '@/components/feed/CategoryRow';
+import { DealOfDay } from '@/components/feed/DealOfDay';
+import { FeedEnd } from '@/components/feed/FeedEnd';
+import { FeedStage } from '@/components/feed/FeedStage';
 import { LiveDot } from '@/components/feed/LiveDot';
+import {
+  CardRow,
+  CrewStage,
+  ListRows,
+  MiniRow,
+  PercentRow,
+  RankedRow,
+} from '@/components/feed/section-layouts';
 import { CityMenu, fallbackCity } from '@/components/offers/CityMenu';
 import { OfferMetaProvider } from '@/components/offers/offer-meta';
-import { COMPACT_CARD_WIDTH, OfferCard, OfferCardSkeleton } from '@/components/offers/OfferCard';
+import { OfferCard, OfferCardSkeleton } from '@/components/offers/OfferCard';
 import {
   Appear,
   EmptyState,
+  FadeEdge,
   GlassSurface,
   IconButton,
   Input,
+  LoadError,
   SectionHeader,
   Text,
 } from '@/components/ui';
@@ -35,40 +55,38 @@ import {
 import { useOfferFilters } from '@/features/offers/filters-context';
 import { useOffers } from '@/features/offers/queries';
 import { useCityFromLocation } from '@/features/offers/use-location-city';
-import type { FeedOffer } from '@/features/offers/types';
-import { errorMessage, isOffline } from '@/lib/api-error';
-import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, layout, radii, space } from '@/theme';
+import { usePullRefresh } from '@/lib/use-pull-refresh';
+import { colors, layout, space } from '@/theme';
 
-/** Eine Reihe zum Wischen. Der Pfeil rechts öffnet alle Angebote des Abschnitts mit Karte. */
-function Carousel({ section }: { section: FeedSection }) {
+/** Welche Darstellung eine Reihe bekommt. Alles andere (z. B. Kategorien) sind große Karten. */
+const SECTION_LAYOUTS: Record<string, typeof CardRow> = {
+  trending: RankedRow,
+  rabatt: PercentRow,
+  neu: MiniRow,
+  guenstig: ListRows,
+};
+
+/** Ein Abschnitt mit Titel. Der Karten-Knopf rechts öffnet alle Angebote des Abschnitts mit Karte. */
+function Section({ section }: { section: FeedSection }) {
   const { t } = useT();
   const router = useRouter();
+  const Layout = SECTION_LAYOUTS[section.key] ?? CardRow;
+  const crew = section.key === 'crew';
   return (
     <View style={styles.section}>
-      <SectionHeader
-        title={section.title}
-        inset
-        accessory={section.key === 'last-minute' ? <LiveDot /> : undefined}
-        onMore={() => router.push({ pathname: '/abschnitt/[key]', params: { key: section.key } })}
-        moreLabel={t.screens.feed.onMap}
-        moreAccessibilityLabel={t.screens.feed.showAllAria(section.title)}
-      />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.carousel}
-        decelerationRate="fast"
-        snapToInterval={COMPACT_CARD_WIDTH + space[3]}
-        snapToAlignment="start"
-      >
-        {section.offers.map((offer, index) => (
-          <Appear key={offer.id} index={index}>
-            <OfferCard offer={offer} variant="compact" />
-          </Appear>
-        ))}
-      </ScrollView>
+      {crew ? (
+        <CrewStage title={section.title} />
+      ) : (
+        <SectionHeader
+          title={section.title}
+          inset
+          accessory={section.key === 'last-minute' ? <LiveDot /> : undefined}
+          onMore={() => router.push({ pathname: '/abschnitt/[key]', params: { key: section.key } })}
+          moreAccessibilityLabel={t.screens.feed.showAllAria(section.title)}
+        />
+      )}
+      <Layout offers={section.offers} />
     </View>
   );
 }
@@ -77,7 +95,7 @@ function LoadingState() {
   const { t } = useT();
   return (
     <View style={styles.loading} accessibilityLabel={t.screens.feed.loading} accessible>
-      <View style={styles.carousel}>
+      <View style={styles.skeletonRow}>
         <OfferCardSkeleton variant="compact" />
         <OfferCardSkeleton variant="compact" />
       </View>
@@ -89,23 +107,51 @@ function LoadingState() {
 }
 
 /**
- * Tab „Entdecken“: oben fest Stadt, Suche und Filter, darunter nur Abschnitte als Karussells
- * (Zeit, Themen, Kategorien). Eine Liste gibt es nur bei Kategorie oder Suche.
+ * Weißer Verlauf hinter Stadt und Suche. Über der goldenen Bühne unsichtbar, danach blendet er ein,
+ * damit alles, was unter den Kacheln durchscrollt, sauber verschwindet.
+ */
+function TopFade({ scrollY, stageEnd }: { scrollY: SharedValue<number>; stageEnd: number }) {
+  const style = useAnimatedStyle(() => ({
+    opacity:
+      stageEnd <= 0
+        ? 1
+        : interpolate(
+            scrollY.get(),
+            [stageEnd - space[16], stageEnd - space[4]],
+            [0, 1],
+            Extrapolation.CLAMP,
+          ),
+  }));
+  return (
+    <Animated.View pointerEvents="none" style={[styles.fade, style]}>
+      <FadeEdge edge="top" style={styles.fill} />
+    </Animated.View>
+  );
+}
+
+/**
+ * Tab „Entdecken“: goldene Bühne mit Begrüßung, Kategorien, dann Abschnitte (Zeit, Themen) in
+ * wechselnden Darstellungen. Eine Liste gibt es nur bei Kategorie oder Suche.
  *
  * Die Kopfzeile steht bewusst vor der Liste: So findet die native Tab-Leiste auf iOS keine
- * ScrollView in der „ersten Kette“ und setzt oben keinen zweiten Abstand. Die Liste regelt
- * ihren Abstand zur Tab-Leiste unten selbst (`contentInsetAdjustmentBehavior`).
+ * ScrollView in der „ersten Kette“ und setzt oben keinen zweiten Abstand. Den Platz für die
+ * Tab-Leiste unten setzt die Liste deshalb selbst.
  */
 export function FeedScreen() {
   const insets = useSafeAreaInsets();
   const { t, locale, labels } = useT();
   const m = t.screens.feed;
-  const list = useRef<FlatList<FeedOffer>>(null);
   const { filters, setFilters, resetFilters, cityId, setCityId } = useOfferFilters();
-  const { data, error, isPending, isRefetching, refetch } = useOffers();
+  const { data, error, isPending, refetch } = useOffers();
+  const pull = usePullRefresh(refetch);
   const [searchOpen, setSearchOpen] = useState(false);
-  // Höhe des schwebenden Kopfs, damit der Feed darunter beginnt.
-  const [topHeight, setTopHeight] = useState(0);
+  // Höhe des schwebenden Kopfs, damit der Feed darunter beginnt. Startwert, bis er gemessen ist.
+  const [topHeight, setTopHeight] = useState(insets.top + TOP_ROW_HEIGHT);
+  const [stageHeight, setStageHeight] = useState(0);
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.set(event.contentOffset.y);
+  });
   // Beim App-Start die Stadt des eigenen Standorts wählen (danach von Hand änderbar).
   useCityFromLocation();
 
@@ -139,6 +185,8 @@ export function FeedScreen() {
   const listItems = isPending || byCategory || !listMode ? [] : visible;
   // Übersicht ohne Filter: ein großer „Deal des Tages“ nach der ersten Reihe bricht das Raster auf.
   const dealOfDay = !isPending && !listMode && !byCategory ? pickDealOfTheDay(visible) : null;
+  // Die Übersicht endet mit dem Stadtplan, eine Trefferliste einfach mit dem letzten Treffer.
+  const closing = !listMode && sections.length > 0;
   const showSearch = searchOpen || filters.query !== '';
 
   const toggleSearch = () => {
@@ -156,6 +204,9 @@ export function FeedScreen() {
       ? labels.offerCategory[filters.categories[0]]
       : m.forYou;
 
+  // Beim Suchen macht die Bühne Platz, damit die Treffer über der Tastatur stehen.
+  const stage = !showSearch;
+
   // Kopf schwebt über dem Feed: zwei leicht durchsichtige Kacheln wie die Tab-Leiste.
   const top = (
     <View
@@ -163,13 +214,7 @@ export function FeedScreen() {
       onLayout={(event) => setTopHeight(event.nativeEvent.layout.height)}
       pointerEvents="box-none"
     >
-      {/* Weicher weißer Verlauf hinter den Kacheln: Was darunter scrollt, verschwindet sauber. */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={FADE.colors}
-        locations={FADE.locations}
-        style={styles.fade}
-      />
+      <TopFade scrollY={scrollY} stageEnd={stage ? stageHeight - topHeight : 0} />
       <View style={styles.titleRow} pointerEvents="box-none">
         <CityMenu style={styles.cityMenu}>
           <GlassSurface style={styles.cityTile}>
@@ -180,13 +225,11 @@ export function FeedScreen() {
               accessibilityLabel={m.cityAria(city.name)}
               accessibilityHint={m.cityHint}
             >
-              <MapPin size={18} strokeWidth={2.5} color={colors.accent.strong} />
+              <MapPin size={18} strokeWidth={2.5} color={colors.text.primary} />
               <Text variant="headline" numberOfLines={1} style={styles.cityName}>
                 {city.name}
               </Text>
-              <View style={styles.chevron}>
-                <ChevronDown size={16} strokeWidth={2.75} color={colors.accent.strong} />
-              </View>
+              <ChevronDown size={18} strokeWidth={2.5} color={colors.text.primary} />
             </View>
           </GlassSurface>
         </CityMenu>
@@ -223,40 +266,29 @@ export function FeedScreen() {
   const header = (
     <View style={styles.header}>
       <View style={styles.intro}>
-        <View style={[styles.inset, styles.greeting]}>
-          <Text
-            variant="title1"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
-            accessibilityRole="header"
-          >
-            {m.greeting(part, firstName, city.name)}
-          </Text>
-          <Text variant="callout" color="secondary" numberOfLines={1}>
-            {m.greetingQuestion(part)}
-          </Text>
-        </View>
-        <CategoryCircles />
+        {stage ? (
+          <View onLayout={(event) => setStageHeight(event.nativeEvent.layout.height)}>
+            <FeedStage
+              greeting={m.greeting(part, firstName, city.name)}
+              question={m.greetingQuestion(part)}
+              topInset={topHeight}
+            />
+          </View>
+        ) : (
+          <View style={{ height: topHeight }} />
+        )}
+        <CategoryRow />
       </View>
 
       {isPending ? <LoadingState /> : null}
 
       {sections.map((section, index) => (
         <Fragment key={section.key}>
-          <Carousel section={section} />
-          {index === 0 && dealOfDay ? (
-            <View style={styles.inset}>
-              <OfferCard offer={dealOfDay} variant="hero" priority="high" />
-            </View>
-          ) : null}
+          <Section section={section} />
+          {index === 0 && dealOfDay ? <DealOfDay offer={dealOfDay} /> : null}
         </Fragment>
       ))}
-      {sections.length === 0 && dealOfDay ? (
-        <View style={styles.inset}>
-          <OfferCard offer={dealOfDay} variant="hero" priority="high" />
-        </View>
-      ) : null}
+      {sections.length === 0 && dealOfDay ? <DealOfDay offer={dealOfDay} /> : null}
 
       {listItems.length > 0 ? (
         <SectionHeader title={listTitle} detail={m.count(visible.length)} inset />
@@ -265,17 +297,10 @@ export function FeedScreen() {
   );
 
   const empty = isPending ? null : error ? (
-    <EmptyState
-      tone="error"
-      icon={CloudOff}
-      title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-      message={errorMessage(error)}
-      actionLabel={t.common.retry}
-      onAction={() => void refetch()}
-    />
+    <LoadError error={error} onRetry={() => void refetch()} />
   ) : cityOffers.length === 0 && !city.launched ? (
     <EmptyState
-      icon={MapPin}
+      figure="nadel"
       title={m.comingSoonTitle(city.name)}
       message={m.comingSoonText}
       actionLabel={m.switchCity(fallbackCity(cityId).name)}
@@ -283,7 +308,7 @@ export function FeedScreen() {
     />
   ) : filtering && cityOffers.length > 0 ? (
     <EmptyState
-      icon={SearchX}
+      figure="ausguck"
       title={m.nothingFoundTitle}
       message={m.nothingFoundText}
       actionLabel={m.resetFilters}
@@ -293,14 +318,15 @@ export function FeedScreen() {
       }}
     />
   ) : (
-    <EmptyState icon={Sparkles} title={m.quietTitle} message={m.quietText} />
+    <EmptyState figure="pause" title={m.quietTitle} message={m.quietText} />
   );
 
   return (
     <OfferMetaProvider ratings={ratings}>
       <View style={styles.screen}>
-        <FlatList
-          ref={list}
+        <Animated.FlatList
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           // Ohne Kategorie und Suche zeigt der Feed nur die Reihen, keine Liste darunter.
           data={listItems}
           keyExtractor={(offer) => offer.id}
@@ -313,9 +339,10 @@ export function FeedScreen() {
           ListEmptyComponent={
             (listMode && !byCategory) || sections.length === 0 ? (empty ?? undefined) : undefined
           }
+          ListFooterComponent={closing ? <FeedEnd /> : undefined}
           ItemSeparatorComponent={Separator}
           style={styles.list}
-          contentContainerStyle={[styles.content, { paddingTop: topHeight + space[4] }]}
+          contentContainerStyle={closing ? undefined : { paddingBottom: insets.bottom + space[8] }}
           scrollIndicatorInsets={{ top: topHeight }}
           contentInsetAdjustmentBehavior="never"
           keyboardShouldPersistTaps="handled"
@@ -323,11 +350,7 @@ export function FeedScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => {
-                haptics.selection();
-                void refetch();
-              }}
+              {...pull}
               tintColor={colors.accent.strong}
               colors={[colors.accent.strong]}
               progressViewOffset={topHeight}
@@ -344,30 +367,8 @@ function Separator() {
   return <View style={styles.separator} />;
 }
 
-/**
- * Weicher Verlauf hinter dem Kopf: oben voll Weiß, dann sanft ausgeblendet. Die Deckkraft folgt
- * einer weichen Kurve (statt einer Geraden von Weiß auf durchsichtig), so entsteht auch auf
- * dunklen Fotos keine sichtbare Kante.
- */
-const FADE_STOPS: readonly (readonly [number, number])[] = [
-  [0, 1],
-  [0.35, 1],
-  [0.47, 0.94],
-  [0.58, 0.8],
-  [0.69, 0.6],
-  [0.79, 0.38],
-  [0.88, 0.2],
-  [0.95, 0.07],
-  [1, 0],
-];
-const FADE = {
-  colors: FADE_STOPS.map(([, alpha]) => `rgba(255, 255, 255, ${alpha})`) as unknown as readonly [
-    string,
-    string,
-    ...string[],
-  ],
-  locations: FADE_STOPS.map(([at]) => at) as unknown as readonly [number, number, ...number[]],
-};
+/** Stadt-Kachel und Suche samt Luft darüber und darunter. */
+const TOP_ROW_HEIGHT = space[1] + 48 + space[2];
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background.default },
@@ -381,9 +382,8 @@ const styles = StyleSheet.create({
     paddingBottom: space[2],
   },
   // Reicht etwas unter die Kacheln, damit der Übergang weich ausläuft.
-  // Endet knapp über dem Inhalt (Liste startet bei topHeight + space[4]):
-  // In Ruhe liegt nichts darunter, erst beim Scrollen blendet der Inhalt weich aus.
   fade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: -space[2] },
+  fill: { flex: 1 },
   // Leicht durchsichtige Kachel, wie die Tab-Leiste unten.
   // Glas wie die Tab-Leiste kommt aus GlassSurface; hier nur Größe und Platz.
   cityTile: { alignSelf: 'flex-start' },
@@ -400,34 +400,19 @@ const styles = StyleSheet.create({
   cityButton: {
     minHeight: 48,
     paddingLeft: space[3],
-    paddingRight: space[2],
+    paddingRight: space[3],
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[1],
   },
   cityName: { flexShrink: 1 },
-  chevron: {
-    width: space[6],
-    height: space[6],
-    borderRadius: radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accent.subtle,
-  },
   list: { flex: 1, backgroundColor: colors.background.default },
-  content: { paddingBottom: space[12] },
-  header: { gap: space[6], paddingBottom: space[4] },
+  header: { gap: space[10], paddingBottom: space[4] },
   intro: { gap: space[3] },
-  greeting: { gap: space[0.5] },
   inset: { paddingHorizontal: layout.screenPaddingX },
-  section: { gap: space[3] },
-  carousel: {
-    flexDirection: 'row',
-    paddingHorizontal: layout.screenPaddingX,
-    paddingVertical: space[2],
-    gap: space[3],
-  },
-  loading: { gap: space[6] },
+  section: { gap: space[4] },
+  skeletonRow: { flexDirection: 'row', paddingHorizontal: layout.screenPaddingX, gap: space[4] },
+  loading: { gap: space[8] },
   separator: { height: space[8] },
 });

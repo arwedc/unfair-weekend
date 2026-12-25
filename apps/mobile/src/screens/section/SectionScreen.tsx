@@ -7,8 +7,7 @@
  * Tippen auf eine Nadel blendet das Blatt aus und zeigt unten eine Vorschau-Kachel wie im
  * Karten-Tab (wischbar durch die Angebote). Das Kreuz holt die Liste in der Startlage zurück.
  */
-import * as Haptics from 'expo-haptics';
-import { ChevronLeft, CloudOff, Map as MapIcon, Sparkles, X } from 'lucide-react-native';
+import { ChevronLeft, Map as MapIcon, X } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -35,21 +34,30 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { MapOfferCarousel } from '@/components/map/MapOfferCarousel';
 import { MAP_TILE_HEIGHT } from '@/components/map/MapOfferTile';
 import { OfferListRow, OfferListRowSkeleton } from '@/components/offers/OfferListRow';
-import { EmptyState, GlassSurface, IconButton, PressableScale, Text } from '@/components/ui';
+import {
+  EmptyState,
+  GlassSurface,
+  IconButton,
+  LoadError,
+  PressableScale,
+  Text,
+} from '@/components/ui';
 import { APP_MAP_HTML } from '@/features/map/app-map-html';
 import {
   fitPlacesScript,
   parseMapMessage,
   selectPlaceScript,
+  setInsetScript,
   setPlacesScript,
 } from '@/features/map/map-html';
+import { MAP_PALETTE } from '@/features/map/map-look';
 import { firstIndexAtPlace, mapOffers } from '@/features/map/map-logic';
 import { clampSheetTop, isSheetAtTop, sheetBounds } from '@/features/map/sheet-logic';
 import { groupByPlace, placeKeyOf } from '@/features/offers/feed-logic';
 import { useSectionOffers } from '@/features/offers/use-section-offers';
-import { errorMessage, isOffline } from '@/lib/api-error';
+import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, layout, radii, shadow, space } from '@/theme';
+import { arc, colors, fonts, layout, radii, shadow, space } from '@/theme';
 
 type MapWebView = WebView<object>;
 
@@ -57,8 +65,10 @@ type MapWebView = WebView<object>;
 const SHEET_SPRING = { damping: 32, stiffness: 320, mass: 1 } as const;
 /** Schätzwert, bis der Kopf gemessen ist. */
 const DEFAULT_HEAD = 96;
-/** Höhe der Trennlinie zwischen zwei Angeboten (Linie plus Rand oben und unten). */
-const SEPARATOR_HEIGHT = space[2];
+/** Abstand zwischen zwei Angeboten. */
+const SEPARATOR_HEIGHT = space[5];
+/** Höhe einer Nadel, damit auch die oberste frei unter dem Zurück-Knopf steht. */
+const PIN_ROOM = space[12];
 /** Weiter als so viele Punkte über den Listenanfang gezogen: Blatt wieder auf Startgröße. */
 const PULL_DOWN_TO_SHRINK = 56;
 /** Endet ein Zug so nah am oberen Rand, rastet das Blatt ganz oben ein (Liste voll). */
@@ -87,6 +97,8 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   const [headHeight, setHeadHeight] = useState(DEFAULT_HEAD);
   // Wurde schon gezogen? Vorher folgt das Blatt der gemessenen Startlage.
   const [touched, setTouched] = useState(false);
+  // Wo das Blatt nach dem Ziehen liegen blieb. Die Quellenangabe rückt dann nach.
+  const [restTop, setRestTop] = useState<number | null>(null);
 
   const {
     min: minTop,
@@ -107,10 +119,19 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   const places = groupByPlace(offers);
   const placesScript = setPlacesScript(places);
   // Ausschnitt für die Startlage: Nadeln zwischen Zurück-Knopf und Blatt.
-  const fitScript = fitPlacesScript(places, {
-    top: insets.top + space[16],
-    bottom: height - startTop + space[4],
-  });
+  const fitPadding = {
+    top: insets.top + space[16] + PIN_ROOM,
+    bottom: height - startTop + space[8],
+  };
+  const fitScript = fitPlacesScript(places, fitPadding);
+  // Die Quellenangabe steht knapp über dem Blatt, in der Vorschau zwischen Kachel und Rand.
+  const previewBottom = Math.max(insets.bottom, space[5]) + space[4];
+  const insetScript = setInsetScript(
+    previewId ? previewBottom - space[8] : height - (restTop ?? startTop),
+  );
+  useEffect(() => {
+    if (mapReady) webview.current?.injectJavaScript(insetScript);
+  }, [mapReady, insetScript]);
 
   // Nadeln setzen und den Ausschnitt so wählen, dass alle zu sehen sind.
   useEffect(() => {
@@ -135,14 +156,18 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   // Aus dem Gesten-Worklet: merken, ob das Blatt jetzt ganz oben liegt.
   const markAtTop = (top: boolean) => {
     setTouched(true);
-    if (top && !atTop) void Haptics.selectionAsync();
+    if (top && !atTop) haptics.selection();
     setAtTop(top);
   };
 
-  // Blatt animiert an eine Stelle bewegen (Knopf „Karte“, Tipp auf den Griff).
+  const slideSheet = (target: number) =>
+    sheetTop.set(reduceMotion ? withTiming(target) : withSpring(target, SHEET_SPRING));
+
+  // Blatt animiert an eine Stelle bewegen, wo es liegen bleibt (Knopf „Karte“, Tipp auf den Griff).
   const moveTo = (target: number) => {
     setTouched(true);
-    sheetTop.set(reduceMotion ? withTiming(target) : withSpring(target, SHEET_SPRING));
+    setRestTop(target);
+    slideSheet(target);
     setAtTop(isSheetAtTop(target, minTop));
   };
 
@@ -154,11 +179,13 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   // Vorschau: buchbare Angebote mit Ort, von West nach Ost wie im Karten-Tab.
   const previewOffers = mapOffers(offers);
   const preview = previewId ? previewOffers.find((offer) => offer.id === previewId) : undefined;
+  // Nach dem Nachladen weg, z. B. weil man selbst den letzten Platz geholt hat: Vorschau zu.
+  if (previewId !== null && !preview) setPreviewId(null);
   const previewIndex = preview ? previewOffers.indexOf(preview) : -1;
   // Platz unten für die Kachel, damit die gewählte Nadel darüber sichtbar bleibt.
   const previewPadding = {
     top: insets.top + space[16],
-    bottom: insets.bottom + MAP_TILE_HEIGHT + space[16],
+    bottom: previewBottom + MAP_TILE_HEIGHT + space[12],
   };
 
   const showPreview = (offerId: string, placeKey: string | null) => {
@@ -166,12 +193,22 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
     webview.current?.injectJavaScript(selectPlaceScript(placeKey, previewPadding));
   };
 
-  // Kreuz oder Tipp auf freie Karte: Vorschau zu, Liste wieder in der Startlage.
-  const closePreview = () => {
-    setPreviewId(null);
-    webview.current?.injectJavaScript(selectPlaceScript(null, { top: 0, bottom: 0 }));
-    moveTo(startTop);
-  };
+  // Kreuz oder Tipp auf freie Karte.
+  const closePreview = () => setPreviewId(null);
+
+  // Geht die Vorschau zu, egal warum: Nadel abwählen, Ausschnitt und Liste wieder wie am Anfang.
+  const previewOpen = previewId !== null;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !previewOpen) {
+      webview.current?.injectJavaScript(selectPlaceScript(null, { top: 0, bottom: 0 }));
+      webview.current?.injectJavaScript(fitPlacesScript(places, fitPadding, true));
+      slideSheet(startTop);
+    }
+    wasOpen.current = previewOpen;
+    // Nur beim Öffnen und Schließen, nicht bei neuen Maßen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewOpen]);
 
   const panConfig = (enabled: boolean) => ({
     enabled,
@@ -204,12 +241,17 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
       if (top >= maxTop) {
         sheetTop.set(reduceMotion ? withTiming(maxTop) : withSpring(maxTop, SHEET_SPRING));
         scheduleOnRN(markAtTop, false);
+        scheduleOnRN(setRestTop, maxTop);
         return;
       }
       // Sonst bleibt das Blatt liegen, wo man es loslässt, mit etwas Schwung.
-      if (!reduceMotion) {
+      if (reduceMotion) {
+        scheduleOnRN(setRestTop, top);
+      } else {
         sheetTop.set(
-          withDecay({ velocity: event.velocityY, clamp: [minTop + TOP_MAGNET, maxTop] }),
+          withDecay({ velocity: event.velocityY, clamp: [minTop + TOP_MAGNET, maxTop] }, () => {
+            scheduleOnRN(setRestTop, sheetTop.get());
+          }),
         );
       }
       scheduleOnRN(markAtTop, false);
@@ -231,9 +273,12 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
       const index = firstIndexAtPlace(previewOffers, message.key);
       const offer = previewOffers[index];
       if (!offer) return;
-      void Haptics.selectionAsync();
-      // Das Blatt fährt nach unten aus dem Bild, die Vorschau-Kachel übernimmt.
-      moveTo(height);
+      haptics.selection();
+      // Das Blatt fährt nach unten aus dem Bild, die Vorschau-Kachel übernimmt. Danach kommt es in
+      // die Startlage zurück, die Quellenangabe der Karte richtet sich schon jetzt danach.
+      slideSheet(height);
+      setAtTop(false);
+      setRestTop(null);
       showPreview(offer.id, message.key);
     }
   };
@@ -243,31 +288,39 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   const onHeadLayout = (event: LayoutChangeEvent) =>
     setHeadHeight(Math.round(event.nativeEvent.layout.height));
 
-  const empty = isPending ? (
-    <View style={styles.skeletons}>
-      <OfferListRowSkeleton />
-      <OfferListRowSkeleton />
-      <OfferListRowSkeleton />
-    </View>
-  ) : error ? (
-    <EmptyState
-      tone="error"
-      icon={CloudOff}
-      title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-      message={errorMessage(error)}
-      actionLabel={t.common.retry}
-      onAction={() => void refetch()}
-    />
-  ) : (
-    <EmptyState icon={Sparkles} title={m.emptyTitle} message={m.emptyText} />
+  const hasOffers = offers.length > 0;
+
+  const backButton = (
+    <GlassSurface style={[styles.back, { top: insets.top + space[2] }]}>
+      <IconButton
+        variant="plain"
+        icon={ChevronLeft}
+        iconSize={28}
+        accessibilityLabel={m.back}
+        onPress={back}
+        style={styles.backButton}
+      />
+    </GlassSurface>
   );
 
-  const hasOffers = offers.length > 0;
+  // Ohne Angebote gibt es nichts auf der Karte: eine ruhige Seite statt eines halben Blatts.
+  if (!isPending && !hasOffers) {
+    return (
+      <View style={[styles.screen, { paddingTop: insets.top + space[16] }]}>
+        {error ? (
+          <LoadError error={error} onRetry={() => void refetch()} />
+        ) : (
+          <EmptyState figure="pause" title={m.emptyTitle} message={m.emptyText} />
+        )}
+        {backButton}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen}>
-      {hasOffers ? (
-        <View style={styles.mapWrap}>
+      <View style={styles.mapWrap}>
+        {hasOffers ? (
           <WebView<object>
             ref={webview}
             source={{ html: APP_MAP_HTML }}
@@ -282,8 +335,8 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
             setSupportMultipleWindows={false}
             accessibilityLabel={m.showMapAria}
           />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
 
       {/* Das Blatt reicht nie höher als unter den Zurück-Knopf; so passt die Höhe genau. */}
       <Animated.View style={[styles.sheet, { height: height - minTop }, sheetStyle]}>
@@ -317,11 +370,14 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
             data={isPending ? [] : offers}
             keyExtractor={(offer) => offer.id}
             renderItem={({ item }) => <OfferListRow offer={item} />}
-            ListEmptyComponent={empty}
-            ItemSeparatorComponent={Separator}
-            onScrollToIndexFailed={({ averageItemLength, index }) =>
-              list.current?.scrollToOffset({ offset: averageItemLength * index, animated: true })
+            ListEmptyComponent={
+              <View style={styles.skeletons}>
+                <OfferListRowSkeleton />
+                <OfferListRowSkeleton />
+                <OfferListRowSkeleton />
+              </View>
             }
+            ItemSeparatorComponent={Separator}
             scrollEnabled={atTop}
             onScrollEndDrag={(event) => {
               // Ganz oben und über den Listenanfang hinaus nach unten gezogen: Karte wieder zeigen.
@@ -337,18 +393,10 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
       </Animated.View>
 
       {/* Gleiches Glas wie Stadt-Kachel und Lupe in „Entdecken“. */}
-      <GlassSurface style={[styles.back, { top: insets.top + space[2] }]}>
-        <IconButton
-          variant="plain"
-          icon={ChevronLeft}
-          accessibilityLabel={m.back}
-          onPress={back}
-          style={styles.backButton}
-        />
-      </GlassSurface>
+      {backButton}
 
       {preview ? (
-        <View style={[styles.preview, { bottom: insets.bottom + space[4] }]}>
+        <View style={[styles.preview, { bottom: previewBottom }]}>
           <GlassSurface style={styles.close}>
             <IconButton
               variant="plain"
@@ -366,7 +414,7 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
             onIndexChange={(index) => {
               const offer = previewOffers[index];
               if (!offer || offer.id === previewId) return;
-              void Haptics.selectionAsync();
+              haptics.selection();
               showPreview(offer.id, placeKeyOf(offer));
             }}
           />
@@ -396,8 +444,8 @@ function Separator() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background.default },
-  mapWrap: { ...StyleSheet.absoluteFill, backgroundColor: colors.background.muted },
-  map: { flex: 1, backgroundColor: colors.background.muted },
+  mapWrap: { ...StyleSheet.absoluteFill, backgroundColor: MAP_PALETTE.land },
+  map: { flex: 1, backgroundColor: MAP_PALETTE.land },
   mapLoading: { opacity: 0 },
   sheet: {
     position: 'absolute',
@@ -406,7 +454,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: colors.background.default,
     borderTopLeftRadius: radii['2xl'],
-    borderTopRightRadius: radii['2xl'],
+    borderTopRightRadius: arc.lg,
     borderCurve: 'continuous',
     boxShadow: shadow.sheet,
   },
@@ -419,18 +467,15 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: space[1],
-    paddingHorizontal: layout.screenPaddingX,
-    paddingBottom: space[3],
+    // Rechts Platz für den Bogen, damit lange Titel nicht hineinlaufen.
+    paddingLeft: layout.screenPaddingX,
+    paddingRight: space[12],
+    paddingBottom: space[4],
   },
   list: { flex: 1 },
-  content: { paddingHorizontal: layout.screenPaddingX - space[2] },
-  skeletons: { gap: space[3] },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: space[2],
-    marginVertical: space[1],
-    backgroundColor: colors.border.subtle,
-  },
+  content: { paddingHorizontal: layout.screenPaddingX },
+  skeletons: { gap: SEPARATOR_HEIGHT },
+  separator: { height: SEPARATOR_HEIGHT },
   back: { position: 'absolute', left: layout.screenPaddingX, width: 48, height: 48 },
   preview: { position: 'absolute', left: 0, right: 0, gap: space[2] },
   close: { alignSelf: 'flex-end', marginRight: layout.screenPaddingX, width: 40, height: 40 },

@@ -494,8 +494,5 @@ export function formatDistance(km: number, locale: Locale = DEFAULT_LOCALE): str
   return `${locale === 'de' ? value.replace('.', ',') : value} km`;
 }
 
-/** Bewertung mit einer Nachkommastelle, im Deutschen mit Komma. */
-export function formatRating(average: number, locale: Locale = DEFAULT_LOCALE): string {
-  const value = average.toFixed(1);
-  return locale === 'de' ? value.replace('.', ',') : value;
-}
+/** Für die Angebotskarten, dieselbe Fassung wie bei den Bewertungen. */
+export { formatRating } from '../reviews/review-logic';

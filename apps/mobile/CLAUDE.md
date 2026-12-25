@@ -30,47 +30,78 @@ src/
   features/         Daten und Logik ohne Oberfläche, nach Bereich:
     offers/           api.ts (RPC-Aufrufe), queries.ts (TanStack-Query-Hooks),
                       feed-logic.ts (Filter, Abschnitte, Badges; mit Tests), filters-context.tsx
-    map/              map-html.ts (Karte als Webseite für die WebView), map-logic.ts (Nadeln, Reihenfolge der Kacheln), pin-icons.ts (Kategorie-Symbol in der Nadel, Pfade passend zu category-icons.ts); mit Tests
+    map/              map-html.ts (Karte als Webseite für die WebView), mini-map-html.ts (Vorschau auf der
+                      Angebotsseite), map-look.ts (Farben, Beschriftung, Nadeln beider Karten), pin-goods.ts
+                      (Ware aus der Kiepe je Kategorie), map-logic.ts (Reihenfolge der Kacheln); mit Tests
+    figures/          figures.generated.ts (Pfade der Figuren, erzeugt), category-figures.ts (Figur je Kategorie)
     payments/         Zahlungen (Variante B, Flag payments_enabled): api.ts (Edge Functions stripe-*),
                       queries.ts (useBookingMode, Live-Buchung per Realtime), checkout-logic.ts (mit Tests),
                       stripe-provider.tsx (PaymentSheet, nur mit EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+    auth/             auth-context.tsx (wer ist angemeldet), watch-session.ts (Session auch ohne Netz; mit Tests),
+                      api.ts (Anmelden, Registrieren, Konto löschen), account.ts (Logik; mit Tests)
+    vouchers/         Codes: api.ts, queries.ts, voucher-logic.ts, offline-*.ts (aktive Codes auf dem Gerät); mit Tests
     push/             push.ts (Berechtigung, Token, An-/Abmelden), use-push.ts (Hooks),
                       push-logic.ts (Deep-Link-Ziel, Profilzeile; mit Tests)
     brand/            logo-mark.ts (Kiepn-K als Zeichenpfade, z. B. für die Stadt-Nadel der Karte)
     onboarding/       onboarding-context.tsx (gesehen, Wiederholen), onboarding-logic.ts (Pins aus echten
                       Koordinaten, Karten im Kreis), stage-math.ts (Kamera, Lage der Karte je Schritt); mit Tests
-  components/ui/    Komponentenbibliothek: Text, Button, IconButton, Card, Chip, Badge, Input,
-                    Sheet, Skeleton, EmptyState, SectionHeader, Screen, PressableScale
-  components/offers/ fachliche Bausteine: OfferCard, OfferImage, PriceRow, FilterBar, ImageGallery
-  components/onboarding/ eine durchgehende Szene statt drei Bildern: OnboardingStage (Kamera, Pins, Karten,
-                    Drehen), PhotoPin, StageCard (Vorschau → großes Angebot → Karte im 3D-Kreis), CityMapArt
-  lib/              supabase.ts, env.ts, query-client.ts, api-error.ts, open-external.ts, haptics.ts
-  theme/            Brücke zu den Tokens aus @repo/shared
+  components/ui/    Komponentenbibliothek: Text, Button, IconButton, Chip, Badge, Input, Sheet, Skeleton,
+                    EmptyState, LoadError, SectionHeader, Screen (Tabs), Page (Unterseiten), ListRow,
+                    FactList, PressableScale
+  components/figures/ Figure (Figur mit Fläche, versetztem Schatten und Winken), GoodSticker (Ware mit weißem Rand)
+  components/brand/ LogoMark
+  components/feed/  FeedStage (Bühne oben), CategoryRow, DealOfDay, FeedEnd (Schluss auf der Karte)
+  components/offers/ fachliche Bausteine: OfferCard, OfferImage, PriceTag, BuyBar (Preis und Aktion in einem),
+                    CategoryTile, FilterBar, FilterSheet, ImageGallery
+  components/vouchers/ VoucherTicket, SeatPicker, ClaimSheet
+  components/onboarding/ eine durchgehende Szene statt drei Bildern: WelcomeScene, OnboardingStage (Kamera, Pins,
+                    Karten, Drehen), PhotoPin, StageCard (Vorschau → großes Angebot → Karte im 3D-Kreis), CityMapArt
+  lib/              supabase.ts, env.ts, query-client.ts, reconnect.ts (lädt neu, sobald der Server
+                    wieder antwortet; mit Tests), api-error.ts, open-external.ts, haptics.ts
+  theme/            Brücke zu den Tokens aus @repo/shared, dazu figure-palette.ts (Farben der Figuren)
+scripts/figures/    Zeichnungen der Figuren als Code, build.mjs macht daraus figures.generated.ts
 ```
+
+## Design
+
+Leitbild: Der Kiepenkerl trägt Erlebnisse durch die Stadt. Flache, gesichtslose Figuren mit versetztem Schatten, große Farbflächen, kräftige Schrift, viel Weiß.
+
+- **Farbrollen:** Gold = Fläche, Auswahl, Preis. Tinte (`ink`) = Text und Aktionen, auch die Haupt-Buttons. Koralle (`colors.spark`) = läuft gerade, knapp, Herz. Sand (`soft`) = ruhige Flächen. Auf Gold steht nie weißer Text.
+- **Bogen:** An Flächen und Fotos ist genau eine Ecke groß und rund, wie der Fuß im Logo. Immer über `arcCorners(…)`, eine pro Element.
+- **Geteiltes Schild:** links Gold mit dem Preis, rechts Tinte mit Rabatt oder Aktion (`PriceTag`, `BuyBar`). Preise nirgends anders gestalten.
+- **Figuren** gehören zu Momenten: Start, leer, Fehler, Erfolg, Stufen, Kategorien. Einstellungen und Rechtliches bleiben reine Typografie. Zustände bauen immer auf `EmptyState` bzw. `LoadError` auf.
+- **Waren aus der Kiepe** (Brot, Schläger, Pinsel …) stehen für die Kategorien und sind überall dieselben: Nadeln der Karte, Suchvorschläge, „Deine Kiepe“.
+- **Figur ändern oder ergänzen:** in `scripts/figures` zeichnen, dann `node --no-warnings scripts/figures/build.mjs` (mit `--preview datei.html name1,name2` gibt es eine Vorschau für den Browser). `figures.generated.ts` nie von Hand ändern. Farben nur aus `theme/figure-palette.ts`. Alle Figuren sind selbst gezeichnet, nie Vorlagen anderer Apps oder Bilddatenbanken nachbauen.
+- **Kleine Geräte und große Schrift** mitdenken: iPhone SE (375 × 667) und die größte Systemschrift ansehen. Text wächst bis 1,6-fach mit (`MAX_FONT_SCALE`), große Überschriften, Buttons und Schilder über `maxFontSizeMultiplier` weniger.
+- **Fehlende Daten sind keine Null:** Ist etwas nicht geladen, sagt die Seite das (`LoadError`), statt „0 €“ zu zeigen.
 
 ## Konventionen
 
 - **Nur Bausteine aus `@/components/ui`.** Kein rohes `<Text>` aus react-native, keine eigenen Buttons in Screens. Fehlt etwas, die Bibliothek erweitern.
-- **Farben, Abstände, Radien, Schatten, Schrift nur über `@/theme`** (`colors`, `space`, `layout`, `radius`, `radii`, `shadow`, `badge`, `fonts`, `textStyle()`). Keine Hex-Werte, keine Zahlen für Abstände außerhalb des Rasters.
+- **Farben, Abstände, Radien, Schatten, Schrift nur über `@/theme`** (`colors`, `soft`, `blocks`, `space`, `layout`, `radius`, `radii`, `arcCorners()`, `shadow`, `fonts`, `textStyle()`). Keine Hex-Werte, keine Zahlen für Abstände außerhalb des Rasters. Einzige Ausnahme sind die Kartenfarben in `features/map/map-look.ts`.
 - **Schrift:** Überschriften, Titel, Preise und das Rabatt-Etikett in **Satoshi**, Fließtext in Inter (`textStyle()` wählt das automatisch, für eigene Stile `displayFont(gewicht)`). Satoshi (ITF Free Font License) darf in die App, die Dateien aber **nicht ins Repo**: `scripts/fetch-fonts.mjs` lädt sie bei `pnpm install`, `start`, `typecheck`, `lint`, `test` und im EAS-Build nach `assets/fonts/satoshi/` (gitignored). Ohne Netz fällt die App auf Inter zurück.
 - **Aus `@repo/shared`, nie nachbauen:** Typen (`Database`), Zod-Schemas, Kategorien und Labels, `parseRpcError`, `formatPrice`, `formatDiscount`, `formatDateTime`, `offerTimeLabel`, `seatsLabel`, `storageImageUrl`.
 - **Supabase nur über `@/lib/supabase`.** Daten über die RPCs aus [docs/BACKEND.md](../../docs/BACKEND.md). Fehler immer über `toApiError`/`errorMessage` aus `@/lib/api-error` anzeigen (nutzt `parseRpcError`), nie `error.message` direkt.
-- **Daten laden mit TanStack Query.** RPC-Aufrufe stehen in `features/<bereich>/api.ts`, Screens nutzen nur die Hooks aus `queries.ts`. Jeder Screen zeigt Laden (Skeleton), Fehler und Leerzustand (`EmptyState`).
+- **Daten laden mit TanStack Query.** RPC-Aufrufe stehen in `features/<bereich>/api.ts`, Screens nutzen nur die Hooks aus `queries.ts`. Jeder Screen zeigt Laden (`Skeleton`), Fehler (`LoadError`) und Leerzustand (`EmptyState` mit Figur).
 - **Logik ohne React gehört nach `features/`** und bekommt Tests (`*.test.ts` daneben). Zeiten dabei immer über die Berlin-Helfer aus `@repo/shared`.
 - **Karte:** MapLibre GL JS 5 in einer WebView (`features/map/map-html.ts`), Kacheln von OpenFreeMap. Die Quellenangabe ist eine feste Zeile in der Karte und muss sichtbar bleiben. Eine Nadel pro Adresse, keine Gruppen. Nur buchbare Angebote (freie Plätze) passend zu den Filtern. Tipp auf eine Nadel zeigt unten Kacheln (`components/map/MapOfferCarousel`), sortiert von West nach Ost; Wischen wechselt das Angebot, die Karte folgt.
 - **Stadt:** Eine Stadt für Feed und Karte (`filters-context`). Beim App-Start wählt `useCityFromLocation` die Stadt des Standorts (ohne Erlaubnis: zuletzt gewählte). Wechseln von Hand nur in „Entdecken“; die Karte hat keine Städtewahl. Der Standort-Knopf der Karte setzt die Stadt wieder auf den Standort, der Feed springt mit.
-- **Secrets:** In `apps/mobile/.env` stehen nur `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` und optional `EXPO_PUBLIC_MAP_STYLE_URL` und `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` (pk_test_…). Nie den Secret Key. Werte nie in Antworten ausgeben.
+- **Secrets:** In `apps/mobile/.env` stehen nur `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` und optional `EXPO_PUBLIC_MAP_STYLE_URL`, `EXPO_PUBLIC_CONTACT_EMAIL` und `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` (pk_test_…). Nie den Secret Key. Werte nie in Antworten ausgeben.
 - **Expo Go muss laufen**, bis es Development Builds gibt (SPEC-APP, Annahme 1). Vor einer neuen Bibliothek prüfen, ob sie nativen Code braucht, der nicht in Expo Go steckt.
 - **React Compiler ist an.** Shared Values von Reanimated mit `.get()`/`.set()` statt `.value`. Kein `setState` direkt im Effekt-Körper (Daten in einer Funktion laden und im `.then` setzen, mit Abbruch-Flag).
 - **Push:** Die Erlaubnis wird nie beim Start abgefragt, sondern nach dem ersten geholten Code (`askForPushAfterClaim`) oder über den Schalter unter Profil → Einstellungen. Das Gerät meldet sich nach dem Login an (`register_push_token`) und vor dem Abmelden ab. Ein Tap öffnet `data.url` (`/angebot/<id>` oder `/code/<id>`), andere Pfade werden ignoriert. Der Android-Kanal heißt `default`, passend zu `send-push`. In Expo Go, im Simulator und ohne EAS-Projekt-ID passiert nichts; die Einstellungen erklären dann warum.
+- **Ohne Netz:** Vor Ort muss der Code immer zu sehen sein. Die aktiven Codes liegen deshalb verschlüsselt auf dem Gerät (`features/vouchers/offline-codes.ts`) und werden beim Abmelden gelöscht. Screens, die Codes **zeigen**, nehmen `useMyCodes`; wer die ganze Liste braucht (Stempelkarte), nimmt `useMyVouchers`. Sind Daten schon da, ersetzt ein Fehler beim Nachladen sie nie, sondern erscheint als Hinweis daneben. Ohne Netz bleibt man angemeldet, auch wenn die Session abgelaufen ist (`watch-session.ts`). Was am Netz gescheitert ist, lädt von selbst neu, sobald der Server wieder antwortet (`lib/reconnect.ts`, gilt für alle Abfragen). Screens brauchen dafür nichts zu tun.
+- **Anmelde-Link:** läuft über PKCE. Der Link bringt nur einen Einmal-Code mit, den nur das Gerät einlösen kann, auf dem die Anmeldung begonnen hat. Nie Tokens aus einer URL übernehmen.
+- **Abstürze:** `screens/error/ErrorScreen.tsx` erscheint, wenn eine Seite beim Zeichnen scheitert. Eingebunden im Root-Layout, Kopfzeile und Tabs bleiben bedienbar.
 - **Zahlungen:** Ob gebucht oder bezahlt wird, entscheidet nur `useBookingMode()` (Flag aus = Code holen wie bisher). Bei Flag an führt „Platz buchen“ zu `/bezahlen/[id]`: reservieren, 10-Minuten-Timer, PaymentSheet, dann wartet die App per Realtime auf den Webhook und springt zum Code. In Expo Go nur Karte; Apple Pay und Google Pay brauchen einen Development Build.
-- **Profil:** Unten stehen die Ordner Favoriten, Mitgliedschaft, Geschenkkarte senden, Hilfe & Support, Einstellungen und Rechtliches (`screens/profile/ProfileMenu.tsx`), gruppiert unter „Dein Bereich“ und „Service & Rechtliches“. Favoriten, Mitgliedschaft, Hilfe, Einstellungen und Rechtliches sind Stack-Seiten; Favoriten und Mitgliedschaft stehen direkt im Profilmenü. Einstellungen, Abmelden und Konto löschen gibt es nur dort. Das Profilbild liegt im privaten Bucket `avatars` und wird über eine signierte URL angezeigt (`features/profile/avatar-api.ts`). „Support kontaktieren“ sendet noch nichts, die E-Mail-Adresse in `lib/support.ts` ist ein Platzhalter.
-- **Bottom Sheets** über `Sheet` (basiert auf `@expo/ui/community/bottom-sheet`), nicht `@gorhom/bottom-sheet`.
-- **Tabs** sind native Tabs (`expo-router/native-tabs`). Keine selbstgebaute Tab-Leiste.
+- **Profil:** Unten stehen die Ordner Favoriten, Mitgliedschaft, Hilfe & Support, Einstellungen und Rechtliches (`screens/profile/ProfileMenu.tsx`), gruppiert unter „Dein Bereich“ und „Service & Rechtliches“. Favoriten, Mitgliedschaft, Hilfe, Einstellungen und Rechtliches sind Stack-Seiten; Favoriten und Mitgliedschaft stehen direkt im Profilmenü. Einstellungen, Abmelden und Konto löschen gibt es nur dort. Das Profilbild liegt im privaten Bucket `avatars` und wird über eine signierte URL angezeigt (`features/profile/avatar-api.ts`). Die Geschenkkarte (`/geschenkkarte`) ist ein Platzhalter und deshalb nicht verlinkt. „Support kontaktieren“ öffnet die Mail-App mit einer angefangenen E-Mail (`lib/support.ts`). Die Adresse steht in `EXPO_PUBLIC_CONTACT_EMAIL`; fehlt sie, fehlt auch die Zeile.
+- **Bewertungen melden** (Pflicht in beiden Stores): Flagge an jeder fremden Bewertung, `ReportReviewSheet` ruft `report_review` auf. Der Server lässt gemeldete Bewertungen für dieses Konto danach weg, das Team prüft sie im Admin-Bereich. Ohne Konto geht es per E-Mail.
+- **Bottom Sheets** über `Sheet` (basiert auf `@expo/ui/community/bottom-sheet`), nicht `@gorhom/bottom-sheet`. Ist der Inhalt höher als der Bildschirm, scrollt das Sheet von selbst. In mehrzeiligen Feldern (`Input rows`) schließt die Eingabetaste die Tastatur.
+- **Tabs** sind native Tabs (`expo-router/native-tabs`). Keine selbstgebaute Tab-Leiste. Von einer Seite über den Tabs geht es mit `router.dismissTo('/codes')` zu einem Tab; `navigate` und `replace` würden eine zweite Tab-Leiste samt Karte stapeln.
 - **Bilder** mit `expo-image`. **Icons** in der App mit `lucide-react-native`, in der Tab-Leiste SF Symbols bzw. Material Symbols.
 - **Haptik** nur über `haptics` aus `@/lib/haptics`, nie `expo-haptics` direkt. Leise dosiert: `selection` bei Auswahlwechsel, `tap` nur für Hauptaktionen (`Button haptic`), `success`/`error` für abgewartete Ergebnisse. Navigation, Links, Icon-Knöpfe und Scrollen bleiben still.
 - **Barrierefreiheit:** jede Touch-Fläche mind. `layout.minTouchTarget`, `accessibilityRole` und Label setzen, „Bewegung reduzieren“ beachten (`useReducedMotion`).
-- **Texte:** Deutsch, Du-Form, kurz. Emojis nur in Leerzuständen und Push-Nachrichten.
+- **Texte:** in `lib/i18n/messages`, immer Deutsch und Englisch. Du-Form, kurz. Keine Emojis in der Oberfläche (dafür gibt es die Figuren), nur in Push-Nachrichten und beim Teilen.
 
 ## Testen
 

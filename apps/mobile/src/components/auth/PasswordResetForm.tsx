@@ -11,6 +11,7 @@ import { errorMessage } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/context';
 import { colors, space } from '@/theme';
 
+import { INTRO_WIDTH } from './AuthStage';
 import { PasswordRules } from './PasswordRules';
 
 export interface PasswordResetFormProps {
@@ -64,7 +65,7 @@ export function PasswordResetForm({ initialEmail = '', onDone, onCancel }: Passw
       await requestPasswordReset(parsed.data);
       setEmail(parsed.data);
       setStep('code');
-      if (again) setNotice(a.codeResent);
+      if (again) setNotice(a.resetResent);
     });
   };
 
@@ -225,5 +226,5 @@ export function PasswordResetForm({ initialEmail = '', onDone, onCancel }: Passw
 
 const styles = StyleSheet.create({
   form: { gap: space[4] },
-  intro: { gap: space[2], marginBottom: space[2] },
+  intro: { maxWidth: INTRO_WIDTH, gap: space[2], marginBottom: space[2] },
 });

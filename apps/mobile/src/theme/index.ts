@@ -4,7 +4,6 @@
  */
 import {
   badge,
-  black,
   duration,
   layout,
   nativeFontFamily,
@@ -20,15 +19,15 @@ import {
 } from '@repo/shared/tokens';
 import type { TextStyle } from 'react-native';
 
+import { figureColors } from './figure-palette';
 import { SATOSHI_AVAILABLE } from './satoshi.generated';
 
 /**
- * Akzentfarbe der App „Gold“: warmes Goldgelb, Markenton #FCC753 (Stufe 400).
- * Gilt nur in der App; die Website nutzt weiter „Glut“ aus @repo/shared.
- * - 400 ist der Markenton für Flächen (Buttons, Chips, Badges, Nadeln). Darauf nur
- *   schwarzer Text, weißer Text wäre zu schwach (1,6:1).
- * - 700 ist der Arbeitston für Akzent-Text, Links und Icons auf Weiß (≥ 4,5:1).
- * - 50–200 sind zarte Flächen (Hintergründe, Formen, Avatare).
+ * Akzentfarbe „Gold“: warmes Goldgelb, Markenton #FCC753 (Stufe 400).
+ * - 400 ist der Markenton. Er kommt nur als Fläche vor (Bühnen, Knöpfe, Preisschilder), darauf
+ *   immer `ink`. Weißer Text wäre zu schwach (1,6:1).
+ * - Text, Links und Icons sind nie gold oder braun, sondern `ink`. So bleibt das Gold sauber.
+ * - 50–300 sind nur für Verläufe und Glanz da.
  */
 export const gold = {
   50: '#FEF8EC',
@@ -44,59 +43,105 @@ export const gold = {
   950: '#271A07',
 } as const;
 
-/** Farb-Tokens der App: wie in @repo/shared, dazu `accent.strong`. */
-type AppThemeColors = ThemeColors & { accent: ThemeColors['accent'] & { strong: string } };
+/** Warmes Schwarz für Text, Icons und dunkle Flächen, dasselbe wie in den Figuren. */
+const ink = figureColors.ink;
 
-/** Farben der App: helles Theme aus den Tokens, Akzent auf Gold umgestellt. */
+/** Neutrale Töne mit einem Hauch Wärme, damit sie zu Gold und den Figuren passen. */
+const sand = {
+  25: '#FBF9F5',
+  50: '#F5F2EC',
+  100: '#EDE8DF',
+  200: '#E2DCD1',
+  300: '#CDC5B8',
+  600: '#6E675E',
+  700: '#544E46',
+} as const;
+
+/** Farb-Tokens der App: wie in @repo/shared, dazu `accent.strong` und der zweite Akzent. */
+type AppThemeColors = ThemeColors & {
+  accent: ThemeColors['accent'] & { strong: string };
+  spark: { solid: string; pressed: string; onSolid: string; text: string };
+};
+
+/** Farben der App: helles Theme aus den Tokens, warm abgestimmt auf Gold und Tinte. */
 export const colors = {
   ...themes.light,
+  background: { ...themes.light.background, subtle: sand[25], muted: sand[50], inverse: ink },
+  surface: { ...themes.light.surface, sunken: sand[50] },
   text: {
     ...themes.light.text,
-    accent: gold[700],
-    onAccent: black,
-    link: gold[700],
+    primary: ink,
+    secondary: sand[700],
+    tertiary: sand[600],
+    accent: ink,
+    onAccent: ink,
+    link: ink,
   },
-  border: { ...themes.light.border, focus: gold[600] },
+  border: { default: sand[200], subtle: sand[100], strong: sand[300], focus: ink },
   accent: {
     solid: gold[400],
     solidPressed: gold[500],
     vivid: gold[400],
-    /** Akzent für Icons, Linien und Text auf Weiß (aktives Herz, Tab, Ladekreis). */
-    strong: gold[700],
-    subtle: gold[50],
-    onSubtle: gold[800],
-    onSolid: black,
+    /** Aktive Icons, Linien und Ladekreise. */
+    strong: ink,
+    subtle: sand[50],
+    onSubtle: ink,
+    onSolid: ink,
   },
-  badge: { ...themes.light.badge, deal: { background: gold[400], foreground: black } },
+  /**
+   * Zweiter Akzent „Koralle“, sparsam: Herz, „läuft gerade“, knappe Plätze. Nie für Hauptknöpfe.
+   * `solid` ist etwas kräftiger als in den Figuren, damit kleine Icons auf Weiß sichtbar bleiben
+   * (3:1), `text` ist die dunklere Stufe für Schrift.
+   */
+  spark: {
+    solid: '#EA5F3B',
+    pressed: figureColors.coralDeep,
+    onSolid: ink,
+    text: '#B4431F',
+  },
+  badge: {
+    ...themes.light.badge,
+    deal: { background: gold[400], foreground: ink },
+    urgent: { background: ink, foreground: themes.light.text.inverse },
+    neutral: { background: themes.light.background.default, foreground: ink },
+  },
 } as const satisfies AppThemeColors;
 
-/**
- * Zarte Akzent-Flächen aus der Gold-Palette, z. B. für Formen, Marker-Striche und Avatare.
- * Darauf nur dunkler Text oder `colors.accent.onSubtle`.
- */
+/** Ruhige warme Flächen, z. B. für Hinweise, leere Fotos und Zeilen. Darauf normaler Text. */
 export const soft = {
-  /** fast weiß mit Wärme, für große Hintergründe */
-  warm: gold[50],
-  /** zartes Hellgold für Formen, Marker und Avatare */
-  tint: gold[100],
-  /** kräftigeres Hellgold für kleine Flächen */
-  tintStrong: gold[200],
+  /** fast weiß, für große Hintergründe */
+  warm: sand[25],
+  /** etwas kräftiger, für Kacheln und Platzhalter */
+  tint: sand[50],
+  /** deutlich abgesetzt, z. B. Griffe und leere Felder */
+  tintStrong: sand[100],
 } as const;
 
 /**
- * Bunte Töne für die Kategorie-Kacheln in „Entdecken“. Gold bleibt die Markenfarbe,
- * diese Töne machen den Feed lebendig. `ink` ist der lesbare Text auf `bg` (AA).
+ * Kräftige Farbflächen aus der Welt der Figuren, z. B. für Kacheln, Bühnen und Avatare.
+ * `on` ist die lesbare Textfarbe darauf (AA).
  */
-export const fun = {
-  peach: { bg: '#FFE4D6', ink: '#8A3A12' },
-  mint: { bg: '#D5F4E4', ink: '#14593A' },
-  lilac: { bg: '#E9E1FF', ink: '#4B2E91' },
-  sky: { bg: '#DCEEFF', ink: '#1A4F80' },
-  pink: { bg: '#FFE0EC', ink: '#8C1D4B' },
-  lemon: { bg: gold[100], ink: gold[800] },
+export const blocks = {
+  gold: { bg: figureColors.gold, on: ink },
+  coral: { bg: figureColors.coral, on: ink },
+  sky: { bg: figureColors.sky, on: ink },
+  blue: { bg: figureColors.blue, on: figureColors.white },
+  cream: { bg: figureColors.cream, on: ink },
 } as const;
-export type FunTint = keyof typeof fun;
+export type Block = keyof typeof blocks;
 
+/**
+ * Der Bogen: An Flächen und Fotos ist die Ecke oben rechts groß und rund, wie der Fuß im Logo.
+ * Das ist die Handschrift der App. Pro Element nur eine Ecke, die anderen bleiben `corner`.
+ */
+export const arc = { xs: 28, sm: 44, md: 72, lg: 104, xl: 160 } as const;
+export type ArcSize = keyof typeof arc;
+
+export function arcCorners(size: ArcSize, corner: number = radii.xl) {
+  return { borderRadius: corner, borderTopRightRadius: arc[size] } as const;
+}
+
+export { figureColors, figureGhost, type FigureColor } from './figure-palette';
 export { badge, duration, layout, radii, radius, shadow, space };
 export type { TextStyleName };
 
@@ -149,8 +194,19 @@ export function toTextStyle(token: TextStyleToken, display = false): TextStyle {
   };
 }
 
+/** Überschriften der App: größer und enger als auf der Website, damit Seiten einen klaren Anfang haben. */
+const appTextStyles: Record<TextStyleName, TextStyleToken> = {
+  ...textStyles,
+  display: { ...textStyles.display, fontSize: 44, lineHeight: 45, letterSpacing: -1.6 },
+  title1: { ...textStyles.title1, fontSize: 36, lineHeight: 39, letterSpacing: -1.1 },
+  title2: { ...textStyles.title2, fontSize: 26, lineHeight: 30, letterSpacing: -0.6 },
+  title3: { ...textStyles.title3, fontSize: 22, lineHeight: 27, letterSpacing: -0.4 },
+  headline: { ...textStyles.headline, lineHeight: 22, letterSpacing: -0.2 },
+  price: { ...textStyles.price, letterSpacing: -0.5 },
+};
+
 export function textStyle(name: TextStyleName): TextStyle {
-  return toTextStyle(textStyles[name], DISPLAY_STYLES.has(name));
+  return toTextStyle(appTextStyles[name], DISPLAY_STYLES.has(name));
 }
 
 /** Obergrenze für die Systemschriftgröße, damit Layouts bei sehr großer Schrift nicht brechen. */

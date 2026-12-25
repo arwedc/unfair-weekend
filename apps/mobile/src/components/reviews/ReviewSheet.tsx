@@ -25,6 +25,8 @@ export function ReviewSheet({ sheetRef, voucherId, locationName }: ReviewSheetPr
   const { t, locale } = useT();
   const m = t.parts.review;
   const word = ratingWord(rating, locale);
+  // Die Zeichen zählt das Sheet erst, wenn es eng wird.
+  const showCount = comment.length >= REVIEW_COMMENT_MAX * 0.8;
 
   const send = () => {
     create.mutate(
@@ -45,7 +47,7 @@ export function ReviewSheet({ sheetRef, voucherId, locationName }: ReviewSheetPr
     <Sheet ref={sheetRef} title={m.howWas(locationName)} onDismiss={() => create.reset()}>
       <View style={styles.stars}>
         <StarInput value={rating} onChange={setRating} />
-        <Text variant="callout" color={word ? 'accent' : 'tertiary'} align="center">
+        <Text variant="title3" color={word ? 'primary' : 'tertiary'} align="center">
           {word ?? m.tapStars}
         </Text>
       </View>
@@ -55,9 +57,9 @@ export function ReviewSheet({ sheetRef, voucherId, locationName }: ReviewSheetPr
         placeholder={m.placeholder}
         value={comment}
         onChangeText={setComment}
-        multiline
+        rows={3}
         maxLength={REVIEW_COMMENT_MAX}
-        hint={`${comment.length}/${REVIEW_COMMENT_MAX}`}
+        hint={showCount ? `${comment.length}/${REVIEW_COMMENT_MAX}` : undefined}
       />
 
       <Text variant="footnote" color="tertiary">
@@ -80,7 +82,8 @@ export function ReviewSheet({ sheetRef, voucherId, locationName }: ReviewSheetPr
         fullWidth
         haptic
         disabled={rating === 0}
-        loading={create.isPending}
+        // Nach dem Senden gesperrt lassen, bis das Sheet zu ist.
+        loading={create.isPending || create.isSuccess}
         onPress={send}
       />
     </Sheet>

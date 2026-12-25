@@ -1,7 +1,7 @@
 import { profileSchema } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { Button, Input, Text } from '@/components/ui';
 import { updateProfile } from '@/features/auth/api';
@@ -31,6 +31,7 @@ export function NameForm({
   const [fieldErrors, setFieldErrors] = useState<{ first_name?: string; last_name?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const lastNameRef = useRef<TextInputInstance>(null);
 
   const save = async () => {
     const parsed = profileSchema.safeParse({ first_name: firstName, last_name: lastName });
@@ -69,8 +70,11 @@ export function NameForm({
         autoComplete="given-name"
         textContentType="givenName"
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => lastNameRef.current?.focus()}
       />
       <Input
+        ref={lastNameRef}
         label={t.common.auth.lastName}
         value={lastName}
         onChangeText={setLastName}
