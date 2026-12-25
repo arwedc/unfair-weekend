@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { Database } from '@repo/shared';
-import { accountHome, type AccountRouting } from '@/lib/account-home';
+import { loginDestination, type AccountRouting } from '@/lib/account-home';
 import { isProtectedPath } from '@/lib/protected-paths';
 import { loginUrl, NEXT_PARAM, safeNext } from '@/lib/safe-redirect';
 import { assertSupabaseEnv, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/lib/supabase/env';
@@ -49,13 +49,11 @@ export async function proxy(request: NextRequest) {
     // Rollen stehen nicht im JWT. Der DB-Vertrag liefert die aktuelle Rolle fürs Login-Routing;
     // die Zielseiten prüfen sie selbst erneut.
     const { data: accountData, error } = await supabase.rpc('get_my_account');
-    const home = error ? null : accountHome(accountData as unknown as AccountRouting | null);
+    const account = error ? null : (accountData as unknown as AccountRouting | null);
+    const next = safeNext(request.nextUrl.searchParams.get(NEXT_PARAM));
+    const destination = loginDestination(account, next);
     // Nutzerkonten ohne Ziel bleiben, wo sie sind; die Login-Action meldet sie ab.
-    if (home) {
-      const next = safeNext(request.nextUrl.searchParams.get(NEXT_PARAM));
-      const destination = home === '/angebote' && next ? next : home;
-      return redirectKeepingCookies(new URL(destination, request.url), response);
-    }
+    if (destination) return redirectKeepingCookies(new URL(destination, request.url), response);
   }
   return response;
 }

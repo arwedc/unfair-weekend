@@ -1,4 +1,5 @@
 import type { OfferCategory } from '@repo/shared';
+import type { Locale } from '@repo/shared/i18n';
 import { berlinDateKey } from '@repo/shared/utils';
 
 export interface MetricValues {
@@ -89,8 +90,13 @@ export function axisTop(max: number): number {
   return Math.max(2, ([1, 2, 4, 6, 8].find((step) => step * power >= max) ?? 10) * power);
 }
 
+/** „1.234“ auf Deutsch, „1,234“ auf Englisch. */
+export function formatCount(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-GB').format(value);
+}
+
 /** „94 %“, auf ganze Prozent. Ohne Codes ein Strich. */
-export function formatRate(rate: number | null | undefined, locale: 'de' | 'en'): string {
+export function formatRate(rate: number | null | undefined, locale: Locale): string {
   if (rate === null || rate === undefined) return '–';
   const percent = Math.round(rate * 100);
   return locale === 'de' ? `${percent} %` : `${percent}%`;

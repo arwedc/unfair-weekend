@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { formatDate } from '@repo/shared/utils';
 import { ActionButton, ActionFeedback, ConfirmAction } from '@/components/admin/actions';
+import { ListRow } from '@/components/admin/list';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { Segmented } from '@/components/segmented';
 import { Card, DotList, EmptyState, Loading, PageHeader, Skeleton } from '@/components/ui';
@@ -36,80 +37,81 @@ function PartnerRow({ partner, i18n }: { partner: Partner; i18n: I18n }) {
   });
 
   return (
-    <li className="space-y-4 px-5 py-5 sm:px-6">
-      <div>
-        <h2 className="text-headline text-text-primary">{partner.name}</h2>
-        <DotList className="mt-0.5 text-callout text-text-secondary">
-          {partner.companyName === partner.name ? null : partner.companyName}
-          {`${partner.street}, ${partner.postal_code} ${partner.city}`}
-          {partner.phone}
-          {/* Nur echte Webadressen verlinken: Ältere Einträge hat noch niemand geprüft. */}
-          {partner.website && /^https?:\/\//i.test(partner.website) ? (
-            <a
-              href={partner.website}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-text-primary hover:underline"
-            >
-              {m.website}
-            </a>
-          ) : null}
-        </DotList>
-        <DotList className="mt-1 text-footnote text-text-tertiary">
-          {blocked ? m.blockedSince(since) : m.since(since)}
-          {blocked ? null : partner.activeOffers > 0 ? (
-            <Link
-              href={listHref('/admin/angebote', { [PARAM.partner]: partner.id })}
-              className={linkClass}
-            >
-              {m.offers(partner.activeOffers)}
-            </Link>
-          ) : (
-            m.offers(0)
-          )}
+    <ListRow
+      actions={
+        blocked ? (
+          <ActionButton action={approvePartnerAction} id={partner.id} name={partner.name}>
+            {m.approve}
+          </ActionButton>
+        ) : (
+          <ConfirmAction
+            action={blockPartnerAction}
+            id={partner.id}
+            name={partner.name}
+            open={m.block}
+            title={m.blockTitle(partner.name)}
+            text={m.blockText}
+            reasonLabel={m.blockReason}
+            reasonHint={m.blockReasonHint}
+            reasonRequired
+            confirm={m.blockConfirm}
+          />
+        )
+      }
+    >
+      <h2 className="text-headline text-text-primary">{partner.name}</h2>
+      <DotList className="mt-0.5 text-callout text-text-secondary">
+        {partner.companyName === partner.name ? null : partner.companyName}
+        {`${partner.street}, ${partner.postal_code} ${partner.city}`}
+        {partner.phone}
+        {/* Nur echte Webadressen verlinken: Ältere Einträge hat noch niemand geprüft. */}
+        {partner.website && /^https?:\/\//i.test(partner.website) ? (
+          <a
+            href={partner.website}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-text-primary hover:underline"
+          >
+            {m.website}
+          </a>
+        ) : null}
+      </DotList>
+      <DotList className="mt-1 text-footnote text-text-tertiary">
+        {blocked ? m.blockedSince(since) : m.since(since)}
+        {blocked ? null : partner.activeOffers > 0 ? (
           <Link
-            href={listHref('/admin/bewertungen', {
-              [PARAM.view]: 'alle',
-              [PARAM.partner]: partner.id,
-            })}
+            href={listHref('/admin/angebote', { [PARAM.partner]: partner.id })}
             className={linkClass}
           >
-            {m.showReviews}
+            {m.offers(partner.activeOffers)}
           </Link>
-          {partner.account_user_id ? (
-            <Link
-              href={listHref('/admin/nutzer', { [PARAM.search]: partner.account_user_id })}
-              className={linkClass}
-            >
-              {m.showAccount}
-            </Link>
-          ) : null}
-        </DotList>
-        {partner.status_reason ? (
-          <p className="mt-2 text-callout text-text-primary">
-            {t.common.reason(partner.status_reason)}
-          </p>
+        ) : (
+          m.offers(0)
+        )}
+        <Link
+          href={listHref('/admin/bewertungen', {
+            [PARAM.view]: 'alle',
+            [PARAM.partner]: partner.id,
+          })}
+          className={linkClass}
+        >
+          {m.showReviews}
+        </Link>
+        {partner.account_user_id ? (
+          <Link
+            href={listHref('/admin/nutzer', { [PARAM.search]: partner.account_user_id })}
+            className={linkClass}
+          >
+            {m.showAccount}
+          </Link>
         ) : null}
-      </div>
-      {blocked ? (
-        <ActionButton action={approvePartnerAction} id={partner.id} name={partner.name}>
-          {m.approve}
-        </ActionButton>
-      ) : (
-        <ConfirmAction
-          action={blockPartnerAction}
-          id={partner.id}
-          name={partner.name}
-          open={m.block}
-          title={m.blockTitle(partner.name)}
-          text={m.blockText}
-          reasonLabel={m.blockReason}
-          reasonHint={m.blockReasonHint}
-          reasonRequired
-          confirm={m.blockConfirm}
-        />
-      )}
-    </li>
+      </DotList>
+      {partner.status_reason ? (
+        <p className="mt-2 text-callout text-text-primary">
+          {t.common.reason(partner.status_reason)}
+        </p>
+      ) : null}
+    </ListRow>
   );
 }
 

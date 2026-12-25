@@ -1,13 +1,18 @@
 import {
+  Activity,
   Banknote,
+  ClipboardList,
   CreditCard,
+  LayoutDashboard,
   LayoutTemplate,
   type LucideIcon,
   Plus,
   ScanQrCode,
+  Settings,
   Star,
   Store,
   Ticket,
+  Users,
 } from 'lucide-react';
 import type { Messages } from '@/lib/i18n/messages';
 
@@ -35,8 +40,20 @@ export const NAV: Record<ShellArea, readonly NavItem[]> = {
     { href: '/profil', label: (t) => t.common.nav.profile, icon: Store },
   ],
   admin: [
-    { href: '/admin/standorte', label: (t) => t.common.nav.locations, icon: Store, tab: true },
-    { href: '/admin/zahlungen', label: (t) => t.common.nav.payments, icon: CreditCard, tab: true },
+    { href: '/admin', label: (t) => t.adminArea.nav.overview, icon: LayoutDashboard, tab: true },
+    {
+      href: '/admin/standorte',
+      label: (t) => t.adminArea.nav.applications,
+      icon: ClipboardList,
+      tab: true,
+    },
+    { href: '/admin/partner', label: (t) => t.adminArea.nav.partners, icon: Store },
+    { href: '/admin/angebote', label: (t) => t.common.nav.offers, icon: Ticket },
+    { href: '/admin/bewertungen', label: (t) => t.common.nav.reviews, icon: Star, tab: true },
+    { href: '/admin/nutzer', label: (t) => t.adminArea.nav.users, icon: Users },
+    { href: '/admin/zahlungen', label: (t) => t.common.nav.payments, icon: CreditCard },
+    { href: '/admin/betrieb', label: (t) => t.adminArea.nav.operations, icon: Activity },
+    { href: '/admin/einstellungen', label: (t) => t.adminArea.nav.settings, icon: Settings },
   ],
 };
 
@@ -48,7 +65,7 @@ export const TAB_ACTION: Partial<Record<ShellArea, NavItem>> = {
 /** Startseite je Bereich, für das Logo. */
 export const AREA_HOME: Record<ShellArea, string> = {
   portal: '/angebote',
-  admin: '/admin/zahlungen',
+  admin: '/admin',
 };
 
 /** Eintrag, zu dem die aktuelle Seite gehört. Bei mehreren Treffern gewinnt der genauere Pfad. */

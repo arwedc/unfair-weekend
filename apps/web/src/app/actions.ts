@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { emailSchema } from '@repo/shared';
-import { accountHome, type AccountRouting } from '@/lib/account-home';
+import { loginDestination, type AccountRouting } from '@/lib/account-home';
 import { getT } from '@/lib/i18n/locale';
 import { NEXT_PARAM, safeNext } from '@/lib/safe-redirect';
 import { createClient } from '@/lib/supabase/server';
@@ -33,18 +33,16 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const { data: accountData, error: accountError } = await supabase.rpc('get_my_account');
   const account = accountError ? null : (accountData as unknown as AccountRouting | null);
-  const home = accountHome(account);
+  const destination = loginDestination(account, safeNext(formData.get(NEXT_PARAM)));
 
   // Die Website ist für Standorte und Admins. Nutzerkonten werden wieder abgemeldet.
   // Nur die Sitzung dieses Browsers: Die App auf dem Handy bleibt angemeldet.
-  if (!home) {
+  if (!destination) {
     await supabase.auth.signOut({ scope: 'local' });
     return { error: t.common.login.noLocation, email };
   }
 
-  // Rücksprung (z. B. gescannter QR-Link) nur für freigeschaltete Standorte.
-  if (home === '/angebote') redirect(safeNext(formData.get(NEXT_PARAM)) ?? home);
-  redirect(home);
+  redirect(destination);
 }
 
 /**

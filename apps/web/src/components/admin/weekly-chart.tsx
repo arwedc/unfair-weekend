@@ -1,6 +1,6 @@
 import type { Locale } from '@repo/shared/i18n';
 import { formatDate } from '@repo/shared/utils';
-import { axisTop, type WeekMetrics } from '@/lib/admin/metrics';
+import { axisTop, formatCount, type WeekMetrics } from '@/lib/admin/metrics';
 import type { Messages } from '@/lib/i18n/messages';
 
 /** Beschriftet höchstens etwa sieben Wochen, sonst laufen die Daten ineinander. */
@@ -51,14 +51,14 @@ export function WeeklyChart({
       >
         <div className="relative h-48 text-right text-caption tabular-nums text-text-tertiary">
           {/* Hält die Spalte so breit wie die größte Zahl. */}
-          <span className="invisible">{top}</span>
+          <span className="invisible">{formatCount(top, locale)}</span>
           {[1, 0.5, 0].map((part) => (
             <span
               key={part}
               className="absolute right-0 translate-y-1/2 leading-none"
               style={{ bottom: `${part * 100}%` }}
             >
-              {top * part}
+              {formatCount(top * part, locale)}
             </span>
           ))}
         </div>
@@ -74,7 +74,7 @@ export function WeeklyChart({
             {weeks.map((week, index) => (
               <div
                 key={week.week_start}
-                className="group relative flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 rounded-t-[6px] px-[8%] hover:bg-background-muted"
+                className="group relative flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 rounded-t-[6px] px-0.5 hover:bg-background-muted sm:px-1.5"
               >
                 {series.map(({ key, color }) => (
                   <span
@@ -83,7 +83,7 @@ export function WeeklyChart({
                     style={{ height: `${(week[key] / top) * 100}%` }}
                   />
                 ))}
-                {/* Beim Zeigen oder Tippen. Am Rand rückt die Karte nach innen. */}
+                {/* Beim Zeigen mit der Maus. Am Rand rückt die Karte nach innen. */}
                 <span
                   className={`pointer-events-none absolute bottom-full z-10 hidden whitespace-nowrap rounded-input border border-border-subtle bg-surface-default px-3 py-2 text-left text-footnote text-text-secondary shadow-card group-hover:block ${
                     index < weeks.length / 3
@@ -100,7 +100,7 @@ export function WeeklyChart({
                     <span key={key} className="mt-0.5 flex items-center gap-1.5">
                       <span className={`h-0.5 w-3 rounded-full ${color}`} />
                       <span className="font-semibold tabular-nums text-text-primary">
-                        {week[key]}
+                        {formatCount(week[key], locale)}
                       </span>
                       {label}
                     </span>

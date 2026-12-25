@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { formatPrice } from '@repo/shared/utils';
 import { ActionFeedback, ConfirmAction } from '@/components/admin/actions';
 import { FilterForm, PartnerSelect, SearchField } from '@/components/admin/filters';
-import { NoMatch, Pager } from '@/components/admin/list';
+import { ListRow, NoMatch, Pager } from '@/components/admin/list';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { CategoryTile } from '@/components/offers/category';
 import { OfferStatusBadge, OfferTime } from '@/components/offers/offer-meta';
@@ -37,7 +37,24 @@ function OfferRow({ offer, now, i18n }: { offer: AdminOffer; now: Date; i18n: I1
   const { locale, t } = i18n;
   const m = t.adminArea.offers;
   return (
-    <li className="space-y-4 px-5 py-5 sm:px-6">
+    <ListRow
+      actions={
+        offer.status === 'aktiv' ? (
+          <ConfirmAction
+            action={removeOfferAction}
+            id={offer.id}
+            name={offer.title}
+            open={m.remove}
+            title={m.removeTitle(offer.title)}
+            text={m.removeText}
+            reasonLabel={m.removeReason}
+            reasonHint={m.removeReasonHint}
+            reasonRequired
+            confirm={m.removeConfirm}
+          />
+        ) : null
+      }
+    >
       <div className="flex items-start gap-4">
         <CategoryTile category={offer.category} />
         <div className="min-w-0 flex-1">
@@ -72,21 +89,7 @@ function OfferRow({ offer, now, i18n }: { offer: AdminOffer; now: Date; i18n: I1
           </details>
         </div>
       </div>
-      {offer.status === 'aktiv' ? (
-        <ConfirmAction
-          action={removeOfferAction}
-          id={offer.id}
-          name={offer.title}
-          open={m.remove}
-          title={m.removeTitle(offer.title)}
-          text={m.removeText}
-          reasonLabel={m.removeReason}
-          reasonHint={m.removeReasonHint}
-          reasonRequired
-          confirm={m.removeConfirm}
-        />
-      ) : null}
-    </li>
+    </ListRow>
   );
 }
 

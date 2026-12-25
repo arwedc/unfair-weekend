@@ -16,7 +16,7 @@ import { VenueBox, VenueBoxSkeleton, VenueChip } from './venue-box';
 export async function AppShell({ area, children }: { area: ShellArea; children: ReactNode }) {
   const { t } = await getT();
   const areaName = area === 'admin' ? t.shell.adminArea : t.shell.partnerArea;
-  const homeLabel = area === 'admin' ? t.common.nav.toPayments : t.common.nav.toOverview;
+  const homeLabel = t.common.nav.toOverview;
   const areaBadge = (
     <span className="rounded-badge bg-accent-subtle px-2 py-1 text-caption font-semibold text-accent-on-subtle">
       {areaName}

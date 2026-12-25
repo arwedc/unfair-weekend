@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { formatDate } from '@repo/shared/utils';
 import { ActionButton, ActionFeedback } from '@/components/admin/actions';
 import { CheckboxFilter, FilterForm, SearchField } from '@/components/admin/filters';
-import { NoMatch, Pager } from '@/components/admin/list';
+import { ListRow, NoMatch, Pager } from '@/components/admin/list';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { Badge, Card, DotList, EmptyState, Loading, PageHeader, Skeleton } from '@/components/ui';
 import { PARAM, readPage, readParam, type SearchParams } from '@/lib/admin/list';
@@ -41,46 +41,47 @@ function UserRow({
   ];
 
   return (
-    <li className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-6">
-      <div className="min-w-0 flex-1 basis-72">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="min-w-0 break-words text-headline text-text-primary">
-            {[user.first_name, user.last_name].filter(Boolean).join(' ') || m.noName}
-          </h2>
-          {user.role === 'nutzer' ? null : <Badge>{labels.appRole[user.role]}</Badge>}
-          {user.blocked_until ? (
-            <Badge tone="error" icon={Lock}>
-              {m.blockedUntil(date(user.blocked_until))}
-            </Badge>
-          ) : null}
-        </div>
-        <DotList className="mt-0.5 text-callout text-text-secondary">
-          {user.email ? (
-            <a
-              href={`mailto:${user.email}`}
-              className="break-all hover:text-text-primary hover:underline"
-            >
-              {user.email}
-            </a>
-          ) : null}
-          {user.location_name}
-          {m.since(date(user.created_at))}
-        </DotList>
-        {user.role === 'nutzer' ? (
-          <DotList className="mt-1 text-footnote text-text-tertiary">
-            {counts.map(({ label, value }) => `${label}: ${value}`)}
-            {!user.blocked_until && user.no_show_count > 0
-              ? m.counter(noShowLimit - user.no_show_count)
-              : null}
-          </DotList>
+    <ListRow
+      actions={
+        user.blocked_until ? (
+          <ActionButton action={unblockUserAction} id={user.user_id}>
+            {m.unblock}
+          </ActionButton>
+        ) : null
+      }
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="min-w-0 break-words text-headline text-text-primary">
+          {[user.first_name, user.last_name].filter(Boolean).join(' ') || m.noName}
+        </h2>
+        {user.role === 'nutzer' ? null : <Badge>{labels.appRole[user.role]}</Badge>}
+        {user.blocked_until ? (
+          <Badge tone="error" icon={Lock}>
+            {m.blockedUntil(date(user.blocked_until))}
+          </Badge>
         ) : null}
       </div>
-      {user.blocked_until ? (
-        <ActionButton action={unblockUserAction} id={user.user_id}>
-          {m.unblock}
-        </ActionButton>
+      <DotList className="mt-0.5 text-callout text-text-secondary">
+        {user.email ? (
+          <a
+            href={`mailto:${user.email}`}
+            className="break-all hover:text-text-primary hover:underline"
+          >
+            {user.email}
+          </a>
+        ) : null}
+        {user.location_name}
+        {m.since(date(user.created_at))}
+      </DotList>
+      {user.role === 'nutzer' ? (
+        <DotList className="mt-1 text-footnote text-text-tertiary">
+          {counts.map(({ label, value }) => `${label}: ${value}`)}
+          {!user.blocked_until && user.no_show_count > 0
+            ? m.counter(noShowLimit - user.no_show_count)
+            : null}
+        </DotList>
       ) : null}
-    </li>
+    </ListRow>
   );
 }
 

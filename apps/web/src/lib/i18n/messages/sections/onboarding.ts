@@ -117,7 +117,7 @@ export const onboardingDe = {
     },
   },
   admin: {
-    title: 'Standorte prüfen',
+    title: 'Anträge prüfen',
     intro: 'Angaben prüfen und offene Partneranträge freischalten oder ablehnen.',
     loadFailed: 'Anträge konnten nicht geladen werden.',
     detailsFailed: 'Unternehmens- oder Kontaktdaten konnten nicht geladen werden.',
@@ -268,7 +268,7 @@ export const onboardingEn: Widen<typeof onboardingDe> = {
     },
   },
   admin: {
-    title: 'Review venues',
+    title: 'Review applications',
     intro: 'Check details and approve or decline open partner applications.',
     loadFailed: "Couldn't load applications.",
     detailsFailed: "Couldn't load business or contact details.",

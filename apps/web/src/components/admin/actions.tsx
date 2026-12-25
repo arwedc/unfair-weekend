@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import {
   createContext,
   use,
@@ -17,9 +18,15 @@ const FeedbackContext = createContext<(message: string | null) => void>(() => {}
 
 /**
  * Meldung über einer Liste, was gerade passiert ist. Die Zeile selbst verschwindet nach vielen
- * Aktionen, ihr eigener Text wäre dann mit weg.
+ * Aktionen, ihr eigener Text wäre dann mit weg. Mit der nächsten Ansicht oder Suche fängt die
+ * Liste ohne Meldung neu an.
  */
 export function ActionFeedback({ children }: { children: ReactNode }) {
+  const filters = useSearchParams().toString();
+  return <Feedback key={filters}>{children}</Feedback>;
+}
+
+function Feedback({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
   return (
     <FeedbackContext value={setMessage}>
@@ -81,7 +88,8 @@ export function ActionButton({
 }
 
 /**
- * Zweistufig mit Erklärung und Grund: für alles, was andere sofort merken.
+ * Zweistufig mit Erklärung und Grund: für alles, was andere sofort merken. Geöffnet nimmt sie
+ * die ganze Breite ein, in einer `ListRow` rutscht sie dafür unter den Eintrag.
  * `children` sind weitere Knöpfe der Zeile, sie stehen neben dem ersten Knopf.
  */
 export function ConfirmAction({
@@ -136,7 +144,7 @@ export function ConfirmAction({
     <form
       action={formAction}
       onSubmit={(event) => submitWithoutReset(event, formAction)}
-      className="space-y-4 rounded-input bg-background-muted p-4 motion-safe:animate-rise sm:p-5"
+      className="w-full space-y-4 rounded-input bg-background-muted p-4 motion-safe:animate-rise sm:p-5"
       noValidate
     >
       <input type="hidden" name="id" value={id} />

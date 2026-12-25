@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { axisTop, fillWeeks, formatRate, metricRange, mondayOf, NO_METRICS } from './metrics';
+import {
+  axisTop,
+  fillWeeks,
+  formatCount,
+  formatRate,
+  metricRange,
+  mondayOf,
+  NO_METRICS,
+} from './metrics';
 
 describe('metricRange', () => {
   it('beginnt immer an einem Montag und zählt die laufende Woche mit', () => {
@@ -56,6 +64,14 @@ describe('axisTop', () => {
       999: 1000,
     };
     for (const [max, top] of Object.entries(cases)) expect(axisTop(Number(max)), max).toBe(top);
+  });
+});
+
+describe('formatCount', () => {
+  it('trennt Tausender wie in der Sprache üblich', () => {
+    expect(formatCount(999, 'de')).toBe('999');
+    expect(formatCount(1234, 'de')).toBe('1.234');
+    expect(formatCount(1234, 'en')).toBe('1,234');
   });
 });
 

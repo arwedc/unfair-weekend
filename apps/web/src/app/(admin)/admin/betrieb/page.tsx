@@ -105,14 +105,16 @@ function Push({ push, time, i18n }: { push: PushStatus; time: TimeLabel; i18n: I
 
 function JobRow({ job, time, i18n }: { job: JobStatus; time: TimeLabel; i18n: I18n }) {
   const m = i18n.t.adminArea.operations;
+  // Neue Aufgaben ohne Übersetzung erscheinen mit ihrem technischen Namen.
+  const title = m.jobs[job.name];
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-6">
       <div className="min-w-0 flex-1 basis-72">
-        <h3 className="text-body-strong text-text-primary">{m.jobs[job.name] ?? job.name}</h3>
+        <h3 className="text-body-strong text-text-primary">{title ?? job.name}</h3>
         <DotList className="mt-0.5 text-footnote text-text-tertiary">
           {job.last_run_at ? m.jobLastRun(time(job.last_run_at)) : null}
           {job.failed_24h > 0 ? m.jobFailures(job.failed_24h) : null}
-          {job.name}
+          {title ? job.name : null}
         </DotList>
         {job.last_error && (job.ok === false || job.failed_24h > 0) ? (
           <p className="mt-1.5 break-words text-footnote text-status-error-text">

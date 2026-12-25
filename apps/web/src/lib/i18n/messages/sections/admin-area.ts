@@ -1,5 +1,8 @@
 import type { Widen } from '../widen';
 
+const de = new Intl.NumberFormat('de-DE');
+const en = new Intl.NumberFormat('en-GB');
+
 /** Admin-Bereich: Übersicht, Partner, Angebote, Bewertungen, Nutzer, Einstellungen, Betrieb. */
 export const adminAreaDe = {
   nav: {
@@ -9,7 +12,6 @@ export const adminAreaDe = {
     users: 'Nutzer',
     settings: 'Einstellungen',
     operations: 'Betrieb',
-    toOverview: 'Zur Übersicht',
   },
   list: {
     view: 'Ansicht',
@@ -53,10 +55,10 @@ export const adminAreaDe = {
     views: 'Aufrufe',
     viewsDetail: 'geöffnete Angebote',
     claims: 'Codes geholt',
-    seats: (n: number) => (n === 1 ? '1 Platz' : `${n} Plätze`),
+    seats: (n: number) => (n === 1 ? '1 Platz' : `${de.format(n)} Plätze`),
     redemptions: 'Eingelöst',
     rate: 'Einlösequote',
-    rateDetail: 'eingelöst, ohne stornierte Codes',
+    rateDetail: 'der nicht stornierten Codes',
     cancellations: 'Storniert',
     noShows: 'Nicht erschienen',
     chartTitle: 'Codes pro Woche',
@@ -158,7 +160,7 @@ export const adminAreaDe = {
     intro: 'Konten finden, wenn sich jemand meldet, und Sperren aufheben.',
     searchLabel: 'E-Mail, Name, Standort oder Code',
     onlyBlocked: 'Nur gesperrte',
-    count: (n: number) => (n === 1 ? '1 Konto' : `${n} Konten`),
+    count: (n: number) => (n === 1 ? '1 Konto' : `${de.format(n)} Konten`),
     noName: 'Ohne Namen',
     empty: 'Noch keine Konten',
     emptyBlocked: 'Gerade ist niemand gesperrt',
@@ -270,7 +272,6 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
     users: 'Users',
     settings: 'Settings',
     operations: 'Operations',
-    toOverview: 'To overview',
   },
   list: {
     view: 'View',
@@ -314,10 +315,10 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
     views: 'Views',
     viewsDetail: 'offers opened',
     claims: 'Codes claimed',
-    seats: (n) => (n === 1 ? '1 spot' : `${n} spots`),
+    seats: (n) => (n === 1 ? '1 spot' : `${en.format(n)} spots`),
     redemptions: 'Redeemed',
     rate: 'Redemption rate',
-    rateDetail: 'redeemed, not counting cancelled codes',
+    rateDetail: 'of codes not cancelled',
     cancellations: 'Cancelled',
     noShows: 'No-shows',
     chartTitle: 'Codes per week',
@@ -415,7 +416,7 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
     intro: 'Find accounts when someone contacts you, and lift blocks.',
     searchLabel: 'Email, name, venue or code',
     onlyBlocked: 'Blocked only',
-    count: (n) => (n === 1 ? '1 account' : `${n} accounts`),
+    count: (n) => (n === 1 ? '1 account' : `${en.format(n)} accounts`),
     noName: 'No name',
     empty: 'No accounts yet',
     emptyBlocked: 'Nobody is blocked right now',

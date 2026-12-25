@@ -29,6 +29,7 @@ import {
 import { listHref, PARAM, readOption, type SearchParams } from '@/lib/admin/list';
 import {
   fillWeeks,
+  formatCount,
   formatRate,
   METRIC_WEEKS,
   NO_METRICS,
@@ -151,6 +152,7 @@ function Stock({ current, i18n }: { current: AdminMetrics['current']; i18n: I18n
             <Link href={href} className="group block h-full rounded-card">
               <StatTile
                 {...tile}
+                value={formatCount(tile.value, i18n.locale)}
                 className="h-full transition-colors group-hover:border-border-strong"
               />
             </Link>
@@ -164,12 +166,12 @@ function Stock({ current, i18n }: { current: AdminMetrics['current']; i18n: I18n
 function MetricCells({ values, i18n }: { values: MetricValues; i18n: I18n }) {
   return (
     <>
-      <NumberCell>{values.views}</NumberCell>
-      <NumberCell>{values.claims}</NumberCell>
-      <NumberCell>{values.redemptions}</NumberCell>
+      <NumberCell>{formatCount(values.views, i18n.locale)}</NumberCell>
+      <NumberCell>{formatCount(values.claims, i18n.locale)}</NumberCell>
+      <NumberCell>{formatCount(values.redemptions, i18n.locale)}</NumberCell>
       <NumberCell>{formatRate(values.redemption_rate, i18n.locale)}</NumberCell>
-      <NumberCell>{values.cancellations}</NumberCell>
-      <NumberCell>{values.no_shows}</NumberCell>
+      <NumberCell>{formatCount(values.cancellations, i18n.locale)}</NumberCell>
+      <NumberCell>{formatCount(values.no_shows, i18n.locale)}</NumberCell>
     </>
   );
 }
@@ -205,11 +207,19 @@ function Usage({ metrics, i18n }: { metrics: AdminMetrics; i18n: I18n }) {
     <div className="space-y-10">
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          <StatTile label={m.views} value={totals.views} detail={m.viewsDetail} />
-          <StatTile label={m.claims} value={totals.claims} detail={m.seats(totals.claimed_seats)} />
+          <StatTile
+            label={m.views}
+            value={formatCount(totals.views, locale)}
+            detail={m.viewsDetail}
+          />
+          <StatTile
+            label={m.claims}
+            value={formatCount(totals.claims, locale)}
+            detail={m.seats(totals.claimed_seats)}
+          />
           <StatTile
             label={m.redemptions}
-            value={totals.redemptions}
+            value={formatCount(totals.redemptions, locale)}
             detail={m.seats(totals.redeemed_seats)}
           />
           <StatTile
@@ -217,8 +227,8 @@ function Usage({ metrics, i18n }: { metrics: AdminMetrics; i18n: I18n }) {
             value={formatRate(totals.redemption_rate, locale)}
             detail={m.rateDetail}
           />
-          <StatTile label={m.cancellations} value={totals.cancellations} />
-          <StatTile label={m.noShows} value={totals.no_shows} />
+          <StatTile label={m.cancellations} value={formatCount(totals.cancellations, locale)} />
+          <StatTile label={m.noShows} value={formatCount(totals.no_shows, locale)} />
         </div>
         <Card>
           <WeeklyChart weeks={weeks} locale={locale} t={t} />

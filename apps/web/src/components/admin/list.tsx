@@ -26,9 +26,9 @@ export function Pager({
   const m = t.adminArea.list;
   const href = (target: number) => listHref(path, { ...filters, [PARAM.page]: target });
   return (
-    <nav aria-label={m.pages} className="mt-6 flex items-center justify-between gap-3">
+    <nav aria-label={m.pages} className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
       {page > 1 ? (
-        <Link href={href(page - 1)} className={buttonClass('secondary')}>
+        <Link href={href(page - 1)} className={buttonClass('secondary', 'justify-self-start')}>
           <ArrowLeft aria-hidden />
           {m.previous}
         </Link>
@@ -37,13 +37,11 @@ export function Pager({
       )}
       <span className="text-footnote text-text-secondary">{m.page(page, pages)}</span>
       {page < pages ? (
-        <Link href={href(page + 1)} className={buttonClass('secondary')}>
+        <Link href={href(page + 1)} className={buttonClass('secondary', 'justify-self-end')}>
           {m.next}
           <ArrowRight aria-hidden />
         </Link>
-      ) : (
-        <span />
-      )}
+      ) : null}
     </nav>
   );
 }
@@ -63,6 +61,16 @@ export function NoMatch({ href, t }: { href: string; t: Messages }) {
     >
       {m.noMatchText}
     </EmptyState>
+  );
+}
+
+/** Eintrag einer Liste: links die Angaben, rechts die Knöpfe. Auf dem Handy stehen sie darunter. */
+export function ListRow({ actions, children }: { actions?: ReactNode; children: ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4 px-5 py-5 sm:px-6">
+      <div className="min-w-0 flex-1 basis-80">{children}</div>
+      {actions}
+    </li>
   );
 }
 
