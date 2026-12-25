@@ -13,6 +13,7 @@
     "test": "vitest run",
     "db:test:race": "tsx src/concurrency.ts race",
     "db:seed": "tsx src/seed.ts",
+    "db:demo": "tsx src/demo.ts",
     "db:push-secrets": "tsx src/push-secrets.ts",
     "pay:e2e": "tsx src/payments-e2e.ts"
   },
