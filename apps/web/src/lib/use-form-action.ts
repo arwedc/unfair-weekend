@@ -4,10 +4,20 @@ import { unstable_isUnrecognizedActionError, unstable_rethrow } from 'next/navig
 import { useActionState } from 'react';
 import { useT } from '@/lib/i18n/context';
 
+/** Ist die Anmeldung weg? Dann leitet `proxy.ts` die geschützten Seiten zum Login um. */
+async function isSignedOut(): Promise<boolean> {
+  try {
+    const response = await fetch(window.location.href, { method: 'HEAD', redirect: 'manual' });
+    return response.type === 'opaqueredirect';
+  } catch {
+    return false;
+  }
+}
+
 /**
- * `useActionState` für Formulare: Die Seite bleibt stehen, wenn auf das Absenden keine Antwort
- * kommt (kein Netz, Server nicht erreichbar). Sonst ersetzt die Fehlerseite das Formular, und alle
- * Eingaben sind weg. `withError` baut die Meldung in den letzten Stand ein.
+ * `useActionState` für Formulare: Die Seite bleibt stehen, wenn das Absenden scheitert (kein Netz,
+ * Server nicht erreichbar, in einem anderen Tab abgemeldet). Sonst ersetzt die Fehlerseite das
+ * Formular, und alle Eingaben sind weg. `withError` baut die Meldung in den letzten Stand ein.
  *
  * Es wird nie von selbst noch einmal abgeschickt: Vielleicht ging nur die Antwort verloren, und
  * die Aktion ist längst ausgeführt.
@@ -28,8 +38,11 @@ export function useFormAction<State>(
       // Weiterleitungen kommen auch als Fehler an und gehören Next.js.
       unstable_rethrow(error);
       console.error(error);
-      const outdated = unstable_isUnrecognizedActionError(error);
-      return withError(previous, outdated ? t.common.outdated : t.common.noAnswer, formData);
+      if (unstable_isUnrecognizedActionError(error)) {
+        return withError(previous, t.common.outdated, formData);
+      }
+      const message = (await isSignedOut()) ? t.common.signedOut : t.common.noAnswer;
+      return withError(previous, message, formData);
     }
   }, initialState);
 }

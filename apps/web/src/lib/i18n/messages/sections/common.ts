@@ -13,6 +13,8 @@ export const commonDe = {
   checkFields: 'Bitte die markierten Felder prüfen.',
   saveFailed: 'Speichern hat nicht geklappt.',
   noAnswer: 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.',
+  signedOut:
+    'Du bist nicht mehr angemeldet. Melde dich in einem neuen Tab an und versuch es hier noch einmal.',
   outdated:
     'Die Website wurde inzwischen aktualisiert. Lade die Seite neu und versuch es noch einmal.',
   invalidInput: 'Eingabe ungültig.',
@@ -83,6 +85,7 @@ export const commonEn: Widen<typeof commonDe> = {
   checkFields: 'Please check the highlighted fields.',
   saveFailed: "Saving didn't work.",
   noAnswer: "That didn't work. Check your internet connection and try again.",
+  signedOut: "You're no longer logged in. Log in again in a new tab, then try again here.",
   outdated: 'The website has been updated in the meantime. Reload the page and try again.',
   invalidInput: 'Invalid input.',
   loading: 'Loading …',
