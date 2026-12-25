@@ -240,7 +240,7 @@ describe('fitPlacesScript', () => {
       { top: 100, bottom: 40 },
     );
     expect(script).toContain(
-      'window.fitPlaces([[7.62,51.96],[7.64,51.95]], {"top":100,"bottom":40})',
+      'window.fitPlaces([[7.62,51.96],[7.64,51.95]], {"top":100,"bottom":40}, false)',
     );
   });
 

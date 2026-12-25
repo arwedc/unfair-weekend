@@ -91,6 +91,8 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   const [headHeight, setHeadHeight] = useState(DEFAULT_HEAD);
   // Wurde schon gezogen? Vorher folgt das Blatt der gemessenen Startlage.
   const [touched, setTouched] = useState(false);
+  // Wo das Blatt nach dem Ziehen liegen blieb. Die Quellenangabe rückt dann nach.
+  const [restTop, setRestTop] = useState<number | null>(null);
 
   const {
     min: minTop,
@@ -111,23 +113,29 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   const places = groupByPlace(offers);
   const placesScript = setPlacesScript(places);
   // Ausschnitt für die Startlage: Nadeln zwischen Zurück-Knopf und Blatt.
-  const fitScript = fitPlacesScript(places, {
+  const fitPadding = {
     top: insets.top + space[16] + PIN_ROOM,
     bottom: height - startTop + space[8],
-  });
-  // Die Quellenangabe steht knapp über dem Blatt, sonst läge sie darunter.
-  const insetScript = setInsetScript(height - startTop);
+  };
+  const fitScript = fitPlacesScript(places, fitPadding);
+  // Die Quellenangabe steht knapp über dem Blatt, in der Vorschau zwischen Kachel und Rand.
+  const previewBottom = Math.max(insets.bottom, space[5]) + space[4];
+  const insetScript = setInsetScript(
+    previewId ? previewBottom - space[8] : height - (restTop ?? startTop),
+  );
+  useEffect(() => {
+    if (mapReady) webview.current?.injectJavaScript(insetScript);
+  }, [mapReady, insetScript]);
 
   // Nadeln setzen und den Ausschnitt so wählen, dass alle zu sehen sind.
   useEffect(() => {
     if (!mapReady) return;
-    webview.current?.injectJavaScript(insetScript);
     webview.current?.injectJavaScript(placesScript);
     webview.current?.injectJavaScript(fitScript);
     // Kurz warten, bis die Karte den neuen Ausschnitt gezeichnet hat, dann einblenden.
     const timer = setTimeout(() => setMapFitted(true), 120);
     return () => clearTimeout(timer);
-  }, [mapReady, insetScript, placesScript, fitScript]);
+  }, [mapReady, placesScript, fitScript]);
 
   // Grenzen ändern sich, wenn Kopf oder Zeile gemessen sind: Blatt in den Grenzen halten.
   useEffect(() => {
@@ -149,6 +157,7 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   // Blatt animiert an eine Stelle bewegen (Knopf „Karte“, Tipp auf den Griff).
   const moveTo = (target: number) => {
     setTouched(true);
+    setRestTop(target);
     sheetTop.set(reduceMotion ? withTiming(target) : withSpring(target, SHEET_SPRING));
     setAtTop(isSheetAtTop(target, minTop));
   };
@@ -165,7 +174,7 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   // Platz unten für die Kachel, damit die gewählte Nadel darüber sichtbar bleibt.
   const previewPadding = {
     top: insets.top + space[16],
-    bottom: insets.bottom + MAP_TILE_HEIGHT + space[16],
+    bottom: previewBottom + MAP_TILE_HEIGHT + space[12],
   };
 
   const showPreview = (offerId: string, placeKey: string | null) => {
@@ -173,10 +182,11 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
     webview.current?.injectJavaScript(selectPlaceScript(placeKey, previewPadding));
   };
 
-  // Kreuz oder Tipp auf freie Karte: Vorschau zu, Liste wieder in der Startlage.
+  // Kreuz oder Tipp auf freie Karte: Vorschau zu, Liste und Ausschnitt wieder wie am Anfang.
   const closePreview = () => {
     setPreviewId(null);
     webview.current?.injectJavaScript(selectPlaceScript(null, { top: 0, bottom: 0 }));
+    webview.current?.injectJavaScript(fitPlacesScript(places, fitPadding, true));
     moveTo(startTop);
   };
 
@@ -211,12 +221,17 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
       if (top >= maxTop) {
         sheetTop.set(reduceMotion ? withTiming(maxTop) : withSpring(maxTop, SHEET_SPRING));
         scheduleOnRN(markAtTop, false);
+        scheduleOnRN(setRestTop, maxTop);
         return;
       }
       // Sonst bleibt das Blatt liegen, wo man es loslässt, mit etwas Schwung.
-      if (!reduceMotion) {
+      if (reduceMotion) {
+        scheduleOnRN(setRestTop, top);
+      } else {
         sheetTop.set(
-          withDecay({ velocity: event.velocityY, clamp: [minTop + TOP_MAGNET, maxTop] }),
+          withDecay({ velocity: event.velocityY, clamp: [minTop + TOP_MAGNET, maxTop] }, () => {
+            scheduleOnRN(setRestTop, sheetTop.get());
+          }),
         );
       }
       scheduleOnRN(markAtTop, false);
@@ -367,7 +382,7 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
       {backButton}
 
       {preview ? (
-        <View style={[styles.preview, { bottom: insets.bottom + space[4] }]}>
+        <View style={[styles.preview, { bottom: previewBottom }]}>
           <GlassSurface style={styles.close}>
             <IconButton
               variant="plain"

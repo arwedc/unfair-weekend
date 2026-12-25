@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryRow } from '@/components/feed/CategoryRow';
 import { DealOfDay } from '@/components/feed/DealOfDay';
+import { FeedEnd } from '@/components/feed/FeedEnd';
 import { FeedStage } from '@/components/feed/FeedStage';
 import { LiveDot } from '@/components/feed/LiveDot';
 import {
@@ -133,8 +134,8 @@ function TopFade({ scrollY, stageEnd }: { scrollY: SharedValue<number>; stageEnd
  * wechselnden Darstellungen. Eine Liste gibt es nur bei Kategorie oder Suche.
  *
  * Die Kopfzeile steht bewusst vor der Liste: So findet die native Tab-Leiste auf iOS keine
- * ScrollView in der „ersten Kette“ und setzt oben keinen zweiten Abstand. Die Liste regelt
- * ihren Abstand zur Tab-Leiste unten selbst (`contentInsetAdjustmentBehavior`).
+ * ScrollView in der „ersten Kette“ und setzt oben keinen zweiten Abstand. Den Platz für die
+ * Tab-Leiste unten setzt die Liste deshalb selbst.
  */
 export function FeedScreen() {
   const insets = useSafeAreaInsets();
@@ -183,6 +184,8 @@ export function FeedScreen() {
   const listItems = isPending || byCategory || !listMode ? [] : visible;
   // Übersicht ohne Filter: ein großer „Deal des Tages“ nach der ersten Reihe bricht das Raster auf.
   const dealOfDay = !isPending && !listMode && !byCategory ? pickDealOfTheDay(visible) : null;
+  // Die Übersicht endet mit dem Stadtplan, eine Trefferliste einfach mit dem letzten Treffer.
+  const closing = !listMode && sections.length > 0;
   const showSearch = searchOpen || filters.query !== '';
 
   const toggleSearch = () => {
@@ -341,9 +344,10 @@ export function FeedScreen() {
           ListEmptyComponent={
             (listMode && !byCategory) || sections.length === 0 ? (empty ?? undefined) : undefined
           }
+          ListFooterComponent={closing ? <FeedEnd /> : undefined}
           ItemSeparatorComponent={Separator}
           style={styles.list}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={closing ? undefined : { paddingBottom: insets.bottom + space[8] }}
           scrollIndicatorInsets={{ top: topHeight }}
           contentInsetAdjustmentBehavior="never"
           keyboardShouldPersistTaps="handled"
@@ -413,7 +417,6 @@ const styles = StyleSheet.create({
   },
   cityName: { flexShrink: 1 },
   list: { flex: 1, backgroundColor: colors.background.default },
-  content: { paddingBottom: space[12] },
   header: { gap: space[10], paddingBottom: space[4] },
   intro: { gap: space[3] },
   inset: { paddingHorizontal: layout.screenPaddingX },

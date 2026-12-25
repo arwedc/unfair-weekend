@@ -15,9 +15,8 @@ const AA_GRAPHICS = 3;
 type Pair = [name: string, foreground: string, background: string];
 
 const textPairs: Pair[] = [
-  ['Rabatt im Preisschild (invers auf Tinte)', colors.text.inverse, colors.background.inverse],
+  ['Haupt-Button und Rabatt (invers auf Tinte)', colors.text.inverse, colors.background.inverse],
   ['Preis im Preisschild (Tinte auf Gold)', colors.accent.onSolid, colors.accent.solid],
-  ['Haupt-Button gedrückt', colors.accent.onSolid, colors.accent.solidPressed],
   ['Text auf Akzentfläche', colors.text.onAccent, colors.accent.solid],
   ['Zweit-Button (Text primär auf gedämpft)', colors.text.primary, colors.background.muted],
   ['Status-Pill neutral (sekundär auf gedämpft)', colors.text.secondary, colors.background.muted],

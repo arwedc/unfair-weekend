@@ -35,6 +35,8 @@ export const screensDe = {
     nothingFoundText:
       'Für diese Auswahl gibt es gerade kein Angebot. Probier einen anderen Tag oder eine andere Kategorie.',
     resetFilters: 'Filter zurücksetzen',
+    endTitle: 'Und um die Ecke?',
+    endAction: 'Zur Karte',
     quietTitle: 'Gerade ist Ruhe',
     quietText:
       'Im Moment gibt es keine Angebote. Schau später nochmal rein, hier tut sich oft kurzfristig was.',
@@ -79,7 +81,6 @@ export const screensDe = {
     bookHint: 'Reserviert deinen Platz, dann bezahlst du in der App',
     openInMaps: (address: string) => `${address}, in der Karten-App öffnen`,
     routeHint: 'Öffnet den Standort in Apple Karten oder Google Maps',
-    payOnSite: 'Du zahlst vor Ort, nicht in der App',
     perPerson: (n: number) => (n > 1 ? `Bis zu ${n} Plätze pro Person` : '1 Platz pro Person'),
     showCode: 'Deinen Code anzeigen',
     showCodeShort: 'Code zeigen',
@@ -128,7 +129,6 @@ export const screensDe = {
     notFoundText: 'Diesen Code gibt es nicht (mehr) in deinem Konto.',
     toCodes: 'Zu meinen Buchungen',
     qrAria: 'QR-Code zum Vorzeigen beim Anbieter',
-    orSay: 'Oder diesen Code nennen',
     shortCodeAria: (spelled: string) => `Kurzcode ${spelled}`,
     showOnSite: 'Zeig den Code vor Ort. Der Anbieter scannt ihn und du bist dabei.',
     factWhen: 'Wann',
@@ -180,6 +180,8 @@ export const screensEn: Widen<typeof screensDe> = {
     nothingFoundText:
       'There are no offers for this selection right now. Try a different day or category.',
     resetFilters: 'Reset filters',
+    endTitle: 'And around the corner?',
+    endAction: 'Open map',
     quietTitle: "It's quiet right now",
     quietText:
       'There are no offers at the moment. Check back later, things often pop up at short notice.',
@@ -222,7 +224,6 @@ export const screensEn: Widen<typeof screensDe> = {
     bookHint: 'Holds your spot, then you pay in the app',
     openInMaps: (address) => `${address}, open in maps`,
     routeHint: 'Opens the location in Apple Maps or Google Maps',
-    payOnSite: 'You pay on site, not in the app',
     perPerson: (n) => (n > 1 ? `Up to ${n} spots per person` : '1 spot per person'),
     showCode: 'Show your code',
     showCodeShort: 'Show code',
@@ -270,7 +271,6 @@ export const screensEn: Widen<typeof screensDe> = {
     notFoundText: "This code isn't (or is no longer) in your account.",
     toCodes: 'Go to My Bookings',
     qrAria: 'QR code to show at the venue',
-    orSay: 'Or tell them this code',
     shortCodeAria: (spelled) => `Short code ${spelled}`,
     showOnSite: "Show the code on site. They'll scan it and you're in.",
     factWhen: 'When',

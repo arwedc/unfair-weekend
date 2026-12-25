@@ -43,7 +43,7 @@ export function FeedStage({ greeting, question, topInset }: FeedStageProps) {
             haptics.selection();
             setWave((count) => count + 1);
           }}
-          style={[styles.figure, { right: -figureWidth * 0.045 }]}
+          style={[styles.figure, { right: -figureWidth * 0.085 }]}
         >
           <Figure name="kiepe" width={figureWidth} waveKey={wave} />
         </Pressable>

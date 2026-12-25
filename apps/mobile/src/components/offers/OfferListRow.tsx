@@ -4,7 +4,7 @@ import { Skeleton, Text } from '@/components/ui';
 import { offerWhenText } from '@/features/offers/feed-logic';
 import type { Offer } from '@/features/offers/types';
 import { useT } from '@/lib/i18n/context';
-import { arcCorners, colors, radii, space } from '@/theme';
+import { arcCorners, radii, space } from '@/theme';
 
 import { OfferPhoto } from './OfferPhoto';
 import { OfferPressable } from './OfferPressable';
@@ -14,8 +14,6 @@ const THUMB = 108;
 
 export interface OfferListRowProps {
   offer: Offer;
-  /** Hervorgehoben, z. B. weil die Nadel dazu auf der Karte angetippt wurde. */
-  highlighted?: boolean;
   /** Ort weglassen, wenn die ganze Liste zu einem Ort gehört. */
   showPlace?: boolean;
   /** Ersetzt das Öffnen der Angebotsseite. */
@@ -26,19 +24,10 @@ export interface OfferListRowProps {
  * Angebot als Zeile für Listen: Foto im Bogen links, rechts Titel, Ort, Zeit und Preisschild.
  * Kompakter als die Karte, damit viele auf einen Blick passen.
  */
-export function OfferListRow({
-  offer,
-  highlighted = false,
-  showPlace = true,
-  onPress,
-}: OfferListRowProps) {
+export function OfferListRow({ offer, showPlace = true, onPress }: OfferListRowProps) {
   const { locale } = useT();
   return (
-    <OfferPressable
-      offer={offer}
-      onPress={onPress}
-      style={[styles.row, highlighted && styles.rowHighlighted]}
-    >
+    <OfferPressable offer={offer} onPress={onPress} style={styles.row}>
       <OfferPhoto offer={offer} arc="sm" corner={radii.lg} figureWidth={96} style={styles.thumb} />
       <View style={styles.body}>
         <Text variant="headline" numberOfLines={2}>
@@ -73,7 +62,6 @@ export function OfferListRowSkeleton() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
-  rowHighlighted: { backgroundColor: colors.background.muted, borderRadius: radii.lg },
   thumb: { width: THUMB, height: THUMB },
   body: { flex: 1, gap: space[0.5] },
   tag: { marginTop: space[1.5] },

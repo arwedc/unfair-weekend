@@ -237,3 +237,78 @@ export function union(paths) {
     )
     .join('');
 }
+
+/** Teilpfade als Vieleck mit genug Punkten, um sie danach zu verzerren oder zu beschneiden. */
+function polygons(d, steps) {
+  const out = [];
+  let from = null;
+  for (const [command, values] of parse(d)) {
+    if (command === 'M') {
+      from = values;
+      out.push([from]);
+    } else if (command === 'L') {
+      from = values;
+      out.at(-1).push(from);
+    } else if (command === 'C') {
+      const [a, b, c, end] = [from, values.slice(0, 2), values.slice(2, 4), values.slice(4)];
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const [ab, bc, cd] = [lerpPoint(a, b, t), lerpPoint(b, c, t), lerpPoint(c, end, t)];
+        out.at(-1).push(lerpPoint(lerpPoint(ab, bc, t), lerpPoint(bc, cd, t), t));
+      }
+      from = end;
+    }
+  }
+  return out;
+}
+
+/** Schneidet ein Vieleck an einer Geraden ab: Es bleibt, wo `side` positiv ist. */
+function cut(polygon, side) {
+  return polygon.flatMap((b, i) => {
+    const a = polygon.at(i - 1);
+    const [sa, sb] = [side(a), side(b)];
+    const crossing = sa > 0 !== sb > 0 ? [lerpPoint(a, b, sa / (sa - sb))] : [];
+    return sb > 0 ? [...crossing, b] : crossing;
+  });
+}
+
+/** Lässt Punkte weg, die praktisch auf der Linie zwischen ihren Nachbarn liegen. */
+function thin(polygon, tolerance = 0.2) {
+  const out = [polygon[0]];
+  polygon.slice(1, -1).forEach((point, i) => {
+    const [from, to] = [out.at(-1), polygon[i + 2]];
+    const along = norm(sub(to, from));
+    const off = sub(point, from);
+    if (Math.abs(off[0] * along[1] - off[1] * along[0]) > tolerance) out.push(point);
+  });
+  return [...out, polygon.at(-1)];
+}
+
+/**
+ * Legt eine Zeichnung als Boden hin: nach hinten gekippt um `angle` Grad, aus `distance` gesehen.
+ * `from` ist der Punkt der Zeichnung, der danach bei `to` liegt. Abgeschnitten wird bei `near`
+ * (so weit reicht der Boden nach vorn, in der Zeichnung gemessen) und links und rechts am Rahmen.
+ */
+export function layDown(d, { from, to, scale, angle, distance, near, left, right }) {
+  const tilt = (angle * Math.PI) / 180;
+  return polygons(d, 4)
+    .map((polygon) => {
+      const flat = cut(polygon, ([, y]) => near - y).map(([x, y]) => {
+        const dy = (y - from[1]) * scale;
+        const size = 1 / (1 - (dy * Math.sin(tilt)) / distance);
+        return [to[0] + (x - from[0]) * scale * size, to[1] + dy * Math.cos(tilt) * size];
+      });
+      return cut(
+        cut(flat, ([x]) => x - left),
+        ([x]) => right - x,
+      );
+    })
+    .filter((polygon) => polygon.length > 2)
+    .map(
+      (polygon) =>
+        `M${thin(polygon)
+          .map((point) => point.map(fmt).join(' '))
+          .join('L')}Z`,
+    )
+    .join('');
+}

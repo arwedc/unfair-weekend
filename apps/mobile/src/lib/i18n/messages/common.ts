@@ -59,7 +59,7 @@ export const commonDe = {
     nameOptionalIntro:
       'Dein Name ist für die Registrierung nicht nötig. Wenn du einen Code holst, steht er auf der Teilnehmerliste. Du kannst ihn jetzt oder später im Profil ergänzen.',
     addLater: 'Später im Profil ergänzen',
-    confirmTitle: 'Bestätige deine E-Mail',
+    confirmTitle: 'Schau in dein Postfach',
     confirmText: (email: string) =>
       `Wir haben dir eine E-Mail an ${email} geschickt. Gib den Code daraus hier ein oder öffne den Link auf diesem Gerät. Schau auch im Spam-Ordner nach.`,
     confirmSubmit: 'Bestätigen',
@@ -69,7 +69,7 @@ export const commonDe = {
     resetIntro:
       'Gib deine E-Mail-Adresse ein. Wir schicken dir einen Code, mit dem du ein neues Passwort festlegst.',
     resetCodeIntro: (email: string) =>
-      `Wenn es zu ${email} ein Konto gibt, bekommst du gleich eine E-Mail mit einem Code. Gib ihn hier ein und wähl ein neues Passwort.`,
+      `Wenn es zu ${email} ein Konto gibt, liegt gleich ein Code in deinem Postfach. Gib ihn hier ein und wähl ein neues Passwort.`,
     sendCode: 'Code senden',
     resendCode: 'Code nochmal senden',
     codeResent: 'Wir haben dir eine neue E-Mail geschickt.',
@@ -169,7 +169,6 @@ export const commonDe = {
     memberSince: (month: string, year: number) => `Dabei seit ${month} ${year}`,
     editProfile: 'Profil bearbeiten',
     basketTitle: 'Deine Kiepe',
-    statsTitle: 'Deine Bilanz',
     statSaved: 'Gespart',
     statExperienced: 'Erlebt',
     statReviewed: 'Bewertet',
@@ -208,7 +207,6 @@ export const commonDe = {
     version: (v: string) => `Version ${v}`,
   },
   legal: {
-    placeholder: 'Platzhalter',
     privacyIntro:
       'Hier steht später die Datenschutzerklärung: welche Daten die App speichert (Name, E-Mail, Codes, Favoriten), wofür und wie du sie löschen kannst.',
     imprintIntro: 'Hier stehen später Anbieter, Anschrift und Kontakt nach § 5 DDG.',
@@ -276,7 +274,7 @@ export const commonEn: Widen<typeof commonDe> = {
     nameOptionalIntro:
       "You don't need your name to sign up. When you get a code, it appears on the guest list. You can add it now or later in your profile.",
     addLater: 'Add later in profile',
-    confirmTitle: 'Confirm your email',
+    confirmTitle: 'Check your inbox',
     confirmText: (email) =>
       `We sent an email to ${email}. Enter the code from it here or open the link on this device. Please also check your spam folder.`,
     confirmSubmit: 'Confirm',
@@ -384,7 +382,6 @@ export const commonEn: Widen<typeof commonDe> = {
     memberSince: (month, year) => `Member since ${month} ${year}`,
     editProfile: 'Edit profile',
     basketTitle: 'Your basket',
-    statsTitle: 'Your stats',
     statSaved: 'Saved',
     statExperienced: 'Experienced',
     statReviewed: 'Reviewed',
@@ -420,7 +417,6 @@ export const commonEn: Widen<typeof commonDe> = {
     version: (v) => `Version ${v}`,
   },
   legal: {
-    placeholder: 'Placeholder',
     privacyIntro:
       'The privacy policy will go here: what data the app stores (name, email, codes, favourites), why, and how you can delete it.',
     imprintIntro: 'The provider, address and contact details (§ 5 DDG) will go here.',

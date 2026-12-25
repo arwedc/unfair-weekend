@@ -1,12 +1,16 @@
 /**
  * Stadtplan fürs Onboarding, zum Aufeinanderlegen: `stadtBoden` (See, Promenade, Straßen) und
- * `stadtHaeuser` (Dom, Giebel, Mühle, Bäume). Das Land ist die goldene Fläche darunter.
+ * `stadtHaeuser` (Dom, Giebel, Mühle, Bäume), dazu `stadtFlur` als Boden in Perspektive.
+ * Das Land ist die goldene Fläche darunter.
  * Alles läuft weit über den Rahmen hinaus, damit beim Hineinzoomen kein Rand zu sehen ist.
  */
+import { layDown } from './geometry.mjs';
 import { bar, circle, createPad, limb, place, shape } from './parts.mjs';
 
 const WIDTH = 400;
 const HEIGHT = 600;
+/** Mitte der Altstadt. */
+const TOWN = [222, 320];
 
 /** Ring aus einer dicken Linie um einen leicht eiförmigen Kreis. Das Ende überlappt den Anfang. */
 function ring(cx, cy, rx, ry, width) {
@@ -22,8 +26,8 @@ function ring(cx, cy, rx, ry, width) {
   );
 }
 
-/** Wasser, Wege und die Promenade rund um die Altstadt. */
-export function stadtBoden() {
+/** Wasser, Wege und die Promenade rund um die Altstadt. `river` ist der Weg des Flusses. */
+function ground(river) {
   const pad = createPad();
   const { detail } = pad;
 
@@ -32,12 +36,7 @@ export function stadtBoden() {
   detail(shape('-80 236, -10 214, 48 244, 56 300, 10 338, -80 330'), 'goldDeep');
 
   // Fluss vom See durch die Altstadt nach Norden
-  detail(
-    limb('120 412, 168 372, 190 300, 250 236, 262 150, 330 70, 352 -90', [7, 6, 6, 7, 8, 9, 10], {
-      bend: 40,
-    }),
-    'sky',
-  );
+  detail(limb(river, [7, 6, 6, 7, 8, 9, 10], { bend: 40 }), 'sky');
   // Der See, zwei Lagen Papier
   detail(
     shape('134 398, 140 424, 104 470, 52 516, -10 548, -90 560, -90 470, -16 452, 44 410, 98 384'),
@@ -71,9 +70,38 @@ export function stadtBoden() {
     detail(limb(points, points.split(',').fill(3.4), { bend: 20 }), 'butter');
   }
   // Promenade zuletzt: Sie deckt die Enden der Straßen ab.
-  detail(ring(222, 320, 96, 90, 9), 'goldDeep');
+  detail(ring(...TOWN, 96, 90, 9), 'goldDeep');
 
-  return { width: WIDTH, height: HEIGHT, shapes: pad.shapes };
+  return pad.shapes;
+}
+
+export function stadtBoden() {
+  const shapes = ground('120 412, 168 372, 190 300, 250 236, 262 150, 330 70, 352 -90');
+  return { width: WIDTH, height: HEIGHT, shapes };
+}
+
+/**
+ * Derselbe Plan als Boden unter der Figur mit der Nadel (Schluss von „Entdecken“). Die Mitte der
+ * Altstadt liegt bei (136, 130), dort steckt die Nadel. Die Perspektive ist hier eingerechnet,
+ * eine gekippte Ansicht wäre auf dem Gerät um ein Vielfaches größer. Der Fluss verschwindet hinter
+ * der Nadel.
+ */
+export function stadtFlur() {
+  const lay = (d) =>
+    layDown(d, {
+      from: TOWN,
+      to: [136, 130],
+      scale: 1.7,
+      angle: 66,
+      distance: 520,
+      near: 500,
+      left: -40,
+      right: 440,
+    });
+  const shapes = ground('120 412, 168 372, 190 300, 226 236, 222 150, 200 70, 190 -90')
+    .map((item) => ({ ...item, d: lay(item.d) }))
+    .filter((item) => item.d);
+  return { width: WIDTH, height: 390, shapes };
 }
 
 /** Haus mit Treppengiebel wie am Prinzipalmarkt, Ursprung unten in der Mitte. */

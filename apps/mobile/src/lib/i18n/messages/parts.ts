@@ -61,7 +61,6 @@ export const partsDe = {
       'Tipp bei einem Anbieter auf das Herz. Dann sagen wir dir Bescheid, wenn es dort etwas Neues gibt.',
     signInTitle: 'Melde dich an',
     signInText: 'Mit einem Konto merkst du dir Lieblingsorte und findest sie hier wieder.',
-    overline: 'Deine Lieblingsorte',
     title: 'Favoriten',
     loading: 'Lieblingsorte werden geladen',
     discover: 'Orte entdecken',
@@ -86,7 +85,6 @@ export const partsDe = {
     toCheckoutFor: (seats: string) => `${seats} buchen`,
   },
   pay: {
-    summary: 'Deine Buchung',
     total: 'Gesamt',
     seatsTimes: (seats: string, price: string) => `${seats} × ${price}`,
     payNow: (amount: string) => `${amount} bezahlen`,
@@ -232,7 +230,6 @@ export const partsEn: Widen<typeof partsDe> = {
     noPlacesText: "Tap the heart on a venue. We'll let you know when there's something new there.",
     signInTitle: 'Sign in',
     signInText: 'With an account, you can save favourite places and find them here again.',
-    overline: 'Your favourite places',
     title: 'Favourites',
     loading: 'Loading favourite places',
     discover: 'Discover places',
@@ -243,7 +240,6 @@ export const partsEn: Widen<typeof partsDe> = {
     open: (name, detail) => `Open ${name}. ${detail}`,
   },
   pay: {
-    summary: 'Your booking',
     total: 'Total',
     seatsTimes: (seats, price) => `${seats} × ${price}`,
     payNow: (amount) => `Pay ${amount}`,

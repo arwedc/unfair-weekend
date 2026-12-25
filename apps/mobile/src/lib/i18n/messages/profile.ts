@@ -52,19 +52,16 @@ export const profileDe = {
   },
   membership: {
     title: 'Mitgliedschaft',
-    planLabel: 'Deine Mitgliedschaft',
     plan: 'Kostenlos',
     planText: 'Kein Abo, keine Gebühren. Du zahlst nur den vergünstigten Preis für das Angebot.',
     levelTitle: 'Deine Stufe',
     levelsTitle: 'Alle Stufen',
-    reached: 'Erreicht',
     howText:
       'Jedes eingelöste Angebot zählt als Erlebnis. Stornierte und verpasste Termine zählen nicht.',
     signInTitle: 'Noch kein Konto',
     signInText: 'Melde dich an, dann siehst du hier deine Mitgliedschaft und deine Stufe.',
   },
   giftCard: {
-    title: 'Geschenkkarte senden',
     soonTitle: 'Geschenkkarten kommen bald',
     soonText:
       'Bald kannst du Freunden ein Erlebnis in ihrer Stadt schenken. Wir sagen Bescheid, sobald es losgeht.',
@@ -139,7 +136,6 @@ export const profileDe = {
     send: 'Senden',
     notYet:
       'Das Senden aus der App ist noch nicht freigeschaltet. Schreib uns bis dahin gern per E-Mail.',
-    emailTitle: 'E-Mail',
     emailText: 'Du erreichst uns auch per E-Mail unter',
   },
   legal: {
@@ -195,19 +191,16 @@ export const profileEn: Widen<typeof profileDe> = {
   },
   membership: {
     title: 'Membership',
-    planLabel: 'Your membership',
     plan: 'Free',
     planText: 'No subscription, no fees. You only pay the discounted price of the offer.',
     levelTitle: 'Your level',
     levelsTitle: 'All levels',
-    reached: 'Reached',
     howText:
       'Every redeemed offer counts as an experience. Cancelled and missed dates do not count.',
     signInTitle: 'No account yet',
     signInText: 'Sign in to see your membership and your level here.',
   },
   giftCard: {
-    title: 'Send a gift card',
     soonTitle: 'Gift cards are coming soon',
     soonText:
       "Soon you can give friends an experience in their city. We'll let you know when it starts.",
@@ -280,7 +273,6 @@ export const profileEn: Widen<typeof profileDe> = {
     placeholder: 'What is it about?',
     send: 'Send',
     notYet: 'Sending from the app is not available yet. Until then, feel free to email us.',
-    emailTitle: 'Email',
     emailText: 'You can also reach us by email at',
   },
   legal: {

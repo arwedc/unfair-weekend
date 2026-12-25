@@ -2,7 +2,6 @@
 export { Appear, type AppearProps } from './Appear';
 export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
 export { Button, type ButtonProps } from './Button';
-export { Card, type CardProps } from './Card';
 export { Chip, type ChipProps } from './Chip';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { FactList, type Fact, type FactListProps } from './FactList';
@@ -20,6 +19,5 @@ export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
 export { SegmentedTabs, type SegmentedTab, type SegmentedTabsProps } from './SegmentedTabs';
 export { Sheet, type SheetProps, type SheetRef } from './Sheet';
 export { Skeleton, type SkeletonProps } from './Skeleton';
-export { StatusPill, type StatusPillProps, type StatusTone } from './StatusPill';
 export { Stepper, type StepperProps } from './Stepper';
 export { Text, type TextProps } from './Text';

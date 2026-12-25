@@ -153,11 +153,16 @@ export function setInsetScript(bottom: number): string {
 
 /**
  * Befehl für die WebView: Ausschnitt so wählen, dass alle Orte zu sehen sind.
- * `padding` hält die Nadeln frei von Knöpfen oben und der Liste unten.
+ * `padding` hält die Nadeln frei von Knöpfen oben und der Liste unten. `animate` fährt hin,
+ * statt zu springen.
  */
-export function fitPlacesScript(places: readonly OfferPlace[], padding: MapPadding): string {
+export function fitPlacesScript(
+  places: readonly OfferPlace[],
+  padding: MapPadding,
+  animate = false,
+): string {
   const coords = places.map((place) => [place.lng, place.lat]);
-  return `window.fitPlaces && window.fitPlaces(${toScriptJson(coords)}, ${toScriptJson(padding)}); true;`;
+  return `window.fitPlaces && window.fitPlaces(${toScriptJson(coords)}, ${toScriptJson(padding)}, ${animate}); true;`;
 }
 
 /** Befehl für die WebView: ohne Animation auf eine Stadt springen (Zoom wie beim Start). */
@@ -203,6 +208,7 @@ export function buildMapHtml(options: { styleUrl: string }): string {
     text-shadow: ${ATTRIBUTION_HALO};
   }
   #attribution a { color: inherit; text-decoration: none; }
+  @media (prefers-reduced-motion: no-preference) { #attribution { transition: bottom 200ms ease-out; } }
   /* Gewählte Nadel: wächst aus der Spitze heraus und wackelt einmal. */
   .picked { pointer-events: none; }
   .picked > * { transform-origin: 50% 100%; animation: pick 420ms ease-out both; }
@@ -307,6 +313,10 @@ ${MAP_LOOK_SCRIPT}
     document.getElementById('attribution').style.bottom = bottom + 4 + 'px';
   };
 
+  // Mitte des freien Streifens zwischen oben und unten. Bewusst nicht als \`padding\`: Das merkt
+  // sich die Karte und rechnet es beim nächsten Ausschnitt noch einmal dazu.
+  function shift(padding) { return [0, (padding.top - padding.bottom) / 2]; }
+
   window.selectPlace = function (key, padding) {
     selectedKey = key;
     applySelection();
@@ -315,7 +325,7 @@ ${MAP_LOOK_SCRIPT}
     map.easeTo({
       center: feature.geometry.coordinates,
       zoom: Math.max(map.getZoom(), 13.5),
-      padding: { top: padding.top, bottom: padding.bottom, left: 24, right: 24 },
+      offset: shift(padding),
       duration: 280
     });
   };
@@ -339,16 +349,17 @@ ${MAP_LOOK_SCRIPT}
     if (far) map.jumpTo(target); else map.easeTo(Object.assign(target, { duration: 300 }));
   };
 
-  window.fitPlaces = function (coords, padding) {
+  window.fitPlaces = function (coords, padding, animate) {
     if (!coords.length) return;
-    var pad = { top: padding.top, bottom: padding.bottom, left: 40, right: 40 };
+    var duration = animate ? 450 : 0;
     if (coords.length === 1) {
-      map.jumpTo({ center: coords[0], zoom: 14.5, padding: pad });
+      map.easeTo({ center: coords[0], zoom: 14.5, offset: shift(padding), duration: duration });
       return;
     }
+    var pad = { top: padding.top, bottom: padding.bottom, left: 40, right: 40 };
     var bounds = coords.reduce(function (b, c) { return b.extend(c); },
       new maplibregl.LngLatBounds(coords[0], coords[0]));
-    map.fitBounds(bounds, { padding: pad, maxZoom: 15, duration: 0 });
+    map.fitBounds(bounds, { padding: pad, maxZoom: 15, linear: true, duration: duration });
   };
 
   window.setCenter = function (lngLat) {
