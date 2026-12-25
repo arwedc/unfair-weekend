@@ -22,10 +22,10 @@ export default async function HomePage() {
   const i18n = await getT();
   const { t } = i18n;
   return (
-    <>
+    <div className="bg-surface-default">
       <a
         href="#inhalt"
-        className="btn sr-only bg-accent-solid text-accent-on-solid focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
+        className="btn sr-only bg-ink text-text-inverse focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
       >
         {t.shell.skip}
       </a>
@@ -41,6 +41,6 @@ export default async function HomePage() {
         </div>
       </main>
       <SiteFooter t={t} />
-    </>
+    </div>
   );
 }

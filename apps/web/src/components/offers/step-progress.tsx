@@ -47,7 +47,7 @@ export function StepProgress({
                   className={`block h-2 rounded-full transition-colors duration-300 ${
                     done || active
                       ? 'bg-accent-solid group-enabled:group-hover:bg-accent-solid-pressed'
-                      : 'bg-gray-100'
+                      : 'bg-sand-100'
                   }`}
                 />
                 <span

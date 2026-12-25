@@ -1,9 +1,12 @@
 'use client';
 
-import { Globe, MapPin, Phone, Star, Store } from 'lucide-react';
+import { Globe, Heart, Phone, Star } from 'lucide-react';
 import { STORAGE_BUCKETS } from '@repo/shared';
 import { storageImageUrl } from '@repo/shared/utils';
 import { CompanyLogo } from '@/components/company/company-logo';
+import { Figure } from '@/components/figures/figure';
+import { CATEGORY_LOOK } from '@/components/offers/category';
+import { DotList } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { SUPABASE_URL } from '@/lib/supabase/env';
 
@@ -19,7 +22,7 @@ export interface PreviewLocation {
 /** Buchstaben und Ziffern in klein, damit „Café Ü – Hafen“ und „Café Ü Hafen“ gleich sind. */
 const plain = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
-/** Kopf der Anbieterseite, wie ihn die App zeigt (`VenueScreen`). Nur zum Ansehen. */
+/** Anbieterseite, wie die App sie zeigt (`VenueScreen`), in einem Handy-Rahmen. Nur zum Ansehen. */
 export function VenuePreview({
   name,
   description,
@@ -39,6 +42,8 @@ export function VenuePreview({
   const { t } = useT();
   const m = t.profile.preview;
   const [cover] = images;
+  // Figur und Farbe hängen in der App an der Kategorie des Angebots. Hier gibt es noch keine.
+  const { figure, block } = CATEGORY_LOOK.sonstiges;
   // Den Standortnamen zeigt die App nur, wenn er etwas Neues sagt.
   const subtitle = plain(name).includes(plain(location.name)) ? null : location.name;
   const actions = [
@@ -54,82 +59,95 @@ export function VenuePreview({
       >
         {m.title}
       </h2>
-      <div className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-raised">
-        <div className="relative grid aspect-[1.18] place-items-center bg-tint-lemon text-tint-lemon-ink">
-          {cover ? (
-            // Bilder liegen in Supabase Storage, next/image bräuchte dafür extra Konfiguration.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={storageImageUrl(SUPABASE_URL, STORAGE_BUCKETS.offerImages, cover)}
-              alt=""
-              className="absolute inset-0 size-full object-cover"
-            />
-          ) : (
-            <span className="flex flex-col items-center gap-2 text-footnote font-semibold">
-              <Store aria-hidden className="size-9" strokeWidth={1.75} />
-              {m.noImage}
-            </span>
-          )}
-          {images.length > 1 ? (
-            <span aria-hidden className="absolute bottom-3 flex gap-1.5">
-              {images.map((path, index) => (
-                <span
-                  key={path}
-                  className={`size-1.5 rounded-full bg-surface-default ${index === 0 ? '' : 'opacity-50'}`}
-                />
-              ))}
-            </span>
-          ) : null}
+      <div className="overflow-hidden rounded-[2.5rem] border-[9px] border-ink bg-surface-default">
+        <div className="relative">
+          <div
+            className={`relative flex aspect-[1.08] items-end justify-center overflow-hidden rounded-br-[8.5rem] ${block}`}
+          >
+            {cover ? (
+              // Bilder liegen in Supabase Storage, next/image bräuchte dafür extra Konfiguration.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={storageImageUrl(SUPABASE_URL, STORAGE_BUCKETS.offerImages, cover)}
+                alt=""
+                className="absolute inset-0 size-full object-cover"
+              />
+            ) : (
+              <>
+                <Figure figure={figure} className="w-[62%]" />
+                <span className="absolute left-3 top-3 rounded-badge bg-surface-default px-2 py-1 text-caption font-semibold text-text-primary">
+                  {m.noImage}
+                </span>
+              </>
+            )}
+            {images.length > 1 ? (
+              <span aria-hidden className="absolute bottom-3 flex gap-1.5">
+                {images.map((path, index) => (
+                  <span
+                    key={path}
+                    className={`size-1.5 rounded-full bg-surface-default ${index === 0 ? '' : 'opacity-50'}`}
+                  />
+                ))}
+              </span>
+            ) : null}
+          </div>
+          <Heart
+            aria-hidden
+            className="absolute bottom-1 right-4 size-6 text-text-primary"
+            strokeWidth={2.25}
+          />
         </div>
-        <div className="p-5">
-          <p className="text-title2 text-text-primary">
+
+        <div className="px-4 pb-5 pt-4">
+          <p className="text-title1 leading-[1.1] text-text-primary">
             {name.trim() || <span className="text-text-tertiary">{m.noName}</span>}
           </p>
-          {subtitle ? <p className="text-callout text-text-secondary">{subtitle}</p> : null}
-          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-footnote text-text-secondary">
+          <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-callout text-text-secondary">
+            <DotList>
+              {subtitle}
+              {location.city}
+            </DotList>
             {location.rating ? (
               <span className="inline-flex items-center gap-1">
-                <Star aria-hidden className="size-[15px] fill-accent-vivid text-accent-vivid" />
+                <Star aria-hidden className="size-[15px] fill-current text-text-primary" />
                 <span className="font-semibold text-text-primary">{location.rating.average}</span>(
                 {location.rating.count})
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1">
-              <MapPin aria-hidden className="size-3.5" />
-              {location.city}
-            </span>
           </p>
 
-          <p className="mt-6 text-title3 text-text-primary">
-            <span className="relative inline-block px-0.5">
-              <span
-                aria-hidden
-                className="absolute -inset-x-0.5 bottom-0.5 h-[42%] -rotate-1 rounded-[4px] bg-gold-200"
-              />
-              <span className="relative">{m.about}</span>
-            </span>
-          </p>
-          <div className="mt-3 flex items-start gap-3">
-            {logoPath ? (
-              <CompanyLogo name={name} path={logoPath} className="size-14 rounded-full" />
+          <div className={`relative mt-5 ${cover ? 'pt-[5.25rem]' : ''}`}>
+            {/* Ohne Foto steht die Figur schon oben, zweimal wäre zu viel. */}
+            {cover ? (
+              <span className="absolute left-3 top-0 w-32">
+                <Figure figure={figure} />
+              </span>
             ) : null}
-            <p className="line-clamp-6 min-w-0 flex-1 whitespace-pre-line text-callout text-text-secondary">
-              {description.trim() || <span className="text-text-tertiary">{m.noDescription}</span>}
-            </p>
-          </div>
-          {actions.length > 0 ? (
-            <div className="mt-4 flex gap-2">
-              {actions.map(({ label, icon: Icon }) => (
-                <span
-                  key={label}
-                  className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full border border-border-strong text-footnote font-semibold text-text-primary"
-                >
-                  <Icon aria-hidden className="size-4" />
-                  {label}
-                </span>
-              ))}
+            <div className={`relative rounded-2xl rounded-tr-arc-md p-4 text-ink ${block}`}>
+              <div className="flex items-center gap-3 pr-8">
+                {logoPath ? (
+                  <CompanyLogo name={name} path={logoPath} className="size-11 rounded-full" />
+                ) : null}
+                <p className="text-title3">{m.about}</p>
+              </div>
+              <p className="mt-2.5 line-clamp-6 whitespace-pre-line text-callout">
+                {description.trim() || m.noDescription}
+              </p>
+              {actions.length > 0 ? (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {actions.map(({ label, icon: Icon }) => (
+                    <span
+                      key={label}
+                      className="flex min-h-10 items-center gap-2 rounded-full bg-surface-default px-4 text-footnote font-semibold"
+                    >
+                      <Icon aria-hidden className="size-4" />
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
             </div>
-          ) : null}
+          </div>
         </div>
       </div>
     </section>

@@ -1,37 +1,43 @@
-import { ChefHat, Drama, Dumbbell, Palette, Shapes, Sparkles, type LucideIcon } from 'lucide-react';
 import type { OfferCategory } from '@repo/shared';
+import { Drawing } from '@/components/figures/figure';
+import {
+  GOODS,
+  kochen,
+  kreativ,
+  kultur,
+  sonstiges,
+  sport,
+  wellness,
+  type FigureData,
+} from '@/components/figures/figures.generated';
 
 interface CategoryLook {
-  icon: LucideIcon;
-  tint: string;
-  /** Nur für Karten im Stil der App, die ohne Foto ein Emoji zeigen. */
-  emoji: string;
+  /** Steht, wo ein Foto fehlt, und auf der Startseite. */
+  figure: FigureData;
+  /** Farbfläche hinter der Figur. */
+  block: string;
 }
 
-/** Icon, Farbton und Emoji je Kategorie, gleich wie in der App (`category-icons`, `-emojis`). */
+/** Figur und Farbe je Kategorie, gleich wie in der App (`CATEGORY_FIGURES`). */
 export const CATEGORY_LOOK: Record<OfferCategory, CategoryLook> = {
-  kochen_essen: { icon: ChefHat, tint: 'bg-tint-peach text-tint-peach-ink', emoji: '🍝' },
-  sport_bewegung: { icon: Dumbbell, tint: 'bg-tint-mint text-tint-mint-ink', emoji: '🏋️' },
-  kreativ_workshops: { icon: Palette, tint: 'bg-tint-lilac text-tint-lilac-ink', emoji: '🎨' },
-  wellness_beauty: { icon: Sparkles, tint: 'bg-tint-pink text-tint-pink-ink', emoji: '💆' },
-  kultur_events: { icon: Drama, tint: 'bg-tint-sky text-tint-sky-ink', emoji: '🎭' },
-  sonstiges: { icon: Shapes, tint: 'bg-tint-lemon text-tint-lemon-ink', emoji: '✨' },
+  kochen_essen: { figure: kochen, block: 'bg-block-gold' },
+  sport_bewegung: { figure: sport, block: 'bg-block-coral' },
+  kreativ_workshops: { figure: kreativ, block: 'bg-block-gold' },
+  wellness_beauty: { figure: wellness, block: 'bg-block-gold' },
+  kultur_events: { figure: kultur, block: 'bg-block-sky' },
+  sonstiges: { figure: sonstiges, block: 'bg-block-gold' },
 };
 
-/** Farbige Kachel mit dem Icon der Kategorie. Der Name steht als Text daneben. */
+/**
+ * Ware aus der Kiepe als Aufkleber: Brot für Kochen, Schläger für Sport … Dieselben Waren stecken
+ * in der App auf der Karte. Der Name der Kategorie steht als Text daneben.
+ */
 export function CategoryTile({
   category,
-  className = 'size-11 rounded-[14px]',
-  iconClassName = 'size-5',
+  className = 'size-13',
 }: {
   category: OfferCategory;
   className?: string;
-  iconClassName?: string;
 }) {
-  const { icon: Icon, tint } = CATEGORY_LOOK[category];
-  return (
-    <span aria-hidden className={`grid shrink-0 place-items-center ${tint} ${className}`}>
-      <Icon className={iconClassName} />
-    </span>
-  );
+  return <Drawing image={GOODS[category]} className={`shrink-0 select-none ${className}`} />;
 }

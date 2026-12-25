@@ -1,16 +1,8 @@
-import {
-  CopyCheck,
-  ExternalLink,
-  Globe,
-  Mail,
-  MapPin,
-  Phone,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react';
+import { ExternalLink, Globe, Mail, MapPin, Phone, UserRound, type LucideIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Suspense, type ReactNode } from 'react';
 import { formatDateTime } from '@repo/shared';
+import { pause } from '@/components/figures/figures.generated';
 import { LocationReview, ReviewDecisions } from '@/components/onboarding/location-review';
 import { Card, EmptyState, Loading, Notice, PageHeader, Skeleton } from '@/components/ui';
 import { requireAdmin } from '@/lib/auth';
@@ -59,14 +51,9 @@ function Fact({
   children: ReactNode;
 }) {
   return (
-    <div className="relative min-h-9 pl-12">
+    <div className="relative pl-8">
       <dt className="text-footnote text-text-tertiary">
-        <span
-          aria-hidden
-          className="absolute left-0 top-0 grid size-9 place-items-center rounded-[12px] bg-gold-100 text-accent-on-subtle"
-        >
-          <Icon className="size-[18px]" />
-        </span>
+        <Icon aria-hidden className="absolute left-0 top-0 size-5" strokeWidth={1.75} />
         {label}
       </dt>
       <dd className="text-callout text-text-primary">{children}</dd>
@@ -87,7 +74,7 @@ async function PendingApplications() {
   if (error) throw new Error(`${a.loadFailed} ${error.message}`);
   if (!locations.length) {
     return (
-      <EmptyState icon={CopyCheck} title={a.empty}>
+      <EmptyState figure={pause} title={a.empty}>
         {a.emptyText}
       </EmptyState>
     );

@@ -1,17 +1,18 @@
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Figure } from '@/components/figures/figure';
+import type { FigureData } from '@/components/figures/figures.generated';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { LogoLink } from '@/components/logo';
 
-/** Fehlerseite oder „Nicht gefunden“: großes Bildzeichen, ein Satz dazu und der nächste Schritt. */
+/** Fehlerseite oder „Nicht gefunden“: eine Figur, ein Satz dazu und der nächste Schritt. */
 export function StatusMessage({
-  icon: Icon,
+  figure,
   sticker,
   title,
   text,
   children,
 }: {
-  icon: LucideIcon;
+  figure: FigureData;
   /** Kurzer Aufkleber auf dem Bild, z. B. „404“. */
   sticker?: string;
   title: string;
@@ -20,12 +21,10 @@ export function StatusMessage({
 }) {
   return (
     <div className="mx-auto max-w-lg px-4 py-10 text-center sm:py-16">
-      <div aria-hidden className="relative mx-auto mb-10 size-32">
-        <span className="absolute inset-0 -translate-x-4 -translate-y-1 -rotate-12 rounded-[32px] bg-gold-200" />
-        <span className="absolute inset-0 rotate-6 rounded-[32px] bg-accent-solid" />
-        <Icon className="absolute inset-0 m-auto size-14 text-accent-on-solid" strokeWidth={1.75} />
+      <div aria-hidden className="relative mx-auto mb-8 mt-4 w-fit">
+        <Figure figure={figure} plane scale={0.78} />
         {sticker ? (
-          <span className="absolute -bottom-4 -right-10 -rotate-6 rounded-[14px] border border-border-subtle bg-surface-default px-3.5 py-1.5 font-display text-title2 font-black text-text-primary">
+          <span className="absolute -left-8 bottom-6 -rotate-6 rounded-[14px] bg-ink px-3.5 py-1.5 font-display text-title2 font-black text-text-inverse">
             {sticker}
           </span>
         ) : null}

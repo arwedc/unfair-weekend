@@ -1,7 +1,8 @@
 'use client';
 
-import { RotateCw, Unplug } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { useEffect } from 'react';
+import { kabel } from '@/components/figures/figures.generated';
 import { StatusMessage } from '@/components/status-message';
 import { Button } from '@/components/ui';
 import { getMessages } from '@/lib/i18n/messages';
@@ -27,7 +28,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
       <body className="font-sans">
         <main role="alert" className="grid min-h-dvh place-items-center">
           <StatusMessage
-            icon={Unplug}
+            figure={kabel}
             title={de.errorPage.title}
             text={
               <>

@@ -1,10 +1,10 @@
-import { SearchX } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { formatDateTime } from '@repo/shared/utils';
 import { RedeemToken } from '@/components/checkin/redeem-token';
 import { VoucherStatusBadge } from '@/components/checkin/voucher-status-badge';
+import { ausguck } from '@/components/figures/figures.generated';
 import { OfferTime } from '@/components/offers/offer-meta';
 import { BackLink, buttonClass, EmptyState, Loading, PageHeader, Skeleton } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
@@ -33,7 +33,7 @@ async function TokenDetail({ params }: PageProps) {
   if (!voucher) {
     return (
       <EmptyState
-        icon={SearchX}
+        figure={ausguck}
         title={m.notFoundTitle}
         action={
           <Link href="/einloesen" className={buttonClass()}>

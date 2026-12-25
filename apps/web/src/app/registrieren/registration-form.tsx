@@ -94,14 +94,6 @@ export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions
       actions={actions}
       aside={
         <div className="grid size-full place-items-center overflow-y-auto p-10">
-          <span
-            aria-hidden
-            className="absolute -right-24 -top-16 size-80 rotate-12 rounded-[64px] bg-gold-300"
-          />
-          <span
-            aria-hidden
-            className="absolute -bottom-32 -left-24 size-80 -rotate-12 rounded-[64px] bg-gold-300"
-          />
           <div className="relative w-full max-w-[21rem]">
             <VenuePreview
               onGold

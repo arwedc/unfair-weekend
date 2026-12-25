@@ -42,7 +42,7 @@ export function Segmented({
       aria-label={label}
       className="max-w-full overflow-x-auto rounded-full [scrollbar-width:none] print:hidden"
     >
-      <ul className="inline-flex gap-1 rounded-full bg-gray-100 p-1">
+      <ul className="inline-flex gap-1 rounded-full bg-sand-100 p-1">
         {segments.map((segment) => {
           const selected = segment.key === active;
           return (
@@ -71,7 +71,7 @@ export function Segmented({
                     className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-caption tabular-nums ${
                       selected
                         ? 'bg-accent-solid text-accent-on-solid'
-                        : 'bg-gray-200 text-text-secondary'
+                        : 'bg-sand-200 text-text-secondary'
                     }`}
                   >
                     {segment.count}

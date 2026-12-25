@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { bookingMode, type OfferCategory } from '@repo/shared';
 import { formatDate, formatPrice } from '@repo/shared/utils';
+import { Figure } from '@/components/figures/figure';
+import { megafon } from '@/components/figures/figures.generated';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { CategoryTile } from '@/components/offers/category';
 import { OfferForm } from '@/components/offers/offer-form';
@@ -154,13 +156,9 @@ function SourceCard({
     <li>
       <Link
         href={href}
-        className="group flex h-full items-center gap-3.5 rounded-card border border-border-subtle bg-surface-raised p-3.5 pr-4 transition-colors hover:border-gold-500"
+        className="group flex h-full items-center gap-3.5 rounded-card border border-border-subtle bg-surface-raised p-3.5 pr-4 transition-colors hover:border-ink"
       >
-        <CategoryTile
-          category={category}
-          className="size-12 rounded-[14px]"
-          iconClassName="size-6"
-        />
+        <CategoryTile category={category} className="size-14" />
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-headline text-text-primary">{title}</span>
           <span className="line-clamp-2 text-subhead font-normal text-text-secondary">{text}</span>
@@ -216,22 +214,22 @@ function StartChoice({
     <div className="space-y-8">
       <Link
         href="/angebote/neu?modus=custom"
-        className="group flex items-center gap-4 rounded-card bg-accent-solid p-5 text-accent-on-solid transition-colors hover:bg-gold-300 sm:p-6"
+        className="group relative flex items-center gap-4 rounded-card bg-accent-solid p-5 text-accent-on-solid transition-colors hover:bg-gold-300 sm:p-6"
       >
         <span
           aria-hidden
-          className="grid size-14 shrink-0 -rotate-6 place-items-center rounded-[18px] bg-surface-default transition-transform motion-safe:group-hover:rotate-0"
+          className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-text-inverse"
         >
-          <Plus className="size-7" strokeWidth={2.5} />
+          <Plus className="size-6" strokeWidth={2.5} />
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 max-sm:pr-24">
           <span className="block text-title3">{m.blank}</span>
           <span className="block text-callout">{m.blankText}</span>
         </span>
-        <ArrowRight
-          aria-hidden
-          className="size-6 shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
-        />
+        {/* Ruft das neue Angebot aus und ragt oben über die Fläche hinaus. */}
+        <span className="absolute bottom-0 right-3 w-28 sm:right-8 sm:w-44">
+          <Figure figure={megafon} />
+        </span>
       </Link>
 
       {templates.length > 0 ? (

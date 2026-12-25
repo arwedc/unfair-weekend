@@ -20,12 +20,13 @@ Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu ba
 
 ## Befehle
 
-| Befehl                          | Zweck                                           |
-| ------------------------------- | ----------------------------------------------- |
-| `pnpm --filter @repo/web dev`   | Entwicklung                                     |
-| `pnpm --filter @repo/web build` | Produktions-Build (schreibt vorher `theme.css`) |
-| `pnpm --filter @repo/web start` | Produktions-Build starten                       |
-| `pnpm --filter @repo/web test`  | Unit-Tests (Vitest, neben der Datei)            |
+| Befehl                            | Zweck                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm --filter @repo/web dev`     | Entwicklung                                                                           |
+| `pnpm --filter @repo/web build`   | Produktions-Build (schreibt vorher `theme.css`)                                       |
+| `pnpm --filter @repo/web start`   | Produktions-Build starten                                                             |
+| `pnpm --filter @repo/web test`    | Unit-Tests (Vitest, neben der Datei)                                                  |
+| `pnpm --filter @repo/web figures` | Figuren neu aus der App übernehmen, nur nötig, wenn sich dort eine Figur geändert hat |
 
 ## Aufbau
 
@@ -42,6 +43,14 @@ src/
   lib/                Abfragen, Formulare, Texte (i18n/messages/sections, Deutsch und Englisch)
   styles/theme.css    aus @repo/shared erzeugt, nicht von Hand ändern
 ```
+
+## Gestaltung
+
+Die Website sieht aus wie die App: flache Figuren rund um den Kiepenkerl und kräftige Flächen.
+
+- **Bogen:** An großen Flächen und Fotos ist genau eine Ecke groß und rund (`rounded-tr-arc-…`).
+- **Figuren:** `Figure`, `Kiepenkerl` und `Drawing` aus `src/components/figures`. Sie sind reine Deko, die Aussage steht immer im Text daneben. Gezeichnet wird nur in der App, `pnpm figures` macht daraus die SVGs.
+- **Ticket mit Kerben** nur für echte Angebote und Codes.
 
 ## Regeln
 

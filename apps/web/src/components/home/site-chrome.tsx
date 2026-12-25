@@ -1,5 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { Figure } from '@/components/figures/figure';
+import { crew } from '@/components/figures/figures.generated';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { Logo, LogoLink } from '@/components/logo';
 import { buttonClass } from '@/components/ui';
@@ -15,7 +17,7 @@ export function SiteHeader({ t }: { t: Messages }) {
     { href: '#fragen', label: m.nav.faq },
   ];
   return (
-    <header className="sticky top-0 z-30 border-b border-border-subtle bg-background-subtle">
+    <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-default">
       <div className="mx-auto flex min-h-16 max-w-7xl items-center gap-3 px-4 sm:px-8 lg:min-h-[4.5rem]">
         <LogoLink href="/" label={t.shell.toHome} />
         <nav aria-label={t.home.nav.label} className="ml-6 hidden gap-1 lg:flex">
@@ -41,35 +43,28 @@ export function SiteHeader({ t }: { t: Messages }) {
   );
 }
 
-/** Goldene Fläche vor dem Fuß: noch einmal der Weg zum Antrag. */
+/** Blaue Fläche vor dem Fuß mit den Leuten, die kommen: noch einmal der Weg zum Antrag. */
 export function Closing({ t }: { t: Messages }) {
   const m = t.home.closing;
   return (
     <section
       aria-labelledby="mitmachen"
-      className="relative overflow-hidden rounded-[32px] bg-accent-solid px-6 py-12 text-accent-on-solid sm:px-14 sm:py-20"
+      className="relative grid grid-cols-1 gap-x-8 rounded-2xl rounded-tr-arc-xl bg-block-sky px-6 pt-12 text-ink sm:px-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pt-0"
     >
-      <span
-        aria-hidden
-        className="absolute -right-20 -top-28 size-96 rotate-12 rounded-[72px] bg-gold-300"
-      />
-      <span
-        aria-hidden
-        className="absolute -bottom-52 right-[22%] size-80 -rotate-12 rounded-[64px] bg-gold-300"
-      />
-      <div className="relative max-w-2xl">
+      <div className="max-w-2xl lg:py-20">
         <h2 id="mitmachen" className="text-section">
           {m.title}
         </h2>
         <p className="mt-4 text-lead">{m.text}</p>
-        <Link
-          href="/partner-werden"
-          className="btn btn-lg mt-8 bg-surface-default text-text-primary transition-colors hover:bg-gold-50"
-        >
+        <Link href="/partner-werden" className={buttonClass('primary', 'mt-8', 'lg')}>
           {t.home.join}
           <ArrowRight aria-hidden />
         </Link>
       </div>
+      <Figure
+        figure={crew}
+        className="mx-auto mt-10 w-full max-w-md self-end lg:-mt-10 lg:mr-0 lg:max-w-lg"
+      />
     </section>
   );
 }

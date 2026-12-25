@@ -32,12 +32,8 @@ export async function OpenOffers() {
         <ul className="space-y-3">
           {open.map(({ offer }) => (
             <li key={offer.id} className="@container">
-              <Card className="group relative flex items-center gap-4 p-4 transition-colors has-[a:hover]:border-gold-500">
-                <CategoryTile
-                  category={offer.category}
-                  className="size-12 rounded-[14px]"
-                  iconClassName="size-6"
-                />
+              <Card className="group relative flex items-center gap-4 p-4 transition-colors has-[a:hover]:border-ink">
+                <CategoryTile category={offer.category} className="size-14" />
                 <div className="min-w-0 flex-1">
                   <h3 className="line-clamp-2 text-headline text-text-primary">
                     <Link

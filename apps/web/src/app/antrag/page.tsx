@@ -1,21 +1,15 @@
-import {
-  ArrowRight,
-  Camera,
-  Check,
-  Hourglass,
-  Lightbulb,
-  Shapes,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, Check, Hourglass } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { Figure } from '@/components/figures/figure';
+import { jubel, pause } from '@/components/figures/figures.generated';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { LogoLink } from '@/components/logo';
 import { RefreshOnFocus } from '@/components/refresh-on-focus';
 import { LogoutButton } from '@/components/shell/logout-button';
-import { Card, Loading, Skeleton } from '@/components/ui';
+import { buttonClass, Card, Loading, Skeleton } from '@/components/ui';
 import { getMyAccount, type PortalLocation } from '@/lib/auth';
 import { getMyLocation, type MyLocation } from '@/lib/company/queries';
 import { CONTACT_EMAIL } from '@/lib/contact';
@@ -49,7 +43,7 @@ function Checklist({ name, approved, t }: { name: string; approved: boolean; t: 
     { label: m.review, done: approved },
   ];
   return (
-    <div className="w-full max-w-xs rounded-card bg-surface-default p-5 text-text-primary sm:rotate-3">
+    <div className="rounded-xl bg-surface-default p-5 text-text-primary">
       <p className="truncate border-b border-dashed border-border-strong pb-3 text-headline">
         {name}
       </p>
@@ -65,7 +59,7 @@ function Checklist({ name, approved, t }: { name: string; approved: boolean; t: 
               className={`grid size-8 shrink-0 place-items-center rounded-full ${
                 done
                   ? 'bg-status-success-solid text-status-success-on-solid'
-                  : 'bg-gold-100 text-accent-on-subtle'
+                  : 'bg-sand-100 text-text-primary'
               }`}
             >
               {done ? (
@@ -120,31 +114,18 @@ function Details({
   );
 }
 
-const PREPARE_ICONS: readonly LucideIcon[] = [Camera, Shapes, Lightbulb];
-
 function Prepare({ t }: { t: Messages }) {
   const m = t.onboarding.application.prepare;
   return (
     <Card className="p-5 sm:p-7">
       <h2 className="text-title3 text-text-primary">{m.title}</h2>
-      <ul className="mt-5 space-y-5">
-        {m.items.map((item, index) => {
-          const Icon = PREPARE_ICONS[index] ?? Lightbulb;
-          return (
-            <li key={item.title} className="flex gap-3.5">
-              <span
-                aria-hidden
-                className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-gold-100 text-accent-on-subtle"
-              >
-                <Icon className="size-5" />
-              </span>
-              <span>
-                <span className="block text-body-strong text-text-primary">{item.title}</span>
-                <span className="block text-callout text-text-secondary">{item.text}</span>
-              </span>
-            </li>
-          );
-        })}
+      <ul className="mt-4 divide-y divide-border-subtle">
+        {m.items.map((item) => (
+          <li key={item.title} className="py-3.5 last:pb-0">
+            <span className="block text-body-strong text-text-primary">{item.title}</span>
+            <span className="mt-0.5 block text-callout text-text-secondary">{item.text}</span>
+          </li>
+        ))}
       </ul>
     </Card>
   );
@@ -179,22 +160,15 @@ async function ApplicationStatus() {
           <Contact t={t} className="mt-6 text-text-secondary" />
         </Card>
       ) : (
-        <section className="relative overflow-hidden rounded-[28px] bg-accent-solid text-accent-on-solid">
-          <span
-            aria-hidden
-            className="absolute -right-16 -top-24 size-72 rotate-12 rounded-[56px] bg-gold-300"
-          />
-          <div className="relative flex flex-col gap-8 p-6 sm:p-10 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-md">
+        <section className="relative overflow-hidden rounded-2xl rounded-tr-arc-xl bg-accent-solid text-accent-on-solid">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-8 p-6 sm:p-10 md:grid-cols-[minmax(0,1fr)_20rem] md:items-end">
+            <div className="max-w-md self-center">
               <h1 className="text-title1 sm:text-display">
                 {approved ? m.approved.heading : m.pending.heading}
               </h1>
               <p className="mt-3 text-body">{approved ? m.approved.text : m.pending.text}</p>
               {approved ? (
-                <Link
-                  href="/angebote"
-                  className="btn btn-lg mt-6 bg-surface-default text-text-primary transition-colors hover:bg-gold-50"
-                >
+                <Link href="/angebote" className={buttonClass('primary', 'mt-6', 'lg')}>
                   {m.approved.toPortal}
                   <ArrowRight aria-hidden />
                 </Link>
@@ -205,7 +179,17 @@ async function ApplicationStatus() {
                 </>
               )}
             </div>
-            <Checklist name={location.name} approved={approved} t={t} />
+            {/* Freigeschaltet: Freudensprung. Sonst Pause auf der Kante des Laufzettels. */}
+            <div className="w-full max-w-xs max-md:mx-auto">
+              <Figure
+                figure={approved ? jubel : pause}
+                priority
+                className={approved ? 'mx-auto w-60' : 'mx-auto -mb-1.5 w-64'}
+              />
+              <div className="relative">
+                <Checklist name={location.name} approved={approved} t={t} />
+              </div>
+            </div>
           </div>
         </section>
       )}
@@ -235,7 +219,7 @@ export default async function ApplicationStatusPage() {
         <Suspense
           fallback={
             <Loading label={t.common.loading} className="space-y-6">
-              <Skeleton className="h-72 rounded-[28px]" />
+              <Skeleton className="h-72 rounded-2xl rounded-tr-arc-xl" />
               <Skeleton className="h-64 rounded-card" />
             </Loading>
           }

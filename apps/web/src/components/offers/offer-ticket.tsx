@@ -18,15 +18,16 @@ import {
   offerTimeLabel,
   storageImageUrl,
 } from '@repo/shared/utils';
-import type { Locale } from '@repo/shared/i18n';
-import { DotList, Meter } from '@/components/ui';
+import { Figure } from '@/components/figures/figure';
+import { buttonClass, DotList, Meter } from '@/components/ui';
 import type { getT } from '@/lib/i18n/locale';
 import type { Messages } from '@/lib/i18n/messages';
 import { keepTogether } from '@/lib/keep-together';
 import type { Offer } from '@/lib/offers/queries';
 import { SUPABASE_URL } from '@/lib/supabase/env';
-import { CATEGORY_LOOK } from './category';
+import { CATEGORY_LOOK, CategoryTile } from './category';
 import { OfferStatusBadge, OfferTime } from './offer-meta';
+import { PriceTag } from './price-tag';
 
 type I18n = Awaited<ReturnType<typeof getT>>;
 
@@ -62,9 +63,13 @@ function DateStub({
   large?: boolean;
 }) {
   const date = stubDate(offer, now, t);
+  // Gold heißt: heute dran oder läuft gerade. So fällt in der Liste sofort auf, was ansteht.
+  const active = calendarDaysBetween(now, offer.starts_at) <= 0;
   const tint = archived
     ? 'bg-background-muted text-text-secondary'
-    : CATEGORY_LOOK[offer.category].tint;
+    : active
+      ? 'bg-accent-solid text-accent-on-solid'
+      : 'bg-block-cream text-text-primary';
   return (
     <span
       aria-hidden
@@ -113,10 +118,9 @@ export function OfferTicket({
   // Läuft ein Termin gerade, steht das schon als Schild daneben.
   const countdown =
     time.phase === 'bevorstehend' || (time.phase === 'laeuft' && offer.type === 'zeitraum');
-  const { icon: CategoryIcon } = CATEGORY_LOOK[offer.category];
 
   return (
-    <article className="group relative flex rounded-card border border-(--ticket-border) bg-surface-raised transition-colors duration-150 [--ticket-border:var(--color-border-subtle)] has-[h3_a:hover]:[--ticket-border:var(--color-gold-500)]">
+    <article className="group relative flex rounded-card border border-(--ticket-border) bg-surface-raised transition-colors duration-150 [--ticket-border:var(--color-border-subtle)] has-[h3_a:hover]:[--ticket-border:var(--color-ink)]">
       <DateStub offer={offer} now={now} t={t} archived={archived} />
       <span aria-hidden className="ticket-cut" />
       <div
@@ -127,8 +131,8 @@ export function OfferTicket({
         {/* Im Archiv steht rechts noch ein Button, dann bekommt der Titel erst eine eigene Zeile. */}
         <div className={`min-w-0 flex-1 ${archived ? '@2xl:basis-full @4xl:basis-0' : ''}`}>
           <p className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 text-caption text-text-tertiary">
-            <span className="inline-flex items-center gap-1.5">
-              <CategoryIcon aria-hidden className="size-3.5" />
+            <span className="inline-flex items-center gap-1">
+              <CategoryTile category={offer.category} className="-my-1 -ml-1 size-7" />
               {labels.offerCategory[offer.category]}
             </span>
             <OfferStatusBadge offer={offer} now={now} locale={locale} quiet />
@@ -165,7 +169,7 @@ export function OfferTicket({
             </p>
             <Meter value={offer.seats_taken} max={offer.capacity} label={seats} />
           </div>
-          <OfferPrice offer={offer} locale={locale} />
+          <OfferPrice offer={offer} i18n={i18n} />
         </div>
 
         {archived ? (
@@ -188,7 +192,7 @@ export function OfferTicket({
   );
 }
 
-function OfferPrice({ offer, locale }: { offer: Offer; locale: Locale }) {
+function OfferPrice({ offer, i18n: { locale, t } }: { offer: Offer; i18n: I18n }) {
   const discount = discountPercent(offer.original_price_cents, offer.deal_price_cents);
   return (
     <div className="shrink-0 text-right @2xl:w-24">
@@ -196,7 +200,10 @@ function OfferPrice({ offer, locale }: { offer: Offer; locale: Locale }) {
         {formatPrice(offer.deal_price_cents, { locale, omitZeroCents: true })}
       </p>
       <p className="whitespace-nowrap text-footnote text-text-tertiary">
-        <s>{formatPrice(offer.original_price_cents, { locale, omitZeroCents: true })}</s>{' '}
+        <s>
+          <span className="sr-only">{t.offers.form.originalPrice} </span>
+          {formatPrice(offer.original_price_cents, { locale, omitZeroCents: true })}
+        </s>{' '}
         <span className="font-semibold text-text-accent">{formatDiscount(discount, locale)}</span>
       </p>
     </div>
@@ -240,7 +247,11 @@ export function NextOfferTicket({
               className="absolute inset-0 size-full rounded-t-[20px] object-cover @2xl:rounded-l-[20px] @2xl:rounded-tr-none"
             />
           </div>
-        ) : null}
+        ) : (
+          <div className="hidden w-52 shrink-0 items-end justify-end self-end @4xl:flex">
+            <Figure figure={CATEGORY_LOOK[offer.category].figure} className="-mt-6 w-48" />
+          </div>
+        )}
 
         <div className="flex min-w-0 flex-1 flex-col p-5 @4xl:p-6">
           <div className="flex flex-wrap items-center gap-2 text-caption font-semibold">
@@ -264,14 +275,14 @@ export function NextOfferTicket({
           <div className="mt-6 flex flex-wrap gap-2.5 @2xl:mt-auto @2xl:pt-6">
             <Link
               href={`/angebote/${offer.id}`}
-              className="btn flex-auto bg-surface-default px-4 text-text-primary transition-colors hover:bg-gold-50 @2xl:flex-none @4xl:px-5"
+              className={buttonClass('primary', 'flex-auto px-4 @2xl:flex-none @4xl:px-5')}
             >
               {offer.seats_taken > 0 ? <Users aria-hidden /> : <ArrowRight aria-hidden />}
               {offer.seats_taken > 0 ? m.guests : m.details}
             </Link>
             <Link
               href="/einloesen"
-              className="btn flex-auto border border-gold-700 px-4 text-text-primary transition-colors hover:bg-gold-300 @2xl:flex-none @4xl:px-5"
+              className="btn flex-auto border border-ink px-4 text-text-primary transition-colors hover:bg-gold-300 @2xl:flex-none @4xl:px-5"
             >
               <ScanQrCode aria-hidden />
               {m.redeem}
@@ -292,7 +303,7 @@ export function NextOfferTicket({
               value={offer.seats_taken}
               max={offer.capacity}
               label={t.offers.seatsTaken(offer.seats_taken, offer.capacity)}
-              className="mt-2.5 bg-gold-200 [&>span]:bg-gold-800"
+              className="mt-2.5 bg-gold-200 [&>span]:bg-ink"
             />
           </div>
         </div>
@@ -310,9 +321,7 @@ export function OfferHeaderTicket({ offer, now, i18n }: { offer: Offer; now: Dat
     locale,
   );
   const archived = offer.status !== 'aktiv' || time.phase === 'beendet';
-  const { icon: CategoryIcon } = CATEGORY_LOOK[offer.category];
   const discount = discountPercent(offer.original_price_cents, offer.deal_price_cents);
-  const euro = (cents: number) => formatPrice(cents, { locale, omitZeroCents: true });
 
   return (
     <div className="@container">
@@ -323,8 +332,8 @@ export function OfferHeaderTicket({ offer, now, i18n }: { offer: Offer; now: Dat
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-caption text-text-tertiary sm:text-footnote">
               <OfferStatusBadge offer={offer} now={now} locale={locale} />
-              <span className="inline-flex items-center gap-1.5">
-                <CategoryIcon aria-hidden className="size-4" />
+              <span className="inline-flex items-center gap-1">
+                <CategoryTile category={offer.category} className="-my-1.5 -ml-1 size-9" />
                 {labels.offerCategory[offer.category]}
               </span>
             </p>
@@ -342,12 +351,14 @@ export function OfferHeaderTicket({ offer, now, i18n }: { offer: Offer; now: Dat
                 <span className="min-w-0">{keepTogether(offer.address)}</span>
               </li>
             </ul>
-            <p className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-              <span className="text-title2 text-text-primary">{euro(offer.deal_price_cents)}</span>
-              <s className="text-callout text-text-tertiary">{euro(offer.original_price_cents)}</s>
-              <span className="rounded-badge bg-badge-deal-background px-2 py-1 font-display text-subhead font-extrabold text-badge-deal-foreground">
-                {formatDiscount(discount, locale)}
-              </span>
+            <p className="mt-5">
+              <PriceTag
+                locale={locale}
+                dealPriceCents={offer.deal_price_cents}
+                originalPriceCents={offer.original_price_cents}
+                discount={discount}
+                originalLabel={t.offers.form.originalPrice}
+              />
             </p>
           </div>
           <div className="shrink-0 border-t border-dashed border-border-strong pt-4 @4xl:w-48 @4xl:border-l @4xl:border-t-0 @4xl:py-2 @4xl:pl-10">

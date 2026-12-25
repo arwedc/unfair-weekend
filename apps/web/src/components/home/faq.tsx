@@ -1,4 +1,6 @@
 import { Plus } from 'lucide-react';
+import { Figure } from '@/components/figures/figure';
+import { hilfe } from '@/components/figures/figures.generated';
 import type { Messages } from '@/lib/i18n/messages';
 
 export function Faq({ t }: { t: Messages }) {
@@ -9,9 +11,12 @@ export function Faq({ t }: { t: Messages }) {
       aria-labelledby="fragen-titel"
       className="grid grid-cols-1 scroll-mt-24 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
     >
-      <h2 id="fragen-titel" className="text-section text-text-primary">
-        {m.title}
-      </h2>
+      <div>
+        <h2 id="fragen-titel" className="text-section text-text-primary">
+          {m.title}
+        </h2>
+        <Figure figure={hilfe} plane className="mt-14 hidden w-64 lg:block" />
+      </div>
       <div className="divide-y divide-border-subtle border-y border-border-subtle">
         {m.items.map(({ question, answer }) => (
           <details key={question} className="group">
@@ -19,7 +24,7 @@ export function Faq({ t }: { t: Messages }) {
               {question}
               <span
                 aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-gold-100 text-accent-on-subtle transition-transform duration-200 group-open:rotate-45"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-sand-100 text-text-primary transition-transform duration-200 group-open:rotate-45"
               >
                 <Plus className="size-5" />
               </span>

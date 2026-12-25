@@ -89,7 +89,7 @@ export function RedeemForm() {
             onChange={() => setTypedAfter(state)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'code-error' : 'code-hint'}
-            className={`${inputClass} h-20 text-center text-[2rem] uppercase text-voucher-code placeholder:text-gray-400! sm:h-24 sm:text-[2.75rem] sm:tracking-[0.12em]`}
+            className={`${inputClass} h-20 text-center text-[2rem] uppercase text-voucher-code placeholder:text-sand-400! sm:h-24 sm:text-[2.75rem] sm:tracking-[0.12em]`}
           />
         </Field>
         <Button type="submit" size="lg" disabled={pending} className="mt-5 w-full">

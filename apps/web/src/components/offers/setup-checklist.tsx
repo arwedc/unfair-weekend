@@ -1,9 +1,9 @@
 import { ArrowRight, Check, ImagePlus, Store, TicketPlus, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import type { getT } from '@/lib/i18n/locale';
+import { Drawing, Kiepenkerl } from '@/components/figures/figure';
+import { HORIZON } from '@/components/figures/figures.generated';
 import { Card } from '@/components/ui';
 import type { Messages } from '@/lib/i18n/messages';
-import { OfferArt } from './offer-art';
 
 export interface SetupState {
   images: boolean;
@@ -51,8 +51,8 @@ function Progress({
 function Steps({ setup, t, onGold = false }: { setup: SetupState; t: Messages; onGold?: boolean }) {
   const m = t.overview.setup;
   const open = onGold
-    ? 'border-transparent bg-surface-default hover:border-gold-700'
-    : 'border-border-default hover:border-gold-500';
+    ? 'border-transparent bg-surface-default hover:border-ink'
+    : 'border-border-default hover:border-ink';
   return (
     <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
       {STEPS.map(({ key, href, icon: Icon }) => {
@@ -65,19 +65,16 @@ function Steps({ setup, t, onGold = false }: { setup: SetupState; t: Messages; o
               ready ? `border-transparent ${onGold ? 'bg-gold-100' : 'bg-background-muted'}` : open
             }`}
           >
-            <span
-              className={`grid size-10 shrink-0 place-items-center rounded-[12px] ${
-                ready
-                  ? 'bg-status-success-subtle text-status-success-text'
-                  : 'bg-accent-solid text-accent-on-solid'
-              }`}
-            >
-              {ready ? (
-                <Check aria-hidden className="size-5" strokeWidth={2.5} />
-              ) : (
-                <Icon aria-hidden className="size-5" />
-              )}
-            </span>
+            {ready ? (
+              <span
+                aria-hidden
+                className="grid size-7 shrink-0 place-items-center rounded-full bg-status-success-solid text-status-success-on-solid"
+              >
+                <Check className="size-4" strokeWidth={3} />
+              </span>
+            ) : (
+              <Icon aria-hidden className="size-7 shrink-0 text-text-primary" strokeWidth={1.75} />
+            )}
             <div className="min-w-0 flex-1">
               <h3 className="text-body-strong text-text-primary">
                 {ready ? (
@@ -127,39 +124,34 @@ export function SetupChecklist({ setup, t }: { setup: SetupState; t: Messages })
 }
 
 /** Begrüßung für neue Partner ohne Angebot, mit derselben Starthilfe darin. */
-export function WelcomePanel({
-  name,
-  setup,
-  i18n,
-}: {
-  name: string;
-  setup: SetupState;
-  i18n: Awaited<ReturnType<typeof getT>>;
-}) {
-  const { t } = i18n;
+export function WelcomePanel({ name, setup, t }: { name: string; setup: SetupState; t: Messages }) {
   const m = t.overview.welcome;
   return (
     <section
       aria-labelledby="welcome"
-      className="@container overflow-hidden rounded-[20px] bg-accent-solid text-accent-on-solid"
+      className="@container relative overflow-hidden rounded-[20px] rounded-tr-arc-xl bg-accent-solid text-accent-on-solid"
     >
-      {/* Die Karten verschwinden hinter den Schritten wie in einer Tasche. */}
-      <div className="relative flex min-h-64 overflow-hidden p-5 sm:p-8 @4xl:min-h-72">
-        <div className="relative z-10 flex max-w-md flex-col justify-center pb-3 @min-[40rem]:max-w-[19rem] @4xl:max-w-md">
+      {/* Der Kiepenkerl läuft oben auf den Schritten entlang, dahinter die Stadt. */}
+      <div className="relative flex min-h-64 p-5 sm:p-8 @4xl:min-h-[22rem]">
+        <Drawing
+          image={HORIZON}
+          priority
+          className="absolute bottom-0 right-0 w-[78%] @min-[40rem]:w-[25rem] @4xl:right-6 @4xl:w-[33rem]"
+        />
+        <span className="absolute -bottom-0.5 right-1 w-[43%] @min-[40rem]:right-12 @min-[40rem]:w-64 @4xl:right-32 @4xl:w-[21rem]">
+          <Kiepenkerl />
+        </span>
+        <div className="relative flex max-w-md flex-col justify-center pb-3 @min-[40rem]:max-w-[19rem] @4xl:max-w-md">
           <h2 id="welcome" className="text-title1 sm:text-display">
             {m.title(name)}
           </h2>
           <p className="mt-3 text-body">{m.text}</p>
-          <div className="mt-6">
+          <div className="mb-20 mt-5 @min-[40rem]:mb-0 @min-[40rem]:mt-6">
             <Progress setup={setup} t={t} onGold />
           </div>
         </div>
-        <OfferArt
-          i18n={i18n}
-          className="absolute -top-5 right-5 hidden h-96 w-[43cqw] max-w-96 @min-[40rem]:block @4xl:right-10"
-        />
       </div>
-      <div className="px-3 pb-3 sm:px-5 sm:pb-5">
+      <div className="relative px-3 pb-3 sm:px-5 sm:pb-5">
         <Steps setup={setup} t={t} onGold />
       </div>
     </section>

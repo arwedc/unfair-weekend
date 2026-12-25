@@ -17,7 +17,7 @@ export function RegistrationSteps({ current, t }: { current: RegistrationStep; t
           <li key={step} aria-current={active ? 'step' : undefined} className="min-w-0 flex-1">
             <span
               aria-hidden
-              className={`block h-2 rounded-full ${done || active ? 'bg-accent-solid' : 'bg-gray-100'}`}
+              className={`block h-2 rounded-full ${done || active ? 'bg-accent-solid' : 'bg-sand-100'}`}
             />
             <span
               className={`mt-2 flex items-center gap-1.5 text-footnote sm:text-subhead ${

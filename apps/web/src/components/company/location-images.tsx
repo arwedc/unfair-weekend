@@ -137,7 +137,7 @@ export function LocationImages({
   const zoneClass = `cursor-pointer border-2 border-dashed text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-border-focus ${
     dragging
       ? 'border-accent-strong bg-accent-subtle'
-      : 'border-border-strong hover:border-gold-500 hover:bg-accent-subtle'
+      : 'border-border-strong hover:border-ink hover:bg-background-subtle'
   }`;
 
   return (
@@ -151,9 +151,9 @@ export function LocationImages({
         <label className={`mt-5 flex flex-col items-center rounded-card px-6 py-10 ${zoneClass}`}>
           <span
             aria-hidden
-            className="grid size-14 -rotate-6 place-items-center rounded-[18px] bg-accent-solid text-accent-on-solid"
+            className="grid h-16 w-[4.5rem] place-items-center rounded-lg rounded-tr-arc-sm bg-accent-solid text-accent-on-solid"
           >
-            <Images className="size-6" />
+            <Images className="size-7" />
           </span>
           <span className="mt-4 text-body-strong text-text-primary">{m.addFirst}</span>
           <span className="text-callout text-text-secondary max-lg:hidden">{m.drop}</span>

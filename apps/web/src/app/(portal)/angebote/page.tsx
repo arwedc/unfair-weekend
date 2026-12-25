@@ -1,7 +1,8 @@
-import { Archive, LayoutTemplate, Plus, Star, Ticket } from 'lucide-react';
+import { LayoutTemplate, Plus, Star } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
+import { pause } from '@/components/figures/figures.generated';
 import { NextOfferTicket, OfferTicket } from '@/components/offers/offer-ticket';
 import { OfferTabs } from '@/components/offers/offer-tabs';
 import { isSetupComplete, SetupChecklist, WelcomePanel } from '@/components/offers/setup-checklist';
@@ -105,7 +106,10 @@ function Stats({
             reviews?.averageRating ? (
               <>
                 {formatRating(reviews.averageRating, locale)}
-                <Star aria-hidden className="size-5 self-center fill-gold-400 text-gold-400" />
+                <Star
+                  aria-hidden
+                  className="size-5 self-center fill-accent-solid text-accent-solid"
+                />
               </>
             ) : (
               <span aria-hidden className="text-text-tertiary">
@@ -184,7 +188,7 @@ async function Overview() {
   );
 
   if (offers.length === 0) {
-    return <WelcomePanel name={location.name} setup={setup} i18n={i18n} />;
+    return <WelcomePanel name={location.name} setup={setup} t={t} />;
   }
 
   return (
@@ -200,7 +204,7 @@ async function Overview() {
               <OfferList offers={current} now={now} i18n={i18n} />
             ) : (
               <EmptyState
-                icon={Ticket}
+                figure={pause}
                 title={v.currentEmptyTitle}
                 action={
                   <>
@@ -220,7 +224,7 @@ async function Overview() {
             archived.length > 0 ? (
               <OfferList offers={archived} archived now={now} i18n={i18n} />
             ) : (
-              <EmptyState icon={Archive} title={v.archiveEmptyTitle}>
+              <EmptyState figure={pause} title={v.archiveEmptyTitle}>
                 {v.archiveEmptyText}
               </EmptyState>
             )

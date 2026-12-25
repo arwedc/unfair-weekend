@@ -1,9 +1,9 @@
-import { Wallet } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { bookingMode, formatDay, formatPrice, payoutAccountStatus } from '@repo/shared';
+import { ausguck, pause } from '@/components/figures/figures.generated';
 import { OfferTime } from '@/components/offers/offer-meta';
 import { Card, DotList, EmptyState, Loading, Notice, PageHeader, Skeleton } from '@/components/ui';
 import { BookingStatusBadge } from '@/components/zahlungen/booking-status';
@@ -179,9 +179,9 @@ function Bookings({
   const now = new Date();
   if (bookings.length === 0) {
     return filtered ? (
-      <EmptyState icon={Wallet} title={p.emptyFilter} />
+      <EmptyState figure={ausguck} title={p.emptyFilter} />
     ) : (
-      <EmptyState icon={Wallet} title={p.emptyTitle}>
+      <EmptyState figure={pause} title={p.emptyTitle}>
         {p.emptyText}
       </EmptyState>
     );
