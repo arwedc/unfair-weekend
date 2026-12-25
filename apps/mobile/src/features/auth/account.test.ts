@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { otpVerifySchema } from '@repo/shared';
 
 import {
+  authCodeFromUrl,
   blockedNotice,
   cleanEmailCode,
   firstIssueMessage,
   fullName,
   parseAccount,
-  sessionTokensFromUrl,
+  parseStoredSession,
   splitName,
   supabaseSafeRedirectUrl,
 } from './account';
@@ -94,29 +95,37 @@ describe('splitName', () => {
   });
 });
 
-describe('sessionTokensFromUrl', () => {
-  it('liest Tokens aus dem Fragment', () => {
-    expect(
-      sessionTokensFromUrl('unfairweekend://auth/callback#access_token=a.b&refresh_token=r1&x=1'),
-    ).toEqual({ accessToken: 'a.b', refreshToken: 'r1' });
+describe('authCodeFromUrl', () => {
+  it('liest den Einmal-Code aus der Rücksprung-URL', () => {
+    expect(authCodeFromUrl('unfairweekend://auth/callback?code=abc-123')).toBe('abc-123');
+    expect(authCodeFromUrl('exp://1.2.3.4:8081/--/auth/callback?x=1&code=a%2Bb#')).toBe('a+b');
   });
 
-  it('liest Tokens aus der Query', () => {
+  it('findet keinen Code in Links mit fertigen Tokens oder Fehlern', () => {
+    // Solche Links könnten von Fremden stammen und in ein anderes Konto führen.
     expect(
-      sessionTokensFromUrl('exp://1.2.3.4:8081/--/auth/callback?access_token=a&refresh_token=r'),
-    ).toEqual({ accessToken: 'a', refreshToken: 'r' });
+      authCodeFromUrl('unfairweekend://auth/callback#access_token=a.b&refresh_token=r1'),
+    ).toBeNull();
+    expect(authCodeFromUrl('unfairweekend://auth/callback#error=access_denied')).toBeNull();
+    expect(authCodeFromUrl('unfairweekend://auth/callback')).toBeNull();
+  });
+});
+
+describe('parseStoredSession', () => {
+  const session = { access_token: 'a', refresh_token: 'r', user: { id: 'u1' } };
+
+  it('liest eine gespeicherte Session, auch wenn sie abgelaufen ist', () => {
+    const stored = { ...session, expires_at: 1 };
+    expect(parseStoredSession(JSON.stringify(stored))).toEqual(stored);
   });
 
-  it('gibt Fehler des Anbieters weiter', () => {
-    expect(
-      sessionTokensFromUrl('unfairweekend://auth/callback#error_description=Zugriff+verweigert'),
-    ).toEqual({
-      error: 'Zugriff verweigert',
-    });
-  });
-
-  it('ist null ohne Tokens', () => {
-    expect(sessionTokensFromUrl('unfairweekend://auth/callback')).toBeNull();
+  it('ist null, wenn nichts Brauchbares im Speicher liegt', () => {
+    expect(parseStoredSession(null)).toBeNull();
+    expect(parseStoredSession('')).toBeNull();
+    expect(parseStoredSession('kaputt')).toBeNull();
+    expect(parseStoredSession('null')).toBeNull();
+    expect(parseStoredSession(JSON.stringify({ ...session, user: {} }))).toBeNull();
+    expect(parseStoredSession(JSON.stringify({ user: { id: 'u1' } }))).toBeNull();
   });
 });
 

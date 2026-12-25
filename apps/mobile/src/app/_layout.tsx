@@ -21,19 +21,33 @@ import { OnboardingProvider } from '@/features/onboarding/onboarding-context';
 import { OfferFiltersProvider } from '@/features/offers/filters-context';
 import { PaymentsProvider } from '@/features/payments/stripe-provider';
 import { usePushSetup } from '@/features/push/use-push';
+import { useKeepCodesOffline } from '@/features/vouchers/queries';
 import { hideDevToolsButton } from '@/lib/dev-tools';
 import { useLoadLocale, useT } from '@/lib/i18n/context';
 import { queryClient } from '@/lib/query-client';
+import { ErrorScreen } from '@/screens/error/ErrorScreen';
 import { colors, displayFont } from '@/theme';
 import { satoshiFonts } from '@/theme/satoshi.generated';
 
 // Splash bleibt sichtbar, bis die Schrift geladen ist (sonst springt der Text).
 void SplashScreen.preventAutoHideAsync();
 
+/** Scheitert eine Seite, bleiben Kopfzeile und Tab-Leiste stehen, und man kommt weiter. */
+export const unstable_settings = { screenErrorBoundary: ErrorScreen };
+
+/** Fängt, was außerhalb der Seiten scheitert, z. B. im Rundgang. */
+export { ErrorScreen as ErrorBoundary };
+
 /** Push-Einrichtung. Steht hinter dem Stack, damit ein Tap auf eine Benachrichtigung navigieren kann. */
 function PushBridge() {
   const { userId } = useAuth();
   usePushSetup(userId);
+  return null;
+}
+
+/** Legt die aktiven Codes auf dem Gerät ab, damit man sie vor Ort auch ohne Netz zeigen kann. */
+function OfflineCodesBridge() {
+  useKeepCodesOffline();
   return null;
 }
 
@@ -111,6 +125,7 @@ export default function RootLayout() {
                   </Stack>
                   <OnboardingExperience />
                   <PushBridge />
+                  <OfflineCodesBridge />
                 </BottomSheetModalProvider>
               </OnboardingProvider>
             </OfferFiltersProvider>

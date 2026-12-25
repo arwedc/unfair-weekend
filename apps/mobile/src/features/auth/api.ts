@@ -12,13 +12,7 @@ import { getLocale } from '@/lib/i18n/locale-store';
 import { getMessages } from '@/lib/i18n/messages';
 import { supabase } from '@/lib/supabase';
 
-import {
-  authCodeFromUrl,
-  parseAccount,
-  sessionTokensFromUrl,
-  supabaseSafeRedirectUrl,
-  type Account,
-} from './account';
+import { authCodeFromUrl, parseAccount, supabaseSafeRedirectUrl, type Account } from './account';
 
 /** Der Nutzer hat den Login selbst abgebrochen. Dafür zeigen wir keinen Fehler. */
 export const CANCELLED = 'ABGEBROCHEN';
@@ -226,26 +220,18 @@ export async function signInWithGoogle(): Promise<void> {
 }
 
 /**
- * Schließt OAuth oder E-Mail-Bestätigung ab und setzt die Session aus der Rücksprung-URL.
- * Wird auch von der Route /auth/callback genutzt, falls die URL als Deep Link ankommt.
+ * Schließt OAuth oder E-Mail-Bestätigung ab: tauscht den Einmal-Code aus der Rücksprung-URL
+ * gegen eine Session. Wird auch von der Route /auth/callback genutzt, falls die URL als
+ * Deep Link ankommt.
+ *
+ * Fertige Tokens aus einer URL nehmen wir nie an. Sonst könnte ein fremder Link die App
+ * unbemerkt in ein anderes Konto einloggen.
  */
 export async function completeSignInFromUrl(url: string): Promise<void> {
   const code = authCodeFromUrl(url);
-  if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) throw toAuthError(error);
-    return;
-  }
-
-  const tokens = sessionTokensFromUrl(url);
-  if (!tokens || 'error' in tokens) {
-    throw new ApiError('GOOGLE', authText().googleFailed);
-  }
-  const session = await supabase.auth.setSession({
-    access_token: tokens.accessToken,
-    refresh_token: tokens.refreshToken,
-  });
-  if (session.error) throw toAuthError(session.error);
+  if (!code) throw new ApiError('AUTH', authText().failed);
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw toAuthError(error);
 }
 
 export async function signOut(): Promise<void> {

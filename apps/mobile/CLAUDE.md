@@ -37,6 +37,9 @@ src/
     payments/         Zahlungen (Variante B, Flag payments_enabled): api.ts (Edge Functions stripe-*),
                       queries.ts (useBookingMode, Live-Buchung per Realtime), checkout-logic.ts (mit Tests),
                       stripe-provider.tsx (PaymentSheet, nur mit EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+    auth/             auth-context.tsx (wer ist angemeldet), watch-session.ts (Session auch ohne Netz; mit Tests),
+                      api.ts (Anmelden, Registrieren, Konto löschen), account.ts (Logik; mit Tests)
+    vouchers/         Codes: api.ts, queries.ts, voucher-logic.ts, offline-*.ts (aktive Codes auf dem Gerät); mit Tests
     push/             push.ts (Berechtigung, Token, An-/Abmelden), use-push.ts (Hooks),
                       push-logic.ts (Deep-Link-Ziel, Profilzeile; mit Tests)
     brand/            logo-mark.ts (Kiepn-K als Zeichenpfade, z. B. für die Stadt-Nadel der Karte)
@@ -53,7 +56,8 @@ src/
   components/vouchers/ VoucherTicket, SeatPicker, ClaimSheet
   components/onboarding/ eine durchgehende Szene statt drei Bildern: WelcomeScene, OnboardingStage (Kamera, Pins,
                     Karten, Drehen), PhotoPin, StageCard (Vorschau → großes Angebot → Karte im 3D-Kreis), CityMapArt
-  lib/              supabase.ts, env.ts, query-client.ts, api-error.ts, open-external.ts, haptics.ts
+  lib/              supabase.ts, env.ts, query-client.ts, reconnect.ts (lädt neu, sobald der Server
+                    wieder antwortet; mit Tests), api-error.ts, open-external.ts, haptics.ts
   theme/            Brücke zu den Tokens aus @repo/shared, dazu figure-palette.ts (Farben der Figuren)
 scripts/figures/    Zeichnungen der Figuren als Code, build.mjs macht daraus figures.generated.ts
 ```
@@ -86,8 +90,11 @@ Leitbild: Der Kiepenkerl trägt Erlebnisse durch die Stadt. Flache, gesichtslose
 - **Expo Go muss laufen**, bis es Development Builds gibt (SPEC-APP, Annahme 1). Vor einer neuen Bibliothek prüfen, ob sie nativen Code braucht, der nicht in Expo Go steckt.
 - **React Compiler ist an.** Shared Values von Reanimated mit `.get()`/`.set()` statt `.value`. Kein `setState` direkt im Effekt-Körper (Daten in einer Funktion laden und im `.then` setzen, mit Abbruch-Flag).
 - **Push:** Die Erlaubnis wird nie beim Start abgefragt, sondern nach dem ersten geholten Code (`askForPushAfterClaim`) oder über den Schalter unter Profil → Einstellungen. Das Gerät meldet sich nach dem Login an (`register_push_token`) und vor dem Abmelden ab. Ein Tap öffnet `data.url` (`/angebot/<id>` oder `/code/<id>`), andere Pfade werden ignoriert. Der Android-Kanal heißt `default`, passend zu `send-push`. In Expo Go, im Simulator und ohne EAS-Projekt-ID passiert nichts; die Einstellungen erklären dann warum.
+- **Ohne Netz:** Vor Ort muss der Code immer zu sehen sein. Die aktiven Codes liegen deshalb verschlüsselt auf dem Gerät (`features/vouchers/offline-codes.ts`) und werden beim Abmelden gelöscht. Screens, die Codes **zeigen**, nehmen `useMyCodes`; wer die ganze Liste braucht (Stempelkarte), nimmt `useMyVouchers`. Sind Daten schon da, ersetzt ein Fehler beim Nachladen sie nie, sondern erscheint als Hinweis daneben. Ohne Netz bleibt man angemeldet, auch wenn die Session abgelaufen ist (`watch-session.ts`). Was am Netz gescheitert ist, lädt von selbst neu, sobald der Server wieder antwortet (`lib/reconnect.ts`, gilt für alle Abfragen). Screens brauchen dafür nichts zu tun.
+- **Anmelde-Link:** läuft über PKCE. Der Link bringt nur einen Einmal-Code mit, den nur das Gerät einlösen kann, auf dem die Anmeldung begonnen hat. Nie Tokens aus einer URL übernehmen.
+- **Abstürze:** `screens/error/ErrorScreen.tsx` erscheint, wenn eine Seite beim Zeichnen scheitert. Eingebunden im Root-Layout, Kopfzeile und Tabs bleiben bedienbar.
 - **Zahlungen:** Ob gebucht oder bezahlt wird, entscheidet nur `useBookingMode()` (Flag aus = Code holen wie bisher). Bei Flag an führt „Platz buchen“ zu `/bezahlen/[id]`: reservieren, 10-Minuten-Timer, PaymentSheet, dann wartet die App per Realtime auf den Webhook und springt zum Code. In Expo Go nur Karte; Apple Pay und Google Pay brauchen einen Development Build.
-- **Profil:** Unten stehen die Ordner Favoriten, Mitgliedschaft, Geschenkkarte senden, Hilfe & Support, Einstellungen und Rechtliches (`screens/profile/ProfileMenu.tsx`), gruppiert unter „Dein Bereich“ und „Service & Rechtliches“. Favoriten, Mitgliedschaft, Hilfe, Einstellungen und Rechtliches sind Stack-Seiten; Favoriten und Mitgliedschaft stehen direkt im Profilmenü. Einstellungen, Abmelden und Konto löschen gibt es nur dort. Das Profilbild liegt im privaten Bucket `avatars` und wird über eine signierte URL angezeigt (`features/profile/avatar-api.ts`). „Support kontaktieren“ sendet noch nichts, die E-Mail-Adresse in `lib/support.ts` ist ein Platzhalter.
+- **Profil:** Unten stehen die Ordner Favoriten, Mitgliedschaft, Hilfe & Support, Einstellungen und Rechtliches (`screens/profile/ProfileMenu.tsx`), gruppiert unter „Dein Bereich“ und „Service & Rechtliches“. Favoriten, Mitgliedschaft, Hilfe, Einstellungen und Rechtliches sind Stack-Seiten; Favoriten und Mitgliedschaft stehen direkt im Profilmenü. Einstellungen, Abmelden und Konto löschen gibt es nur dort. Das Profilbild liegt im privaten Bucket `avatars` und wird über eine signierte URL angezeigt (`features/profile/avatar-api.ts`). Die Geschenkkarte (`/geschenkkarte`) ist ein Platzhalter und deshalb nicht verlinkt. „Support kontaktieren“ sendet noch nichts, die E-Mail-Adresse in `lib/support.ts` ist ein Platzhalter.
 - **Bottom Sheets** über `Sheet` (basiert auf `@expo/ui/community/bottom-sheet`), nicht `@gorhom/bottom-sheet`.
 - **Tabs** sind native Tabs (`expo-router/native-tabs`). Keine selbstgebaute Tab-Leiste. Von einer Seite über den Tabs geht es mit `router.dismissTo('/codes')` zu einem Tab; `navigate` und `replace` würden eine zweite Tab-Leiste samt Karte stapeln.
 - **Bilder** mit `expo-image`. **Icons** in der App mit `lucide-react-native`, in der Tab-Leiste SF Symbols bzw. Material Symbols.

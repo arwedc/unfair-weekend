@@ -4,7 +4,6 @@ import {
   BadgeCheck,
   BookText,
   CircleHelp,
-  Gift,
   Heart,
   Settings,
   Share2,
@@ -24,8 +23,9 @@ interface MenuItem {
 }
 
 /**
- * Die Profilordner sind in persönliche Bereiche und Service gegliedert. Ohne Konto fehlen
- * Mitgliedschaft und Geschenkkarte, weil beide ein Konto brauchen.
+ * Die Profilordner sind in persönliche Bereiche und Service gegliedert. Ohne Konto fehlt die
+ * Mitgliedschaft. Die Geschenkkarte (Route `/geschenkkarte`) ist noch ein Platzhalter und
+ * deshalb nicht verlinkt: Der App Store lehnt Apps mit leeren Seiten ab.
  */
 export function ProfileMenu({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
@@ -34,7 +34,6 @@ export function ProfileMenu({ signedIn }: { signedIn: boolean }) {
   const personalItems: (MenuItem | false)[] = [
     { icon: Heart, title: m.favorites, href: '/favoriten' },
     signedIn && { icon: BadgeCheck, title: m.membership, href: '/mitgliedschaft' },
-    signedIn && { icon: Gift, title: m.giftCard, href: '/geschenkkarte' },
   ];
   const serviceItems: MenuItem[] = [
     { icon: CircleHelp, title: m.help, href: '/hilfe' },

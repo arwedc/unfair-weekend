@@ -11,9 +11,10 @@ import {
   Skeleton,
   Text,
 } from '@/components/ui';
+import { StaleCodesNotice } from '@/components/vouchers/StaleCodesNotice';
 import { PastVoucherRow, VoucherTicket } from '@/components/vouchers/VoucherTicket';
 import { useAuth } from '@/features/auth/auth-context';
-import { useMyVouchers } from '@/features/vouchers/queries';
+import { useMyCodes } from '@/features/vouchers/queries';
 import { splitVouchers } from '@/features/vouchers/voucher-logic';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
@@ -37,7 +38,8 @@ export function CodesScreen() {
   const { t } = useT();
   const m = t.screens.codes;
   const { ready, userId } = useAuth();
-  const { data, error, isPending, isRefetching, refetch } = useMyVouchers();
+  const { vouchers, error, isPending, staleSince, onlyActive, isRefetching, refetch } =
+    useMyCodes();
   // Vergangene Codes sind zunächst eingeklappt, damit die aktiven im Blick bleiben.
   const [showPast, setShowPast] = useState(false);
 
@@ -65,7 +67,7 @@ export function CodesScreen() {
     );
   }
 
-  const { active, past } = splitVouchers(data ?? []);
+  const { active, past } = splitVouchers(vouchers ?? []);
   const [next, ...later] = active;
 
   return (
@@ -84,12 +86,20 @@ export function CodesScreen() {
     >
       <Header />
 
-      {isPending ? (
+      {staleSince !== null ? (
+        <StaleCodesNotice
+          error={error}
+          since={staleSince}
+          hint={onlyActive ? m.pastHidden : undefined}
+        />
+      ) : null}
+
+      {!vouchers && isPending ? (
         <View style={styles.list} accessible accessibilityLabel={m.loading}>
           <Skeleton height={340} style={arcCorners('lg', radii['2xl'])} />
           <Skeleton height={148} radius={radii['2xl']} />
         </View>
-      ) : error ? (
+      ) : !vouchers && error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : active.length === 0 && past.length === 0 ? (
         <EmptyState
