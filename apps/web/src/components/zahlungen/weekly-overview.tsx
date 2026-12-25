@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { formatDate, formatPrice } from '@repo/shared/utils';
 import { Card } from '@/components/ui';
+import { WeeklyChart } from '@/components/weekly-chart';
 import { useT } from '@/lib/i18n/context';
-import { axisTicks, type PaymentTotals, type PaymentWeek } from '@/lib/zahlungen/weeks';
+import type { PaymentTotals, PaymentWeek } from '@/lib/zahlungen/weeks';
 
 const METRICS = [
   { key: 'gross_cents', name: 'revenue' },
@@ -36,6 +37,19 @@ export function WeeklyOverview({
   const format = (key: Metric, value: number, options?: { omitZeroCents: boolean }) =>
     key === 'bookings' ? String(value) : formatPrice(value, { locale, ...options });
   const name = METRICS.find(({ key }) => key === metric)?.name ?? 'revenue';
+
+  const at = (index: number) => {
+    const week = weeks[index];
+    const value = week?.[metric] ?? 0;
+    const bookings = m.bookings(week?.bookings ?? 0);
+    return {
+      week: m.week(
+        week ? formatDate(`${week.week_start}T12:00:00Z`, { withWeekday: false, locale }) : '',
+      ),
+      value: metric === 'bookings' ? bookings : format(metric, value),
+      bookings,
+    };
+  };
 
   return (
     <Card className="overflow-hidden">
@@ -73,151 +87,26 @@ export function WeeklyOverview({
         })}
       </div>
       <WeeklyChart
-        weeks={weeks}
-        metric={metric}
         title={m.chart(m.metrics[name])}
-        format={(value, options) => format(metric, value, options)}
+        weeks={weeks.map(({ week_start }) => week_start)}
+        series={[{ label: m.metrics[name], values: weeks.map((week) => week[metric]) }]}
+        smallest={metric === 'bookings' ? 1 : 100}
+        formatTick={(value) => format(metric, value, { omitZeroCents: true })}
+        describe={(index) => `${at(index).week}: ${at(index).value}`}
+        tooltip={(index) => {
+          const { week, value, bookings } = at(index);
+          return (
+            <>
+              <p className="text-subhead font-semibold text-text-primary">{value}</p>
+              <p className="text-footnote text-text-secondary">{week}</p>
+              {metric === 'bookings' ? null : (
+                <p className="text-footnote text-text-secondary">{bookings}</p>
+              )}
+            </>
+          );
+        }}
       />
       {children}
     </Card>
-  );
-}
-
-function WeeklyChart({
-  weeks,
-  metric,
-  title,
-  format,
-}: {
-  weeks: readonly PaymentWeek[];
-  metric: Metric;
-  title: string;
-  format: (value: number, options?: { omitZeroCents: boolean }) => string;
-}) {
-  const { locale, t } = useT();
-  const m = t.admin.weekly;
-  const [active, setActive] = useState<number | null>(null);
-  const values = weeks.map((week) => week[metric]);
-  const highest = Math.max(0, ...values);
-  const ticks = axisTicks(highest, metric === 'bookings' ? 1 : 100);
-  const top = ticks.at(-1) ?? 1;
-  const last = weeks.length - 1;
-  const day = (week: PaymentWeek) =>
-    formatDate(`${week.week_start}T12:00:00Z`, { withWeekday: false, locale });
-  const current = active === null ? undefined : weeks[active];
-
-  // Ein Tab-Stopp für das ganze Diagramm, mit den Pfeiltasten von Woche zu Woche.
-  function moveFocus(event: KeyboardEvent<HTMLUListElement>) {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const next = Math.min(last, Math.max(0, (active ?? last) + step));
-    event.currentTarget.querySelectorAll('button')[next]?.focus();
-  }
-
-  return (
-    <figure className="px-5 pb-5 pt-5 sm:px-6">
-      <figcaption className="font-sans text-subhead font-semibold text-text-primary">
-        {title}
-      </figcaption>
-      <div className="@container mt-10 flex gap-3">
-        <div aria-hidden className="relative h-52 text-caption text-text-tertiary">
-          {/* Der breiteste Wert gibt der Achse ihre Breite. */}
-          <span className="invisible whitespace-nowrap tabular-nums">
-            {format(top, { omitZeroCents: true })}
-          </span>
-          {ticks.map((tick) => (
-            <span
-              key={tick}
-              className="absolute right-0 translate-y-1/2 whitespace-nowrap tabular-nums"
-              style={{ bottom: `${(tick / top) * 100}%` }}
-            >
-              {format(tick, { omitZeroCents: true })}
-            </span>
-          ))}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="relative h-52">
-            {ticks.map((tick) => (
-              <span
-                key={tick}
-                aria-hidden
-                className={`absolute inset-x-0 border-t ${
-                  tick === 0 ? 'border-border-strong' : 'border-border-subtle'
-                }`}
-                style={{ bottom: `${(tick / top) * 100}%` }}
-              />
-            ))}
-            <ul
-              aria-label={title}
-              className="absolute inset-0 flex"
-              onKeyDown={moveFocus}
-              onPointerLeave={() => setActive(null)}
-            >
-              {weeks.map((week, index) => {
-                const value = week[metric];
-                return (
-                  <li key={week.week_start} className="min-w-0 flex-1">
-                    <button
-                      type="button"
-                      tabIndex={index === (active ?? last) ? 0 : -1}
-                      aria-label={`${m.week(day(week))}: ${
-                        metric === 'bookings' ? m.bookings(value) : format(value)
-                      }`}
-                      onPointerEnter={() => setActive(index)}
-                      onFocus={() => setActive(index)}
-                      onBlur={() => setActive(null)}
-                      className="flex size-full items-end justify-center px-px focus-visible:outline-offset-0 @md:px-1"
-                    >
-                      <span
-                        className={`w-full max-w-6 rounded-t-[4px] transition-[height,background-color] duration-300 motion-reduce:transition-none ${
-                          active === index ? 'bg-gold-700' : 'bg-gold-500'
-                        }`}
-                        style={{ height: value > 0 ? `max(2px, ${(value / top) * 100}%)` : 0 }}
-                      />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {current && active !== null ? (
-              // Links und rechts am Rand rutscht das Schild nach innen, statt aus der Karte zu ragen.
-              <div
-                aria-hidden
-                className="pointer-events-none absolute z-10 whitespace-nowrap rounded-input border border-border-subtle bg-surface-default px-3 py-2 shadow-md"
-                style={{
-                  left: `${((active + 0.5) / weeks.length) * 100}%`,
-                  transform: `translateX(-${((active + 0.5) / weeks.length) * 100}%)`,
-                  bottom: `calc(${(current[metric] / top) * 100}% + 8px)`,
-                }}
-              >
-                <p className="text-subhead font-semibold text-text-primary">
-                  {metric === 'bookings' ? m.bookings(current.bookings) : format(current[metric])}
-                </p>
-                <p className="text-footnote text-text-secondary">{m.week(day(current))}</p>
-                {metric === 'bookings' ? null : (
-                  <p className="text-footnote text-text-secondary">
-                    {m.bookings(current.bookings)}
-                  </p>
-                )}
-              </div>
-            ) : null}
-          </div>
-          <div aria-hidden className="mt-2 flex h-4 text-caption text-text-tertiary">
-            {weeks.map((week, index) => {
-              // Ist es eng, steht nur unter jedem zweiten oder vierten Balken ein Datum.
-              const fromEnd = last - index;
-              const show =
-                fromEnd % 4 === 0 ? '' : fromEnd % 2 === 0 ? '@max-md:hidden' : '@max-3xl:hidden';
-              return (
-                <span key={week.week_start} className="flex min-w-0 flex-1 justify-center">
-                  <span className={`whitespace-nowrap tabular-nums ${show}`}>{day(week)}</span>
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </figure>
   );
 }

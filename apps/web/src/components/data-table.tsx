@@ -1,3 +1,4 @@
+import { ArrowDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { MoreRows } from '@/components/more-rows';
 import { Card } from '@/components/ui';
@@ -88,5 +89,21 @@ export function DataTable<Row>({
         </MoreRows>
       </table>
     </Card>
+  );
+}
+
+/** Aufklappbare Tabelle am Fuß einer Karte, z. B. mit allen Werten eines Diagramms. */
+export function TableDisclosure({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details className="group border-t border-border-subtle">
+      <summary className="flex min-h-12 list-none items-center gap-2 px-5 py-3 text-subhead font-semibold text-text-link transition-colors hover:bg-background-muted focus-visible:-outline-offset-2 sm:px-6 [&::-webkit-details-marker]:hidden">
+        {label}
+        <ArrowDown
+          aria-hidden
+          className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+        />
+      </summary>
+      <div className="border-t border-border-subtle *:rounded-none *:border-0">{children}</div>
+    </details>
   );
 }

@@ -64,9 +64,7 @@ export const adminAreaDe = {
     chartTitle: 'Codes pro Woche',
     chartClaims: 'geholt',
     chartRedemptions: 'eingelöst',
-    chartAria: (claims: number, redemptions: number, weeks: number) =>
-      `In ${weeks} Wochen wurden ${claims} Codes geholt und ${redemptions} eingelöst. Alle Werte stehen in der Tabelle darunter.`,
-    chartTable: 'Als Tabelle',
+    chartTable: 'Alle Werte als Tabelle',
     week: 'Woche ab',
     emptyTitle: 'Noch keine Zahlen',
     emptyText: 'In diesem Zeitraum hat niemand ein Angebot geöffnet oder einen Code geholt.',
@@ -324,9 +322,7 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
     chartTitle: 'Codes per week',
     chartClaims: 'claimed',
     chartRedemptions: 'redeemed',
-    chartAria: (claims, redemptions, weeks) =>
-      `Over ${weeks} weeks, ${claims} codes were claimed and ${redemptions} redeemed. The table below lists all values.`,
-    chartTable: 'As a table',
+    chartTable: 'All values as a table',
     week: 'Week of',
     emptyTitle: 'No numbers yet',
     emptyText: 'Nobody opened an offer or claimed a code in this period.',

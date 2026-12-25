@@ -14,14 +14,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { formatDate } from '@repo/shared/utils';
+import { ClaimsChart } from '@/components/admin/claims-chart';
 import { SectionTitle } from '@/components/admin/list';
-import { WeeklyChart } from '@/components/admin/weekly-chart';
-import { DataTable, type Column } from '@/components/data-table';
+import { DataTable, TableDisclosure, type Column } from '@/components/data-table';
 import { Segmented } from '@/components/segmented';
 import { Card, EmptyState, Loading, Notice, PageHeader, Skeleton, StatTile } from '@/components/ui';
 import { listHref, PARAM, readOption, type SearchParams } from '@/lib/admin/list';
 import {
-  fillWeeks,
   formatCount,
   formatRate,
   METRIC_WEEKS,
@@ -33,6 +32,7 @@ import { problemCount, type OperatingStatus } from '@/lib/admin/operations';
 import { getAdminMetrics, getOperatingStatus } from '@/lib/admin/queries';
 import { requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
+import { fillWeeks } from '@/lib/weeks';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -230,7 +230,7 @@ function Usage({ metrics, i18n }: { metrics: AdminMetrics; i18n: I18n }) {
     );
   }
 
-  const weeks = fillWeeks(metrics);
+  const weeks = fillWeeks(metrics.range, metrics.by_week, NO_METRICS);
   const byClaims = <T extends MetricValues>(rows: readonly T[]) =>
     [...rows].sort((a, b) => b.claims - a.claims || b.views - a.views);
   const weekLabel = (day: string) => formatDate(`${day}T12:00:00Z`, { withWeekday: false, locale });
@@ -262,22 +262,17 @@ function Usage({ metrics, i18n }: { metrics: AdminMetrics; i18n: I18n }) {
           <StatTile label={m.cancellations} value={formatCount(totals.cancellations, locale)} />
           <StatTile label={m.noShows} value={formatCount(totals.no_shows, locale)} />
         </div>
-        <Card>
-          <WeeklyChart weeks={weeks} locale={locale} t={t} />
-          <details className="border-t border-border-subtle">
-            <summary className="px-5 py-3.5 text-subhead font-semibold text-text-secondary hover:text-text-primary sm:px-6">
-              {m.chartTable}
-            </summary>
-            <div className="px-3 pb-3">
-              <MetricTable
-                label={m.chartTitle}
-                first={{ header: m.week, cell: (week) => weekLabel(week.week_start) }}
-                rows={[...weeks].reverse()}
-                rowKey={(week) => week.week_start}
-                i18n={i18n}
-              />
-            </div>
-          </details>
+        <Card className="overflow-hidden">
+          <ClaimsChart weeks={weeks} />
+          <TableDisclosure label={m.chartTable}>
+            <MetricTable
+              label={m.chartTitle}
+              first={{ header: m.week, cell: (week) => weekLabel(week.week_start) }}
+              rows={[...weeks].reverse()}
+              rowKey={(week) => week.week_start}
+              i18n={i18n}
+            />
+          </TableDisclosure>
         </Card>
       </div>
 

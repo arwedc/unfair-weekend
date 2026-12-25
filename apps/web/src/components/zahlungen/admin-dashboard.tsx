@@ -1,18 +1,12 @@
-import {
-  ArrowDown,
-  Banknote,
-  ChevronRight,
-  ReceiptText,
-  ShieldAlert,
-  type LucideIcon,
-} from 'lucide-react';
+import { Banknote, ChevronRight, ReceiptText, ShieldAlert, type LucideIcon } from 'lucide-react';
 import { formatDate, formatDateRange, formatDay, formatPrice } from '@repo/shared';
-import { DataTable, type Column } from '@/components/data-table';
+import { DataTable, TableDisclosure, type Column } from '@/components/data-table';
 import { TabLink } from '@/components/tabs';
 import { Card, EmptyState } from '@/components/ui';
 import { getT } from '@/lib/i18n/locale';
+import { fillWeeks } from '@/lib/weeks';
 import { getAdminPaymentData, type AdminPaymentData } from '@/lib/zahlungen/queries';
-import { fillWeeks, type PaymentTotals, type PaymentWeek } from '@/lib/zahlungen/weeks';
+import { NO_PAYMENTS, type PaymentTotals, type PaymentWeek } from '@/lib/zahlungen/weeks';
 import { needsResponse, PAYMENT_LISTS, PaymentLists } from './admin-lists';
 import { PaymentSettingsForm } from './payment-settings-form';
 import { WeeklyOverview } from './weekly-overview';
@@ -136,7 +130,7 @@ function Weekly({ data, i18n }: { data: AdminPaymentData; i18n: I18n }) {
   const { locale, t } = i18n;
   const m = t.admin.weekly;
   const { range, totals, by_week: known } = data.metrics;
-  const weeks = fillWeeks(range, known);
+  const weeks = fillWeeks(range, known, NO_PAYMENTS);
   const noon = (day: string) => `${day}T12:00:00Z`;
   const days = Math.round((Date.parse(range.to) - Date.parse(range.from)) / 86_400_000) + 1;
   return (
@@ -151,18 +145,9 @@ function Weekly({ data, i18n }: { data: AdminPaymentData; i18n: I18n }) {
       </div>
       {known.length ? (
         <WeeklyOverview weeks={weeks} totals={totals}>
-          <details className="group border-t border-border-subtle">
-            <summary className="flex min-h-12 list-none items-center gap-2 px-5 py-3 text-subhead font-semibold text-text-link transition-colors hover:bg-background-muted focus-visible:-outline-offset-2 sm:px-6 [&::-webkit-details-marker]:hidden">
-              {m.asTable}
-              <ArrowDown
-                aria-hidden
-                className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-              />
-            </summary>
-            <div className="border-t border-border-subtle *:rounded-none *:border-0">
-              <WeekTable weeks={weeks} i18n={i18n} />
-            </div>
-          </details>
+          <TableDisclosure label={m.asTable}>
+            <WeekTable weeks={weeks} i18n={i18n} />
+          </TableDisclosure>
         </WeeklyOverview>
       ) : (
         <EmptyState icon={Banknote} title={m.empty}>

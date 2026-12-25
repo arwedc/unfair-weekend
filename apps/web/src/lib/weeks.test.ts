@@ -1,40 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { axisTicks, fillWeeks, type PaymentWeek } from './weeks';
+import { axisTicks, fillWeeks, mondayOf } from './weeks';
 
-const week = (week_start: string, gross_cents: number): PaymentWeek => ({
-  week_start,
-  bookings: 1,
-  gross_cents,
-  refunded_cents: 0,
-  paid_out_cents: 0,
-  commission_cents: 0,
+const EMPTY = { bookings: 0 };
+
+describe('mondayOf', () => {
+  it('ordnet den Sonntag der alten Woche zu', () => {
+    expect(mondayOf('2026-12-27')).toBe('2026-12-21');
+    expect(mondayOf('2026-12-28')).toBe('2026-12-28');
+  });
 });
 
 describe('fillWeeks', () => {
   it('ergänzt Wochen ohne Bewegung mit Nullen', () => {
-    const weeks = fillWeeks({ from: '2026-11-18', to: '2026-12-08' }, [
-      week('2026-11-16', 5000),
-      week('2026-12-07', 900),
-    ]);
-    expect(weeks.map((entry) => [entry.week_start, entry.gross_cents])).toEqual([
-      ['2026-11-16', 5000],
+    const weeks = fillWeeks(
+      { from: '2026-11-18', to: '2026-12-08' },
+      [
+        { week_start: '2026-11-16', bookings: 5 },
+        { week_start: '2026-12-07', bookings: 9 },
+      ],
+      EMPTY,
+    );
+    expect(weeks.map((week) => [week.week_start, week.bookings])).toEqual([
+      ['2026-11-16', 5],
       ['2026-11-23', 0],
       ['2026-11-30', 0],
-      ['2026-12-07', 900],
+      ['2026-12-07', 9],
     ]);
   });
 
   it('beginnt am Montag, auch wenn der Zeitraum an einem Sonntag oder Montag anfängt', () => {
-    expect(fillWeeks({ from: '2026-12-06', to: '2026-12-06' }, [])[0]?.week_start).toBe(
+    expect(fillWeeks({ from: '2026-12-06', to: '2026-12-06' }, [], EMPTY)[0]?.week_start).toBe(
       '2026-11-30',
     );
-    expect(fillWeeks({ from: '2026-12-07', to: '2026-12-07' }, [])[0]?.week_start).toBe(
+    expect(fillWeeks({ from: '2026-12-07', to: '2026-12-07' }, [], EMPTY)[0]?.week_start).toBe(
       '2026-12-07',
     );
   });
 
   it('kommt über die Zeitumstellung und den Jahreswechsel', () => {
-    const weeks = fillWeeks({ from: '2026-10-19', to: '2027-01-04' }, []);
+    const weeks = fillWeeks({ from: '2026-10-19', to: '2027-01-04' }, [], EMPTY);
     expect(weeks).toHaveLength(12);
     expect(weeks.at(-1)?.week_start).toBe('2027-01-04');
   });
