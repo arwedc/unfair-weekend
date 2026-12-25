@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 const sizes = {
   md: { icon: 'size-9 rounded-[10px]', text: 'text-title3', gap: 'gap-2.5' },
   lg: { icon: 'size-12 rounded-[14px]', text: 'text-title1', gap: 'gap-3' },
@@ -40,5 +42,14 @@ export function Logo({ size = 'md' }: { size?: keyof typeof sizes }) {
       <LogoMark className={s.icon} />
       <span className={`${s.text} font-black tracking-tight text-text-primary`}>Kiepn</span>
     </span>
+  );
+}
+
+/** Logo als Link. Der Name fürs Vorlesen beginnt mit dem sichtbaren Wort: „Kiepn: Zur Übersicht“. */
+export function LogoLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} aria-label={`Kiepn: ${label}`} className="rounded-[12px]">
+      <Logo />
+    </Link>
   );
 }

@@ -50,7 +50,7 @@ export function OfferPreview({
     type === 'einzeltermin'
       ? start && end && formatTimeRange(start, end, undefined, locale)
       : end && m.until(formatDay(end, undefined, locale));
-  const missing = (text: string) => <span className="text-text-disabled">{text}</span>;
+  const missing = (text: string) => <span className="text-text-tertiary">{text}</span>;
 
   return (
     <section aria-labelledby="vorschau">

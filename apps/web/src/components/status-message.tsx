@@ -1,8 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { Logo } from '@/components/logo';
+import { LogoLink } from '@/components/logo';
 
 /** Fehlerseite oder „Nicht gefunden“: großes Bildzeichen, ein Satz dazu und der nächste Schritt. */
 export function StatusMessage({
@@ -49,9 +48,7 @@ export function StandaloneFrame({
   return (
     <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 sm:px-8">
       <header className="flex min-h-16 items-center justify-between gap-3 py-3 lg:min-h-20">
-        <Link href="/" aria-label={homeLabel} className="rounded-[12px]">
-          <Logo />
-        </Link>
+        <LogoLink href="/" label={homeLabel} />
         <LocaleSwitcher />
       </header>
       <main className="grid flex-1 place-items-center pb-16">{children}</main>

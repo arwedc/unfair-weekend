@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { Logo } from '@/components/logo';
+import { Logo, LogoLink } from '@/components/logo';
 import { buttonClass } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import type { Messages } from '@/lib/i18n/messages';
@@ -17,9 +17,7 @@ export function SiteHeader({ t }: { t: Messages }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-background-subtle">
       <div className="mx-auto flex min-h-16 max-w-7xl items-center gap-3 px-4 sm:px-8 lg:min-h-[4.5rem]">
-        <Link href="/" aria-label={t.shell.toHome} className="rounded-[12px]">
-          <Logo />
-        </Link>
+        <LogoLink href="/" label={t.shell.toHome} />
         <nav aria-label={t.home.nav.label} className="ml-6 hidden gap-1 lg:flex">
           {links.map(({ href, label }) => (
             <a key={href} href={href} className={buttonClass('ghost', '', 'sm')}>

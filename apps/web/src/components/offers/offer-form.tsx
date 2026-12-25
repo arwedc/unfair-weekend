@@ -295,7 +295,7 @@ export function OfferForm({
       disabled={locked(field)}
       className={inputClass}
       {...props}
-      {...fieldAria(field, errors[field], field === 'street')}
+      {...fieldAria(field, errors[field], field === 'street' && addressIsVenue)}
     />
   );
 

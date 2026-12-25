@@ -10,6 +10,7 @@ import { IMAGE_ACCEPT, isAllowedImage, uploadPath } from '@/lib/company/upload';
 import { useT } from '@/lib/i18n/context';
 import { createClient } from '@/lib/supabase/client';
 import { SUPABASE_URL } from '@/lib/supabase/env';
+import { useConfirm } from '@/lib/use-confirm';
 
 /**
  * Bilder des Standorts. Hochladen, Reihenfolge und Entfernen speichern sich von selbst. Klappt das
@@ -33,6 +34,7 @@ export function LocationImages({
   const [paths, setPaths] = useState(initialPaths);
   // Der neueste Stand auch dann, wenn während eines Uploads ein Bild entfernt wird.
   const latest = useRef(initialPaths);
+  const title = useRef<HTMLHeadingElement>(null);
   const [uploads, setUploads] = useState<{ id: string; url: string }[]>([]);
   const [uploadError, setUploadError] = useState<string>();
   const [dragging, setDragging] = useState(false);
@@ -78,12 +80,23 @@ export function LocationImages({
     for (const { url } of pending) URL.revokeObjectURL(url);
   }
 
+  /** Nach „Entfernen“ und „Als Titelbild“ ist der Knopf weg, der Fokus soll in der Karte bleiben. */
+  function keepFocus() {
+    title.current?.focus({ preventScroll: true });
+  }
+
   function remove(path: string) {
     // Gespeicherte Bilder löscht die Action. Was nie gespeichert wurde, räumen wir hier auf.
     if (!state.paths.includes(path) && path.startsWith(`${locationId}/`)) {
       void createClient().storage.from(STORAGE_BUCKETS.offerImages).remove([path]);
     }
     save(latest.current.filter((item) => item !== path));
+    keepFocus();
+  }
+
+  function makeMain(path: string) {
+    save([path, ...latest.current.filter((item) => item !== path)]);
+    keepFocus();
   }
 
   const dropZone = {
@@ -124,7 +137,9 @@ export function LocationImages({
 
   return (
     <Card id="bilder" className="scroll-mt-6 p-5 sm:p-7" {...dropZone}>
-      <h2 className="text-title3 text-text-primary">{m.title}</h2>
+      <h2 ref={title} tabIndex={-1} className="text-title3 text-text-primary">
+        {m.title}
+      </h2>
       <p className="mt-1 text-callout text-text-secondary">{m.intro}</p>
 
       {paths.length === 0 && !uploading ? (
@@ -147,7 +162,7 @@ export function LocationImages({
               key={path}
               src={storageImageUrl(SUPABASE_URL, STORAGE_BUCKETS.offerImages, path)}
               index={index}
-              onMakeMain={() => save([path, ...latest.current.filter((item) => item !== path)])}
+              onMakeMain={() => makeMain(path)}
               onRemove={() => remove(path)}
             />
           ))}
@@ -226,7 +241,7 @@ function ImageTile({
 }) {
   const { t } = useT();
   const m = t.profile.locationImages;
-  const [confirm, setConfirm] = useState(false);
+  const { open, focusRef, ask, dismiss } = useConfirm();
   const main = index === 0;
 
   return (
@@ -237,14 +252,20 @@ function ImageTile({
     >
       {/* Bilder liegen in Supabase Storage, next/image bräuchte dafür extra Konfiguration. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={main ? m.main : m.imageN(index + 1)} className="size-full object-cover" />
+      <img src={src} alt={m.imageN(index + 1)} className="size-full object-cover" />
       {main ? (
         <span className="absolute left-3 top-3 rounded-badge bg-badge-deal-background px-2 py-1 text-caption font-semibold text-badge-deal-foreground">
           {m.main}
         </span>
       ) : null}
-      {confirm ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-default/95 p-2 text-center">
+      {open ? (
+        <div
+          ref={focusRef}
+          tabIndex={-1}
+          role="group"
+          aria-label={m.removeQuestion}
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-default/95 p-2 text-center"
+        >
           <p className="text-footnote font-semibold text-text-primary max-sm:sr-only">
             {m.removeQuestion}
           </p>
@@ -252,13 +273,7 @@ function ImageTile({
             <Button type="button" variant="danger" size="sm" onClick={onRemove}>
               {m.remove}
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              autoFocus
-              onClick={() => setConfirm(false)}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={dismiss}>
               {t.common.cancel}
             </Button>
           </div>
@@ -277,8 +292,9 @@ function ImageTile({
             </button>
           )}
           <button
+            ref={focusRef}
             type="button"
-            onClick={() => setConfirm(true)}
+            onClick={ask}
             aria-label={m.removeN(index + 1)}
             title={m.removeN(index + 1)}
             className={iconButton}

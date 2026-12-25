@@ -60,17 +60,17 @@ function Fact({
   children: ReactNode;
 }) {
   return (
-    <div className="flex gap-3">
-      <span
-        aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-gold-100 text-accent-on-subtle"
-      >
-        <Icon className="size-[18px]" />
-      </span>
-      <div className="min-w-0">
-        <dt className="text-footnote text-text-tertiary">{label}</dt>
-        <dd className="text-callout text-text-primary">{children}</dd>
-      </div>
+    <div className="relative min-h-9 pl-12">
+      <dt className="text-footnote text-text-tertiary">
+        <span
+          aria-hidden
+          className="absolute left-0 top-0 grid size-9 place-items-center rounded-[12px] bg-gold-100 text-accent-on-subtle"
+        >
+          <Icon className="size-[18px]" />
+        </span>
+        {label}
+      </dt>
+      <dd className="text-callout text-text-primary">{children}</dd>
     </div>
   );
 }

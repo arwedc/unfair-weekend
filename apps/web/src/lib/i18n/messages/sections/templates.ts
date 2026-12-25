@@ -20,7 +20,7 @@ export const templatesDe = {
   edit: 'Bearbeiten',
   editAria: (name: string) => `Vorlage „${name}“ bearbeiten`,
   createOffer: 'Angebot erstellen',
-  createOfferAria: (name: string) => `Angebot aus Vorlage „${name}“ erstellen`,
+  createOfferAria: (name: string) => `Angebot erstellen aus Vorlage „${name}“`,
   prefilledFrom: (title: string) =>
     `Vorausgefüllt mit den Angaben aus „${title}“. Gib der Vorlage noch einen Namen.`,
   form: {
