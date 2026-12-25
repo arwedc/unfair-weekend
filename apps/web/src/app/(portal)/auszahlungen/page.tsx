@@ -41,7 +41,7 @@ function Totals({ totals, i18n }: { totals: PayoutTotals; i18n: I18n }) {
   return (
     <section aria-label={m.title}>
       <Card>
-        <dl className="grid max-sm:divide-y max-sm:divide-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-border-subtle">
+        <dl className="grid grid-cols-1 max-sm:divide-y max-sm:divide-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-border-subtle">
           {items.map(({ label, total }) => (
             <div
               key={label}
@@ -64,9 +64,12 @@ function Totals({ totals, i18n }: { totals: PayoutTotals; i18n: I18n }) {
   );
 }
 
-/** Spalten am Rechner. Auf dem Handy stehen die drei Beträge unter der Buchung nebeneinander. */
+/**
+ * Spalten, sobald die Karte (`@container`) breit genug ist. Sonst stehen die drei Beträge unter der
+ * Buchung nebeneinander.
+ */
 const COLUMNS =
-  'lg:grid-cols-[minmax(0,1fr)_11.5rem_5.5rem_5.5rem_5.5rem] lg:items-center lg:gap-x-4';
+  '@4xl:grid-cols-[minmax(0,1fr)_11.5rem_5.5rem_5.5rem_5.5rem] @4xl:items-center @4xl:gap-x-4';
 
 function Amount({
   label,
@@ -78,8 +81,8 @@ function Amount({
   children: ReactNode;
 }) {
   return (
-    <div className="lg:text-right">
-      <dt className="text-caption text-text-tertiary lg:sr-only">{label}</dt>
+    <div className="@4xl:text-right">
+      <dt className="text-caption text-text-tertiary @4xl:sr-only">{label}</dt>
       <dd
         className={`whitespace-nowrap tabular-nums ${
           strong ? 'text-body-strong text-text-primary' : 'text-callout text-text-secondary'
@@ -121,8 +124,8 @@ function BookingRow({
   }
 
   return (
-    <li className={`grid gap-y-4 px-5 py-5 sm:px-6 ${COLUMNS}`}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between lg:contents">
+    <li className={`grid grid-cols-1 gap-y-4 px-5 py-5 sm:px-6 ${COLUMNS}`}>
+      <div className="flex flex-col gap-3 @xl:flex-row @xl:items-start @xl:justify-between @4xl:contents">
         <div className="min-w-0">
           <h3 className="text-headline text-text-primary">
             <Link href={`/angebote/${booking.offer_id}`} className="hover:underline">
@@ -145,12 +148,12 @@ function BookingRow({
             {booking.short_code}
           </DotList>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:max-lg:shrink-0 sm:max-lg:flex-col sm:max-lg:items-end lg:block">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 @xl:shrink-0 @xl:flex-col @xl:items-end @4xl:block">
           <BookingStatusBadge booking={booking} labels={labels} />
-          {note ? <p className="text-caption text-text-tertiary lg:mt-1">{note}</p> : null}
+          {note ? <p className="text-caption text-text-tertiary @4xl:mt-1">{note}</p> : null}
         </div>
       </div>
-      <dl className="grid grid-cols-3 gap-3 lg:contents">
+      <dl className="grid grid-cols-3 gap-3 @4xl:contents">
         <Amount label={p.colGross}>{price(booking.amount_cents)}</Amount>
         <Amount label={p.colCommission}>{refunded ? '–' : price(booking.commission_cents)}</Amount>
         <Amount label={p.colNet} strong>
@@ -184,10 +187,10 @@ function Bookings({
     );
   }
   return (
-    <Card>
+    <Card className="@container">
       <div
         aria-hidden
-        className={`hidden border-b border-border-subtle px-6 py-3 text-footnote text-text-secondary lg:grid ${COLUMNS}`}
+        className={`hidden border-b border-border-subtle px-6 py-3 text-footnote text-text-secondary @4xl:grid ${COLUMNS}`}
       >
         <span>{p.colBooking}</span>
         <span>{p.colStatus}</span>

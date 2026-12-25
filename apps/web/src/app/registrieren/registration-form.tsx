@@ -32,7 +32,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-border-subtle pt-7">
       <h2 className="mb-4 text-title3 text-text-primary">{title}</h2>
-      <div className="grid gap-5 sm:grid-cols-3 sm:gap-x-4">{children}</div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-x-4">{children}</div>
     </section>
   );
 }

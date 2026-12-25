@@ -62,7 +62,7 @@ export default async function RedeemPage() {
   return (
     <>
       <PageHeader title={t.checkin.title} intro={t.checkin.intro} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
         <div className="space-y-8">
           <Suspense
             fallback={

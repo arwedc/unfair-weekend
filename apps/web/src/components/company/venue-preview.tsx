@@ -82,7 +82,7 @@ export function VenuePreview({
           ) : null}
         </div>
         <div className="p-5">
-          <p className="break-words text-title2 text-text-primary">
+          <p className="text-title2 text-text-primary">
             {name.trim() || <span className="text-text-disabled">{m.noName}</span>}
           </p>
           {subtitle ? <p className="text-callout text-text-secondary">{subtitle}</p> : null}
@@ -113,7 +113,7 @@ export function VenuePreview({
             {logoPath ? (
               <CompanyLogo name={name} path={logoPath} className="size-14 rounded-full" />
             ) : null}
-            <p className="line-clamp-6 min-w-0 flex-1 whitespace-pre-line break-words text-callout text-text-secondary">
+            <p className="line-clamp-6 min-w-0 flex-1 whitespace-pre-line text-callout text-text-secondary">
               {description.trim() || <span className="text-text-disabled">{m.noDescription}</span>}
             </p>
           </div>

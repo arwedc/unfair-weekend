@@ -54,7 +54,7 @@ function Steps({ setup, t, onGold = false }: { setup: SetupState; t: Messages; o
     ? 'border-transparent bg-surface-default hover:border-gold-700'
     : 'border-border-default hover:border-gold-500';
   return (
-    <ol className="grid gap-3 md:grid-cols-3">
+    <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
       {STEPS.map(({ key, href, icon: Icon }) => {
         const text = m[key];
         const ready = setup[key];

@@ -54,16 +54,14 @@ async function TokenDetail({ params }: PageProps) {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-footnote text-text-secondary">{m.guest}</p>
-            <h2 className="mt-0.5 break-words text-title1 text-text-primary">
-              {voucher.guestName ?? m.guest}
-            </h2>
+            <h2 className="mt-0.5 text-title1 text-text-primary">{voucher.guestName ?? m.guest}</h2>
           </div>
           <VoucherStatusBadge status={voucher.status} locale={locale} />
         </div>
         <p className="mt-3 inline-flex rounded-badge bg-badge-deal-background px-2.5 py-1 font-display text-headline font-extrabold text-badge-deal-foreground">
           {t.checkin.seats(voucher.seats)}
         </p>
-        <dl className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-[1fr_auto]">
+        <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
             <dt className="text-footnote text-text-secondary">{m.offer}</dt>
             <dd className="mt-0.5 text-body-strong text-text-primary">

@@ -64,7 +64,7 @@ function SummaryCard({
   const r = t.reviews;
   const max = Math.max(1, ...summary.distribution);
   return (
-    <div className="grid overflow-hidden rounded-[20px] border border-border-subtle bg-surface-raised md:grid-cols-[18rem_1fr]">
+    <div className="grid grid-cols-1 overflow-hidden rounded-[20px] border border-border-subtle bg-surface-raised md:grid-cols-[18rem_minmax(0,1fr)]">
       <div className="relative overflow-hidden bg-accent-solid p-6 text-accent-on-solid sm:p-8">
         <span
           aria-hidden
@@ -132,7 +132,7 @@ function SummaryCard({
 function ReviewItem({ review, i18n }: { review: LocationReview; i18n: I18n }) {
   const { locale, t } = i18n;
   return (
-    <article className="grid gap-x-8 gap-y-3 py-6 md:grid-cols-[13rem_1fr]">
+    <article className="grid grid-cols-1 gap-x-8 gap-y-3 py-6 md:grid-cols-[13rem_minmax(0,1fr)]">
       <div className="flex items-center gap-3 self-start">
         <span
           aria-hidden
@@ -160,9 +160,7 @@ function ReviewItem({ review, i18n }: { review: LocationReview; i18n: I18n }) {
           {review.isHidden ? <Badge icon={EyeOff}>{t.reviews.hiddenBadge}</Badge> : null}
         </div>
         {review.comment ? (
-          <p className="mt-2 whitespace-pre-line break-words text-body text-text-primary">
-            {review.comment}
-          </p>
+          <p className="mt-2 whitespace-pre-line text-body text-text-primary">{review.comment}</p>
         ) : (
           <p className="mt-2 text-callout text-text-tertiary">{t.reviews.noText}</p>
         )}

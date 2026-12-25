@@ -31,7 +31,7 @@ export async function OpenOffers() {
       {open.length > 0 ? (
         <ul className="space-y-3">
           {open.map(({ offer }) => (
-            <li key={offer.id}>
+            <li key={offer.id} className="@container">
               <Card className="group relative flex items-center gap-4 p-4 transition-colors has-[a:hover]:border-gold-500">
                 <CategoryTile
                   category={offer.category}
@@ -57,7 +57,7 @@ export async function OpenOffers() {
                   aria-hidden
                   className="flex shrink-0 items-center gap-1 text-subhead font-semibold text-text-link"
                 >
-                  <span className="max-sm:hidden">{m.guestList}</span>
+                  <span className="hidden @md:inline">{m.guestList}</span>
                   <ChevronRight className="size-5 transition-transform motion-safe:group-hover:translate-x-0.5" />
                 </span>
               </Card>

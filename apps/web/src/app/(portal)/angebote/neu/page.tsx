@@ -11,6 +11,7 @@ import {
   BackLink,
   buttonClass,
   Card,
+  DotList,
   Loading,
   Notice,
   PageHeader,
@@ -147,7 +148,7 @@ function SourceCard({
   category: OfferCategory;
   title: string;
   text: string;
-  detail: string;
+  detail: ReactNode;
 }) {
   return (
     <li>
@@ -165,7 +166,7 @@ function SourceCard({
           <span className="block truncate text-subhead font-normal text-text-secondary">
             {text}
           </span>
-          <span className="block truncate text-footnote text-text-tertiary">{detail}</span>
+          <DotList className="text-footnote text-text-tertiary">{detail}</DotList>
         </span>
         <ChevronRight
           aria-hidden
@@ -196,7 +197,7 @@ function SourceSection({
         </div>
         {link}
       </div>
-      <ul className="grid gap-3 md:grid-cols-2">{children}</ul>
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">{children}</ul>
     </section>
   );
 }
@@ -255,7 +256,11 @@ function StartChoice({
               category={template.category}
               title={template.name}
               text={template.title}
-              detail={`${price(template.deal_price_cents)} · ${labels.offerType[template.type]} · ${formatDuration(template.duration_minutes, locale)}`}
+              detail={[
+                price(template.deal_price_cents),
+                labels.offerType[template.type],
+                formatDuration(template.duration_minutes, locale),
+              ]}
             />
           ))}
         </SourceSection>
@@ -270,7 +275,10 @@ function StartChoice({
               category={offer.category}
               title={offer.title}
               text={m.lastTime(formatDate(offer.starts_at, { locale }))}
-              detail={`${price(offer.deal_price_cents)} · ${t.offers.takenShort(offer.seats_taken, offer.capacity)}`}
+              detail={[
+                price(offer.deal_price_cents),
+                t.offers.takenShort(offer.seats_taken, offer.capacity),
+              ]}
             />
           ))}
         </SourceSection>
@@ -339,7 +347,7 @@ async function NewOffer({ searchParams }: PageProps) {
 
 function FormSkeleton({ label }: { label: string }) {
   return (
-    <Loading label={label} className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <Loading label={label} className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <Card className="space-y-6 p-5 sm:p-7">
         <Skeleton className="h-2 rounded-full" />
         <Skeleton className="h-8 w-56" />

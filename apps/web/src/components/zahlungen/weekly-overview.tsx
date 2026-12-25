@@ -42,7 +42,7 @@ export function WeeklyOverview({
       <div
         role="group"
         aria-label={m.choose}
-        className="grid border-b border-border-subtle max-md:divide-y max-md:divide-border-subtle md:grid-cols-5 md:divide-x md:divide-border-subtle"
+        className="grid grid-cols-1 border-b border-border-subtle max-md:divide-y max-md:divide-border-subtle md:grid-cols-5 md:divide-x md:divide-border-subtle"
       >
         {METRICS.map(({ key, name: label }) => {
           const selected = key === metric;
@@ -59,7 +59,7 @@ export function WeeklyOverview({
               <span className="block text-callout text-text-secondary md:text-subhead">
                 {m.metrics[label]}
               </span>
-              <span className="block font-display text-headline font-extrabold text-text-primary md:mt-1 lg:text-title3">
+              <span className="block whitespace-nowrap font-display text-headline font-extrabold text-text-primary md:mt-1 xl:text-title3">
                 {format(key, totals[key])}
               </span>
               <span

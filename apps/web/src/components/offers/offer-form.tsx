@@ -421,7 +421,7 @@ export function OfferForm({
     state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null;
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
       <div className="min-w-0 space-y-5">
         <form
           ref={formRef}
@@ -470,7 +470,7 @@ export function OfferForm({
                         {stepText[s.id].description}
                       </p>
                     </header>
-                    <div className="grid gap-5 sm:grid-cols-2">{content[s.id]}</div>
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">{content[s.id]}</div>
                     {i === LAST_STEP ? (
                       <div className="mt-8 max-w-80 xl:hidden">{preview}</div>
                     ) : null}

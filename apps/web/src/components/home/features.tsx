@@ -74,7 +74,7 @@ export function Features({ t }: { t: Messages }) {
         {m.title}
       </h2>
       <p className="mt-3 max-w-2xl text-lead text-text-secondary">{m.text}</p>
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <li className="flex flex-col overflow-hidden rounded-[24px] bg-accent-solid text-accent-on-solid sm:col-span-2 lg:row-span-2">
           <div className="p-6 sm:p-8">
             <h3 className="text-title2">{m.guests.title}</h3>

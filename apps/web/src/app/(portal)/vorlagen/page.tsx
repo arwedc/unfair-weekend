@@ -32,7 +32,7 @@ interface PageProps {
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 px-3.5 py-3 sm:px-5">
+    <div className="min-w-0 px-3.5 py-3 @md:px-5">
       <dt className="text-caption text-text-tertiary">{label}</dt>
       <dd className="mt-0.5 truncate text-subhead font-semibold text-text-primary">{children}</dd>
     </div>
@@ -45,7 +45,7 @@ function TemplateCard({ template, i18n }: { template: OfferTemplate; i18n: I18n 
   const euro = (cents: number) => formatPrice(cents, { locale, omitZeroCents: true });
   const discount = discountPercent(template.original_price_cents, template.deal_price_cents);
   return (
-    <Card className="flex h-full flex-col">
+    <Card className="@container flex h-full flex-col">
       <div className="flex items-start gap-4 p-5">
         <CategoryTile
           category={template.category}
@@ -60,7 +60,7 @@ function TemplateCard({ template, i18n }: { template: OfferTemplate; i18n: I18n 
           </p>
         </div>
       </div>
-      <dl className="grid grid-cols-[auto_auto_auto] divide-x divide-border-subtle border-y border-border-subtle sm:grid-cols-3">
+      <dl className="grid grid-cols-[auto_auto_auto] divide-x divide-border-subtle border-y border-border-subtle @md:grid-cols-3">
         <Fact label={m.price}>
           {euro(template.deal_price_cents)}{' '}
           <span className="font-normal text-text-accent">{formatDiscount(discount, locale)}</span>
@@ -71,7 +71,7 @@ function TemplateCard({ template, i18n }: { template: OfferTemplate; i18n: I18n 
       <div className="mt-auto flex items-center gap-2 p-4">
         <Link
           href={`/angebote/neu?vorlage=${template.id}`}
-          className={buttonClass('primary', 'flex-1')}
+          className={buttonClass('primary', 'flex-1 px-4')}
           aria-label={m.createOfferAria(template.name)}
         >
           {m.createOffer}
@@ -125,7 +125,7 @@ async function TemplateList({ searchParams }: PageProps) {
         </EmptyState>
       ) : (
         <>
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {templates.map((template) => (
               <li key={template.id}>
                 <TemplateCard template={template} i18n={i18n} />
@@ -143,7 +143,7 @@ async function TemplateList({ searchParams }: PageProps) {
 
 function ListSkeleton({ label }: { label: string }) {
   return (
-    <Loading label={label} className="grid gap-4 md:grid-cols-2">
+    <Loading label={label} className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <Skeleton className="h-60 rounded-card" />
       <Skeleton className="h-60 rounded-card" />
     </Loading>
