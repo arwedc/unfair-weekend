@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { OFFER_LIMITS, OFFER_TEMPLATE_LIMITS } from '@repo/shared';
 import {
   CategoryPicker,
@@ -21,6 +21,7 @@ import { Button, buttonClass, Field, inputClass, Notice, Select, Spinner } from 
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useFieldErrors } from '@/lib/use-field-errors';
+import { useFormAction } from '@/lib/use-form-action';
 import {
   DURATION_UNIT_LABELS,
   DURATION_UNITS,
@@ -53,10 +54,11 @@ export function TemplateForm({
 }: TemplateFormProps) {
   const { locale, t } = useT();
   const tf = t.templates.form;
-  const [state, formAction, pending] = useActionState(action, {
-    errors: {},
-    values: initialValues,
-  });
+  const [state, formAction, pending] = useFormAction(
+    action,
+    { errors: {}, values: initialValues },
+    ({ values }, formError) => ({ errors: {}, values, formError }),
+  );
   const values = state.values ?? initialValues;
   const { errors, stale, clear, onChange } = useFieldErrors(state);
   const formRef = useRef<HTMLFormElement>(null);

@@ -1,17 +1,20 @@
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { PasswordInput } from '@/components/password-input';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useFieldErrors } from '@/lib/use-field-errors';
-import { signUpAction, type SignUpField, type SignUpState } from './actions';
+import { useFormAction } from '@/lib/use-form-action';
+import { signUpAction, type SignUpField } from './actions';
 
 export function SignUpForm() {
-  const [state, action, pending] = useActionState<SignUpState, FormData>(signUpAction, {
-    errors: {},
-  });
+  const [state, action, pending] = useFormAction(
+    signUpAction,
+    { errors: {} },
+    (state, formError) => ({ ...state, errors: {}, formError }),
+  );
   const { t } = useT();
   const m = t.onboarding.signUp;
   const formRef = useRef<HTMLFormElement>(null);

@@ -27,7 +27,13 @@ import {
   type OfferFormValues,
 } from '@/lib/offers/form';
 import { geocode } from '@/lib/offers/geocode';
-import { getMinDiscountPercent, getMyOffer, offerHasCodes, type Offer } from '@/lib/offers/queries';
+import {
+  findSameOffer,
+  getMinDiscountPercent,
+  getMyOffer,
+  offerHasCodes,
+  type Offer,
+} from '@/lib/offers/queries';
 import { createClient } from '@/lib/supabase/server';
 
 type Errors = OfferFormState['errors'];
@@ -167,7 +173,7 @@ function rpcFailure(
 }
 
 export async function createOfferAction(
-  _prev: OfferFormState,
+  prev: OfferFormState,
   formData: FormData,
 ): Promise<OfferFormState> {
   await requireAccount();
@@ -177,12 +183,18 @@ export async function createOfferAction(
   const { input, errors } = await buildInput(values, { minDiscountPercent, strict: true });
   if (!input) return { errors, values, formError: t.common.checkFields };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc('create_offer', toRpcArgs(input));
-  if (error || !data) return rpcFailure(error, values, locale, t);
+  // Beim letzten Versuch ging vielleicht nur die Antwort verloren. Dann steht das Angebot schon in
+  // der App, und ein zweites würde alle Nutzer noch einmal benachrichtigen.
+  let offerId = prev.unanswered ? await findSameOffer(input) : null;
+  if (!offerId) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc('create_offer', toRpcArgs(input));
+    if (error || !data) return rpcFailure(error, values, locale, t);
+    offerId = data.id;
+  }
 
   revalidatePath('/angebote');
-  redirect(`/angebote/${data.id}?neu=1`);
+  redirect(`/angebote/${offerId}?neu=1`);
 }
 
 export async function updateOfferAction(

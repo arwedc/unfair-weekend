@@ -1,5 +1,5 @@
 import 'server-only';
-import type { Enums, RpcRow, Tables } from '@repo/shared';
+import { normalizeShortCode, type Enums, type RpcRow, type Tables } from '@repo/shared';
 import { createClient } from '@/lib/supabase/server';
 
 /** Eine Zeile der Gästeliste (`get_offer_participants_paid`, ohne E-Mail). */
@@ -66,6 +66,18 @@ export async function getVoucherByToken(token: string): Promise<VoucherPreview |
     isPaid: guest?.is_paid ?? false,
     offer: data.offers,
   };
+}
+
+/** Wann ein Code eingelöst wurde (Kurzcode oder QR-Token). `null`, wenn nicht oder unbekannt. */
+export async function getRedeemedAt(code: string): Promise<string | null> {
+  const shortCode = normalizeShortCode(code);
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('vouchers')
+    .select('redeemed_at')
+    .eq(shortCode ? 'short_code' : 'token', shortCode ?? code)
+    .maybeSingle();
+  return data?.redeemed_at ?? null;
 }
 
 /** „Mia K.“ bzw. „Gelöschtes Konto“ (kommt so aus der DB). */

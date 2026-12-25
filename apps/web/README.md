@@ -49,6 +49,7 @@ src/
 - **Neue Seite im Admin-Bereich:** zusätzlich ins Menü (`components/shell/nav.ts`), auch das prüft ein Test. Abfragen stehen in `lib/admin/queries.ts`, Aktionen in `app/(admin)/admin/actions.ts`. Was gerade passiert ist, meldet `ActionFeedback` über der Liste.
 - **Rechte prüft die Datenbank.** `requireAccount()` und `requireAdmin()` (`src/lib/auth.ts`) sorgen nur dafür, dass niemand auf der falschen Seite landet.
 - **Fehler:** Erwartete Fehler als Text im Formular zeigen (`parseRpcError`), Störungen werfen. Dann erscheint die Fehlerseite des Bereichs mit „Erneut versuchen“.
+- **Formulare:** Server Actions über `useFormAction` (`src/lib/use-form-action.ts`) aufrufen, nicht direkt mit `useActionState` oder `<form action>`. Sonst sind ohne Netz alle Eingaben weg, und wer vor dem Laden des Skripts klickt, landet auf einer leeren Seite.
 - **Abmelden** immer mit `scope: 'local'`, sonst fliegen alle Geräte des Standorts raus.
 - **Passwörter:** Feld `components/password-input.tsx`, Regeln für neue Passwörter `newPasswordSchema` aus `@repo/shared`. Ob es zu einer Adresse ein Konto gibt, darf keine Meldung verraten (`revealsAccount()` in `src/lib/account/password.ts`).
 - **Externe Quellen** (Skripte, Schnittstellen, eingebettete Seiten) sind durch die Header in `next.config.ts` gesperrt und müssen dort erlaubt werden.

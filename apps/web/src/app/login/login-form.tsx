@@ -1,18 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef } from 'react';
-import { login, type LoginState } from '@/app/actions';
+import { useEffect, useRef } from 'react';
+import { login } from '@/app/actions';
 import { PasswordInput } from '@/components/password-input';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { NEXT_PARAM } from '@/lib/safe-redirect';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFormAction } from '@/lib/use-form-action';
 
 export function LoginForm({ next }: { next?: string | null }) {
   const { t } = useT();
   const m = t.common.login;
-  const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  const [state, action, pending] = useFormAction(login, {}, (state, error) => ({
+    ...state,
+    error,
+  }));
   const passwordRef = useRef<HTMLInputElement>(null);
 
   // Nach einem Fehler liegt es meist am Passwort: markieren, damit man es gleich neu tippt.

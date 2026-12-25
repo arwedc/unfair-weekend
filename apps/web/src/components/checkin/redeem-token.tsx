@@ -2,12 +2,12 @@
 
 import { TicketCheck } from 'lucide-react';
 import Link from 'next/link';
-import { useActionState } from 'react';
 import type { Enums } from '@repo/shared';
-import { redeemCodeAction, type RedeemState } from '@/app/(portal)/einloesen/actions';
+import { redeemCodeAction } from '@/app/(portal)/einloesen/actions';
 import { Button, buttonClass, Notice, Spinner } from '@/components/ui';
 import { redeemPhase, type CheckinWindow } from '@/lib/checkin/window';
 import { useT } from '@/lib/i18n/context';
+import { useFormAction } from '@/lib/use-form-action';
 import { useServerClock } from '@/lib/use-server-clock';
 import { RedeemedNotice } from './redeemed-notice';
 
@@ -43,7 +43,7 @@ export function RedeemToken({
   const { t } = useT();
   const m = t.checkin.token;
   const now = useServerClock(serverNow);
-  const [state, action, pending] = useActionState<RedeemState, FormData>(redeemCodeAction, {});
+  const [state, action, pending] = useFormAction(redeemCodeAction, {}, (_, error) => ({ error }));
   const phase = redeemPhase(times, now);
 
   let content;

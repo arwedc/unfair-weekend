@@ -161,13 +161,13 @@ export function CategoryPicker({
       <legend className="mb-1.5 text-subhead font-semibold text-text-primary">
         {t.offers.form.category}
       </legend>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 min-[22.5rem]:grid-cols-2 sm:grid-cols-3">
         {OFFER_CATEGORIES.map((category) => {
           const selected = value === category;
           return (
             <label
               key={category}
-              className={`${optionClass(selected, false)} min-h-14 items-center gap-2.5 p-2 pr-3`}
+              className={`${optionClass(selected, false)} min-h-14 items-center gap-2 p-2 sm:gap-2.5 sm:pr-3`}
             >
               <input
                 type="radio"
@@ -177,8 +177,8 @@ export function CategoryPicker({
                 onChange={() => onChange(category)}
                 className="sr-only"
               />
-              <CategoryTile category={category} className="size-9 rounded-[10px]" />
-              <span className="min-w-0 hyphens-auto text-subhead font-semibold leading-[1.2] text-text-primary">
+              <CategoryTile category={category} className="size-8 rounded-[10px] sm:size-9" />
+              <span className="min-w-0 text-subhead font-semibold leading-[1.2] text-text-primary">
                 {labels.offerCategory[category]}
               </span>
               {selected ? (

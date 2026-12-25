@@ -1,12 +1,12 @@
 'use client';
 
-import { useActionState } from 'react';
 import { LogoPicker } from '@/components/company/logo-picker';
 import { fieldAria } from '@/components/offers/form-parts';
 import { Button, Card, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import type { CompanyFormState, CompanyFormValues } from '@/lib/company/form';
 import { useT } from '@/lib/i18n/context';
 import { useFieldErrors } from '@/lib/use-field-errors';
+import { useFormAction } from '@/lib/use-form-action';
 
 const NAME_MAX = 100;
 const DESCRIPTION_MAX = 2000;
@@ -33,7 +33,11 @@ export function CompanyForm({
 }) {
   const { t } = useT();
   const m = t.profile.company;
-  const [state, formAction, pending] = useActionState(action, { errors: {} });
+  const [state, formAction, pending] = useFormAction(
+    action,
+    { errors: {} },
+    ({ values }, formError) => ({ errors: {}, values, formError }),
+  );
   const { errors, stale, onChange } = useFieldErrors(state);
   const changed =
     draft.name.trim() !== saved.name.trim() ||

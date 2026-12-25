@@ -1,20 +1,14 @@
 'use client';
 
-import {
-  useActionState,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { VenuePreview } from '@/components/company/venue-preview';
 import { SplitLayout } from '@/components/public/split-layout';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useFieldErrors } from '@/lib/use-field-errors';
-import { registerCompanyAction, type RegistrationField, type RegistrationState } from './actions';
+import { useFormAction } from '@/lib/use-form-action';
+import { registerCompanyAction, type RegistrationField } from './actions';
 
 /** Längen wie in `registerCompanySchema`, damit das Feld nichts abschneidet, was erlaubt ist. */
 const MAX_LENGTH: Record<RegistrationField, number> = {
@@ -44,9 +38,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions: ReactNode }) {
   const { t } = useT();
   const m = t.onboarding.registration;
-  const [state, action, pending] = useActionState<RegistrationState, FormData>(
+  const [state, action, pending] = useFormAction(
     registerCompanyAction,
     { errors: {} },
+    (state, formError) => ({ ...state, errors: {}, formError }),
   );
   const formRef = useRef<HTMLFormElement>(null);
   const { errors, stale, onChange } = useFieldErrors(state);

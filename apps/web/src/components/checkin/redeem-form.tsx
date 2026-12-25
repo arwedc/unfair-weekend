@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check } from 'lucide-react';
 import Link from 'next/link';
-import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   redeemCodeAction,
   type RedeemedCode,
@@ -11,6 +11,7 @@ import {
 import { Button, Card, Field, inputClass, Spinner } from '@/components/ui';
 import { formatShortCodeInput } from '@/lib/checkin/short-code';
 import { useT } from '@/lib/i18n/context';
+import { useFormAction } from '@/lib/use-form-action';
 import { RedeemedNotice } from './redeemed-notice';
 
 interface FormState extends RedeemState {
@@ -40,9 +41,11 @@ function formatWhileTyping({ currentTarget: input }: FormEvent<HTMLInputElement>
 export function RedeemForm() {
   const { t } = useT();
   const m = t.checkin;
-  const [state, action, pending] = useActionState<FormState, FormData>(redeemAndRemember, {
-    history: [],
-  });
+  const [state, action, pending] = useFormAction(
+    redeemAndRemember,
+    { history: [] },
+    ({ history }, error, formData) => ({ history, error, input: String(formData.get('code')) }),
+  );
   /** Antwort, nach der schon weitergetippt wurde: Ihre Fehlermeldung ist überholt. */
   const [typedAfter, setTypedAfter] = useState<FormState | null>(null);
   const error = typedAfter === state ? undefined : state.error;

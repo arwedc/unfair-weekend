@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import {
-  useActionState,
   useEffect,
   useRef,
   useState,
@@ -50,6 +49,7 @@ import {
 } from '@/lib/offers/steps';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
+import { useFormAction } from '@/lib/use-form-action';
 import {
   addMinutesToBerlinInput,
   formatDuration,
@@ -110,10 +110,11 @@ export function OfferForm({
   const { locale, t } = useT();
   const f = t.offers.form;
   const stepText = t.offers.steps;
-  const [state, formAction, pending] = useActionState(action, {
-    errors: {},
-    values: initialValues,
-  });
+  const [state, formAction, pending] = useFormAction(
+    action,
+    { errors: {}, values: initialValues },
+    ({ values }, formError) => ({ errors: {}, values, formError, unanswered: true }),
+  );
   const values = state.values ?? initialValues;
   const wizard = mode === 'create' && !prefill;
 
