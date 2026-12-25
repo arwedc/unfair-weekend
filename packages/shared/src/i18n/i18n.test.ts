@@ -7,7 +7,17 @@ import { seatsLabel } from '../utils/seats';
 import { getLabels } from './labels';
 import { isLocale, resolveLocale } from './locale';
 import { translateValidationMessage } from './validation';
-import { createOfferInputSchema, emailSchema } from '../schemas';
+import {
+  claimVoucherSchema,
+  createOfferInputSchema,
+  createOfferTemplateSchema,
+  emailSchema,
+  offerInputSchema,
+  paymentSettingsSchema,
+  redeemCodeSchema,
+  registerCompanySchema,
+  userSignUpSchema,
+} from '../schemas';
 
 describe('Sprache', () => {
   it('erkennt Sprachen aus Browser- und Geräteangaben', () => {
@@ -100,13 +110,49 @@ describe('Validierungstexte', () => {
     expect(translateValidationMessage('Titel fehlt.', 'de')).toBe('Titel fehlt.');
   });
 
-  it('kennt alle Meldungen eines kaputten Angebots', () => {
-    const parsed = createOfferInputSchema({ minDiscountPercent: 20 }).safeParse({});
-    expect(parsed.success).toBe(false);
-    for (const issue of parsed.error?.issues ?? []) {
-      const en = translateValidationMessage(issue.message, 'en');
-      // Zod-Standardtexte (z. B. für fehlende Felder) sind schon englisch.
-      expect(en).not.toMatch(/[äöüß]|Bitte|fehlt|mindestens|höchstens/);
+  it('kennt jede Meldung der Formulare auf Deutsch und Englisch', () => {
+    const long = 'x'.repeat(3000);
+    // Leere Felder kommen aus den Formularen als NaN (Zahlen) oder '' (Texte).
+    const offers = [
+      {},
+      { title: '', description: 'kurz', address: '', capacity: Number.NaN, max_per_user: 1.5 },
+      { title: long, description: long, address: long, capacity: 0, max_per_user: 0 },
+      { capacity: 5000, max_per_user: 50, original_price_cents: 0, deal_price_cents: -1 },
+      { original_price_cents: 10_000_001, deal_price_cents: 12.5, lat: Number.NaN, lng: 500 },
+      { image_paths: [''], original_price_cents: 9.5 },
+      { image_paths: Array.from({ length: 6 }, () => long) },
+    ];
+    const results = [
+      ...offers.map((input) => createOfferInputSchema({ minDiscountPercent: 20 }).safeParse(input)),
+      ...[{}, { name: long, duration_minutes: 0 }, { duration_minutes: 1_000_000 }].map((input) =>
+        createOfferTemplateSchema({ minDiscountPercent: 20 }).safeParse(input),
+      ),
+      ...[{}, { code: ' ' }, { code: long }].map((input) => redeemCodeSchema.safeParse(input)),
+      ...[Number.NaN, 0, 1.5, 21].map((seats) =>
+        claimVoucherSchema.safeParse({ offer_id: 'x', seats }),
+      ),
+      ...[Number.NaN, -1, 5001].map((commission_bps) =>
+        paymentSettingsSchema.safeParse({ payments_enabled: true, commission_bps }),
+      ),
+      registerCompanySchema.safeParse({ company_name: 'A', postal_code: '4814', phone: long }),
+      userSignUpSchema.safeParse({ email: 'x', password: 'kurz', age: 0, interests: ['x'] }),
+    ];
+    const messages = new Set(results.flatMap((r) => r.error?.issues.map((i) => i.message) ?? []));
+    expect(messages.size).toBeGreaterThan(40);
+    for (const message of messages) {
+      // Zod-Standardtexte wie „Too big: expected number …“ gehören in kein Formular.
+      expect(message).not.toMatch(/^(Invalid|Too|Expected|Unrecognized)/);
+      expect(translateValidationMessage(message, 'en'), message).not.toBe(message);
+      expect(translateValidationMessage(message, 'en')).not.toMatch(/[äöüß]|Bitte|fehlt/);
     }
+  });
+
+  it('nennt den höchsten Preis in der Schreibweise der Sprache', () => {
+    const parsed = offerInputSchema.safeParse({ original_price_cents: 10_000_001 });
+    const message = parsed.error?.issues.find((i) => i.path[0] === 'original_price_cents')?.message;
+    expect(message).toBe('Der Originalpreis darf höchstens 100.000\u00a0€ betragen.');
+    expect(translateValidationMessage(message ?? '', 'en')).toBe(
+      'The original price can be at most €100,000.',
+    );
   });
 });
