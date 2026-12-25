@@ -72,7 +72,7 @@ export const profileDe = {
     faq: 'Häufige Fragen',
     faqHint: 'Codes, Stornieren, Konto',
     contact: 'Support kontaktieren',
-    contactHint: 'Schreib uns eine Nachricht',
+    contactHint: 'Schreib uns eine E-Mail',
     tour: 'App kurz erklärt',
     tourHint: 'Den Rundgang wiederholen',
   },
@@ -103,7 +103,7 @@ export const profileDe = {
       },
       {
         q: 'Was passiert, wenn ich nicht hingehe?',
-        a: 'Bei festen Terminen markiert der Anbieter dich dann als nicht erschienen. Passiert das öfter, kannst du für eine Weile keine Codes holen. Storniere deshalb lieber rechtzeitig, dann bekommt jemand anderes den Platz.',
+        a: 'Bei festen Terminen markiert der Anbieter dich dann als nicht erschienen. Passiert das öfter, kannst du für eine Weile keine Codes holen. Storniere deshalb lieber rechtzeitig, dann bekommt jemand anderes den Platz. Du warst doch da? Sag dem Anbieter Bescheid, er kann es bis 48 Stunden nach dem Ende zurücknehmen.',
       },
       {
         q: 'Wie viele Plätze kann ich sichern?',
@@ -130,13 +130,12 @@ export const profileDe = {
   contact: {
     title: 'Support kontaktieren',
     intro:
-      'Frag uns, was du wissen willst, oder sag uns, was besser laufen könnte. Wir antworten dir per E-Mail.',
-    messageLabel: 'Nachricht',
-    placeholder: 'Worum geht es?',
-    send: 'Senden',
-    notYet:
-      'Das Senden aus der App ist noch nicht freigeschaltet. Schreib uns bis dahin gern per E-Mail.',
-    emailText: 'Du erreichst uns auch per E-Mail unter',
+      'Frag uns, was du wissen willst, oder sag uns, was besser laufen könnte. Auch wenn dir ein Angebot oder eine Bewertung komisch vorkommt.',
+    write: 'E-Mail schreiben',
+    subject: 'Frage zur Kiepn-App',
+    noMailApp: (address: string) =>
+      `Auf diesem Gerät ist keine Mail-App eingerichtet. Schreib uns an ${address}.`,
+    address: 'Unsere Adresse',
   },
   legal: {
     title: 'Rechtliches',
@@ -211,7 +210,7 @@ export const profileEn: Widen<typeof profileDe> = {
     faq: 'FAQ',
     faqHint: 'Codes, cancelling, account',
     contact: 'Contact support',
-    contactHint: 'Send us a message',
+    contactHint: 'Send us an email',
     tour: 'How the app works',
     tourHint: 'Replay the tour',
   },
@@ -242,7 +241,7 @@ export const profileEn: Widen<typeof profileDe> = {
       },
       {
         q: "What happens if I don't show up?",
-        a: "For fixed dates the business marks you as a no-show. If that happens more often, you can't get codes for a while. So better cancel in time and someone else gets the spot.",
+        a: "For fixed dates the business marks you as a no-show. If that happens more often, you can't get codes for a while. So better cancel in time and someone else gets the spot. You were there after all? Tell the business, they can take it back up to 48 hours after the end.",
       },
       {
         q: 'How many spots can I get?',
@@ -268,12 +267,13 @@ export const profileEn: Widen<typeof profileDe> = {
   },
   contact: {
     title: 'Contact support',
-    intro: 'Ask us anything or tell us what could work better. We will reply by email.',
-    messageLabel: 'Message',
-    placeholder: 'What is it about?',
-    send: 'Send',
-    notYet: 'Sending from the app is not available yet. Until then, feel free to email us.',
-    emailText: 'You can also reach us by email at',
+    intro:
+      "Ask us anything or tell us what could work better. Also if an offer or a review doesn't seem right.",
+    write: 'Write an email',
+    subject: 'Question about the Kiepn app',
+    noMailApp: (address) =>
+      `There is no mail app set up on this device. Write to us at ${address}.`,
+    address: 'Our address',
   },
   legal: {
     title: 'Legal',

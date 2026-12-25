@@ -37,6 +37,8 @@ export const env = {
    * auf deren Einlöse-Seite. Leer = der QR-Code enthält nur den Token.
    */
   webUrl: (process.env.EXPO_PUBLIC_WEB_URL ?? '').trim().replace(/\/+$/, '') || null,
+  /** Postfach für Fragen und Meldungen von Nutzern. Leer = die App bietet keinen Kontakt an. */
+  contactEmail: (process.env.EXPO_PUBLIC_CONTACT_EMAIL ?? '').trim() || null,
   /**
    * E-Mail/Passwort ist immer verfügbar. Diese Schalter aktivieren optionale E-Mail-OTP-
    * oder OAuth-Methoden, sobald sie im Supabase-Projekt eingerichtet sind.
