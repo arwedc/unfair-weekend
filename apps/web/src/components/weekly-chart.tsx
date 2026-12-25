@@ -13,6 +13,9 @@ export interface ChartSeries {
 /** Feste Reihenfolge. Die beiden Goldtöne sind als Paar auf Unterscheidbarkeit geprüft. */
 const COLORS = ['bg-gold-500', 'bg-gold-700'] as const;
 
+/** Ohne das sind die Säulen auf Papier und im Kontrastmodus unsichtbar: Dort fallen Flächen weg. */
+const KEEP_COLOR = 'forced-color-adjust-none [print-color-adjust:exact]';
+
 /** Nur jede wievielte Woche ein Datum bekommt, wenn höchstens `fits` Daten nebeneinander passen. */
 const labelStep = (weeks: number, fits: number) => Math.max(1, Math.ceil(weeks / fits));
 
@@ -66,7 +69,7 @@ export function WeeklyChart({
   }
 
   return (
-    <figure className="px-5 pb-5 pt-5 sm:px-6">
+    <figure className="break-inside-avoid px-5 pb-5 pt-5 sm:px-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <span className="font-sans text-subhead font-semibold text-text-primary">{title}</span>
         {single ? null : (
@@ -123,7 +126,7 @@ export function WeeklyChart({
                     // Beim Antippen verschwindet der Zeiger sofort wieder. Das Schild soll bleiben.
                     onClick={() => setActive(index)}
                     onBlur={() => setActive(null)}
-                    className={`flex size-full items-end justify-center gap-0.5 rounded-t-[6px] px-px focus-visible:outline-offset-0 @md:px-1 ${
+                    className={`flex size-full items-end justify-center gap-0.5 rounded-t-[6px] px-px focus-visible:outline-offset-0 @md:px-1 print:flex! ${
                       active === index && !single ? 'bg-background-muted' : ''
                     }`}
                   >
@@ -132,7 +135,7 @@ export function WeeklyChart({
                       return (
                         <span
                           key={label}
-                          className={`w-full max-w-6 rounded-t-[4px] transition-[height,background-color] duration-300 motion-reduce:transition-none ${
+                          className={`w-full max-w-6 rounded-t-[4px] transition-[height,background-color] duration-300 motion-reduce:transition-none ${KEEP_COLOR} ${
                             single && active === index ? 'bg-gold-700' : COLORS[position]
                           }`}
                           style={{ height: value > 0 ? `max(2px, ${(value / top) * 100}%)` : 0 }}
@@ -184,5 +187,10 @@ export function WeeklyChart({
 
 /** Farbfleck einer Reihe, für Legende und Schild. */
 export function SeriesMark({ index }: { index: number }) {
-  return <span aria-hidden className={`size-2.5 shrink-0 rounded-[3px] ${COLORS[index]}`} />;
+  return (
+    <span
+      aria-hidden
+      className={`size-2.5 shrink-0 rounded-[3px] ${KEEP_COLOR} ${COLORS[index]}`}
+    />
+  );
 }

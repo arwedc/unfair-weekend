@@ -26,7 +26,10 @@ export function Pager({
   const m = t.adminArea.list;
   const href = (target: number) => listHref(path, { ...filters, [PARAM.page]: target });
   return (
-    <nav aria-label={m.pages} className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+    <nav
+      aria-label={m.pages}
+      className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 print:hidden"
+    >
       {page > 1 ? (
         <Link href={href(page - 1)} className={buttonClass('secondary', 'justify-self-start')}>
           <ArrowLeft aria-hidden />

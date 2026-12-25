@@ -159,7 +159,7 @@ function ReviewItem({
           {review.authorName.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-body-strong text-text-primary">{review.authorName}</p>
+          <p className="text-body-strong wrap-anywhere text-text-primary">{review.authorName}</p>
           <time
             dateTime={review.createdAt}
             title={formatDate(review.createdAt, { withYear: true, locale })}
@@ -187,7 +187,7 @@ function ReviewItem({
           >
             <Ticket aria-hidden className="size-4 shrink-0 text-text-tertiary" />
             <span className="sr-only">{t.reviews.aboutOffer} </span>
-            <span className="truncate">{review.offerTitle}</span>
+            <span className="min-w-0 wrap-anywhere">{review.offerTitle}</span>
           </Link>
         ) : null}
         {review.isHidden ? null : (
@@ -290,7 +290,7 @@ async function Reviews({ searchParams }: PageProps) {
           {page > 1 || hasMore ? (
             <nav
               aria-label={r.pages}
-              className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3"
+              className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 print:hidden"
             >
               {page > 1 ? (
                 <Link

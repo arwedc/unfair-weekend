@@ -66,7 +66,7 @@ export function WeeklyOverview({
               type="button"
               aria-pressed={selected}
               onClick={() => setMetric(key)}
-              className={`relative flex items-center justify-between gap-x-4 px-5 py-3 text-left transition-colors focus-visible:-outline-offset-2 md:block md:py-5 ${
+              className={`relative flex items-center justify-between gap-x-4 px-5 py-3 text-left transition-colors focus-visible:-outline-offset-2 md:block md:py-5 print:flex! ${
                 selected ? 'bg-accent-subtle' : 'hover:bg-background-muted'
               }`}
             >

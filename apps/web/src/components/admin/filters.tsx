@@ -33,7 +33,7 @@ export function FilterForm({
         const target = event.target as HTMLElement;
         if (!target.matches('[type="search"]')) event.currentTarget.requestSubmit();
       }}
-      className="flex flex-wrap items-center gap-2.5"
+      className="flex flex-wrap items-center gap-2.5 print:hidden"
     >
       {view ? <input type="hidden" name={PARAM.view} value={view} /> : null}
       {children}

@@ -264,7 +264,7 @@ function GuestRow({
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
         <GuestMark guest={guest} />
         <div className={`min-w-0 flex-1 ${active ? 'basis-44' : ''}`}>
-          <p className="truncate text-body-strong text-text-primary">{guest.name}</p>
+          <p className="text-body-strong wrap-anywhere text-text-primary">{guest.name}</p>
           <DotList className="text-footnote text-text-secondary">
             <span className="font-display font-bold tracking-wide text-text-primary">
               {guest.shortCode}
