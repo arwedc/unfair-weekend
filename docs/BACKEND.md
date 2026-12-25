@@ -118,7 +118,7 @@ await supabase.auth.verifyOtp({ email, token, type: 'recovery' }); // öffnet ei
 await supabase.auth.updateUser({ password }); // beendet alle anderen Sitzungen des Kontos
 ```
 
-Die erste Anfrage antwortet auch bei unbekannten Adressen mit Erfolg. `over_email_send_rate_limit` und `email_address_not_authorized` gibt es nur bei vorhandenen Konten. Der Client zeigt sie deshalb nicht an, sonst ließe sich abfragen, wer ein Konto hat.
+Die erste Anfrage antwortet auch bei unbekannten Adressen mit Erfolg. `over_email_send_rate_limit`, `email_address_not_authorized` und `email_address_invalid` gibt es nur bei vorhandenen Konten. Der Client zeigt sie deshalb nicht an, sonst ließe sich abfragen, wer ein Konto hat.
 
 **Weitere Standorte desselben Unternehmens** registrieren sich genauso. Beim Freischalten ordnet der Admin sie mit `approve_location(id, p_merge_into_company_id)` dem bestehenden Unternehmen zu. Das leere Unternehmen der Registrierung wird dabei gelöscht.
 
