@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { PasswordForm } from '@/components/account/password-form';
+import { PasswordIntro } from '@/components/account/password-intro';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { BackLink, Loading, PageHeader, Skeleton } from '@/components/ui';
 import { getMyEmail, requireAccount } from '@/lib/auth';
@@ -20,22 +21,13 @@ async function PasswordSection() {
   );
 }
 
-async function AccountLine() {
-  const [email, { t }] = await Promise.all([getMyEmail(), getT()]);
-  return email ? t.account.password.intro(email) : null;
-}
-
 export default async function PasswordPage() {
   const { t } = await getT();
   return (
     <>
       <PageHeader
         title={t.account.password.title}
-        intro={
-          <Suspense fallback={<Skeleton className="inline-block h-5 w-56" />}>
-            <AccountLine />
-          </Suspense>
-        }
+        intro={<PasswordIntro />}
         back={<BackLink href="/profil">{t.common.nav.profile}</BackLink>}
       />
       <Suspense

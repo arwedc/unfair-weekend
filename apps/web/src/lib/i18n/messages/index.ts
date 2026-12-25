@@ -8,6 +8,7 @@ import { profileDe, profileEn } from './sections/profile';
 import { paymentsDe, paymentsEn } from './sections/payments';
 import { checkinDe, checkinEn } from './sections/checkin';
 import { adminDe, adminEn } from './sections/admin';
+import { adminAreaDe, adminAreaEn } from './sections/admin-area';
 import { onboardingDe, onboardingEn } from './sections/onboarding';
 import { overviewDe, overviewEn } from './sections/overview';
 import { shellDe, shellEn } from './sections/shell';
@@ -27,6 +28,7 @@ const de = {
   payments: paymentsDe,
   checkin: checkinDe,
   admin: adminDe,
+  adminArea: adminAreaDe,
   onboarding: onboardingDe,
   shell: shellDe,
   overview: overviewDe,
@@ -45,6 +47,7 @@ const en: Messages = {
   payments: paymentsEn,
   checkin: checkinEn,
   admin: adminEn,
+  adminArea: adminAreaEn,
   onboarding: onboardingEn,
   shell: shellEn,
   overview: overviewEn,
