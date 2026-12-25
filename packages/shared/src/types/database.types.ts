@@ -1793,6 +1793,20 @@ export type Database = {
           rating: number;
         }[];
       };
+      list_map_locations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          city: string;
+          company_name: string;
+          cover_image_path: string;
+          id: string;
+          lat: number;
+          lng: number;
+          name: string;
+          postal_code: string;
+          street: string;
+        }[];
+      };
       list_my_reviews: {
         Args: {
           p_limit?: number;

@@ -19,7 +19,7 @@ select is(
   pg_temp.executable('public', 'anon'),
   array[
     'get_location_ratings', 'get_locations_public', 'get_locations_public_with_images', 'get_offer',
-    'get_payment_settings', 'get_settings', 'list_location_reviews', 'list_offer_created_at',
+    'get_payment_settings', 'get_settings', 'list_location_reviews', 'list_map_locations', 'list_offer_created_at',
     'list_offers', 'list_offers_v2', 'log_offer_view'
   ],
   'ohne Anmeldung aufrufbar sind nur die öffentlichen Lese-Funktionen'
