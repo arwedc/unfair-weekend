@@ -4,8 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { parseRpcError, redeemCodeSchema } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
+import { formatDateTime } from '@repo/shared/utils';
 import { requireAccount } from '@/lib/auth';
-import { guestName } from '@/lib/checkin/queries';
+import { getRedeemedAt, guestName } from '@/lib/checkin/queries';
 import { getT } from '@/lib/i18n/locale';
 import { createClient } from '@/lib/supabase/server';
 
@@ -48,9 +49,18 @@ export async function redeemCodeAction(
     return { error: issue ? translateValidationMessage(issue, locale) : t.checkin.failed, input };
   }
 
+  const { code } = parsed.data;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('redeem_voucher', { p_code: parsed.data.code });
-  if (error) return { error: parseRpcError(error, locale)?.message ?? t.checkin.failed, input };
+  const { data, error } = await supabase.rpc('redeem_voucher', { p_code: code });
+  if (error) {
+    const failure = parseRpcError(error, locale);
+    // Mit Uhrzeit: „heute, 18:02“ heißt oft, dass es beim ersten Versuch schon geklappt hat.
+    const redeemedAt = failure?.code === 'BEREITS_EINGELOEST' ? await getRedeemedAt(code) : null;
+    const message = redeemedAt
+      ? t.checkin.alreadyRedeemed(formatDateTime(redeemedAt, new Date(), locale))
+      : failure?.message;
+    return { error: message ?? t.checkin.failed, input };
+  }
 
   const row = data?.[0];
   if (!row) return { error: t.checkin.failed, input };
