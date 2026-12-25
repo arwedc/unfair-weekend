@@ -17,7 +17,6 @@ import { requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 import { keepTogether } from '@/lib/keep-together';
 import { similarities } from '@/lib/onboarding/similar';
-import { siteUrl } from '@/lib/site-url';
 import { createClient } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -250,7 +249,7 @@ export default async function AdminLocationsPage() {
   return (
     <>
       <PageHeader title={t.onboarding.admin.title} intro={t.onboarding.admin.intro} />
-      <ReviewDecisions loginUrl={`${siteUrl()}/login`}>
+      <ReviewDecisions>
         <Suspense
           fallback={
             <Loading label={t.common.loading} className="space-y-6">
