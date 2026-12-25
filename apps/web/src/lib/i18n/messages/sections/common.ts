@@ -2,7 +2,7 @@ import type { Widen } from '../widen';
 
 export const commonDe = {
   appTitle: 'Kiepn für Partner',
-  appDescription: 'Angebote für Münster anlegen und verwalten.',
+  appDescription: 'Angebote für Münster und Köln anlegen und verwalten.',
   cancel: 'Abbrechen',
   back: 'Zurück',
   next: 'Weiter',
@@ -74,7 +74,7 @@ export const commonDe = {
 
 export const commonEn: Widen<typeof commonDe> = {
   appTitle: 'Kiepn for partners',
-  appDescription: 'Create and manage offers in Münster.',
+  appDescription: 'Create and manage offers in Münster and Cologne.',
   cancel: 'Cancel',
   back: 'Back',
   next: 'Next',

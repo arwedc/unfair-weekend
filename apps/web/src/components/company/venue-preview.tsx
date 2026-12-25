@@ -105,7 +105,7 @@ export function VenuePreview({
           <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-callout text-text-secondary">
             <DotList>
               {subtitle}
-              {location.city}
+              {location.city || <span className="text-text-tertiary">{m.noCity}</span>}
             </DotList>
             {location.rating ? (
               <span className="inline-flex items-center gap-1">

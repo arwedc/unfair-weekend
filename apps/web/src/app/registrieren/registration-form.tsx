@@ -103,7 +103,7 @@ export function RegistrationForm({ intro, actions }: { intro: ReactNode; actions
               images={[]}
               location={{
                 name: location ?? company,
-                city: city.trim() || 'Münster',
+                city: city.trim(),
                 hasPhone: true,
                 hasWebsite,
                 rating: null,
