@@ -1,6 +1,6 @@
 # unfair-weekend
 
-Kurzfristige, vergünstigte Angebote lokaler Unternehmen in Münster, gesichert per Gutscheincode.
+Kurzfristige, vergünstigte Angebote lokaler Unternehmen in Münster und Köln, gesichert per Gutscheincode.
 
 | Teil                              | Ordner            | Technik          | Zuständig       |
 | --------------------------------- | ----------------- | ---------------- | --------------- |

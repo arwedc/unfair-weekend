@@ -1,6 +1,6 @@
 # unfair-weekend
 
-Plattform für kurzfristige, vergünstigte Angebote lokaler Unternehmen in Münster (z. B. Kochkurse). Nutzer sichern sich Angebote per Gutscheincode, ohne Payment und ohne Gebühren. MVP-Test mit 5–15 Partnern.
+Plattform für kurzfristige, vergünstigte Angebote lokaler Unternehmen in Münster und Köln (z. B. Kochkurse). Nutzer sichern sich Angebote per Gutscheincode, ohne Payment und ohne Gebühren. MVP-Test mit 5–15 Partnern.
 
 - **Backend:** Supabase (Postgres, Auth, Storage, Edge Functions, pg_cron). Dev-Projekt in Paris (eu-west-3), Live später in Frankfurt
 - **Website** für Unternehmen und Admin: Next.js in `apps/web` (@arwedc)

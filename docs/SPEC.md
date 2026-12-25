@@ -319,3 +319,4 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 38. **Bewertungen melden** kann jedes angemeldete Konto, auch der betroffene Standort. Ausgeblendet wird erst durch den Admin, nur für die meldende Person verschwindet die Bewertung sofort. Kein automatisches Ausblenden ab einer bestimmten Zahl von Meldungen, sonst könnten sich Standorte schlechte Bewertungen wegmelden.
 39. **Aufbewahrung:** Cron-Protokoll 7 Tage, verschickte und fehlgeschlagene Benachrichtigungen 30 Tage. Nach 90 Tagen ist nicht mehr gespeichert, wer sich ein Angebot angesehen hat, nur noch wie oft es angesehen wurde.
 40. **E-Mail-Adressen** von Nutzern und Standorten sieht nur der Admin, und nur dort, wo er sie zum Antworten braucht (Nutzersuche, offene Anträge, gemeldete Bewertungen).
+41. **Städte:** Der Test startet in Münster und Köln. Die Aufgabenstellung oben nennt nur Münster, Köln kam am 25.12.2026 dazu. Website und App nennen beide Städte.
