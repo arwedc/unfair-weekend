@@ -50,13 +50,13 @@ export function AppOfferCard({
     <div
       className={`overflow-hidden rounded-card border border-border-subtle bg-surface-raised text-left text-text-primary ${className}`}
     >
-      <div className={`relative grid aspect-16/10 place-items-center ${look.tint}`}>
+      <div className={`@container relative grid aspect-16/10 place-items-center ${look.tint}`}>
         {imageUrl ? (
           // Bilder liegen in Supabase Storage, next/image bräuchte dafür extra Konfiguration.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt="" className="absolute inset-0 size-full object-cover" />
         ) : (
-          <span className="text-[4rem] leading-none">{look.emoji}</span>
+          <span className="text-[max(4rem,24cqw)] leading-none">{look.emoji}</span>
         )}
         {discount ? (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-[12px] bg-accent-solid px-3 py-1.5 font-display text-[16px] font-extrabold leading-5 text-accent-on-solid">

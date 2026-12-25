@@ -50,7 +50,7 @@ export const commonDe = {
   },
   login: {
     title: 'Anmelden',
-    heading: 'Partner-Login',
+    heading: 'Willkommen zurück',
     intro: 'Melde dich mit dem Zugang deines Standorts an.',
     email: 'E-Mail',
     password: 'Passwort',
@@ -63,8 +63,8 @@ export const commonDe = {
     reasonNoLocation:
       'Dieses Konto gehört zu keinem Standort. Die Website ist nur für Partner. Bitte mit dem Standort-Zugang anmelden.',
     reasonNoAdmin: 'Dieses Konto hat keinen Zugriff auf den Admin-Bereich.',
-    partnerPrompt: 'Du möchtest mit deinem Unternehmen dabei sein?',
-    partnerLink: 'Partnerkonto erstellen',
+    partnerPrompt: 'Noch nicht dabei?',
+    partnerLink: 'Partner werden',
     devHintBefore: 'Entwicklung: Seed-Zugänge wie',
     devHintMiddle: 'mit dem Passwort aus',
     devHintAfter: '(siehe docs/BACKEND.md).',
@@ -121,7 +121,7 @@ export const commonEn: Widen<typeof commonDe> = {
   },
   login: {
     title: 'Log in',
-    heading: 'Partner login',
+    heading: 'Welcome back',
     intro: "Log in with your venue's account.",
     email: 'Email',
     password: 'Password',
@@ -134,8 +134,8 @@ export const commonEn: Widen<typeof commonDe> = {
     reasonNoLocation:
       'This account does not belong to a venue. The website is for partners only. Please log in with your venue account.',
     reasonNoAdmin: 'This account has no access to the admin area.',
-    partnerPrompt: 'Want to join with your business?',
-    partnerLink: 'Create a partner account',
+    partnerPrompt: 'Not a partner yet?',
+    partnerLink: 'Become a partner',
     devHintBefore: 'Development: seed accounts like',
     devHintMiddle: 'with the password from',
     devHintAfter: '(see docs/BACKEND.md).',

@@ -26,12 +26,15 @@ export function VenuePreview({
   logoPath,
   images,
   location,
+  onGold = false,
 }: {
   name: string;
   description: string;
   logoPath: string;
   images: string[];
   location: PreviewLocation;
+  /** Steht auf goldener Fläche: Die Überschrift braucht dort mehr Kontrast. */
+  onGold?: boolean;
 }) {
   const { t } = useT();
   const m = t.profile.preview;
@@ -45,7 +48,10 @@ export function VenuePreview({
 
   return (
     <section aria-labelledby="profil-vorschau">
-      <h2 id="profil-vorschau" className="mb-3 text-subhead font-semibold text-text-secondary">
+      <h2
+        id="profil-vorschau"
+        className={`mb-3 font-semibold ${onGold ? 'text-body' : 'text-subhead text-text-secondary'}`}
+      >
         {m.title}
       </h2>
       <div className="overflow-hidden rounded-[20px] border border-border-subtle bg-surface-raised">
