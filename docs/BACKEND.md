@@ -652,9 +652,9 @@ Seit dem 12.11.2026 im Dev-Projekt. **Alle Konten haben dasselbe Passwort: `SEED
 - 18 Angebote (15 im Feed, alle Kategorien, beide Arten)
 - 11 Codes in allen 5 Status
 - etwa 250 Kennzahlen-Events
-- 20 mögliche Partner in Köln (echte Betriebe, nicht kontaktiert, keine Zusage): Status `pending`, ohne Konto, ohne Angebote. Sie stehen nur in der Freischalt-Liste der Admins. E-Mail-Adressen gehören nicht ins Repo
+- 20 mögliche Partner in Köln (echte Betriebe, nicht kontaktiert, keine Zusage): Status `pending`, ohne Konto, ohne Angebote. Sie stehen nur in der Freischalt-Liste der Admins. Im Dev-Projekt sind sie seit dem 25.12.2026 freigeschaltet und auf der Karte zu sehen. E-Mail-Adressen gehören nicht ins Repo
 
-Die Zeiten sind relativ zum Einspielen, nach einigen Wochen läuft der Feed deshalb leer. Seed-Daten nicht von Hand ändern. Eigene Testdaten mit Präfix anlegen („TEST Ben …“, „TEST Arwed …“).
+Die Zeiten sind relativ zum Einspielen, nach einigen Wochen läuft der Feed deshalb leer. Den Seed neu einzuspielen hilft nicht, er überspringt vorhandene Daten. Frische Termine legt `pnpm db:demo` an (Abschnitt 12): Es kopiert die abgelaufenen Testangebote auf die nächsten vier Wochen, die alten bleiben mit ihren Codes stehen. Seed-Daten nicht von Hand ändern. Eigene Testdaten mit Präfix anlegen („TEST Ben …“, „TEST Arwed …“).
 
 **Seed-IDs** beginnen mit `5eed0000-0000-4000-8000-…`, z. B. Kochwerk Altstadt `…000000000201`, Pasta-Abend `…000000000301`. Köln: Unternehmen `…0000000004xx`, Standorte `…0000000005xx`.
 
@@ -662,18 +662,19 @@ Die Zeiten sind relativ zum Einspielen, nach einigen Wochen läuft der Feed desh
 
 Voraussetzung: Root-`.env` ausgefüllt, `pnpm supabase login` und `pnpm supabase link --project-ref <ref>` einmal ausgeführt. **Kein Docker.**
 
-| Befehl                                                                    | Zweck                                                                            |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `pnpm supabase migration new <name> < /dev/null`                          | neue Migrationsdatei                                                             |
-| `pnpm db:check`                                                           | offene Migrationen in einer Transaktion probeweise einspielen, dann Rollback     |
-| `pnpm db:test`                                                            | dazu alle SQL-Tests (rund 860 Prüfungen) und den Sperr-Test, alles zurückgerollt |
-| `pnpm db:test -- claim`                                                   | nur bestimmte Testdateien                                                        |
-| `pnpm db:test:race`                                                       | Wettrennen um den letzten Platz (temporäre Daten, danach aufgeräumt)             |
-| `set -a && source .env && set +a && pnpm supabase db push --remote --yes` | Migrationen ins Dev-Projekt                                                      |
-| `pnpm db:types`                                                           | Typen nach `packages/shared/src/types/database.types.ts`                         |
-| `pnpm db:seed`                                                            | Seed (idempotent, nur nach Absprache)                                            |
-| `pnpm supabase functions deploy <name> --use-api`                         | Edge Function deployen (nur nach Absprache)                                      |
-| `pnpm supabase migration list --remote`                                   | welche Migrationen im Projekt sind                                               |
+| Befehl                                                                    | Zweck                                                                                                                                       |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm supabase migration new <name> < /dev/null`                          | neue Migrationsdatei                                                                                                                        |
+| `pnpm db:check`                                                           | offene Migrationen in einer Transaktion probeweise einspielen, dann Rollback                                                                |
+| `pnpm db:test`                                                            | dazu alle SQL-Tests (rund 860 Prüfungen) und den Sperr-Test, alles zurückgerollt                                                            |
+| `pnpm db:test -- claim`                                                   | nur bestimmte Testdateien                                                                                                                   |
+| `pnpm db:test:race`                                                       | Wettrennen um den letzten Platz (temporäre Daten, danach aufgeräumt)                                                                        |
+| `set -a && source .env && set +a && pnpm supabase db push --remote --yes` | Migrationen ins Dev-Projekt                                                                                                                 |
+| `pnpm db:types`                                                           | Typen nach `packages/shared/src/types/database.types.ts`                                                                                    |
+| `pnpm db:seed`                                                            | Seed (idempotent, nur nach Absprache)                                                                                                       |
+| `pnpm db:demo`                                                            | Demo-Angebote mit neuen Terminen: Probelauf mit Rollback, mit `-- --apply` wirklich anlegen (nur nach Absprache). Zahlungen müssen aus sein |
+| `pnpm supabase functions deploy <name> --use-api`                         | Edge Function deployen (nur nach Absprache)                                                                                                 |
+| `pnpm supabase migration list --remote`                                   | welche Migrationen im Projekt sind                                                                                                          |
 
 **Ablauf (feste Regel, Details in `CLAUDE.md`):**
 

@@ -19,6 +19,7 @@
     "db:types": "pnpm --filter @repo/db-tools db:types",
     "db:test:race": "pnpm --filter @repo/db-tools db:test:race",
     "db:seed": "pnpm --filter @repo/db-tools db:seed",
+    "db:demo": "pnpm --filter @repo/db-tools db:demo",
     "db:push-secrets": "pnpm --filter @repo/db-tools db:push-secrets",
     "pay:e2e": "pnpm --filter @repo/db-tools pay:e2e"
   },
