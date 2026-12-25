@@ -3,6 +3,8 @@ import { translateValidationMessage } from '../i18n';
 import {
   createOfferInputSchema,
   createOfferTemplateSchema,
+  locationSignUpSchema,
+  newPasswordSchema,
   normalizeShortCode,
   offerInputSchema,
   offerTemplateSchema,
@@ -39,6 +41,30 @@ describe('toRpcArgs', () => {
       p_first_name: 'Mia',
       p_last_name: 'Muster',
     });
+  });
+});
+
+describe('newPasswordSchema', () => {
+  const message = (password: string) =>
+    newPasswordSchema.safeParse(password).error?.issues[0]?.message;
+
+  it('verlangt Länge, Groß- und Kleinbuchstaben und eine Zahl', () => {
+    expect(newPasswordSchema.safeParse('Sommer2026').success).toBe(true);
+    expect(message('Ab1')).toBe('Das Passwort braucht mindestens 8 Zeichen.');
+    for (const weak of ['sommer2026', 'SOMMER2026', 'SommerSonne', 'ÄÖÜ!sommer1']) {
+      expect(message(weak), weak).toMatch(/Groß- und Kleinbuchstaben/);
+    }
+  });
+
+  it('gilt auch für die Registrierung und ist übersetzt', () => {
+    const parsed = locationSignUpSchema.safeParse({
+      email: 'a@example.com',
+      password: 'einfach12',
+    });
+    const issue = parsed.error?.issues[0]?.message ?? '';
+    expect(translateValidationMessage(issue, 'en')).toBe(
+      'The password needs upper and lower case letters and at least one number.',
+    );
   });
 });
 

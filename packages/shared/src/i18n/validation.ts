@@ -73,6 +73,8 @@ const EXACT_EN: Record<string, string> = {
   'Das Alter darf höchstens 120 sein.': 'Age can be at most 120.',
   'Das Alter muss eine ganze Zahl sein.': 'Age must be a whole number.',
   'Das Alter muss mindestens 1 sein.': 'Age must be at least 1.',
+  'Das Passwort braucht Groß- und Kleinbuchstaben und mindestens eine Zahl.':
+    'The password needs upper and lower case letters and at least one number.',
   'Das Passwort braucht mindestens 8 Zeichen.': 'The password needs at least 8 characters.',
   'Das Passwort darf höchstens 72 Zeichen haben.': 'The password can have at most 72 characters.',
   'Der Nutzername braucht 3–20 Zeichen: Kleinbuchstaben, Zahlen oder Unterstriche.':

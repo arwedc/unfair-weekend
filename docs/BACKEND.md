@@ -110,25 +110,36 @@ Google und Apple laufen weiterhin über OAuth bzw. `signInWithIdToken`.
 
 Mit `get_my_account()` entscheidet die Website, was sie anzeigt: `role`, `location.status` (`pending` / `approved` / `rejected`), `location.status_reason`.
 
+**Passwort zurücksetzen (App und Website):** Code statt Link, damit es auch klappt, wenn man die E-Mail auf einem anderen Gerät liest.
+
+```ts
+await supabase.auth.resetPasswordForEmail(email);
+await supabase.auth.verifyOtp({ email, token, type: 'recovery' }); // öffnet eine Sitzung
+await supabase.auth.updateUser({ password }); // beendet alle anderen Sitzungen des Kontos
+```
+
+Die erste Anfrage antwortet auch bei unbekannten Adressen mit Erfolg. `over_email_send_rate_limit` und `email_address_not_authorized` gibt es nur bei vorhandenen Konten. Der Client zeigt sie deshalb nicht an, sonst ließe sich abfragen, wer ein Konto hat.
+
 **Weitere Standorte desselben Unternehmens** registrieren sich genauso. Beim Freischalten ordnet der Admin sie mit `approve_location(id, p_merge_into_company_id)` dem bestehenden Unternehmen zu. Das leere Unternehmen der Registrierung wird dabei gelöscht.
 
 ### Auth-Einstellungen im Dashboard (Checkliste)
 
 Diese Einstellungen sind Projekt-Konfiguration, kein Schema. Sie werden im Dashboard unter **Authentication** gesetzt und gehören zur jeweiligen Session.
 
-| Einstellung                 | Wert                                                                                                                                                                                    | Zuständig                            |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Sign In / Providers → Email | aktiviert, „Confirm email“ an                                                                                                                                                           | erledigt (Standard)                  |
-| E-Mail-Bestätigung          | Bestätigungsvorlage verwendet `{{ .ConfirmationURL }}` und Redirect-URLs enthalten das App-Schema                                                                                       | App-Session                          |
-| Vorlage „Reset password“    | enthält den Code `{{ .Token }}` (die App fragt ihn ab) und den Link `{{ .ConfirmationURL }}` (für die Website). Die Standardvorlage hat nur den Link. Ändern geht erst mit eigenem SMTP | zusammen mit SMTP                    |
-| Eigenes SMTP                | **nötig** für Registrierungsbestätigungen an beliebige Adressen; Standard-SMTP ist für Tests begrenzt (z. B. Brevo oder Resend)                                                         | vor öffentlichen App-Registrierungen |
-| Apple, Google               | Client-IDs und Secrets eintragen                                                                                                                                                        | App-Session                          |
-| URL Configuration           | Site URL der Website; Redirect-URLs: `http://localhost:3000/**`, Live-Domain, `unfairweekend://**` und für Expo Go `exp://**`                                                           | Web- bzw. App-Session                |
-| Passwort                    | min. 8 Zeichen, max. 72 Zeichen (gleich wie `passwordSchema`)                                                                                                                           | App und Web                          |
-| Leaked Password Protection  | an (Abgleich mit HaveIBeenPwned). Im Dev-Projekt laut Security-Advisor noch **aus**                                                                                                     | vor öffentlichen App-Registrierungen |
-| Secure password change      | an (Passwort ändern nur mit frischer Anmeldung)                                                                                                                                         | vor öffentlichen App-Registrierungen |
-| CAPTCHA (Attack Protection) | Cloudflare Turnstile für Sign-up und Passwort-Reset. App und Website müssen das Token mitschicken (`options.captchaToken`), deshalb erst zusammen mit dem Client-Umbau einschalten      | vor dem Live-Gang                    |
-| Rate Limits                 | Standardwerte prüfen, Sign-ups und E-Mails pro Stunde nicht hochsetzen                                                                                                                  | vor dem Live-Gang                    |
+| Einstellung                 | Wert                                                                                                                                                                                                                                              | Zuständig                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Sign In / Providers → Email | aktiviert, „Confirm email“ an                                                                                                                                                                                                                     | erledigt (Standard)                  |
+| E-Mail-Bestätigung          | Bestätigungsvorlage verwendet `{{ .ConfirmationURL }}` und Redirect-URLs enthalten das App-Schema                                                                                                                                                 | App-Session                          |
+| Vorlage „Reset password“    | enthält den Code `{{ .Token }}`, App und Website fragen ihn ab. Kein Link: Er ginge nur in dem Browser, in dem er angefordert wurde. Die Standardvorlage hat nur den Link, damit klappt das Zurücksetzen nicht. Ändern geht erst mit eigenem SMTP | zusammen mit SMTP                    |
+| Eigenes SMTP                | **nötig** für Registrierungsbestätigungen an beliebige Adressen; Standard-SMTP ist für Tests begrenzt (z. B. Brevo oder Resend)                                                                                                                   | vor öffentlichen App-Registrierungen |
+| Apple, Google               | Client-IDs und Secrets eintragen                                                                                                                                                                                                                  | App-Session                          |
+| URL Configuration           | Site URL der Website; Redirect-URLs: `http://localhost:3000/**`, Live-Domain, `unfairweekend://**` und für Expo Go `exp://**`                                                                                                                     | Web- bzw. App-Session                |
+| Passwort                    | min. 8 Zeichen und „Lowercase, uppercase letters and digits“ (gleich wie `newPasswordSchema`). Im Dev-Projekt gelten noch 6 Zeichen ohne weitere Regel                                                                                            | vor öffentlichen App-Registrierungen |
+| Leaked Password Protection  | an (Abgleich mit HaveIBeenPwned), gibt es erst ab dem Pro-Plan. Im Dev-Projekt laut Security-Advisor noch **aus**                                                                                                                                 | vor öffentlichen App-Registrierungen |
+| Secure password change      | an (Passwort ändern nur mit einer Anmeldung aus den letzten 24 Stunden). Die Website meldet sich dafür mit dem aktuellen Passwort neu an                                                                                                          | vor öffentlichen App-Registrierungen |
+| Require current password    | an (Ändern nur mit dem aktuellen Passwort). Die Website schickt es mit. Sitzungen, die über einen Code aus der E-Mail entstanden sind, nimmt Supabase davon aus                                                                                   | vor öffentlichen App-Registrierungen |
+| CAPTCHA (Attack Protection) | Cloudflare Turnstile für Sign-up und Passwort-Reset. App und Website müssen das Token mitschicken (`options.captchaToken`), deshalb erst zusammen mit dem Client-Umbau einschalten                                                                | vor dem Live-Gang                    |
+| Rate Limits                 | Standardwerte prüfen, Sign-ups und E-Mails pro Stunde nicht hochsetzen                                                                                                                                                                            | vor dem Live-Gang                    |
 
 ### Testkonten mit Passwort in der App
 
@@ -604,7 +615,7 @@ Alle Stripe-Aufrufe laufen nur hier, nie in App oder Website. Antwort bei Fehler
 **Worker-RPCs** (nur `service_role`, genutzt von `send-push`):
 
 - `claim_push_batch(p_limit = 100)` → Einträge mit den Push-Tokens des Empfängers (`tokens text[]`). Holt fällige `pending`-Einträge und hängengebliebene `processing`-Einträge mit `FOR UPDATE SKIP LOCKED`, setzt sie auf `processing`, zählt `attempts` hoch und reserviert sie 10 Minuten. Sortiert vorher aus (`failed`): ohne Gerät (`KEIN_GERAET`), Erinnerung nach Beginn, Absage nach dem Ende des Termins oder neues Angebot älter als 24 Std. (`ZU_SPAET`), fünfmal abgeholt ohne Rückmeldung (`ABGEBROCHEN`).
-- `finish_push_batch(p_sent_ids bigint[], p_failed jsonb, p_invalid_tokens text[])` → void. `p_failed` ist ein Array aus `{ id, error, permanent }`. Erfolg: `sent`, `sent_at`. Fehler: zurück auf `pending` mit Backoff, endgültig oder ab 5 Versuchen `failed`. Ungültige Tokens werden gelöscht.
+- `finish_push_batch(p_sent_ids bigint[], p_failed jsonb, p_invalid_tokens text[])` → `{ sent, retry, failed, tokens_removed }` (Anzahlen). `p_failed` ist ein Array aus `{ id, error, retry }`, `retry: false` heißt endgültig. Erfolg: `sent`, `sent_at`. Fehler: zurück auf `pending` mit Backoff, endgültig oder ab 5 Versuchen `failed`. Ungültige Tokens werden gelöscht.
 
 ## 11. Seed und Testzugänge
 

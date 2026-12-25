@@ -75,10 +75,20 @@ export const passwordSchema = z
   .min(8, { error: 'Das Passwort braucht mindestens 8 Zeichen.' })
   .max(72, { error: 'Das Passwort darf höchstens 72 Zeichen haben.' });
 
+/**
+ * Neues Passwort: beim Registrieren, Zurücksetzen und Ändern. Gleiche Regeln wie in Supabase Auth
+ * (`password_requirements = "lower_upper_letters_digits"`). Nicht beim Anmelden prüfen, sonst
+ * kämen Konten mit einem älteren, einfacheren Passwort nicht mehr hinein.
+ */
+export const newPasswordSchema = passwordSchema.refine(
+  (value) => /[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value),
+  { error: 'Das Passwort braucht Groß- und Kleinbuchstaben und mindestens eine Zahl.' },
+);
+
 /** Direkte Registrierung eines Nutzerkontos per E-Mail und Passwort. */
 export const userSignUpSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: newPasswordSchema,
   age: z
     .number({ error: 'Bitte gib ein gültiges Alter an.' })
     .int({ error: 'Das Alter muss eine ganze Zahl sein.' })
@@ -115,7 +125,7 @@ export type ProfileInput = z.infer<typeof profileSchema>;
 /** Registrierung eines Standort-Kontos (Schritt 1: supabase.auth.signUp) */
 export const locationSignUpSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: newPasswordSchema,
 });
 export type LocationSignUpInput = z.infer<typeof locationSignUpSchema>;
 
