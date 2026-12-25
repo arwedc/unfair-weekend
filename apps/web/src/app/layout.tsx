@@ -18,8 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** `cover` gibt den Rand um die Leiste unten frei (iPhone), siehe `safe-area-inset-bottom`. */
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  // Gibt den Rand um die Leiste unten frei (iPhone), siehe `safe-area-inset-bottom`.
+  viewportFit: 'cover',
+  // Es gibt nur ein helles Design. Sonst färben manche Browser die Seite im Dunkelmodus selbst um.
+  colorScheme: 'only light',
+};
 
 /**
  * Die Sprache hängt am Cookie, deshalb entsteht jede Seite erst beim Aufruf. Mit `<Suspense>` an
