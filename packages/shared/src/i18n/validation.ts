@@ -63,13 +63,16 @@ const EXACT_EN: Record<string, string> = {
   'Bitte die Dauer in ganzen Minuten angeben.': 'Please enter the duration in whole minutes.',
   'Bitte ein gültiges Ende angeben.': 'Please enter a valid end.',
   'Bitte eine Kategorie wählen.': 'Please choose a category.',
+  'Bitte eine ganze Zahl angeben.': 'Please enter a whole number.',
   'Bitte einen Code eingeben oder scannen.': 'Please enter or scan a code.',
   'Bitte einen Grund wählen.': 'Please choose a reason.',
   'Bitte einen gültigen Beginn angeben.': 'Please enter a valid start.',
   'Bitte gib den Code aus der E-Mail ein.': 'Please enter the code from the email.',
   'Bitte gib ein gültiges Alter an.': 'Please enter a valid age.',
   'Bitte gib eine gültige E-Mail-Adresse an.': 'Please enter a valid email address.',
+  'Bitte mindestens ein Bild hinzufügen.': 'Please add at least one image.',
   'Bitte mindestens einen Platz wählen.': 'Please choose at least one spot.',
+  'Das ist kein gültiger Code.': 'This is not a valid code.',
   'Das Alter darf höchstens 120 sein.': 'Age can be at most 120.',
   'Das Alter muss eine ganze Zahl sein.': 'Age must be a whole number.',
   'Das Alter muss mindestens 1 sein.': 'Age must be at least 1.',
@@ -83,6 +86,8 @@ const EXACT_EN: Record<string, string> = {
   'Die Postleitzahl muss 5 Ziffern haben.': 'The postcode must have 5 digits.',
   'Die Provision darf höchstens 50 % betragen.': 'The commission can be at most 50%.',
   'Die Provision kann nicht negativ sein.': 'The commission cannot be negative.',
+  'Dieses Angebot gibt es nicht.': 'This offer does not exist.',
+  'Dieses Bild lässt sich nicht verwenden.': 'This image cannot be used.',
   'Eine Kategorie kann nur einmal ausgewählt werden.': 'Each category can only be selected once.',
   'Mindestens 1 Platz pro Person.': 'At least 1 spot per person.',
   'Mindestens 1 Platz.': 'At least 1 spot.',
@@ -92,6 +97,7 @@ const EXACT_EN: Record<string, string> = {
   'Der Zeitpunkt liegt in der Vergangenheit.': 'This time is in the past.',
   'Plätze pro Person dürfen das Kontingent nicht übersteigen.':
     'Spots per person cannot exceed the total number of spots.',
+  'Zu dieser Adresse fehlen gültige Koordinaten.': 'This address has no valid coordinates.',
 };
 
 const PATTERNS_EN: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -111,6 +117,10 @@ const PATTERNS_EN: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Höchstens (\d+) Plätze\.$/, (m) => `At most ${m[1]} spots.`],
   [/^Höchstens (\d+) Bilder\.$/, (m) => `At most ${m[1]} images.`],
   [/^Höchstens (\d+) Tage Dauer\.$/, (m) => `At most ${m[1]} days long.`],
+  [
+    /^Der Originalpreis darf höchstens ([\d.]+)\s€ betragen\.$/,
+    (m) => `The original price can be at most €${(m[1] ?? '').replace(/\./g, ',')}.`,
+  ],
   [
     /^Der Rabatt muss mindestens (\d+) % betragen\.$/,
     (m) => `The discount must be at least ${m[1]}%.`,

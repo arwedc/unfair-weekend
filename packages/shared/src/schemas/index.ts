@@ -18,7 +18,7 @@ import {
 } from '../constants/offers';
 import { REVIEW_REPORT_REASONS } from '../constants/status';
 import { Constants } from '../types';
-import { meetsMinDiscount } from '../utils/money';
+import { formatPrice, meetsMinDiscount } from '../utils/money';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -57,8 +57,20 @@ const cents = (label: string) =>
     .int({ error: `${label} muss in ganzen Cent angegeben werden.` })
     .min(0, { error: `${label} darf nicht negativ sein.` });
 
-export const latitudeSchema = z.number().min(-90).max(90);
-export const longitudeSchema = z.number().min(-180).max(180);
+/** Ganze Zahl aus einem Formular. Ein leeres Feld (NaN) und eine Kommazahl bekommen dieselbe Bitte. */
+const integerInput = () => {
+  const error = 'Bitte eine ganze Zahl angeben.';
+  return z.number({ error }).int({ error });
+};
+
+/** Die Koordinaten kommen aus der Adresse, deshalb spricht die Meldung von ihr. */
+const coordinate = (max: number) => {
+  const error = 'Zu dieser Adresse fehlen gültige Koordinaten.';
+  return z.number({ error }).min(-max, { error }).max(max, { error });
+};
+
+export const latitudeSchema = coordinate(90);
+export const longitudeSchema = coordinate(180);
 export const postalCodeSchema = z
   .string()
   .trim()
@@ -96,8 +108,7 @@ export const userSignUpSchema = z.object({
     .max(120, { error: 'Das Alter darf höchstens 120 sein.' })
     .optional(),
   interests: z
-    .array(z.enum(OFFER_CATEGORIES))
-    .max(OFFER_CATEGORIES.length)
+    .array(z.enum(OFFER_CATEGORIES, { error: 'Bitte eine Kategorie wählen.' }))
     .refine((values) => new Set(values).size === values.length, {
       error: 'Eine Kategorie kann nur einmal ausgewählt werden.',
     })
@@ -179,26 +190,27 @@ export type RegisterCompanyInput = z.infer<typeof registerCompanySchema>;
 // Angebote
 // ---------------------------------------------------------------------------
 
+const imageError = { error: 'Dieses Bild lässt sich nicht verwenden.' };
+const originalPriceMax = formatPrice(OFFER_LIMITS.originalPriceMaxCents, { omitZeroCents: true });
+
 const offerBaseSchema = z.object({
   title: text(OFFER_LIMITS.titleMin, OFFER_LIMITS.titleMax, 'Titel'),
   description: text(OFFER_LIMITS.descriptionMin, OFFER_LIMITS.descriptionMax, 'Beschreibung'),
   category: z.enum(OFFER_CATEGORIES, { error: 'Bitte eine Kategorie wählen.' }),
   image_paths: z
-    .array(z.string().trim().min(1).max(500))
-    .min(OFFER_LIMITS.imagesMin)
+    .array(z.string(imageError).trim().min(1, imageError).max(500, imageError), imageError)
+    .min(OFFER_LIMITS.imagesMin, { error: 'Bitte mindestens ein Bild hinzufügen.' })
     .max(OFFER_LIMITS.imagesMax, { error: `Höchstens ${OFFER_LIMITS.imagesMax} Bilder.` }),
   original_price_cents: cents('Originalpreis')
     .min(1, { error: 'Der Originalpreis muss größer als 0 sein.' })
-    .max(OFFER_LIMITS.originalPriceMaxCents),
+    .max(OFFER_LIMITS.originalPriceMaxCents, {
+      error: `Der Originalpreis darf höchstens ${originalPriceMax} betragen.`,
+    }),
   deal_price_cents: cents('Deal-Preis'),
-  capacity: z
-    .number()
-    .int()
+  capacity: integerInput()
     .min(1, { error: 'Mindestens 1 Platz.' })
     .max(OFFER_LIMITS.capacityMax, { error: `Höchstens ${OFFER_LIMITS.capacityMax} Plätze.` }),
-  max_per_user: z
-    .number()
-    .int()
+  max_per_user: integerInput()
     .min(1, { error: 'Mindestens 1 Platz pro Person.' })
     .max(OFFER_LIMITS.maxPerUserMax, {
       error: `Höchstens ${OFFER_LIMITS.maxPerUserMax} Plätze pro Person.`,
@@ -352,17 +364,21 @@ export const offerReasonSchema = z.object({
 
 /** claim_voucher */
 export const claimVoucherSchema = z.object({
-  offer_id: z.uuid(),
-  seats: z
-    .number()
-    .int()
+  offer_id: z.uuid({ error: 'Dieses Angebot gibt es nicht.' }),
+  seats: integerInput()
     .min(1, { error: 'Bitte mindestens einen Platz wählen.' })
-    .max(OFFER_LIMITS.maxPerUserMax),
+    .max(OFFER_LIMITS.maxPerUserMax, {
+      error: `Höchstens ${OFFER_LIMITS.maxPerUserMax} Plätze pro Person.`,
+    }),
 });
 
 /** redeem_voucher: QR-Token oder Kurzcode (Groß/Klein und Bindestrich egal) */
 export const redeemCodeSchema = z.object({
-  code: z.string().trim().min(1, { error: 'Bitte einen Code eingeben oder scannen.' }).max(100),
+  code: z
+    .string({ error: 'Bitte einen Code eingeben oder scannen.' })
+    .trim()
+    .min(1, { error: 'Bitte einen Code eingeben oder scannen.' })
+    .max(100, { error: 'Das ist kein gültiger Code.' }),
 });
 
 /** Kurzcode wie „K7Q-4MX“ (zur Anzeige und Eingabehilfe) */
@@ -427,9 +443,7 @@ export const cancelPaidBookingSchema = z.object({
 /** update_payment_settings: Provision in Basispunkten (1500 = 15 %), höchstens 50 % */
 export const paymentSettingsSchema = z.object({
   payments_enabled: z.boolean(),
-  commission_bps: z
-    .number()
-    .int()
+  commission_bps: integerInput()
     .min(0, { error: 'Die Provision kann nicht negativ sein.' })
     .max(5000, { error: 'Die Provision darf höchstens 50 % betragen.' }),
 });

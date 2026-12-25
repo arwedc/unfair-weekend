@@ -504,7 +504,7 @@ Die übrigen neuen Funktionen (`attach_payment_intent`, `confirm_paid_booking`, 
 
 **Format:** Die RPCs werfen `SQLSTATE P0001`. In supabase-js kommt `error.message = '<CODE>'` und `error.details = '<genauer deutscher Text>'` an. `parseRpcError(error)` macht daraus `{ code, message }` und nimmt bevorzugt den genaueren Text vom Server (z. B. „Es sind nur noch 2 Plätze frei.“). Unbekannte Fehler werden zu `UNBEKANNT`.
 
-Die vollständige Liste mit Standardtexten steht in `packages/shared/src/constants/errors.ts` (`RPC_ERROR_MESSAGES`). Ein Test stellt sicher, dass SQL und `packages/shared` dieselben 55 Codes kennen.
+Die vollständige Liste mit Standardtexten steht in `packages/shared/src/constants/errors.ts` (`RPC_ERROR_MESSAGES`). Ein Test stellt sicher, dass SQL und `packages/shared` dieselben Codes kennen.
 
 | Bereich            | Codes                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
