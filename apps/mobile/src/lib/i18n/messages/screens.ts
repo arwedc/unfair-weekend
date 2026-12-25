@@ -169,7 +169,7 @@ export const screensEn: Widen<typeof screensDe> = {
       const hello = { morning: 'Good morning', day: 'Hi', evening: 'Good evening' }[part];
       return `${hello}${who}`;
     },
-    greetingQuestion: (part) => (part === 'night' ? 'Any plans for tomorrow?' : 'Got plans today?'),
+    greetingQuestion: (part) => (part === 'night' ? "What's up next?" : 'Got plans today?'),
     categoryHintOn: 'Shows only this category',
     categoryHintOff: 'Removes the filter',
     comingSoonTitle: (city) => `Coming soon to ${city}`,
@@ -250,7 +250,7 @@ export const screensEn: Widen<typeof screensDe> = {
   },
   codes: {
     title: 'My Bookings',
-    signedOutTitle: 'Your bookings show up here',
+    signedOutTitle: 'Your bookings live here',
     signedOutText: 'Sign in, book an offer and simply show your code on site.',
     loading: 'Loading bookings',
     emptyTitle: 'No bookings yet',

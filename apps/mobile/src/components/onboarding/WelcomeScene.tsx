@@ -42,7 +42,7 @@ export function WelcomeScene({
   const copy = t.parts.onboarding;
   const { width } = useWindowDimensions();
   const [room, setRoom] = useState(0);
-  const size = Math.min(width * 0.96, room / REACH);
+  const size = Math.min(width * 0.96, (room - space[5]) / REACH);
   const headline = Math.min(66, width * 0.158);
 
   const textStyleOut = useAnimatedStyle(() => {

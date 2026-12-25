@@ -59,8 +59,8 @@ export const partsDe = {
     noPlacesTitle: 'Noch keine Lieblingsorte',
     noPlacesText:
       'Tipp bei einem Anbieter auf das Herz. Dann sagen wir dir Bescheid, wenn es dort etwas Neues gibt.',
-    signInTitle: 'Melde dich an',
-    signInText: 'Mit einem Konto merkst du dir Lieblingsorte und findest sie hier wieder.',
+    signInTitle: 'Deine Lieblingsorte',
+    signInText: 'Mit einem Konto merkst du dir Orte und findest sie hier wieder.',
     title: 'Favoriten',
     loading: 'Lieblingsorte werden geladen',
     discover: 'Orte entdecken',
@@ -228,8 +228,8 @@ export const partsEn: Widen<typeof partsDe> = {
   favorites: {
     noPlacesTitle: 'No favourite places yet',
     noPlacesText: "Tap the heart on a venue. We'll let you know when there's something new there.",
-    signInTitle: 'Sign in',
-    signInText: 'With an account, you can save favourite places and find them here again.',
+    signInTitle: 'Your favourite places',
+    signInText: 'With an account, you can save places and find them here again.',
     title: 'Favourites',
     loading: 'Loading favourite places',
     discover: 'Discover places',

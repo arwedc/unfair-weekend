@@ -98,6 +98,7 @@ export function Button({
             variant={size === 'lg' ? 'headline' : size === 'md' ? 'bodyStrong' : 'subhead'}
             style={[size === 'sm' && styles.smallLabel, { color: palette.foreground }]}
             numberOfLines={1}
+            maxFontSizeMultiplier={LABEL_MAX_SCALE}
           >
             {label}
           </Text>
@@ -107,6 +108,8 @@ export function Button({
   );
 }
 
+/** Beschriftungen wachsen weniger als Fließtext, sonst würden sie in schmalen Knöpfen abgeschnitten. */
+const LABEL_MAX_SCALE = 1.3;
 const SMALL_HIT_SLOP = (layout.minTouchTarget - sizes.sm.height) / 2;
 
 const styles = StyleSheet.create({

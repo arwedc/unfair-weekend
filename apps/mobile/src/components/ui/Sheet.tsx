@@ -20,12 +20,16 @@ export interface SheetProps {
 }
 
 /**
- * Luft unter dem Inhalt. iOS hält den Rand des Geräts im nativen Sheet selbst frei, Android nicht.
  * Bewusst der Rand des Fensters: `useSafeAreaInsets` zählt in den Tabs die Tab-Leiste mit, die das
  * Sheet verdeckt, und ließe unten einen leeren Streifen.
  */
+const DEVICE_EDGE = initialWindowMetrics?.insets.bottom ?? 0;
+/**
+ * Luft unter dem Inhalt. iOS hält den Rand des Geräts im nativen Sheet selbst frei, Android nicht.
+ * iPhones mit Home-Taste haben keinen Rand, dort braucht es etwas mehr.
+ */
 const BOTTOM =
-  Platform.OS === 'ios' ? space[2] : space[4] + (initialWindowMetrics?.insets.bottom ?? 0);
+  Platform.OS === 'ios' ? (DEVICE_EDGE > 0 ? space[2] : space[5]) : space[4] + DEVICE_EDGE;
 
 /**
  * Bottom Sheet statt Modal (Designvorgabe).

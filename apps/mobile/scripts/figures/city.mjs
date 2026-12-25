@@ -170,8 +170,8 @@ export function stadtHaeuser() {
     detail(row(arch(8, -20 + base, 5, 9), x), fill);
   }
 
-  // Windmühle
-  const mill = (d) => place(d, { x: 84, y: 214, scale: 1.02 });
+  // Windmühle auf der Wiese. Weiter oben stünde sie auf kleinen Geräten hinter dem Schriftzug.
+  const mill = (d) => place(d, { x: 54, y: 318, scale: 1.02 });
   add(mill('M-19 0L-11 -52L11 -52L19 0Z'), 'cream');
   detail(mill('M4 0L2 -52L11 -52L19 0Z'), 'creamDeep');
   detail(mill(arch(-4, 0, 10, 17)), 'goldDark');
@@ -197,7 +197,7 @@ export function stadtHaeuser() {
     [104, 372, 0.8],
     [318, 122, 1.1],
     [336, 128, 0.85],
-    [22, 306, 1],
+    [74, 188, 1],
     [282, 470, 1.05],
     [300, 476, 0.85],
     [146, 500, 1],

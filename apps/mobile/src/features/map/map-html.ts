@@ -203,7 +203,7 @@ export function buildMapHtml(options: { styleUrl: string }): string {
   body { background: ${MAP_PALETTE.land}; -webkit-tap-highlight-color: transparent; }
   /* Schrift mit Rand in Papierfarbe statt Kasten: lesbar, ohne wie ein Etikett zu kleben. */
   #attribution {
-    position: absolute; left: 20px; right: 84px; bottom: 4px; z-index: 2;
+    position: absolute; left: 20px; bottom: 4px; z-index: 2; white-space: nowrap;
     font: 500 10px/1.4 -apple-system, Roboto, sans-serif; color: ${MAP_PALETTE.label};
     text-shadow: ${ATTRIBUTION_HALO};
   }

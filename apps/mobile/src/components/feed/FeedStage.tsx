@@ -47,13 +47,14 @@ export function FeedStage({ greeting, question, topInset }: FeedStageProps) {
         >
           <Figure name="kiepe" width={figureWidth} waveKey={wave} />
         </Pressable>
-        <View style={[styles.text, { width: width * 0.56 }]} pointerEvents="none">
+        {/* Die Breite endet vor dem Korb: So bricht die Frage um, statt hineinzulaufen. */}
+        <View style={[styles.text, { width: width * 0.49 }]} pointerEvents="none">
           <Text variant="bodyStrong" numberOfLines={2} maxFontSizeMultiplier={1.2}>
             {greeting}
           </Text>
           <Text
             accessibilityRole="header"
-            maxFontSizeMultiplier={1.1}
+            maxFontSizeMultiplier={1}
             style={[textStyle('display'), { fontSize: headline, lineHeight: headline * 0.98 }]}
           >
             {question}

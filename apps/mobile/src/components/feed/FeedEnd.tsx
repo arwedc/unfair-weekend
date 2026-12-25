@@ -54,7 +54,7 @@ export function FeedEnd() {
       <View style={styles.row}>
         <Figure name="nadel" width={figureWidth} plane={false} />
         <View style={styles.text}>
-          <Text variant="title1" accessibilityRole="header" maxFontSizeMultiplier={1.2}>
+          <Text variant="title1" accessibilityRole="header" maxFontSizeMultiplier={1.1}>
             {m.endTitle}
           </Text>
           <Button
@@ -91,6 +91,7 @@ const styles = StyleSheet.create({
   },
   floor: { position: 'absolute' },
   row: { flexDirection: 'row', alignItems: 'flex-end', paddingRight: layout.screenPaddingX },
-  text: { flex: 1, gap: space[4], paddingBottom: space[8] },
+  // Oben Luft, damit die Überschrift auch mit großer Schrift in der Fläche bleibt.
+  text: { flex: 1, gap: space[4], paddingTop: HEAD_OUT + space[6], paddingBottom: space[8] },
   button: { alignSelf: 'flex-start' },
 });
