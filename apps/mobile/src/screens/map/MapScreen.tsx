@@ -14,6 +14,7 @@ import { WebView } from 'react-native-webview';
 
 import { MapNote, type MapNoteProps } from '@/components/map/MapNote';
 import { MapOfferCarousel } from '@/components/map/MapOfferCarousel';
+import { MapPlaceTile } from '@/components/map/MapPlaceTile';
 import { MapSearchBar } from '@/components/map/MapSearchBar';
 import { FilterBar } from '@/components/offers/FilterBar';
 import { Button, EmptyState, IconButton, Sheet, Text, type SheetRef } from '@/components/ui';
@@ -32,12 +33,14 @@ import {
   citySummaries,
   firstIndexAtPlace,
   mapOffers,
+  quietKeyOf,
+  quietLocations,
   sameCityOffers,
 } from '@/features/map/map-logic';
 import { getCity, nearestCityId, offersInCity } from '@/features/offers/cities';
 import { filterOffers, groupByPlace, placeKeyOf } from '@/features/offers/feed-logic';
 import { useOfferFilters } from '@/features/offers/filters-context';
-import { useOffers } from '@/features/offers/queries';
+import { useMapLocations, useOffers } from '@/features/offers/queries';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
 import { errorMessage } from '@/lib/api-error';
 import {
@@ -62,8 +65,9 @@ const SPINNER_DELAY_MS = 1_500;
 type MapWebView = WebView<object>;
 
 /**
- * Tab „Karte“: jedes Angebot mit freien Plätzen als Nadel (passend zu den Filtern).
- * Tipp auf eine Nadel zeigt unten eine Kachel; Wischen führt zum Angebot links oder rechts daneben.
+ * Tab „Karte“: jedes Angebot mit freien Plätzen als goldene Nadel (passend zu den Filtern), dazu
+ * alle übrigen Orte als weiße. Tipp auf eine Nadel zeigt unten eine Kachel; bei Angeboten führt
+ * Wischen zum Angebot links oder rechts daneben.
  */
 export function MapScreen() {
   const insets = useSafeAreaInsets();
@@ -74,11 +78,13 @@ export function MapScreen() {
 
   const { filters, resetFilters, cityId, setCityId } = useOfferFilters();
   const { data, error, refetch } = useOffers();
+  const { data: locations, refetch: refetchLocations } = useMapLocations();
   const { mapHintVisible, dismissMapHint } = useOnboarding();
 
   const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
   const [mapKey, setMapKey] = useState(0);
+  // Angebot oder Ort ohne Angebot, nie beides. Die IDs sind UUIDs und überschneiden sich nicht.
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState<LocationNotice>(null);
@@ -95,19 +101,26 @@ export function MapScreen() {
   // Auf der Karte stehen die Nadeln aller Städte (Filter gelten, die Stadtwahl nicht).
   // Nur buchbare Angebote, von West nach Ost. Ausgebuchte erscheinen gar nicht.
   const offers = mapOffers(filterOffers(data ?? [], filters));
-  const placesScript = setPlacesScript(groupByPlace(offers));
+  // Erst wenn die Angebote da sind, steht fest, welche Orte gerade keins haben.
+  const quiet = data ? quietLocations(locations ?? [], data, filters) : [];
+  const placesScript = setPlacesScript(groupByPlace(offers), quiet);
   // Weite Ansicht: eine Sammelnadel pro Stadt.
-  const citiesScript = setCitiesScript(citySummaries(offers));
+  const citiesScript = setCitiesScript(citySummaries([...offers, ...quiet]));
 
   // Fällt das gezeigte Angebot durch einen Filter weg, verschwindet auch die Kachel.
   const selected = selectedId ? offers.find((offer) => offer.id === selectedId) : undefined;
   // Gewischt wird durch die Angebote der Stadt, in der die gezeigte Nadel steht.
   const carouselOffers = sameCityOffers(offers, selected);
   const selectedIndex = selected ? carouselOffers.indexOf(selected) : -1;
-  const selectedKey = selected ? placeKeyOf(selected) : null;
+  const selectedPlace = quiet.find((location) => location.id === selectedId);
+  const selectedKey = selected
+    ? placeKeyOf(selected)
+    : selectedPlace
+      ? quietKeyOf(selectedPlace)
+      : null;
   const padding = {
     top: topInset + space[4],
-    bottom: selected && bottomTop > 0 ? screenHeight - bottomTop + space[6] : space[6],
+    bottom: selectedKey && bottomTop > 0 ? screenHeight - bottomTop + space[6] : space[6],
   };
   const selectScript = selectPlaceScript(selectedKey, padding);
 
@@ -167,6 +180,12 @@ export function MapScreen() {
         break;
       case 'place': {
         if (mapHintVisible) dismissMapHint();
+        const place = quiet.find((location) => quietKeyOf(location) === message.key);
+        if (place) {
+          haptics.selection();
+          setSelectedId(place.id);
+          break;
+        }
         const index = firstIndexAtPlace(offers, message.key);
         const offer = offers[index];
         if (!offer) break;
@@ -193,6 +212,7 @@ export function MapScreen() {
     setMapReady(false);
     setMapKey((key) => key + 1);
     void refetch();
+    void refetchLocations();
   };
 
   // Eigener Standort: blauen Punkt zeigen und die Stadt dorthin wechseln. Die Stadt gilt
@@ -269,6 +289,7 @@ export function MapScreen() {
           ? {
               figure: 'ausguck',
               title: emptyMessage,
+              ...(offersInCity(quiet, cityId).length > 0 ? { text: m.quietPlaces } : {}),
               ...(visible.length === 0 && cityOffers.length > 0
                 ? { action: { label: t.parts.filter.showAll, onPress: resetFilters } }
                 : {}),
@@ -374,6 +395,15 @@ export function MapScreen() {
                   setSelectedId(offer.id);
                 }}
               />
+            </Animated.View>
+          ) : selectedPlace ? (
+            <Animated.View
+              // Anderer Ort: neue Kachel statt eines stillen Textwechsels.
+              key={selectedPlace.id}
+              entering={FadeInDown.duration(duration.base).reduceMotion(ReduceMotion.System)}
+              exiting={FadeOutDown.duration(duration.fast).reduceMotion(ReduceMotion.System)}
+            >
+              <MapPlaceTile place={selectedPlace} />
             </Animated.View>
           ) : note ? (
             <MapNote {...note} />

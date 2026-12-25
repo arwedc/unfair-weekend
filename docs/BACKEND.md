@@ -257,6 +257,12 @@ Wie `get_locations_public`, zusätzlich mit `image_paths` (0–5 Storage-Pfade d
 
 Die Angebote eines Standorts liefert `list_offers(p_location_ids => [id])`.
 
+#### `list_map_locations()` → 0 bis n Zeilen
+
+Alle freigeschalteten Standorte mit Koordinaten für die Karte der App, auch wenn sie gerade nichts anbieten. Sortiert nach `name`, dann `id`, höchstens 500. Welche davon ein buchbares Angebot haben, ergibt sich aus `list_offers_v2`.
+
+Rückgabe pro Zeile: `id, name, company_name, street, postal_code, city, lat, lng, cover_image_path` (erstes Bild der Standortgalerie oder `null`)
+
 #### `list_offer_created_at(p_offer_ids)` → 0 bis n Zeilen
 
 Veröffentlichungszeit zu Angeboten aus `list_offers`, für den Abschnitt „Neu dabei“ der App. Gleiche Sichtbarkeit wie `list_offers` (nur holbare Angebote), neueste zuerst. Pro Aufruf zählen höchstens die ersten 100 IDs.

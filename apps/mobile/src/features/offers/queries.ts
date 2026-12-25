@@ -1,7 +1,14 @@
 /** Daten-Hooks (TanStack Query): laden, zwischenspeichern, neu laden. */
 import { useQuery } from '@tanstack/react-query';
 
-import { fetchLocationOffers, fetchLocations, fetchOffer, fetchOffers, fetchSettings } from './api';
+import {
+  fetchLocationOffers,
+  fetchLocations,
+  fetchMapLocations,
+  fetchOffer,
+  fetchOffers,
+  fetchSettings,
+} from './api';
 
 export const offerKeys = {
   all: ['offers'] as const,
@@ -12,6 +19,7 @@ export const offerKeys = {
 
 export const locationKeys = {
   all: ['locations'] as const,
+  map: () => [...locationKeys.all, 'map'] as const,
   detail: (locationId: string) => [...locationKeys.all, locationId] as const,
 };
 
@@ -33,6 +41,15 @@ export function useLocation(locationId: string, options: { enabled?: boolean } =
     queryKey: locationKeys.detail(locationId),
     queryFn: async () => (await fetchLocations([locationId]))[0] ?? null,
     enabled: (options.enabled ?? true) && locationId !== '',
+  });
+}
+
+/** Alle Standorte für die Karte. Neue kommen selten dazu, deshalb länger frisch. */
+export function useMapLocations() {
+  return useQuery({
+    queryKey: locationKeys.map(),
+    queryFn: fetchMapLocations,
+    staleTime: 5 * 60_000,
   });
 }
 

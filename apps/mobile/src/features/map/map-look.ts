@@ -4,7 +4,7 @@
  *
  * Der Stadtplan soll wirken wie der gezeichnete aus dem Onboarding: Papier, weiße Straßen, blaues
  * Wasser, Häuser mit versetztem Schatten. Gold kommt nur in den Nadeln vor. So heißt Gold auf der
- * Karte immer „hier gibt es etwas“.
+ * Karte immer „hier gibt es etwas“. Orte, die gerade nichts anbieten, stehen in Weiß daneben.
  */
 import type { OfferCategory } from '@repo/shared';
 
@@ -43,6 +43,9 @@ export const MAP_PALETTE = {
   userLocation: '#2F6BEE',
 } as const;
 
+/** „Kategorie“ der hellen Nadel für Orte ohne aktuelles Angebot. */
+export const QUIET_PIN = 'ruhig';
+
 /** `text-shadow` der Quellenangabe: heller Rand, damit sie auf Straßen und Wasser lesbar bleibt. */
 export const ATTRIBUTION_HALO = ['1px 0', '-1px 0', '0 1px', '0 -1px', '1px 1px', '-1px -1px']
   .map((offset) => `${offset} 0 ${MAP_PALETTE.land}`)
@@ -50,8 +53,10 @@ export const ATTRIBUTION_HALO = ['1px 0', '-1px 0', '0 1px', '0 -1px', '1px 1px'
 
 export interface MapLook {
   palette: typeof MAP_PALETTE;
-  /** Nadel, gewählte Nadel und weißer Rand um den Gegenstand. */
+  /** Nadel, gewählte Nadel, weißer Rand um den Gegenstand und Zeichen auf der Nadel. */
   pin: { base: string; active: string; edge: string; mark: string };
+  /** Name der hellen Nadel. */
+  quiet: typeof QUIET_PIN;
   ghost: { color: string; opacity: number };
   goods: Record<OfferCategory, PinGood>;
   logo: typeof LOGO_MARK;
@@ -66,6 +71,7 @@ export const MAP_LOOK: MapLook = {
     edge: figureColors.white,
     mark: figureColors.ink,
   },
+  quiet: QUIET_PIN,
   ghost: figureGhost,
   goods: PIN_GOODS,
   logo: LOGO_MARK,
@@ -205,8 +211,25 @@ function Look(look) {
     ctx.fill(path);
   }
 
+  // Nadel eines Orts ohne Angebot: kleiner und weiß, mit einem Punkt statt eines Gegenstands.
+  function quietPin(active, size) {
+    var cx = 20, cy = 19, r = 12, tip = 40;
+    var target = sheet(cx * 2, tip + 1, size), ctx = target.ctx;
+    body(ctx, cx, cy, r, tip, active ? look.pin.active : look.pin.edge);
+    // Feine Kontur, sonst verschwindet Weiß auf den weißen Straßen.
+    ctx.strokeStyle = look.pin.mark;
+    ctx.lineWidth = 1.5;
+    ctx.stroke(drop(cx, cy, r, tip));
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = active ? look.pin.edge : look.pin.mark;
+    ctx.fill();
+    return target.canvas;
+  }
+
   // Nadel eines Angebots: Der Gegenstand klebt wie ein Aufkleber darauf und ragt über den Kopf.
   function pin(category, active, size) {
+    if (category === look.quiet) return quietPin(active, size);
     var cx = 27, cy = 30, tip = 59, height = 41;
     var target = sheet(cx * 2, tip + 1, size), ctx = target.ctx;
     body(ctx, cx, cy, 17, tip, active ? look.pin.active : look.pin.base);

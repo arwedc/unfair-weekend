@@ -3,9 +3,9 @@
  * Reihenfolge man unten durch die Kacheln wischt. Ohne React, mit Tests.
  */
 // Relativ statt '@/…': Vitest kennt den Pfad-Alias nicht, reine Logik soll ohne Extra-Konfiguration testbar bleiben.
-import { placeKeyOf } from '../offers/feed-logic';
+import { matchesWords, placeKeyOf, type OfferFilters } from '../offers/feed-logic';
 import { CITIES, cityOfOffer, type CityId } from '../offers/cities';
-import type { Offer } from '../offers/types';
+import type { MapLocation, Offer } from '../offers/types';
 
 /**
  * Angebote für die Karte: nur mit freien Plätzen und mit Koordinaten.
@@ -16,6 +16,39 @@ export function mapOffers<T extends Offer>(offers: readonly T[]): T[] {
   return offers
     .filter((offer) => offer.free_seats > 0 && placeKeyOf(offer) !== null)
     .sort((a, b) => a.lng - b.lng || b.lat - a.lat || a.id.localeCompare(b.id));
+}
+
+/** Schlüssel der Nadel eines Orts ohne Angebot. Kann mit dem Ort eines Angebots nicht verwechselt werden. */
+export function quietKeyOf(location: Pick<MapLocation, 'id'>): string {
+  return `ort:${location.id}`;
+}
+
+/**
+ * Orte ohne buchbares Angebot, für die hellen Nadeln. Ausgebucht zählt als „ohne“.
+ * Wer nach Kategorie oder Tag filtert, sucht ein Angebot: Dann fehlen sie. Die Suche findet sie
+ * über Name und Adresse.
+ */
+export function quietLocations(
+  locations: readonly MapLocation[],
+  offers: readonly Offer[],
+  filters: OfferFilters,
+): MapLocation[] {
+  if (filters.categories.length > 0 || filters.times.length > 0) return [];
+  const busy = new Set(mapOffers(offers).map((offer) => offer.location_id));
+  return locations.filter(
+    (location) =>
+      !busy.has(location.id) &&
+      matchesWords(
+        [
+          location.name,
+          location.company_name,
+          location.street,
+          location.postal_code,
+          location.city,
+        ],
+        filters.query,
+      ),
+  );
 }
 
 /** Position des ersten Angebots an diesem Ort, oder -1. */
@@ -76,11 +109,11 @@ export interface CitySummary {
   count: number;
 }
 
-/** Fasst die Kartenangebote je Stadt zusammen. Städte ohne Angebot fehlen. */
-export function citySummaries(offers: readonly Offer[]): CitySummary[] {
+/** Fasst zusammen, was auf der Karte steht (Angebote und Orte), je Stadt. Leere Städte fehlen. */
+export function citySummaries(points: readonly Pick<Offer, 'lat' | 'lng'>[]): CitySummary[] {
   const counts = new Map<CityId, number>();
-  for (const offer of offers) {
-    const id = cityOfOffer(offer);
+  for (const point of points) {
+    const id = cityOfOffer(point);
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   return CITIES.filter((city) => counts.has(city.id)).map((city) => ({

@@ -2,7 +2,14 @@
 import { toApiError } from '@/lib/api-error';
 import { supabase } from '@/lib/supabase';
 
-import type { AppSettings, FeedOffer, Offer, OfferDetail, PublicLocation } from './types';
+import type {
+  AppSettings,
+  FeedOffer,
+  MapLocation,
+  Offer,
+  OfferDetail,
+  PublicLocation,
+} from './types';
 
 /** So viele Angebote liefert `list_offers` höchstens pro Aufruf. Reicht für den MVP (5–15 Partner). */
 const FEED_LIMIT = 100;
@@ -51,6 +58,13 @@ export async function fetchLocations(locationIds: readonly string[]): Promise<Pu
   const { data, error } = await supabase.rpc('get_locations_public_with_images', {
     p_location_ids: [...locationIds],
   });
+  if (error) throw toApiError(error);
+  return data;
+}
+
+/** Alle freigeschalteten Standorte mit Koordinaten für die Karte, auch ohne aktuelles Angebot. */
+export async function fetchMapLocations(): Promise<MapLocation[]> {
+  const { data, error } = await supabase.rpc('list_map_locations');
   if (error) throw toApiError(error);
   return data;
 }
