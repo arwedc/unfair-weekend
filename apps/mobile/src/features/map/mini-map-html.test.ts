@@ -24,22 +24,6 @@ describe('buildMiniMapHtml', () => {
     expect(MINI_MAP_ZOOM).toBeGreaterThanOrEqual(15.5);
   });
 
-  it('setzt den Namen als Text und lässt kein HTML durch', () => {
-    const labelled = buildMiniMapHtml({
-      styleUrl: 'https://tiles.openfreemap.org/styles/positron',
-      lat: 51.9625,
-      lng: 7.628,
-      label: '</script><b>Kochschule</b>',
-    });
-    expect(labelled).toContain('label.textContent = config.label');
-    expect(labelled).not.toContain('</script><b>');
-    expect(labelled).toContain('u003c/script>');
-  });
-
-  it('zeigt ohne Namen kein Schild', () => {
-    expect(html).toContain('"label":""');
-  });
-
   it('zeigt den Gegenstand der Kategorie und lädt nur diesen', () => {
     const pottery = buildMiniMapHtml({
       styleUrl: 'https://tiles.openfreemap.org/styles/positron',

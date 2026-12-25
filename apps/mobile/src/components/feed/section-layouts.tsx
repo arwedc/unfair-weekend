@@ -111,10 +111,10 @@ export function PercentRow({ offers }: RowProps) {
                 style={styles.percentPhoto}
               />
             </View>
-            <Text variant="bodyStrong" numberOfLines={1} style={styles.percentTitle}>
+            <PriceLine offer={offer} />
+            <Text variant="bodyStrong" numberOfLines={2}>
               {offer.title}
             </Text>
-            <PriceLine offer={offer} />
           </OfferPressable>
         );
       })}
@@ -122,7 +122,10 @@ export function PercentRow({ offers }: RowProps) {
   );
 }
 
-/** Preis im Text, wenn das Schild zu viel wäre. */
+/**
+ * Preis im Text, wenn das Schild zu viel wäre. Er steht direkt unter dem Bild: So liegen alle Preise
+ * einer Reihe auf einer Linie, und lange Titel dürfen darunter umbrechen.
+ */
 function PriceLine({ offer }: { offer: FeedOffer }) {
   const { locale } = useT();
   const options = { omitZeroCents: true, locale } as const;
@@ -152,13 +155,13 @@ export function MiniRow({ offers }: RowProps) {
             figureWidth={130}
             style={styles.miniPhoto}
           />
-          <Text variant="bodyStrong" numberOfLines={1} style={styles.miniTitle}>
+          <PriceLine offer={offer} />
+          <Text variant="bodyStrong" numberOfLines={2}>
             {offer.title}
           </Text>
-          <Text variant="footnote" color="secondary" numberOfLines={1}>
+          <Text variant="footnote" color="secondary" numberOfLines={1} style={styles.miniWhen}>
             {offerWhenText(offer, undefined, locale)}
           </Text>
-          <PriceLine offer={offer} />
         </OfferPressable>
       ))}
     </Row>
@@ -239,13 +242,17 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 0,
     borderBottomRightRadius: 0,
   },
-  percentTitle: { marginTop: space[3] },
-  priceLine: { flexDirection: 'row', alignItems: 'baseline', gap: space[1.5] },
+  priceLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: space[1.5],
+    marginTop: space[2],
+  },
   strike: { textDecorationLine: 'line-through' },
 
   mini: { width: MINI_WIDTH },
   miniPhoto: { width: MINI_WIDTH, height: MINI_WIDTH },
-  miniTitle: { marginTop: space[2] },
+  miniWhen: { marginTop: space[0.5] },
 
   list: { paddingHorizontal: layout.screenPaddingX, gap: space[4] },
 

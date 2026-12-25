@@ -4,6 +4,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -31,6 +32,8 @@ export interface PageProps {
 /** Höhe der nativen Kopfzeile unter der Statusleiste. Auf iOS läuft der Inhalt unter ihr durch. */
 const BAR = Platform.OS === 'ios' ? (Number.parseInt(Platform.Version, 10) >= 26 ? 54 : 44) : 0;
 const FIGURE_WIDTH = 176;
+/** Ab dieser Systemschrift braucht der Text die ganze Breite, dann bleibt die Figur weg. */
+const FIGURE_MAX_FONT_SCALE = 1.3;
 
 /**
  * Unterseite im Stack (z. B. Einstellungen, Hilfe): große Überschrift in der Schrift der App,
@@ -39,6 +42,8 @@ const FIGURE_WIDTH = 176;
  */
 export function Page({ title, intro, figure, children, refreshControl }: PageProps) {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
+  const scene = fontScale <= FIGURE_MAX_FONT_SCALE ? figure : undefined;
   const [titleHeight, setTitleHeight] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -63,8 +68,8 @@ export function Page({ title, intro, figure, children, refreshControl }: PagePro
     >
       {title ? <Stack.Screen options={{ title: collapsed ? title : '' }} /> : null}
       {title ? (
-        <View style={[styles.head, figure && styles.stage]}>
-          <View style={[styles.headText, figure && styles.stageText]}>
+        <View style={[styles.head, scene && styles.stage]}>
+          <View style={[styles.headText, scene && styles.stageText]}>
             <Text
               variant="title1"
               accessibilityRole="header"
@@ -81,7 +86,7 @@ export function Page({ title, intro, figure, children, refreshControl }: PagePro
               </Text>
             ) : null}
           </View>
-          {figure ? <Figure name={figure} width={FIGURE_WIDTH} style={styles.figure} /> : null}
+          {scene ? <Figure name={scene} width={FIGURE_WIDTH} style={styles.figure} /> : null}
         </View>
       ) : null}
       {children}

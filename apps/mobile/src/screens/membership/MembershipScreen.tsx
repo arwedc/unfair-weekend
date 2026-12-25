@@ -35,7 +35,9 @@ function MemberCard({ level }: { level: ExplorerLevel | null }) {
   return (
     <View style={styles.card}>
       <View style={styles.plan}>
-        <Text variant="title1">{m.plan}</Text>
+        <Text variant="title1" maxFontSizeMultiplier={1.3}>
+          {m.plan}
+        </Text>
         <Text variant="callout">{m.planText}</Text>
       </View>
       <View style={styles.holder}>

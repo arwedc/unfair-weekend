@@ -75,7 +75,7 @@ export function OfferCard({ offer, variant = 'large', onOpen, priority, style }:
       </View>
 
       <View style={styles.body}>
-        <Text variant={compact ? 'headline' : 'title3'} numberOfLines={compact ? 1 : 2}>
+        <Text variant={compact ? 'headline' : 'title3'} numberOfLines={2}>
           {offer.title}
         </Text>
         <Text variant="subhead" color="secondary" numberOfLines={1}>

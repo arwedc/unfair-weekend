@@ -10,7 +10,7 @@ import { colors, radii } from '@/theme';
 export interface MiniMapProps {
   lat: number;
   lng: number;
-  /** Name des Ortes: Schild an der Nadel und Text für Screenreader. */
+  /** Name des Ortes für Screenreader. Sichtbar steht er unter der Karte. */
   label: string;
   /** Kategorie des Anbieters, bestimmt den Gegenstand auf der Nadel. */
   category?: OfferCategory;
@@ -18,14 +18,13 @@ export interface MiniMapProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Kleine, nicht antippbare Kartenvorschau mit einer Nadel und Namensschild. */
+/** Kleine, nicht antippbare Kartenvorschau mit einer Nadel. */
 export function MiniMap({ lat, lng, label, category, height = 168, style }: MiniMapProps) {
   const { t } = useT();
   const html = buildMiniMapHtml({
     styleUrl: env.mapStyleUrl,
     lat,
     lng,
-    label,
     ...(category ? { category } : {}),
   });
 
