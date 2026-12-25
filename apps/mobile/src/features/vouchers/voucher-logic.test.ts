@@ -143,7 +143,7 @@ describe('pastSummary', () => {
         },
         NOW,
       ),
-    ).toBe('Eingelöst am gestern');
+    ).toBe('Gestern eingelöst');
     expect(
       pastSummary(
         { status: 'storniert', offer_status: 'abgesagt', redeemed_at: '', cancelled_at: '' },
@@ -156,6 +156,43 @@ describe('pastSummary', () => {
         NOW,
       ),
     ).toBe('Du bist nicht erschienen.');
+  });
+
+  it('sagt „am“ nur vor einem Datum, auf Deutsch und Englisch', () => {
+    const redeemed = (at: string, locale: 'de' | 'en') =>
+      pastSummary(
+        { status: 'eingeloest', offer_status: 'aktiv', redeemed_at: at, cancelled_at: '' },
+        NOW,
+        locale,
+      );
+    expect(redeemed('2026-11-11T08:00:00Z', 'de')).toBe('Heute eingelöst');
+    expect(redeemed('2026-11-07T18:00:00Z', 'de')).toBe('Eingelöst am Sa., 07.11.');
+    expect(redeemed('2026-11-10T18:00:00Z', 'en')).toBe('Redeemed yesterday');
+    expect(redeemed('2026-11-07T18:00:00Z', 'en')).toBe('Redeemed on Sat 7 Nov');
+
+    const cancelled = (at: string, locale: 'de' | 'en') =>
+      pastSummary(
+        { status: 'storniert', offer_status: 'aktiv', redeemed_at: '', cancelled_at: at },
+        NOW,
+        locale,
+      );
+    expect(cancelled('2026-11-11T08:00:00Z', 'de')).toBe('Heute storniert');
+    expect(cancelled('2026-11-07T18:00:00Z', 'de')).toBe('Storniert am Sa., 07.11.');
+    expect(cancelled('2026-11-10T18:00:00Z', 'en')).toBe('Cancelled yesterday');
+  });
+
+  it('sagt auch dann „heute“, wenn die Uhr des Handys etwas nachgeht', () => {
+    expect(
+      pastSummary(
+        {
+          status: 'eingeloest',
+          offer_status: 'aktiv',
+          redeemed_at: '2026-11-11T23:01:00Z',
+          cancelled_at: '',
+        },
+        '2026-11-11T22:59:00Z',
+      ),
+    ).toBe('Heute eingelöst');
   });
 });
 

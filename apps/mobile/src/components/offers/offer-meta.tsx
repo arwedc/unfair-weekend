@@ -3,12 +3,12 @@
  * Der Bildschirm lädt die Bewertungen einmal für alle Karten und stellt sie hier bereit,
  * statt dass jede Karte selbst fragt. Ohne Provider zeigen die Karten die Zeile einfach nicht.
  */
-import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useSyncExternalStore, type ReactNode } from 'react';
 
 import { distanceKm } from '@/features/offers/cities';
 import type { LocationRatingSummary } from '@/features/offers/feed-logic';
 import type { Offer } from '@/features/offers/types';
-import { peekPosition, type Coordinates } from '@/lib/location';
+import { latestPosition, subscribePosition, type Coordinates } from '@/lib/location';
 
 interface OfferMeta {
   ratings?: ReadonlyMap<string, LocationRatingSummary>;
@@ -17,24 +17,12 @@ interface OfferMeta {
 
 const OfferMetaContext = createContext<OfferMeta>({ position: null });
 
-/** Wie oft nachgeschaut wird, ob der Standort inzwischen bekannt ist. */
-const POSITION_POLL_MS = 3000;
-
 /**
  * Bekannter Standort aus dieser Sitzung, ohne selbst nach der Erlaubnis zu fragen.
- * Den Standort holt „Entdecken“ beim Start; bis er da ist, wird kurz nachgeschaut.
+ * Den Standort holt „Entdecken“ beim Start; sobald er da ist, erscheinen die Entfernungen.
  */
 function useKnownPosition(): Coordinates | null {
-  const [position, setPosition] = useState<Coordinates | null>(() => peekPosition());
-  useEffect(() => {
-    if (position) return;
-    const timer = setInterval(() => {
-      const known = peekPosition();
-      if (known) setPosition(known);
-    }, POSITION_POLL_MS);
-    return () => clearInterval(timer);
-  }, [position]);
-  return position;
+  return useSyncExternalStore(subscribePosition, latestPosition, latestPosition);
 }
 
 export function OfferMetaProvider({

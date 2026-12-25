@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatRating,
+  mergeReviewPages,
   ratingWord,
   reviewCountLabel,
   reviewDateLabel,
@@ -19,6 +20,25 @@ describe('reviewCountLabel', () => {
   it('Einzahl und Mehrzahl', () => {
     expect(reviewCountLabel(1)).toBe('1 Bewertung');
     expect(reviewCountLabel(12)).toBe('12 Bewertungen');
+  });
+});
+
+describe('mergeReviewPages', () => {
+  it('hängt die Seiten in ihrer Reihenfolge aneinander', () => {
+    expect(mergeReviewPages([[{ id: 'c' }, { id: 'b' }], [{ id: 'a' }]])).toEqual([
+      { id: 'c' },
+      { id: 'b' },
+      { id: 'a' },
+    ]);
+    expect(mergeReviewPages([[]])).toEqual([]);
+  });
+
+  it('zeigt eine Bewertung nur einmal, wenn inzwischen eine neue dazukam', () => {
+    const pages = [
+      [{ id: 'c' }, { id: 'b' }],
+      [{ id: 'b' }, { id: 'a' }],
+    ];
+    expect(mergeReviewPages(pages).map((review) => review.id)).toEqual(['c', 'b', 'a']);
   });
 });
 

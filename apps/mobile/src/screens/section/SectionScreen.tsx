@@ -7,7 +7,6 @@
  * Tippen auf eine Nadel blendet das Blatt aus und zeigt unten eine Vorschau-Kachel wie im
  * Karten-Tab (wischbar durch die Angebote). Das Kreuz holt die Liste in der Startlage zurück.
  */
-import * as Haptics from 'expo-haptics';
 import { ChevronLeft, Map as MapIcon, X } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -56,6 +55,7 @@ import { firstIndexAtPlace, mapOffers } from '@/features/map/map-logic';
 import { clampSheetTop, isSheetAtTop, sheetBounds } from '@/features/map/sheet-logic';
 import { groupByPlace, placeKeyOf } from '@/features/offers/feed-logic';
 import { useSectionOffers } from '@/features/offers/use-section-offers';
+import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { arc, colors, fonts, layout, radii, shadow, space } from '@/theme';
 
@@ -156,15 +156,18 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   // Aus dem Gesten-Worklet: merken, ob das Blatt jetzt ganz oben liegt.
   const markAtTop = (top: boolean) => {
     setTouched(true);
-    if (top && !atTop) void Haptics.selectionAsync();
+    if (top && !atTop) haptics.selection();
     setAtTop(top);
   };
 
-  // Blatt animiert an eine Stelle bewegen (Knopf „Karte“, Tipp auf den Griff).
+  const slideSheet = (target: number) =>
+    sheetTop.set(reduceMotion ? withTiming(target) : withSpring(target, SHEET_SPRING));
+
+  // Blatt animiert an eine Stelle bewegen, wo es liegen bleibt (Knopf „Karte“, Tipp auf den Griff).
   const moveTo = (target: number) => {
     setTouched(true);
     setRestTop(target);
-    sheetTop.set(reduceMotion ? withTiming(target) : withSpring(target, SHEET_SPRING));
+    slideSheet(target);
     setAtTop(isSheetAtTop(target, minTop));
   };
 
@@ -176,6 +179,8 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   // Vorschau: buchbare Angebote mit Ort, von West nach Ost wie im Karten-Tab.
   const previewOffers = mapOffers(offers);
   const preview = previewId ? previewOffers.find((offer) => offer.id === previewId) : undefined;
+  // Nach dem Nachladen weg, z. B. weil man selbst den letzten Platz geholt hat: Vorschau zu.
+  if (previewId !== null && !preview) setPreviewId(null);
   const previewIndex = preview ? previewOffers.indexOf(preview) : -1;
   // Platz unten für die Kachel, damit die gewählte Nadel darüber sichtbar bleibt.
   const previewPadding = {
@@ -188,13 +193,22 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
     webview.current?.injectJavaScript(selectPlaceScript(placeKey, previewPadding));
   };
 
-  // Kreuz oder Tipp auf freie Karte: Vorschau zu, Liste und Ausschnitt wieder wie am Anfang.
-  const closePreview = () => {
-    setPreviewId(null);
-    webview.current?.injectJavaScript(selectPlaceScript(null, { top: 0, bottom: 0 }));
-    webview.current?.injectJavaScript(fitPlacesScript(places, fitPadding, true));
-    moveTo(startTop);
-  };
+  // Kreuz oder Tipp auf freie Karte.
+  const closePreview = () => setPreviewId(null);
+
+  // Geht die Vorschau zu, egal warum: Nadel abwählen, Ausschnitt und Liste wieder wie am Anfang.
+  const previewOpen = previewId !== null;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !previewOpen) {
+      webview.current?.injectJavaScript(selectPlaceScript(null, { top: 0, bottom: 0 }));
+      webview.current?.injectJavaScript(fitPlacesScript(places, fitPadding, true));
+      slideSheet(startTop);
+    }
+    wasOpen.current = previewOpen;
+    // Nur beim Öffnen und Schließen, nicht bei neuen Maßen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewOpen]);
 
   const panConfig = (enabled: boolean) => ({
     enabled,
@@ -259,9 +273,12 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
       const index = firstIndexAtPlace(previewOffers, message.key);
       const offer = previewOffers[index];
       if (!offer) return;
-      void Haptics.selectionAsync();
-      // Das Blatt fährt nach unten aus dem Bild, die Vorschau-Kachel übernimmt.
-      moveTo(height);
+      haptics.selection();
+      // Das Blatt fährt nach unten aus dem Bild, die Vorschau-Kachel übernimmt. Danach kommt es in
+      // die Startlage zurück, die Quellenangabe der Karte richtet sich schon jetzt danach.
+      slideSheet(height);
+      setAtTop(false);
+      setRestTop(null);
       showPreview(offer.id, message.key);
     }
   };
@@ -361,9 +378,6 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
               </View>
             }
             ItemSeparatorComponent={Separator}
-            onScrollToIndexFailed={({ averageItemLength, index }) =>
-              list.current?.scrollToOffset({ offset: averageItemLength * index, animated: true })
-            }
             scrollEnabled={atTop}
             onScrollEndDrag={(event) => {
               // Ganz oben und über den Listenanfang hinaus nach unten gezogen: Karte wieder zeigen.
@@ -400,7 +414,7 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
             onIndexChange={(index) => {
               const offer = previewOffers[index];
               if (!offer || offer.id === previewId) return;
-              void Haptics.selectionAsync();
+              haptics.selection();
               showPreview(offer.id, placeKeyOf(offer));
             }}
           />

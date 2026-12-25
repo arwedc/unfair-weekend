@@ -14,11 +14,24 @@ const QUICK_MAX_AGE_MS = 10 * 60_000;
 
 /** Zuletzt bekannte Position dieser App-Sitzung (z. B. vom App-Start), für sofortige Sprünge. */
 let remembered: { coords: Coordinates; at: number } | null = null;
+const listeners = new Set<() => void>();
 
 function remember(position: Location.LocationObject): Coordinates {
   const coords = { lat: position.coords.latitude, lng: position.coords.longitude };
   remembered = { coords, at: Date.now() };
+  for (const listener of listeners) listener();
   return coords;
+}
+
+/** Meldet jede neu gemerkte Position. Gibt eine Funktion zum Abmelden zurück. */
+export function subscribePosition(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Zuletzt gemerkte Position dieser Sitzung, egal wie alt. Reicht für „1,2 km“ auf den Karten. */
+export function latestPosition(): Coordinates | null {
+  return remembered?.coords ?? null;
 }
 
 /** Erlaubnis: nur fragen, wenn noch nicht entschieden (das Nachschauen ist schneller). */

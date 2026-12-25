@@ -128,6 +128,7 @@ export const partsDe = {
     cityHint: 'Öffnet die Auswahl der Städte',
     filterHint: 'Öffnet Zeit- und Kategoriefilter',
     chooseCity: 'Stadt wählen',
+    citySoon: (city: string) => `${city} · bald`,
   },
   review: {
     howWas: (place: string) => `Wie war's bei ${place}?`,
@@ -142,8 +143,10 @@ export const partsDe = {
       `${place} hat noch keine Bewertungen. Nach deinem Besuch kannst du den Ort unter „Buchungen“ bewerten.`,
     showLess: 'Weniger anzeigen',
     showAll: 'Alle Bewertungen',
+    showMore: 'Weitere laden',
     starsAria: (rating: string) => `${rating} von 5 Sternen`,
     stars: 'Sterne',
+    starCount: (n: number) => (n === 1 ? '1 Stern' : `${n} Sterne`),
   },
   report: {
     action: (author: string) => `Bewertung von ${author} melden`,
@@ -315,6 +318,7 @@ export const partsEn: Widen<typeof partsDe> = {
     cityHint: 'Opens the city picker',
     filterHint: 'Opens time and category filters',
     chooseCity: 'Choose city',
+    citySoon: (city) => `${city} · soon`,
   },
   review: {
     howWas: (place) => `How was it at ${place}?`,
@@ -329,8 +333,10 @@ export const partsEn: Widen<typeof partsDe> = {
       `${place} has no reviews yet. After your visit you can rate the place under “Bookings”.`,
     showLess: 'Show less',
     showAll: 'All reviews',
+    showMore: 'Load more',
     starsAria: (rating) => `${rating} out of 5 stars`,
     stars: 'Stars',
+    starCount: (n) => (n === 1 ? '1 star' : `${n} stars`),
   },
   report: {
     action: (author) => `Report the review by ${author}`,

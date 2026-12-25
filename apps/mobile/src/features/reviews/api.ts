@@ -21,10 +21,15 @@ export interface MyReview {
 
 export const REVIEWS_PAGE_SIZE = 20;
 
-export async function fetchLocationReviews(locationId: string): Promise<LocationReview[]> {
+/** Eine Seite mit Bewertungen, neueste zuerst. */
+export async function fetchLocationReviews(
+  locationId: string,
+  offset = 0,
+): Promise<LocationReview[]> {
   const { data, error } = await supabase.rpc('list_location_reviews', {
     p_location_id: locationId,
     p_limit: REVIEWS_PAGE_SIZE,
+    p_offset: offset,
   });
   if (error) throw toApiError(error);
   return data;

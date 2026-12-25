@@ -46,7 +46,8 @@ export function useFavoriteLocations() {
   return {
     locations: (locations.data ?? []).filter((location) => sorted.includes(location.id)),
     isPending: ids.isPending || (sorted.length > 0 && locations.isPending),
-    error: ids.error ?? locations.error,
+    // Schlägt nur das Nachladen fehl, bleibt die geladene Liste stehen.
+    error: ids.isLoadingError ? ids.error : locations.isLoadingError ? locations.error : null,
     refetch: () => Promise.all([ids.refetch(), locations.refetch()]),
   };
 }

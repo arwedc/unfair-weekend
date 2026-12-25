@@ -1,6 +1,6 @@
 import { bookingMode } from '@repo/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import { useAuth, userKeys } from '@/features/auth/auth-context';
 import { offerKeys } from '@/features/offers/queries';
@@ -88,14 +88,20 @@ export function useLivePaidBooking(bookingId: string | null, options: { poll: bo
   return query;
 }
 
-/** Nach Buchen oder Stornieren ändern sich Codes, freie Plätze und Buchungen. */
-function useRefreshAfterBooking() {
+/**
+ * Nach Buchen oder Stornieren ändern sich Codes, freie Plätze und Buchungen.
+ * Die Funktion bleibt dieselbe, damit Effekte sie als Abhängigkeit nutzen können.
+ */
+export function useRefreshAfterBooking() {
   const queryClient = useQueryClient();
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: userKeys.all }),
-      queryClient.invalidateQueries({ queryKey: offerKeys.all }),
-    ]);
+  return useCallback(
+    () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: userKeys.all }),
+        queryClient.invalidateQueries({ queryKey: offerKeys.all }),
+      ]),
+    [queryClient],
+  );
 }
 
 export function useStartPaidBooking() {
@@ -117,5 +123,3 @@ export function useCancelPaidBooking() {
       ]),
   });
 }
-
-export { useRefreshAfterBooking };

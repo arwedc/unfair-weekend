@@ -32,8 +32,8 @@ import { useOffers } from '@/features/offers/queries';
 import type { Offer } from '@/features/offers/types';
 import { useLocationRatings } from '@/features/reviews/queries';
 import { formatRating, reviewCountLabel } from '@/features/reviews/review-logic';
-import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
+import { usePullRefresh } from '@/lib/use-pull-refresh';
 import { arcCorners, blocks, colors, fonts, radii, space } from '@/theme';
 
 /** Ein Lieblingsort: Foto im Bogen, Schild mit Preis und Anzahl, Name und das nächste Angebot. */
@@ -43,6 +43,7 @@ function FavoriteCard({
   rating,
 }: {
   place: FavoriteLocation;
+  /** Fehlt, solange die Angebote nicht geladen sind. */
   summary: FavoriteOfferSummary<Offer> | undefined;
   rating: { average: number; count: number } | undefined;
 }) {
@@ -69,7 +70,7 @@ function FavoriteCard({
           rating
             ? `${t.parts.review.starsAria(formatRating(rating.average, locale))}, ${reviewCountLabel(rating.count, locale)}`
             : '',
-          count > 0 ? f.offers(count) : f.noOffers,
+          summary ? (count > 0 ? f.offers(count) : f.noOffers) : '',
           next ? `${f.next}: ${next.title}, ${nextWhen}` : '',
         ]
           .filter(Boolean)
@@ -92,7 +93,10 @@ function FavoriteCard({
           )}
         </View>
         <OfferHeart locationId={place.id} name={place.company_name} />
-        <PlaceTag count={count} fromCents={summary?.fromCents ?? null} style={styles.tag} />
+        {/* „Gerade nichts frei“ nur, wenn das wirklich feststeht. */}
+        {summary ? (
+          <PlaceTag count={count} fromCents={summary.fromCents} style={styles.tag} />
+        ) : null}
       </View>
 
       <View style={styles.body}>
@@ -165,6 +169,7 @@ export function FavoritesScreen() {
   const { locations, isPending, error, refetch } = useFavoriteLocations();
   const offers = useOffers();
   const ratings = useLocationRatings(locations.map((place) => place.id));
+  const pull = usePullRefresh(() => Promise.all([refetch(), offers.refetch()]));
 
   if (!ready || (userId !== null && isPending)) {
     return (
@@ -204,12 +209,7 @@ export function FavoritesScreen() {
       title={hasPlaces ? f.title : undefined}
       refreshControl={
         <RefreshControl
-          refreshing={false}
-          onRefresh={() => {
-            haptics.selection();
-            void refetch();
-            void offers.refetch();
-          }}
+          {...pull}
           tintColor={colors.accent.strong}
           colors={[colors.accent.strong]}
         />
@@ -232,7 +232,7 @@ export function FavoritesScreen() {
               <Appear index={index}>
                 <FavoriteCard
                   place={place}
-                  summary={summary.get(place.id)}
+                  summary={offers.data ? summary.get(place.id) : undefined}
                   rating={ratings.data?.get(place.id)}
                 />
               </Appear>

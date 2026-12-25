@@ -15,13 +15,14 @@ import { Button, EmptyState, LoadError, Skeleton, Text } from '@/components/ui';
 import { Perforation } from '@/components/vouchers/Perforation';
 import { cancelPolicyText, offerWhenText } from '@/features/offers/feed-logic';
 import { useOffer, useSettings } from '@/features/offers/queries';
-import { cancelPaidBooking, type StartedPaidBooking } from '@/features/payments/api';
+import type { StartedPaidBooking } from '@/features/payments/api';
 import {
   checkoutPhase,
   isTimerUrgent,
   shouldReleaseOnLeave,
 } from '@/features/payments/checkout-logic';
 import {
+  useCancelPaidBooking,
   useLivePaidBooking,
   useRefreshAfterBooking,
   useStartPaidBooking,
@@ -57,6 +58,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
   const { data: offer, error: offerError, isPending, refetch } = useOffer(offerId);
   const { data: settings } = useSettings();
   const start = useStartPaidBooking();
+  const { mutate: releaseSeats } = useCancelPaidBooking();
   const refresh = useRefreshAfterBooking();
 
   const [started, setStarted] = useState<StartedPaidBooking | null>(null);
@@ -87,13 +89,17 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
   useEffect(() => {
     leaveRef.current = { bookingId, release: shouldReleaseOnLeave(phase) };
   }, [bookingId, phase]);
+  const left = useRef(false);
   useEffect(() => {
     const leave = leaveRef;
+    left.current = false;
     return () => {
+      left.current = true;
       const { bookingId: id, release } = leave.current;
-      if (id && release) void cancelPaidBooking(id).catch(() => undefined);
+      // Lädt danach auch das Angebot neu: Beim letzten Platz stünde dort sonst weiter „Ausgebucht“.
+      if (id && release) releaseSeats(id);
     };
-  }, []);
+  }, [releaseSeats]);
 
   // Bezahlt: Code anzeigen.
   const voucherId = booking?.voucher_id ?? null;
@@ -165,26 +171,27 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     }
   };
 
-  const pay = () => {
-    if (started) {
-      void openPaymentSheet(started);
+  const reserve = async () => {
+    let result: StartedPaidBooking;
+    try {
+      result = await start.mutateAsync({ offerId, seats });
+    } catch {
+      // Den Text zeigt `start.error`.
+      if (!left.current) haptics.error();
       return;
     }
-    start.mutate(
-      { offerId, seats },
-      {
-        onSuccess: (result) => {
-          setStarted(result);
-          setOffsetMs(clockOffsetMs(result.server_now));
-          void refresh();
-          void openPaymentSheet(result);
-        },
-        onError: () => {
-          haptics.error();
-        },
-      },
-    );
+    // Schon zurückgegangen, bevor die Antwort kam: Plätze freigeben statt 10 Minuten blockieren.
+    if (left.current) {
+      releaseSeats(result.booking_id);
+      return;
+    }
+    setStarted(result);
+    setOffsetMs(clockOffsetMs(result.server_now));
+    void refresh();
+    void openPaymentSheet(result);
   };
+
+  const pay = () => void (started ? openPaymentSheet(started) : reserve());
 
   const restart = () => {
     setStarted(null);
@@ -194,10 +201,8 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     void refresh();
   };
 
-  const abort = () => {
-    if (bookingId) void cancelPaidBooking(bookingId).catch(() => undefined);
-    router.back();
-  };
+  // Die Plätze gibt der Effekt oben frei, sobald der Screen weg ist.
+  const abort = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const header = <Stack.Screen options={{ title: t.common.screens.checkout }} />;
 

@@ -51,7 +51,7 @@ export function FilterBar({ showCity = false }: FilterBarProps) {
               style={styles.cityChip}
               accessible
               accessibilityRole="button"
-              accessibilityLabel={`Stadt: ${getCity(cityId).name}`}
+              accessibilityLabel={t.screens.feed.cityAria(getCity(cityId).name)}
               accessibilityHint={m.cityHint}
             >
               <MapPin size={14} strokeWidth={2.25} color={colors.text.inverse} />

@@ -187,6 +187,96 @@ describe('buildMapHtml', () => {
   });
 });
 
+describe('Meldung an die App: Karte bereit oder Fehler', () => {
+  /** Lässt das Skript der Seite mit einer nachgebauten Karte laufen und sammelt, was die App erfährt. */
+  function runPage() {
+    const html = buildMapHtml({ styleUrl: 'https://example.org/style' });
+    const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+    const messages: string[] = [];
+    const handlers: Partial<Record<string, ((event: object) => void)[]>> = {};
+    const page = { tilesDone: false };
+    const nothing = () => undefined;
+    const known: Record<string, unknown> = {
+      on: (type: string, ...rest: unknown[]) => {
+        // Mit Ebene (z. B. Tipp auf „pins“) hier nicht gebraucht.
+        if (rest.length === 1) (handlers[type] ??= []).push(rest[0] as (event: object) => void);
+      },
+      areTilesLoaded: () => page.tilesDone,
+      touchZoomRotate: { disableRotation: nothing },
+    };
+    const map = new Proxy(known, { get: (target, key: string) => target[key] ?? nothing });
+    const maplibregl = {
+      Map: function FakeMap() {
+        return map;
+      },
+    };
+    const canvas = {
+      getContext: () => new Proxy({}, { get: () => nothing, set: () => true }),
+    };
+    const window = {
+      maplibregl,
+      ReactNativeWebView: {
+        postMessage: (raw: string) => messages.push(parseMapMessage(raw)?.type ?? '?'),
+      },
+    };
+    const document = { addEventListener: nothing, createElement: () => canvas };
+    // Das eigene Skript der Seite, genau das soll hier laufen.
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval
+    const run = new Function('window', 'document', 'maplibregl', 'Path2D', script) as (
+      ...parts: unknown[]
+    ) => void;
+    run(window, document, maplibregl, function FakePath() {
+      return new Proxy({}, { get: () => nothing });
+    });
+    const fire = (type: string, event: object = {}) =>
+      handlers[type]?.forEach((handler) => handler(event));
+    return { messages, page, fire };
+  }
+
+  const tileError = { tile: {}, sourceId: 'openmaptiles', error: { message: 'Failed to fetch' } };
+  const tileLoaded = { tile: {}, sourceId: 'openmaptiles' };
+
+  it('meldet „bereit“, wenn alles lädt', () => {
+    const { messages, fire } = runPage();
+    fire('style.load');
+    fire('data', tileLoaded);
+    expect(messages).toEqual([]);
+    fire('load');
+    expect(messages).toEqual(['ready']);
+  });
+
+  it('behält die Karte, wenn nur eine Kachel fehlt', () => {
+    const { messages, page, fire } = runPage();
+    fire('style.load');
+    fire('error', tileError);
+    // MapLibre meldet 'load' schon nach dem ersten Kachelfehler, die übrigen laden noch.
+    fire('load');
+    expect(messages).toEqual([]);
+    fire('data', tileLoaded);
+    page.tilesDone = true;
+    fire('idle');
+    expect(messages).toEqual(['ready']);
+  });
+
+  it('meldet einen Fehler, wenn gar keine Kachel ankommt, auch wenn die eigenen Nadeln da sind', () => {
+    const { messages, page, fire } = runPage();
+    fire('style.load');
+    fire('error', tileError);
+    fire('load');
+    fire('error', tileError);
+    page.tilesDone = true;
+    fire('data', { tile: {}, sourceId: 'places' });
+    fire('idle');
+    expect(messages).toEqual(['error']);
+  });
+
+  it('meldet einen Fehler sofort, wenn der Kartenstil fehlt', () => {
+    const { messages, fire } = runPage();
+    fire('error', { error: { message: 'Failed to fetch' } });
+    expect(messages).toEqual(['error']);
+  });
+});
+
 describe('parseMapMessage', () => {
   it('liest bekannte Nachrichten', () => {
     expect(parseMapMessage('{"type":"ready"}')).toEqual({ type: 'ready' });

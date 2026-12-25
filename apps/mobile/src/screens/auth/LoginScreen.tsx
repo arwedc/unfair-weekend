@@ -2,8 +2,15 @@ import { emailSchema, otpVerifySchema } from '@repo/shared';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
 import { KeyRound, Mail, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthStage, INTRO_WIDTH, type AuthScene } from '@/components/auth/AuthStage';
@@ -49,6 +56,7 @@ export function LoginScreen() {
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const passwordRef = useRef<TextInputInstance>(null);
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [confirmationCode, setConfirmationCode] = useState('');
   const [devEmail, setDevEmail] = useState(DEV_EMAIL);
@@ -350,8 +358,11 @@ export function LoginScreen() {
           autoComplete="email"
           textContentType="emailAddress"
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
         />
         <Input
+          ref={passwordRef}
           label={a.password}
           labelAction={{
             label: a.forgotPassword,

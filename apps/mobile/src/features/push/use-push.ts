@@ -4,6 +4,8 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 
+import { useLocale } from '@/lib/i18n/context';
+
 import {
   configureNotificationHandler,
   ensureAndroidChannel,
@@ -54,14 +56,20 @@ const pushStatusKey = ['push-status'] as const;
 
 /** Stand für die Profilzeile. Lädt neu, wenn die App wieder in den Vordergrund kommt. */
 export function usePushStatus() {
+  const locale = useLocale();
   return useQuery({
     queryKey: pushStatusKey,
     queryFn: async () => {
       const availability = pushAvailability();
-      if (availability !== 'ok') return pushRowState(availability, 'undetermined', false);
+      if (availability !== 'ok') {
+        return { availability, permission: 'undetermined' as const, optedOut: false };
+      }
       const [permission, optedOut] = await Promise.all([getPushPermission(), isPushOptedOut()]);
-      return pushRowState(availability, permission, optedOut);
+      return { availability, permission, optedOut };
     },
+    // Erst hier entsteht der Text, damit er mit der Sprache wechselt.
+    select: ({ availability, permission, optedOut }) =>
+      pushRowState(availability, permission, optedOut, locale),
     staleTime: 0,
   });
 }

@@ -366,9 +366,32 @@ ${MAP_LOOK_SCRIPT}
     map.jumpTo({ center: lngLat, zoom: config.zoom });
   };
 
-  map.on('error', function (event) {
-    if (!loaded) send({ type: 'error', message: event && event.error ? String(event.error.message) : '' });
+  // Meldet der App genau einmal, ob die Karte brauchbar ist. Fehlt nur eine Kachel oder ein Symbol,
+  // ist sie das. MapLibre feuert 'load' aber schon beim ersten Kachelfehler, während die übrigen
+  // noch laden: Dann warten, bis eine Kachel da ist oder alle fehlgeschlagen sind.
+  var hasStyle = false, hasTile = false, problem = null, reported = false;
+  function report() {
+    if (reported) return;
+    if (loaded && (hasTile || problem === null)) {
+      reported = true;
+      send({ type: 'ready' });
+    } else if (problem !== null && (!hasStyle || (loaded && map.areTilesLoaded()))) {
+      reported = true;
+      send({ type: 'error', message: problem });
+    }
+  }
+  map.on('style.load', function () { hasStyle = true; });
+  map.on('data', function (event) {
+    if (!event.tile) return;
+    // Die eigenen Nadeln brauchen kein Netz und sagen nichts über die Karte aus.
+    if (event.sourceId !== 'places' && event.sourceId !== 'cities') hasTile = true;
+    report();
   });
+  map.on('error', function (event) {
+    problem = event && event.error ? String(event.error.message) : '';
+    report();
+  });
+  map.on('idle', report);
 
   // Farben, bevor die erste Kachel gezeichnet ist, sonst blitzt der graue Stil auf.
   map.on('style.load', function () { look.colorize(map); });
@@ -415,7 +438,7 @@ ${MAP_LOOK_SCRIPT}
     pending = null;
     pendingCities = null;
     applySelection();
-    send({ type: 'ready' });
+    report();
   });
 })();
 </script>

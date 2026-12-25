@@ -1,5 +1,5 @@
 /** Daten-Hooks für Bewertungen (TanStack Query). */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth, userKeys } from '@/features/auth/auth-context';
 
@@ -10,7 +10,9 @@ import {
   fetchLocationReviews,
   fetchMyReviews,
   reportReview,
+  REVIEWS_PAGE_SIZE,
 } from './api';
+import { mergeReviewPages } from './review-logic';
 
 export const reviewKeys = {
   all: ['reviews'] as const,
@@ -21,10 +23,15 @@ export const reviewKeys = {
   mine: (userId: string) => [...userKeys.all, userId, 'reviews'] as const,
 };
 
+/** Bewertungen eines Orts als eine Liste, neueste zuerst. `fetchNextPage` lädt ältere dazu. */
 export function useLocationReviews(locationId: string, options: { enabled?: boolean } = {}) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: reviewKeys.location(locationId),
-    queryFn: () => fetchLocationReviews(locationId),
+    queryFn: ({ pageParam }) => fetchLocationReviews(locationId, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, pages) =>
+      lastPage.length < REVIEWS_PAGE_SIZE ? undefined : pages.length * REVIEWS_PAGE_SIZE,
+    select: ({ pages }) => mergeReviewPages(pages),
     enabled: (options.enabled ?? true) && locationId !== '',
   });
 }
@@ -76,11 +83,12 @@ export function useCreateReview() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createReview,
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: reviewKeys.all }),
-        queryClient.invalidateQueries({ queryKey: userKeys.all }),
-      ]),
+    // Nicht auf das Nachladen warten: Danach gibt es das Sheet nicht mehr, und es könnte weder
+    // den Erfolg melden noch sich schließen.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: reviewKeys.all });
+      void queryClient.invalidateQueries({ queryKey: userKeys.all });
+    },
   });
 }
 

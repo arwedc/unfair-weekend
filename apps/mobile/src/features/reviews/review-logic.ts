@@ -22,6 +22,14 @@ export function reviewCountLabel(count: number, locale: Locale = DEFAULT_LOCALE)
   return getMessages(locale).logic.reviewCount(count);
 }
 
+/**
+ * Seiten aus `list_location_reviews` zu einer Liste. Kommt zwischen zwei Seiten eine neue Bewertung
+ * dazu, rutscht alles um eins weiter und die nächste Seite beginnt mit einer, die schon da ist.
+ */
+export function mergeReviewPages<T extends { id: string }>(pages: readonly (readonly T[])[]): T[] {
+  return [...new Map(pages.flat().map((review) => [review.id, review])).values()];
+}
+
 /** Wie viele Sterne voll gezeichnet werden (auf halbe Sterne gerundet). */
 export function starFill(value: number, index: number): 'full' | 'half' | 'empty' {
   const rounded = Math.round(value * 2) / 2;

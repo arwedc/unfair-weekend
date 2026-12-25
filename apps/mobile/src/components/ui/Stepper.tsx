@@ -2,6 +2,7 @@ import { Minus, Plus, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
+import { useT } from '@/lib/i18n/context';
 import { colors, layout, radii, space } from '@/theme';
 
 import { PressableScale } from './PressableScale';
@@ -46,6 +47,7 @@ function StepButton({
 
 /** Zähler mit Minus und Plus, z. B. für die Platzwahl. */
 export function Stepper({ value, min, max, onChange, label }: StepperProps) {
+  const { t } = useT();
   return (
     <View
       style={styles.row}
@@ -61,7 +63,7 @@ export function Stepper({ value, min, max, onChange, label }: StepperProps) {
     >
       <StepButton
         icon={Minus}
-        label="Weniger"
+        label={t.common.less}
         disabled={value <= min}
         onPress={() => onChange(value - 1)}
       />
@@ -70,7 +72,7 @@ export function Stepper({ value, min, max, onChange, label }: StepperProps) {
       </Text>
       <StepButton
         icon={Plus}
-        label="Mehr"
+        label={t.common.more}
         disabled={value >= max}
         onPress={() => onChange(value + 1)}
       />

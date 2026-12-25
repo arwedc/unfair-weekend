@@ -2,7 +2,15 @@ import { Flag } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, IconButton, SectionHeader, type SheetRef, Skeleton, Text } from '@/components/ui';
+import {
+  Button,
+  IconButton,
+  LoadError,
+  SectionHeader,
+  type SheetRef,
+  Skeleton,
+  Text,
+} from '@/components/ui';
 import { avatarBlock } from '@/features/profile/profile-logic';
 import type { LocationReview } from '@/features/reviews/api';
 import { useLocationRating, useLocationReviews, useMyReviews } from '@/features/reviews/queries';
@@ -87,6 +95,7 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
 
   const items = reviews.data ?? [];
   const visible = showAll ? items : items.slice(0, PREVIEW_COUNT);
+  const hasMore = showAll && reviews.hasNextPage && items.length < (rating.data?.review_count ?? 0);
 
   const report = (review: LocationReview) => {
     setToReport(review);
@@ -102,6 +111,15 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
           <Skeleton width="45%" height={44} />
           <Skeleton height={88} />
         </View>
+      ) : rating.isLoadingError || reviews.isLoadingError ? (
+        <LoadError
+          compact
+          error={rating.error ?? reviews.error}
+          onRetry={() => {
+            if (rating.isError) void rating.refetch();
+            if (reviews.isError) void reviews.refetch();
+          }}
+        />
       ) : rating.data ? (
         <>
           <View style={styles.summary}>
@@ -126,10 +144,19 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
             ))}
           </View>
 
+          {hasMore ? (
+            <Button
+              label={t.parts.review.showMore}
+              variant="secondary"
+              fullWidth
+              loading={reviews.isFetchingNextPage}
+              onPress={() => void reviews.fetchNextPage()}
+            />
+          ) : null}
           {items.length > PREVIEW_COUNT ? (
             <Button
               label={showAll ? t.parts.review.showLess : t.parts.review.showAll}
-              variant="secondary"
+              variant={hasMore ? 'ghost' : 'secondary'}
               fullWidth
               onPress={() => setShowAll((value) => !value)}
             />

@@ -82,7 +82,8 @@ export function ReviewSheet({ sheetRef, voucherId, locationName }: ReviewSheetPr
         fullWidth
         haptic
         disabled={rating === 0}
-        loading={create.isPending}
+        // Nach dem Senden gesperrt lassen, bis das Sheet zu ist.
+        loading={create.isPending || create.isSuccess}
         onPress={send}
       />
     </Sheet>

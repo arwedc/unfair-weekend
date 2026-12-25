@@ -55,8 +55,8 @@ import {
 import { useOfferFilters } from '@/features/offers/filters-context';
 import { useOffers } from '@/features/offers/queries';
 import { useCityFromLocation } from '@/features/offers/use-location-city';
-import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
+import { usePullRefresh } from '@/lib/use-pull-refresh';
 import { colors, layout, space } from '@/theme';
 
 /** Welche Darstellung eine Reihe bekommt. Alles andere (z. B. Kategorien) sind große Karten. */
@@ -142,7 +142,8 @@ export function FeedScreen() {
   const { t, locale, labels } = useT();
   const m = t.screens.feed;
   const { filters, setFilters, resetFilters, cityId, setCityId } = useOfferFilters();
-  const { data, error, isPending, isRefetching, refetch } = useOffers();
+  const { data, error, isPending, refetch } = useOffers();
+  const pull = usePullRefresh(refetch);
   const [searchOpen, setSearchOpen] = useState(false);
   // Höhe des schwebenden Kopfs, damit der Feed darunter beginnt. Startwert, bis er gemessen ist.
   const [topHeight, setTopHeight] = useState(insets.top + TOP_ROW_HEIGHT);
@@ -349,11 +350,7 @@ export function FeedScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => {
-                haptics.selection();
-                void refetch();
-              }}
+              {...pull}
               tintColor={colors.accent.strong}
               colors={[colors.accent.strong]}
               progressViewOffset={topHeight}
