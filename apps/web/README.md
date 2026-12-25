@@ -46,10 +46,16 @@ src/
 ## Regeln
 
 - **Neue Seite im Portal oder Admin-Bereich:** in `src/lib/protected-paths.ts` **und** im `matcher` von `src/proxy.ts` eintragen, sonst läuft die Sitzung dort ab. Ein Test prüft das.
+- **Neue Seite im Admin-Bereich:** zusätzlich ins Menü (`components/shell/nav.ts`), auch das prüft ein Test. Abfragen stehen in `lib/admin/queries.ts`, Aktionen in `app/(admin)/admin/actions.ts`. Was gerade passiert ist, meldet `ActionFeedback` über der Liste.
 - **Rechte prüft die Datenbank.** `requireAccount()` und `requireAdmin()` (`src/lib/auth.ts`) sorgen nur dafür, dass niemand auf der falschen Seite landet.
 - **Fehler:** Erwartete Fehler als Text im Formular zeigen (`parseRpcError`), Störungen werfen. Dann erscheint die Fehlerseite des Bereichs mit „Erneut versuchen“.
 - **Abmelden** immer mit `scope: 'local'`, sonst fliegen alle Geräte des Standorts raus.
 - **Passwörter:** Feld `components/password-input.tsx`, Regeln für neue Passwörter `newPasswordSchema` aus `@repo/shared`. Ob es zu einer Adresse ein Konto gibt, darf keine Meldung verraten (`revealsAccount()` in `src/lib/account/password.ts`).
 - **Externe Quellen** (Skripte, Schnittstellen, eingebettete Seiten) sind durch die Header in `next.config.ts` gesperrt und müssen dort erlaubt werden.
+
+## Überwachung
+
+- `/api/health` antwortet mit 200, wenn Website und Datenbank laufen, sonst mit 503. Ein Überwachungsdienst kann die Adresse alle paar Minuten aufrufen. Der Grund einer Störung steht nur im Server-Protokoll.
+- `/admin/betrieb` zeigt, ob Push-Versand und Hintergrundaufgaben laufen. Störungen stehen auch auf der Übersicht (`/admin`).
 
 Backend-Vertrag (Tabellen, RPCs, Fehlercodes, Testzugänge): [docs/BACKEND.md](../../docs/BACKEND.md)

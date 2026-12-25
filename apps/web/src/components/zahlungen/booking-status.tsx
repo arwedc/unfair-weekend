@@ -18,14 +18,14 @@ const BOOKING_TONE: Record<Booking['status'], Tone> = {
   ausgezahlt: 'success',
 };
 
-const REFUND_TONE: Record<NonNullable<Booking['refund_status']>, Tone> = {
+export const REFUND_TONE: Record<NonNullable<Booking['refund_status']>, Tone> = {
   offen: 'warning',
   angefragt: 'warning',
   erstattet: 'neutral',
   fehlgeschlagen: 'error',
 };
 
-const TRANSFER_TONE: Record<NonNullable<Booking['transfer_status']>, Tone> = {
+export const TRANSFER_TONE: Record<NonNullable<Booking['transfer_status']>, Tone> = {
   ueberwiesen: 'success',
   zurueckholen: 'warning',
   zurueckgeholt: 'neutral',
@@ -36,7 +36,8 @@ const TRANSFER_TONE: Record<NonNullable<Booking['transfer_status']>, Tone> = {
 export function BookingStatusBadge({ booking, labels }: { booking: Booking; labels: EnumLabels }) {
   if (booking.refund_status) {
     return (
-      <Badge tone={REFUND_TONE[booking.refund_status]}>
+      // „Erstattung fehlgeschlagen“ ist länger als eine halbe Handybreite.
+      <Badge tone={REFUND_TONE[booking.refund_status]} className="!whitespace-normal">
         {labels.refundStatus[booking.refund_status]}
       </Badge>
     );

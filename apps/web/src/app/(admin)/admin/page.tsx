@@ -1,6 +1,7 @@
 import {
   Activity,
   BarChart3,
+  ChevronRight,
   CircleCheck,
   ClipboardList,
   Flag,
@@ -13,19 +14,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 import { formatDate } from '@repo/shared/utils';
-import { DataTable, NumberCell, SectionTitle } from '@/components/admin/list';
+import { SectionTitle } from '@/components/admin/list';
 import { WeeklyChart } from '@/components/admin/weekly-chart';
+import { DataTable, type Column } from '@/components/data-table';
 import { Segmented } from '@/components/segmented';
-import {
-  buttonClass,
-  Card,
-  EmptyState,
-  Loading,
-  Notice,
-  PageHeader,
-  Skeleton,
-  StatTile,
-} from '@/components/ui';
+import { Card, EmptyState, Loading, Notice, PageHeader, Skeleton, StatTile } from '@/components/ui';
 import { listHref, PARAM, readOption, type SearchParams } from '@/lib/admin/list';
 import {
   fillWeeks,
@@ -65,29 +58,31 @@ function Todos({
   const m = i18n.t.adminArea.overview;
   const problems = status ? problemCount(status) : 0;
   const reports = status?.reported_reviews ?? 0;
-  const items: { icon: LucideIcon; text: string; href: string; action: string }[] = [];
+  const items: { icon: LucideIcon; title: string; text: string; href: string; urgent?: true }[] =
+    [];
   if (problems > 0) {
     items.push({
       icon: Activity,
-      text: m.problems(problems),
+      title: m.problems(problems),
+      text: m.problemsText,
       href: '/admin/betrieb',
-      action: m.problemsAction,
+      urgent: true,
     });
   }
   if (reports > 0) {
     items.push({
       icon: Flag,
-      text: m.reports(reports),
+      title: m.reports(reports),
+      text: m.reportsText,
       href: '/admin/bewertungen',
-      action: m.reportsAction,
     });
   }
   if (pendingLocations > 0) {
     items.push({
       icon: ClipboardList,
-      text: m.applications(pendingLocations),
+      title: m.applications(pendingLocations),
+      text: m.applicationsText,
       href: '/admin/standorte',
-      action: m.applicationsAction,
     });
   }
 
@@ -100,21 +95,32 @@ function Todos({
         </Notice>
       )}
       {items.length > 0 ? (
-        <Card>
+        <Card className="overflow-hidden">
           <ul className="divide-y divide-border-subtle">
-            {items.map(({ icon: Icon, text, href, action }) => (
-              <li
-                key={href}
-                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-6"
-              >
-                <span className="flex items-center gap-3.5 text-body-strong text-text-primary">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-subtle text-accent-on-subtle">
-                    <Icon aria-hidden className="size-5" />
+            {items.map(({ icon: Icon, title, text, href, urgent }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-background-muted focus-visible:-outline-offset-2 sm:px-6"
+                >
+                  <span
+                    aria-hidden
+                    className={`grid size-11 shrink-0 place-items-center rounded-[14px] ${
+                      urgent
+                        ? 'bg-status-error-subtle text-status-error-text'
+                        : 'bg-accent-subtle text-accent-on-subtle'
+                    }`}
+                  >
+                    <Icon className="size-5" />
                   </span>
-                  {text}
-                </span>
-                <Link href={href} className={buttonClass('secondary', '', 'sm')}>
-                  {action}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body-strong text-text-primary">{title}</span>
+                    <span className="block text-callout text-text-secondary">{text}</span>
+                  </span>
+                  <ChevronRight
+                    aria-hidden
+                    className="size-5 shrink-0 text-text-tertiary transition-transform motion-safe:group-hover:translate-x-0.5"
+                  />
                 </Link>
               </li>
             ))}
@@ -163,24 +169,51 @@ function Stock({ current, i18n }: { current: AdminMetrics['current']; i18n: I18n
   );
 }
 
-function MetricCells({ values, i18n }: { values: MetricValues; i18n: I18n }) {
+/** Tabelle mit allen Kennzahlen je Zeile. Die erste Spalte nennt, wozu sie gehören. */
+function MetricTable<Row extends MetricValues>({
+  label,
+  first,
+  rows,
+  rowKey,
+  i18n: { locale, t },
+}: {
+  label: string;
+  first: { header: string; cell: (row: Row) => ReactNode };
+  rows: readonly Row[];
+  rowKey: (row: Row) => string;
+  i18n: I18n;
+}) {
+  const m = t.adminArea.overview;
+  const number = (key: keyof MetricValues, header: string): Column<Row> => ({
+    key,
+    header,
+    numeric: true,
+    cell: (row) => formatCount(row[key] ?? 0, locale),
+  });
   return (
-    <>
-      <NumberCell>{formatCount(values.views, i18n.locale)}</NumberCell>
-      <NumberCell>{formatCount(values.claims, i18n.locale)}</NumberCell>
-      <NumberCell>{formatCount(values.redemptions, i18n.locale)}</NumberCell>
-      <NumberCell>{formatRate(values.redemption_rate, i18n.locale)}</NumberCell>
-      <NumberCell>{formatCount(values.cancellations, i18n.locale)}</NumberCell>
-      <NumberCell>{formatCount(values.no_shows, i18n.locale)}</NumberCell>
-    </>
-  );
-}
-
-function RowTitle({ children }: { children: ReactNode }) {
-  return (
-    <th scope="row" className="px-4 py-3 pl-5 font-medium text-text-primary">
-      {children}
-    </th>
+    <DataTable
+      label={label}
+      rows={rows}
+      rowKey={rowKey}
+      columns={[
+        {
+          key: 'name',
+          header: first.header,
+          cell: (row) => <span className="font-semibold text-text-primary">{first.cell(row)}</span>,
+        },
+        number('views', m.views),
+        number('claims', m.claims),
+        number('redemptions', m.redemptions),
+        {
+          key: 'redemption_rate',
+          header: m.rate,
+          numeric: true,
+          cell: (row) => formatRate(row.redemption_rate, locale),
+        },
+        number('cancellations', m.cancellations),
+        number('no_shows', m.noShows),
+      ]}
+    />
   );
 }
 
@@ -188,7 +221,6 @@ function Usage({ metrics, i18n }: { metrics: AdminMetrics; i18n: I18n }) {
   const { locale, t, labels } = i18n;
   const m = t.adminArea.overview;
   const totals = { ...NO_METRICS, ...metrics.totals };
-  const columns = [m.views, m.claims, m.redemptions, m.rate, m.cancellations, m.noShows];
 
   if (totals.views === 0 && totals.claims === 0 && totals.redemptions === 0) {
     return (
@@ -237,14 +269,13 @@ function Usage({ metrics, i18n }: { metrics: AdminMetrics; i18n: I18n }) {
               {m.chartTable}
             </summary>
             <div className="px-3 pb-3">
-              <DataTable label={m.chartTitle} head={[m.week, ...columns]}>
-                {[...weeks].reverse().map((week) => (
-                  <tr key={week.week_start}>
-                    <RowTitle>{weekLabel(week.week_start)}</RowTitle>
-                    <MetricCells values={week} i18n={i18n} />
-                  </tr>
-                ))}
-              </DataTable>
+              <MetricTable
+                label={m.chartTitle}
+                first={{ header: m.week, cell: (week) => weekLabel(week.week_start) }}
+                rows={[...weeks].reverse()}
+                rowKey={(week) => week.week_start}
+                i18n={i18n}
+              />
             </div>
           </details>
         </Card>
@@ -252,33 +283,34 @@ function Usage({ metrics, i18n }: { metrics: AdminMetrics; i18n: I18n }) {
 
       <section aria-labelledby="nach-partner">
         <SectionTitle id="nach-partner" title={m.byPartner} />
-        <DataTable label={m.byPartner} head={[t.adminArea.list.partner, ...columns]}>
-          {byClaims(metrics.by_location).map((location) => (
-            <tr key={location.location_id}>
-              <RowTitle>
-                <Link
-                  href={listHref('/admin/angebote', { [PARAM.partner]: location.location_id })}
-                  className="hover:underline"
-                >
-                  {location.location_name}
-                </Link>
-              </RowTitle>
-              <MetricCells values={location} i18n={i18n} />
-            </tr>
-          ))}
-        </DataTable>
+        <MetricTable
+          label={m.byPartner}
+          first={{
+            header: t.adminArea.list.partner,
+            cell: (location) => (
+              <Link
+                href={listHref('/admin/angebote', { [PARAM.partner]: location.location_id })}
+                className="hover:underline"
+              >
+                {location.location_name}
+              </Link>
+            ),
+          }}
+          rows={byClaims(metrics.by_location)}
+          rowKey={(location) => location.location_id}
+          i18n={i18n}
+        />
       </section>
 
       <section aria-labelledby="nach-kategorie">
         <SectionTitle id="nach-kategorie" title={m.byCategory} />
-        <DataTable label={m.byCategory} head={[m.category, ...columns]}>
-          {byClaims(metrics.by_category).map((row) => (
-            <tr key={row.category}>
-              <RowTitle>{labels.offerCategory[row.category]}</RowTitle>
-              <MetricCells values={row} i18n={i18n} />
-            </tr>
-          ))}
-        </DataTable>
+        <MetricTable
+          label={m.byCategory}
+          first={{ header: m.category, cell: (row) => labels.offerCategory[row.category] }}
+          rows={byClaims(metrics.by_category)}
+          rowKey={(row) => row.category}
+          i18n={i18n}
+        />
       </section>
     </div>
   );

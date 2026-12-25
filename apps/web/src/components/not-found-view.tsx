@@ -1,4 +1,6 @@
+import { MapPinOff } from 'lucide-react';
 import Link from 'next/link';
+import { StatusMessage } from '@/components/status-message';
 import { buttonClass } from '@/components/ui';
 import { getT } from '@/lib/i18n/locale';
 
@@ -7,12 +9,10 @@ export async function NotFoundView() {
   const { t } = await getT();
   const m = t.common.errorPage;
   return (
-    <div className="mx-auto max-w-md px-4 py-12 text-center">
-      <h1 className="text-title2 text-text-primary">{m.notFoundTitle}</h1>
-      <p className="mt-2 text-callout text-text-secondary">{m.notFoundText}</p>
-      <Link href="/" className={`${buttonClass('secondary')} mt-6`}>
+    <StatusMessage icon={MapPinOff} sticker="404" title={m.notFoundTitle} text={m.notFoundText}>
+      <Link href="/" className={buttonClass('primary', 'mt-8')}>
         {m.toStart}
       </Link>
-    </div>
+    </StatusMessage>
   );
 }

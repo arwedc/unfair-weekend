@@ -10,7 +10,10 @@ const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   return {
+    // Für das Vorschaubild geteilter Links. Ohne eingetragene Adresse gilt der Standard von Next.
+    ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
     title: { default: t.common.appTitle, template: '%s · Kiepn' },
     description: t.common.appDescription,
   };

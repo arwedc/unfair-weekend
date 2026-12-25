@@ -1,3 +1,3 @@
 'use client';
 
-export { ErrorView as default } from '@/components/error-view';
+export { StandaloneErrorView as default } from '@/components/error-view';

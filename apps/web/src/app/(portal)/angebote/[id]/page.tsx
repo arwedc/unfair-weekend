@@ -7,9 +7,9 @@ import { formatDateTime } from '@repo/shared/utils';
 import { GuestList, type Guest } from '@/components/checkin/guest-list';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { CancelOffer } from '@/components/offers/cancel-offer';
-import { OfferDetailTabs } from '@/components/offers/offer-detail-tabs';
 import { OfferForm } from '@/components/offers/offer-form';
 import { OfferHeaderTicket } from '@/components/offers/offer-ticket';
+import { Tabs } from '@/components/tabs';
 import { BackLink, buttonClass, Loading, Notice, Skeleton } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
 import { getParticipants, guestName, type Participant } from '@/lib/checkin/queries';
@@ -45,7 +45,7 @@ interface PageProps {
   params: Promise<{ id: string }>;
   /**
    * `neu=1`: gerade angelegt. `abgesagt=3`: gerade abgesagt, dabei wurden drei Codes storniert.
-   * `ansicht=bearbeiten`: Formular statt Gästeliste (`OfferDetailTabs`).
+   * `ansicht=bearbeiten`: Formular statt Gästeliste (`Tabs`).
    */
   searchParams: Promise<{ abgesagt?: string; neu?: string }>;
 }
@@ -178,26 +178,37 @@ async function OfferDetail({ params, searchParams }: PageProps) {
             </Notice>
           ) : null}
           <FreshOnVisit>
-            <OfferDetailTabs
-              offerId={offer.id}
-              guestCount={guests.filter((g) => SEAT_HOLDING_STATUSES.includes(g.status)).length}
-              guests={guestList}
-              edit={
-                <OfferForm
-                  mode="edit"
-                  action={updateOfferAction.bind(null, offer.id)}
-                  initialValues={offerToFormValues(offer)}
-                  minDiscountPercent={minDiscountPercent}
-                  hasCodes={participants.some((p) => SEAT_HOLDING_STATUSES.includes(p.status))}
-                  seatsTaken={offer.seats_taken}
-                  venue={{ name: location.name, image: images[0] }}
-                >
-                  <CancelOffer
-                    action={cancelOfferAction.bind(null, offer.id)}
-                    seatsTaken={offer.seats_taken}
-                  />
-                </OfferForm>
-              }
+            <Tabs
+              label={m.tabs}
+              param="ansicht"
+              tabs={[
+                {
+                  key: 'gaeste',
+                  label: m.guests,
+                  count: guests.filter((g) => SEAT_HOLDING_STATUSES.includes(g.status)).length,
+                  content: guestList,
+                },
+                {
+                  key: 'bearbeiten',
+                  label: m.edit,
+                  content: (
+                    <OfferForm
+                      mode="edit"
+                      action={updateOfferAction.bind(null, offer.id)}
+                      initialValues={offerToFormValues(offer)}
+                      minDiscountPercent={minDiscountPercent}
+                      hasCodes={participants.some((p) => SEAT_HOLDING_STATUSES.includes(p.status))}
+                      seatsTaken={offer.seats_taken}
+                      venue={{ name: location.name, image: images[0] }}
+                    >
+                      <CancelOffer
+                        action={cancelOfferAction.bind(null, offer.id)}
+                        seatsTaken={offer.seats_taken}
+                      />
+                    </OfferForm>
+                  ),
+                },
+              ]}
             />
           </FreshOnVisit>
         </>

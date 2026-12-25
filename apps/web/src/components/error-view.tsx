@@ -1,7 +1,9 @@
 'use client';
 
+import { RotateCw, Unplug } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
+import { StandaloneFrame, StatusMessage } from '@/components/status-message';
 import { Button, buttonClass } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 
@@ -22,18 +24,29 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
   }, [error]);
 
   return (
-    <div role="alert" className="mx-auto max-w-md px-4 py-12 text-center">
-      <h1 className="text-title2 text-text-primary">{m.title}</h1>
-      <p className="mt-2 text-callout text-text-secondary">{m.text}</p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button type="button" onClick={() => retry()}>
-          {m.retry}
-        </Button>
-        <Link href="/" className={buttonClass('secondary')}>
-          {m.toStart}
-        </Link>
-      </div>
-      {digest ? <p className="mt-6 text-footnote text-text-tertiary">{m.code(digest)}</p> : null}
+    <div role="alert">
+      <StatusMessage icon={Unplug} title={m.title} text={m.text}>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button type="button" onClick={() => retry()}>
+            <RotateCw aria-hidden />
+            {m.retry}
+          </Button>
+          <Link href="/" className={buttonClass('secondary')}>
+            {m.toStart}
+          </Link>
+        </div>
+        {digest ? <p className="mt-6 text-footnote text-text-tertiary">{m.code(digest)}</p> : null}
+      </StatusMessage>
     </div>
+  );
+}
+
+/** Dasselbe für Seiten ohne Menü, z. B. Login und Startseite. */
+export function StandaloneErrorView(props: { error: unknown; retry: () => void }) {
+  const { t } = useT();
+  return (
+    <StandaloneFrame homeLabel={t.shell.toHome}>
+      <ErrorView {...props} />
+    </StandaloneFrame>
   );
 }

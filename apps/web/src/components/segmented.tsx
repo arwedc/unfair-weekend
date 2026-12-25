@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 
 export interface Segment {
   key: string;
@@ -10,9 +11,9 @@ export interface Segment {
 }
 
 /**
- * Umschalter zwischen zwei bis vier Ansichten einer Seite. Die Ansicht steht in der Adresse und
- * lässt sich so verlinken. Mit `onSelect` wechselt sie ohne Anfrage an den Server, wenn beide
- * Inhalte schon geladen sind.
+ * Umschalter zwischen wenigen Ansichten einer Seite. Die Ansicht steht in der Adresse und lässt
+ * sich so verlinken. Mit `onSelect` wechselt sie ohne Anfrage an den Server, wenn alle Inhalte
+ * schon geladen sind. Passen nicht alle nebeneinander, rollt die Leiste zur aktiven.
  */
 export function Segmented({
   label,
@@ -25,8 +26,22 @@ export function Segmented({
   active: string;
   onSelect?: (segment: Segment) => void;
 }) {
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const current = bar.current?.querySelector<HTMLElement>('[aria-current]');
+    if (!bar.current || !current) return;
+    bar.current.scrollLeft =
+      current.offsetLeft -
+      bar.current.offsetLeft -
+      (bar.current.clientWidth - current.offsetWidth) / 2;
+  }, [active]);
+
   return (
-    <nav aria-label={label} className="max-w-full overflow-x-auto">
+    <nav
+      ref={bar}
+      aria-label={label}
+      className="max-w-full overflow-x-auto rounded-full [scrollbar-width:none]"
+    >
       <ul className="inline-flex gap-1 rounded-full bg-gray-100 p-1">
         {segments.map((segment) => {
           const selected = segment.key === active;

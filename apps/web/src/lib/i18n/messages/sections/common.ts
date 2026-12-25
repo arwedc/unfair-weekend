@@ -18,6 +18,7 @@ export const commonDe = {
   saveFailed: 'Speichern hat nicht geklappt.',
   invalidInput: 'Eingabe ungültig.',
   loading: 'Wird geladen …',
+  showMore: (n: number) => `${n} weitere anzeigen`,
   reason: (text: string) => `Grund: ${text}`,
   errorPage: {
     title: 'Das hat nicht geklappt',
@@ -87,6 +88,7 @@ export const commonEn: Widen<typeof commonDe> = {
   saveFailed: "Saving didn't work.",
   invalidInput: 'Invalid input.',
   loading: 'Loading …',
+  showMore: (n) => `Show ${n} more`,
   reason: (text) => `Reason: ${text}`,
   errorPage: {
     title: "That didn't work",
