@@ -2,55 +2,119 @@ import type { Widen } from '../widen';
 
 /** Partner-Registrierung, Antragsstatus und Freischaltung durch den Admin. */
 export const onboardingDe = {
+  /** Die drei Schritte bis zum ersten Angebot, oben auf jeder Seite der Registrierung. */
+  steps: {
+    label: 'Schritte der Registrierung',
+    signUp: 'Zugang',
+    registration: 'Unternehmen',
+    review: 'Prüfung',
+    done: 'erledigt',
+  },
   signUp: {
     title: 'Partner werden',
-    heading: 'Partnerkonto erstellen',
-    intro:
-      'Lege zuerst deinen Zugang an. Danach kannst du dein Unternehmen und den Standort eintragen.',
+    heading: 'Zugang anlegen',
+    intro: 'Dein Unternehmen trägst du gleich im nächsten Schritt ein.',
     firstName: 'Vorname',
     lastName: 'Nachname',
     email: 'E-Mail',
+    emailHint:
+      'Pro Standort gibt es einen Zugang. Nimm am besten eine Adresse, auf die auch dein Team Zugriff hat.',
     password: 'Passwort',
-    passwordHint: 'Mindestens 8 Zeichen.',
-    submit: 'Konto erstellen',
-    submitting: 'Konto wird erstellt …',
-    alreadyRegistered: 'Schon registriert?',
-    toLogin: 'Zum Login',
-    checkInput: 'Bitte prüfe deine Angaben.',
-    failed: 'Konto konnte nicht erstellt werden. Prüfe die E-Mail-Adresse oder melde dich an.',
+    passwordHint: 'Mindestens 8 Zeichen, mit Groß- und Kleinbuchstaben und einer Zahl.',
+    submit: 'Weiter',
+    submitting: 'Zugang wird angelegt …',
+    alreadyRegistered: 'Schon dabei?',
+    toLogin: 'Anmelden',
+    failed:
+      'Der Zugang konnte nicht angelegt werden. Prüfe die E-Mail-Adresse. Hast du schon einen Zugang, melde dich damit an.',
+    weakPassword:
+      'Das Passwort ist zu einfach. Nimm mindestens 8 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl.',
+    tooMany: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuch es dann noch einmal.',
+    aside: {
+      title: 'In drei Schritten dabei',
+      steps: [
+        { title: 'Zugang anlegen', text: 'Name, E-Mail und Passwort.' },
+        {
+          title: 'Unternehmen eintragen',
+          text: 'Name, Adresse und Telefonnummer deines Standorts.',
+        },
+        {
+          title: 'Wir prüfen, du legst los',
+          text: 'Wir schauen uns jeden Antrag persönlich an. Danach stellst du dein erstes Angebot ein.',
+        },
+      ],
+    },
   },
   registration: {
-    title: 'Unternehmen registrieren',
-    intro: 'Trag die Unternehmens- und Standortdaten ein. Wir prüfen den Antrag persönlich.',
-    companyName: 'Unternehmen',
+    title: 'Unternehmen eintragen',
+    intro: 'Daraus entsteht dein Profil in der App.',
+    companyTitle: 'Dein Unternehmen',
+    companyName: 'Name',
     companyNamePlaceholder: 'z. B. Café Morgenrot',
+    description: 'Was bietet ihr an?',
+    descriptionHint: 'Ein, zwei Sätze für deine Seite in der App.',
+    locationTitle: 'Dein Standort',
     locationName: 'Name des Standorts',
-    locationNamePlaceholder: 'z. B. Café Morgenrot Münster',
+    locationNameHint:
+      'Steht in der App bei jedem Angebot. Bei mehreren Filialen am besten mit Ort.',
     street: 'Straße und Hausnummer',
     postalCode: 'Postleitzahl',
     city: 'Ort',
-    phone: 'Telefonnummer für Rückfragen',
-    website: 'Website (optional)',
-    description: 'Was bietet ihr an? (optional)',
-    privacy:
-      'Wir nutzen deine E-Mail-Adresse und Telefonnummer zur Kontaktaufnahme. Wir prüfen die Angaben und melden uns mit der Entscheidung oder bei Rückfragen. Angebote kannst du nach der Freischaltung veröffentlichen.',
+    contactTitle: 'Kontakt',
+    phone: 'Telefon',
+    phoneHint:
+      'Für unsere Rückfragen. Nach der Freischaltung steht die Nummer auch in der App auf deiner Seite.',
     phoneRequired: 'Bitte gib eine Telefonnummer an, unter der wir dich erreichen können.',
-    submit: 'Antrag zur Prüfung senden',
+    phoneInvalid: 'Bitte gib eine gültige Telefonnummer ein, z. B. 0251 123456.',
+    website: 'Website',
+    websiteInvalid: 'Bitte gib eine gültige Adresse ein, z. B. www.dein-cafe.de.',
+    after:
+      'Wir prüfen deine Angaben und rufen an, wenn etwas unklar ist. Danach kannst du Angebote veröffentlichen.',
+    submit: 'Antrag absenden',
     submitting: 'Antrag wird gesendet …',
     failed: 'Der Antrag konnte nicht gespeichert werden.',
   },
   application: {
-    title: 'Partnerantrag',
-    approvedHeading: 'Unternehmen freigeschaltet',
-    rejectedHeading: 'Antrag abgelehnt',
-    pendingHeading: 'Antrag wird geprüft',
-    approvedText: 'Dein Standort ist freigeschaltet. Du kannst jetzt Angebote veröffentlichen.',
-    toPortal: 'Zum Partnerportal',
-    rejectedText: 'Wir können den Standort aktuell nicht aufnehmen.',
-    rejectedContact: 'Bei Rückfragen erreichst du uns über die bekannten Kontaktwege.',
-    pendingText:
-      'Danke für deinen Antrag. Wir prüfen die Angaben und melden uns bei Rückfragen telefonisch.',
-    pendingHint: 'Bis zur Freischaltung kannst du noch keine Angebote veröffentlichen.',
+    title: 'Dein Antrag',
+    pending: {
+      heading: 'Wir prüfen deinen Antrag',
+      text: 'Danke! Wir schauen uns deine Angaben persönlich an und rufen an, wenn etwas unklar ist.',
+      note: 'Sobald du freigeschaltet bist, siehst du es auf dieser Seite.',
+    },
+    approved: {
+      heading: 'Du bist dabei!',
+      text: 'Dein Standort ist freigeschaltet. Jetzt fehlt nur noch dein erstes Angebot.',
+      toPortal: 'Zum Partnerbereich',
+    },
+    rejected: {
+      heading: 'Nicht freigeschaltet',
+      text: 'Dein Standort kann gerade keine Angebote veröffentlichen.',
+      reason: 'Begründung',
+    },
+    contact: 'Fragen dazu? Schreib uns an',
+    details: {
+      title: 'Deine Angaben',
+      company: 'Unternehmen',
+      location: 'Standort',
+      address: 'Adresse',
+      phone: 'Telefon',
+      website: 'Website',
+      missing: 'Nicht angegeben',
+    },
+    prepare: {
+      title: 'Das kannst du schon vorbereiten',
+      items: [
+        {
+          title: 'Fotos von deinem Standort',
+          text: 'Bis zu fünf Bilder. Das erste steht bei jedem Angebot.',
+        },
+        { title: 'Dein Logo', text: 'Am besten quadratisch.' },
+        {
+          title: 'Eine Idee für dein erstes Angebot',
+          text: 'Was bietest du an, wann, zu welchem Preis und für wie viele Leute?',
+        },
+      ],
+    },
   },
   admin: {
     title: 'Standorte prüfen',
@@ -91,54 +155,117 @@ export const onboardingDe = {
 };
 
 export const onboardingEn: Widen<typeof onboardingDe> = {
+  steps: {
+    label: 'Registration steps',
+    signUp: 'Login',
+    registration: 'Business',
+    review: 'Review',
+    done: 'done',
+  },
   signUp: {
     title: 'Become a partner',
-    heading: 'Create a partner account',
-    intro: 'First create your login. After that you can add your business and venue.',
+    heading: 'Create your login',
+    intro: 'You will add your business in the next step.',
     firstName: 'First name',
     lastName: 'Last name',
     email: 'Email',
+    emailHint: 'Each venue has one login. Best to use an address your team can access too.',
     password: 'Password',
-    passwordHint: 'At least 8 characters.',
-    submit: 'Create account',
-    submitting: 'Creating account …',
-    alreadyRegistered: 'Already registered?',
+    passwordHint: 'At least 8 characters, with upper and lower case letters and a number.',
+    submit: 'Continue',
+    submitting: 'Creating login …',
+    alreadyRegistered: 'Already a partner?',
     toLogin: 'Log in',
-    checkInput: 'Please check your details.',
-    failed: "Couldn't create the account. Check the email address or log in.",
+    failed:
+      "Couldn't create the login. Check the email address. If you already have a login, use it to log in.",
+    weakPassword:
+      'The password is too simple. Use at least 8 characters with upper and lower case letters and a number.',
+    tooMany: 'Too many attempts. Please wait a few minutes and try again.',
+    aside: {
+      title: 'On board in three steps',
+      steps: [
+        { title: 'Create your login', text: 'Name, email and password.' },
+        {
+          title: 'Add your business',
+          text: 'Name, address and phone number of your venue.',
+        },
+        {
+          title: 'We review, you get started',
+          text: 'We look at every application personally. Then you publish your first offer.',
+        },
+      ],
+    },
   },
   registration: {
-    title: 'Register your business',
-    intro: 'Enter your business and venue details. We review every application personally.',
-    companyName: 'Business',
+    title: 'Add your business',
+    intro: 'This becomes your profile in the app.',
+    companyTitle: 'Your business',
+    companyName: 'Name',
     companyNamePlaceholder: 'e.g. Café Morgenrot',
+    description: 'What do you offer?',
+    descriptionHint: 'One or two sentences for your page in the app.',
+    locationTitle: 'Your venue',
     locationName: 'Venue name',
-    locationNamePlaceholder: 'e.g. Café Morgenrot Münster',
+    locationNameHint:
+      'Shown with every offer in the app. If you have several branches, include the area.',
     street: 'Street and number',
     postalCode: 'Postal code',
     city: 'City',
-    phone: 'Phone number for questions',
-    website: 'Website (optional)',
-    description: 'What do you offer? (optional)',
-    privacy:
-      'We use your email address and phone number to contact you. We review your details and get back to you with a decision or questions. You can publish offers once you are approved.',
+    contactTitle: 'Contact',
+    phone: 'Phone',
+    phoneHint:
+      'In case we have questions. Once you are approved, the number is also shown on your page in the app.',
     phoneRequired: 'Please enter a phone number where we can reach you.',
+    phoneInvalid: 'Please enter a valid phone number, e.g. 0251 123456.',
+    website: 'Website',
+    websiteInvalid: 'Please enter a valid address, e.g. www.your-cafe.com.',
+    after:
+      'We review your details and call if anything is unclear. After that you can publish offers.',
     submit: 'Submit application',
     submitting: 'Submitting …',
     failed: "Couldn't save the application.",
   },
   application: {
-    title: 'Partner application',
-    approvedHeading: 'Business approved',
-    rejectedHeading: 'Application declined',
-    pendingHeading: 'Application under review',
-    approvedText: 'Your venue is approved. You can now publish offers.',
-    toPortal: 'Go to partner portal',
-    rejectedText: "We can't onboard this venue at the moment.",
-    rejectedContact: 'If you have questions, reach out through the usual channels.',
-    pendingText:
-      'Thanks for your application. We are reviewing your details and will call you if we have questions.',
-    pendingHint: "You can't publish offers until you are approved.",
+    title: 'Your application',
+    pending: {
+      heading: 'We are reviewing your application',
+      text: 'Thank you! We look at your details personally and call if anything is unclear.',
+      note: 'As soon as you are approved, you will see it on this page.',
+    },
+    approved: {
+      heading: "You're in!",
+      text: 'Your venue is approved. All that is missing now is your first offer.',
+      toPortal: 'Go to the partner area',
+    },
+    rejected: {
+      heading: 'Not approved',
+      text: "Your venue can't publish offers at the moment.",
+      reason: 'Reason',
+    },
+    contact: 'Questions? Write to us at',
+    details: {
+      title: 'Your details',
+      company: 'Business',
+      location: 'Venue',
+      address: 'Address',
+      phone: 'Phone',
+      website: 'Website',
+      missing: 'Not provided',
+    },
+    prepare: {
+      title: 'What you can prepare now',
+      items: [
+        {
+          title: 'Photos of your venue',
+          text: 'Up to five pictures. The first one is shown with every offer.',
+        },
+        { title: 'Your logo', text: 'Square works best.' },
+        {
+          title: 'An idea for your first offer',
+          text: 'What do you offer, when, at what price and for how many people?',
+        },
+      ],
+    },
   },
   admin: {
     title: 'Review venues',

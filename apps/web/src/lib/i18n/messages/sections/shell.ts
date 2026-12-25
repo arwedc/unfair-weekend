@@ -10,6 +10,7 @@ export const shellDe = {
   moreTitle: 'Weitere Bereiche',
   close: 'Schließen',
   toProfile: 'Zum Profil',
+  toHome: 'Kiepn, zur Startseite',
   showPassword: 'Passwort anzeigen',
   hidePassword: 'Passwort verbergen',
 };
@@ -23,6 +24,7 @@ export const shellEn: Widen<typeof shellDe> = {
   moreTitle: 'More areas',
   close: 'Close',
   toProfile: 'Go to profile',
+  toHome: 'Kiepn, to the start page',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
 };

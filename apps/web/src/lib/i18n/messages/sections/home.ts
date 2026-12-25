@@ -8,11 +8,19 @@ export const homeDe = {
   metaTitle: 'Freie Plätze? Mach ein Angebot draus.',
   metaDescription:
     'Mit Kiepn füllst du freie Plätze in Münster: Angebot anlegen, Code in der App, vor Ort einlösen.',
-  nav: { how: 'So läuft es ab', features: 'Funktionen', faq: 'Fragen' },
+  nav: {
+    label: 'Auf dieser Seite',
+    footerLabel: 'Weitere Links',
+    how: 'So läuft es ab',
+    features: 'Funktionen',
+    faq: 'Fragen',
+  },
   login: 'Anmelden',
   join: 'Partner werden',
+  contact: 'Kontakt',
   hero: {
-    title: 'Freie Plätze? Mach ein Angebot draus.',
+    /** Zwei Zeilen: Frage und Antwort. `marked` bekommt einen Markerstrich. */
+    title: { question: 'Freie Plätze?', before: 'Mach ein', marked: 'Angebot', after: 'draus.' },
     text: 'Mit Kiepn bietest du freie Plätze kurzfristig und günstiger an. Leute aus Münster holen sich in der App einen Code und lösen ihn bei dir ein.',
     note: 'Wir prüfen jeden Antrag persönlich.',
   },
@@ -27,6 +35,7 @@ export const homeDe = {
   },
   how: {
     title: 'In drei Schritten zu mehr Gästen',
+    seats: 'Plätze',
     steps: [
       {
         title: 'Angebot anlegen',
@@ -118,11 +127,18 @@ export const homeEn: Widen<typeof homeDe> = {
   metaTitle: 'Empty spots? Turn them into an offer.',
   metaDescription:
     'Fill empty spots in Münster with Kiepn: create an offer, people get a code in the app, redeem it at your venue.',
-  nav: { how: 'How it works', features: 'Features', faq: 'Questions' },
+  nav: {
+    label: 'On this page',
+    footerLabel: 'More links',
+    how: 'How it works',
+    features: 'Features',
+    faq: 'Questions',
+  },
   login: 'Log in',
   join: 'Become a partner',
+  contact: 'Contact',
   hero: {
-    title: 'Empty spots? Turn them into an offer.',
+    title: { question: 'Empty spots?', before: 'Turn them into an', marked: 'offer.', after: '' },
     text: 'Kiepn lets you offer empty spots at short notice and at a lower price. People in Münster get a code in the app and redeem it at your venue.',
     note: 'We review every application personally.',
   },
@@ -136,6 +152,7 @@ export const homeEn: Widen<typeof homeDe> = {
   },
   how: {
     title: 'Three steps to more guests',
+    seats: 'Spots',
     steps: [
       {
         title: 'Create an offer',

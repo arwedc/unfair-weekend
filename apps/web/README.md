@@ -14,6 +14,7 @@ pnpm --filter @repo/web dev                    # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_URL`             | Projekt-URL                                                                                       |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | öffentlicher Key. Den Secret Key hier nie eintragen.                                              |
 | `NEXT_PUBLIC_SITE_URL`                 | Adresse der Website. Im Betrieb Pflicht und gleich dem Function-Secret `PAYMENTS_RETURN_ORIGINS`. |
+| `NEXT_PUBLIC_CONTACT_EMAIL`            | optional: Adresse für Fragen von Partnern. Ohne sie fehlen die Kontaktzeilen.                     |
 
 Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu bauen.
 
@@ -30,10 +31,12 @@ Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu ba
 
 ```text
 src/
-  proxy.ts            frischt die Sitzung auf, schickt Nicht-Angemeldete zum Login
+  proxy.ts            frischt die Sitzung auf, schickt Nicht-Angemeldete zum Login und
+                      Angemeldete von der Startseite in ihren Bereich
+  app/page.tsx        öffentliche Startseite (Teile in components/home)
   app/(portal)/       Seiten für Partner
   app/(admin)/        Seiten für Admins
-  app/…               Login, Registrierung, Antragsstatus
+  app/…               Login, Registrierung, Antragsstatus (Rahmen in components/public)
   components/         Bausteine (ui.tsx) und Teile je Bereich
   lib/                Abfragen, Formulare, Texte (i18n/messages/sections, Deutsch und Englisch)
   styles/theme.css    aus @repo/shared erzeugt, nicht von Hand ändern

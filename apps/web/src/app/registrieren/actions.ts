@@ -5,15 +5,11 @@ import { parseRpcError, registerCompanySchema } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
 import { getMyAccount } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
+import { isPhoneLike, normalizeWebsite } from '@/lib/location/form';
 import { geocode } from '@/lib/offers/geocode';
 import { createClient } from '@/lib/supabase/server';
 
-export interface RegistrationState {
-  error?: string;
-  values?: Record<string, string>;
-}
-
-const fields = [
+const FIELDS = [
   'company_name',
   'company_description',
   'location_name',
@@ -23,6 +19,14 @@ const fields = [
   'phone',
   'website',
 ] as const;
+
+export type RegistrationField = (typeof FIELDS)[number];
+
+export interface RegistrationState {
+  errors: Partial<Record<RegistrationField, string>>;
+  formError?: string;
+  values?: Partial<Record<RegistrationField, string>>;
+}
 
 export async function registerCompanyAction(
   _prev: RegistrationState,
@@ -34,16 +38,24 @@ export async function registerCompanyAction(
 
   const { locale, t } = await getT();
   const m = t.onboarding.registration;
-  const values = Object.fromEntries(
-    fields.map((key) => [key, String(formData.get(key) ?? '').trim()]),
-  );
+  const values: RegistrationState['values'] = {};
+  for (const field of FIELDS) values[field] = String(formData.get(field) ?? '').trim();
+
   const parsed = registerCompanySchema.safeParse(values);
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0]?.message;
-    return { error: issue ? translateValidationMessage(issue, locale) : m.failed, values };
+  const errors: RegistrationState['errors'] = {};
+  for (const issue of parsed.success ? [] : parsed.error.issues) {
+    const key = String(issue.path[0] ?? '') as RegistrationField;
+    errors[key] ??= translateValidationMessage(issue.message, locale);
   }
-  const { phone } = parsed.data;
-  if (!phone) return { error: m.phoneRequired, values };
+  // In der Datenbank ist die Nummer freiwillig, für die Prüfung brauchen wir sie.
+  if (!values.phone) errors.phone = m.phoneRequired;
+  else if (!isPhoneLike(values.phone)) errors.phone ??= m.phoneInvalid;
+  // „www.cafe.de“ wird zu https://www.cafe.de, sonst ginge der Link in der App ins Leere.
+  const website = normalizeWebsite(values.website ?? '');
+  if (website === null) errors.website ??= m.websiteInvalid;
+  if (!parsed.success || !parsed.data.phone || Object.keys(errors).length > 0) {
+    return { errors, values, formError: t.common.checkFields };
+  }
 
   const supabase = await createClient();
   // Koordinaten für die Karte, wenn die Adresse gefunden wird. Ohne sie geht der Antrag trotzdem
@@ -62,13 +74,15 @@ export async function registerCompanyAction(
     p_street: parsed.data.street,
     p_postal_code: parsed.data.postal_code,
     p_city: parsed.data.city,
-    p_phone: phone,
+    p_phone: parsed.data.phone,
     ...(parsed.data.company_description
       ? { p_company_description: parsed.data.company_description }
       : {}),
-    ...(parsed.data.website ? { p_website: parsed.data.website } : {}),
+    ...(website ? { p_website: website } : {}),
     ...(coords.ok ? { p_lat: coords.lat, p_lng: coords.lng } : {}),
   });
-  if (error) return { error: parseRpcError(error, locale)?.message ?? m.failed, values };
+  if (error) {
+    return { errors: {}, values, formError: parseRpcError(error, locale)?.message ?? m.failed };
+  }
   redirect('/antrag');
 }

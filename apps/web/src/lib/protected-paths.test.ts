@@ -34,6 +34,11 @@ describe('geschützte Bereiche', () => {
     }
   });
 
+  it('Startseite und Login leiten Angemeldete weiter, laufen also auch durch den Proxy', () => {
+    expect(config.matcher).toContain('/');
+    expect(config.matcher).toContain('/login');
+  });
+
   it('öffentliche Seiten bleiben frei', () => {
     for (const path of ['/', '/login', '/partner-werden', '/profilbild']) {
       expect(isProtectedPath(path), path).toBe(false);

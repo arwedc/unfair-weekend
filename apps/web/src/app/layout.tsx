@@ -31,7 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de" className={`${inter.variable} ${satoshiVariable} antialiased`}>
+    <html
+      lang="de"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${satoshiVariable} antialiased`}
+    >
       <body className="min-h-dvh font-sans">
         <Suspense fallback={null}>
           <LocaleRoot>{children}</LocaleRoot>

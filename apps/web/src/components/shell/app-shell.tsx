@@ -1,10 +1,9 @@
-import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
-import { logout } from '@/app/actions';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { Logo } from '@/components/logo';
 import { getT } from '@/lib/i18n/locale';
+import { LogoutButton } from './logout-button';
 import { AREA_HOME, type ShellArea } from './nav';
 import { SidebarNav } from './sidebar-nav';
 import { TabBar } from './tab-bar';
@@ -47,15 +46,7 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
         ) : null}
         <SidebarNav area={area} />
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-border-subtle pt-4">
-          <form action={logout}>
-            <button
-              type="submit"
-              className="btn btn-sm text-text-secondary transition-colors hover:bg-background-muted hover:text-text-primary"
-            >
-              <LogOut aria-hidden />
-              {t.common.nav.logout}
-            </button>
-          </form>
+          <LogoutButton label={t.common.nav.logout} />
           <LocaleSwitcher />
         </div>
       </aside>

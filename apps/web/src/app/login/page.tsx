@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
-import { Logo } from '@/components/logo';
-import { Card } from '@/components/ui';
+import { FreshOnVisit } from '@/components/fresh-on-visit';
+import { Showcase } from '@/components/public/showcase';
+import { SplitLayout } from '@/components/public/split-layout';
+import { Notice } from '@/components/ui';
 import { getT } from '@/lib/i18n/locale';
 import { safeNext } from '@/lib/safe-redirect';
 import { LoginForm } from './login-form';
@@ -20,18 +21,21 @@ async function ReasonNotice({ searchParams }: { searchParams: Promise<{ grund?: 
     'kein-admin': t.common.login.reasonNoAdmin,
   };
   const text = grund ? reasons[grund] : undefined;
-  if (!text) return null;
-  return (
-    <p className="mb-4 rounded-card bg-accent-subtle px-4 py-3 text-callout text-accent-on-subtle">
+  return text ? (
+    <Notice tone="warning" className="mb-6">
       {text}
-    </p>
-  );
+    </Notice>
+  ) : null;
 }
 
 /** Rücksprungziel aus `?weiter=` an das Formular geben (geprüft wird beim Login). */
 async function LoginFormWithNext({ searchParams }: { searchParams: Promise<{ weiter?: string }> }) {
   const { weiter } = await searchParams;
-  return <LoginForm next={safeNext(weiter)} />;
+  return (
+    <FreshOnVisit>
+      <LoginForm next={safeNext(weiter)} />
+    </FreshOnVisit>
+  );
 }
 
 export default async function LoginPage({
@@ -39,38 +43,31 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ grund?: string; weiter?: string }>;
 }) {
-  const { t } = await getT();
+  const i18n = await getT();
+  const { t } = i18n;
+  const m = t.common.login;
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
-      <div className="mb-4 flex justify-end">
-        <LocaleSwitcher />
-      </div>
-      <div className="mb-8 text-center">
-        <Logo size="lg" />
-        <h1 className="mt-6 text-title2 text-text-primary">{t.common.login.heading}</h1>
-        <p className="mt-2 text-callout text-text-secondary">{t.common.login.intro}</p>
-      </div>
+    <SplitLayout homeLabel={t.shell.toHome} aside={<Showcase i18n={i18n} />}>
+      <h1 className="text-title1 text-text-primary sm:text-display">{m.heading}</h1>
+      <p className="mb-8 mt-2 text-body text-text-secondary">{m.intro}</p>
       <Suspense fallback={null}>
         <ReasonNotice searchParams={searchParams} />
       </Suspense>
-      <Card className="p-6">
-        <Suspense fallback={<LoginForm />}>
-          <LoginFormWithNext searchParams={searchParams} />
-        </Suspense>
-      </Card>
-      <p className="mt-5 text-center text-callout text-text-secondary">
-        {t.common.login.partnerPrompt}{' '}
-        <Link href="/partner-werden" className="font-semibold text-accent-solid underline">
-          {t.common.login.partnerLink}
+      <Suspense fallback={<LoginForm />}>
+        <LoginFormWithNext searchParams={searchParams} />
+      </Suspense>
+      <p className="mt-8 border-t border-border-subtle pt-6 text-callout text-text-secondary">
+        {m.partnerPrompt}{' '}
+        <Link href="/partner-werden" className="font-semibold text-text-link hover:underline">
+          {m.partnerLink}
         </Link>
       </p>
       {process.env.NODE_ENV !== 'production' && (
-        <p className="mt-6 text-center text-footnote text-text-tertiary">
-          {t.common.login.devHintBefore} <code>seed-kochwerk-altstadt@example.com</code>{' '}
-          {t.common.login.devHintMiddle} <code>SEED_TEST_PASSWORD</code>{' '}
-          {t.common.login.devHintAfter}
+        <p className="mt-4 text-footnote text-text-tertiary">
+          {m.devHintBefore} <code>seed-kochwerk-altstadt@example.com</code> {m.devHintMiddle}{' '}
+          <code>SEED_TEST_PASSWORD</code> {m.devHintAfter}
         </p>
       )}
-    </main>
+    </SplitLayout>
   );
 }
