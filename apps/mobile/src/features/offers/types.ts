@@ -24,5 +24,8 @@ export type FeedOffer = Offer & {
 /** Angebot auf der Detailseite (aus `get_offer`). */
 export type OfferDetail = RpcRow<'get_offer'>;
 
+/** Freigeschalteter Standort auf der Karte, auch ohne aktuelles Angebot. */
+export type MapLocation = RpcRow<'list_map_locations'>;
+
 /** Freigeschalteter Standort mit Unternehmensinfo und Galerie (öffentlicher Standort-RPC). */
 export type PublicLocation = RpcRow<'get_locations_public_with_images'>;

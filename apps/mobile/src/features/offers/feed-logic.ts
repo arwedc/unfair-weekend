@@ -106,6 +106,14 @@ function normalize(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
 }
 
+/** Jedes Suchwort muss in einem der Texte vorkommen. Ohne Suche passt alles. */
+export function matchesWords(texts: readonly string[], query: string): boolean {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = normalize(texts.join(' '));
+  return words.every((word) => haystack.includes(word));
+}
+
 type Searchable = Pick<Offer, 'title' | 'location_name' | 'company_name' | 'category' | 'address'>;
 
 /**
@@ -113,9 +121,7 @@ type Searchable = Pick<Offer, 'title' | 'location_name' | 'company_name' | 'cate
  * Die Kategorie zählt in beiden Sprachen („kochen“ und „cooking“ finden dasselbe).
  */
 export function matchesSearch(offer: Searchable, query: string): boolean {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return true;
-  const haystack = normalize(
+  return matchesWords(
     [
       offer.title,
       offer.location_name,
@@ -123,9 +129,9 @@ export function matchesSearch(offer: Searchable, query: string): boolean {
       getLabels('de').offerCategory[offer.category],
       getLabels('en').offerCategory[offer.category],
       offer.address,
-    ].join(' '),
+    ],
+    query,
   );
-  return words.every((word) => haystack.includes(word));
 }
 
 export function filterOffers<T extends Offer>(

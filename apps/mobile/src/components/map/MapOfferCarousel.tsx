@@ -12,18 +12,14 @@ import type { Offer } from '@/features/offers/types';
 import { useT } from '@/lib/i18n/context';
 import { space } from '@/theme';
 
-import { MAP_TILE_HEIGHT, MapOfferTile } from './MapOfferTile';
+import {
+  MAP_TILE_AIR as AIR,
+  MAP_TILE_HEIGHT,
+  MAP_TILE_SIDE as SIDE,
+  MapOfferTile,
+} from './MapOfferTile';
 
-/** So weit ragen die Nachbarkacheln links und rechts ins Bild (zeigt: hier kann man wischen). */
-const SIDE = space[6];
 const GAP = space[2];
-/**
- * Luft über und unter der Kachel: Platz für ihren Schatten und Abstand zum Standort-Knopf darüber.
- * Als Innenabstand der Liste, denn die Liste füllt die ganze Höhe und würde die Kachel sonst
- * oben anlegen.
- */
-// Luft über und unter den Kacheln, damit ihr Schatten Platz hat und nicht als graue Kante abreißt.
-const AIR = space[5];
 
 export interface MapOfferCarouselProps {
   offers: readonly Offer[];

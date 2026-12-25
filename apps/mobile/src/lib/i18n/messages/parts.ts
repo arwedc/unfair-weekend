@@ -32,10 +32,13 @@ export const partsDe = {
   },
   map: {
     hintTitle: 'Tippe auf einen Pin',
-    hintText: 'Dann wischst du hier durch die Angebote.',
+    hintText: 'Gold heißt: Hier gibt es ein Angebot. Weiß: gerade nicht.',
     hintClose: 'Hinweis schließen',
     noOffersInCity: (city: string) => `In ${city} gibt es gerade noch keine Angebote.`,
     noneForSelection: 'Für diese Auswahl gibt es gerade kein Angebot.',
+    quietPlaces: 'Tippe auf einen weißen Pin, um den Ort kennenzulernen.',
+    noOffer: 'Gerade kein Angebot',
+    openPlace: 'Öffnet die Seite des Anbieters.',
     allSoldOut: 'Für diese Auswahl ist gerade alles ausgebucht.',
     noAddress:
       'Für diese Angebote fehlt noch die genaue Adresse. Du findest sie unter „Entdecken“.',
@@ -225,10 +228,13 @@ export const partsEn: Widen<typeof partsDe> = {
   },
   map: {
     hintTitle: 'Tap a pin',
-    hintText: 'Then swipe through the offers right here.',
+    hintText: 'Gold means there is an offer. White means not right now.',
     hintClose: 'Close hint',
     noOffersInCity: (city) => `There are no offers in ${city} yet.`,
     noneForSelection: 'There are no offers for this selection right now.',
+    quietPlaces: 'Tap a white pin to get to know the place.',
+    noOffer: 'No offer right now',
+    openPlace: "Opens the venue's page.",
     allSoldOut: 'Everything in this selection is sold out right now.',
     noAddress:
       'These offers are still missing an exact address. You can find them under “Discover”.',

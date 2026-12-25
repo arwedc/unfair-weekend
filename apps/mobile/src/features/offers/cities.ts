@@ -18,6 +18,7 @@ export interface City {
 
 export const CITIES = [
   { id: 'muenster', name: 'Münster', center: { lat: 51.9607, lng: 7.6261 }, launched: true },
+  { id: 'koeln', name: 'Köln', center: { lat: 50.9384, lng: 6.9599 }, launched: false },
   { id: 'vilnius', name: 'Vilnius', center: { lat: 54.6872, lng: 25.2797 }, launched: false },
 ] as const satisfies readonly City[];
 

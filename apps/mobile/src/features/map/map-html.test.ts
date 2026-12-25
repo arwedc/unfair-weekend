@@ -2,6 +2,7 @@ import { OFFER_CATEGORIES } from '@repo/shared';
 import { describe, expect, it } from 'vitest';
 
 import type { OfferPlace } from '@/features/offers/feed-logic';
+import type { MapLocation } from '@/features/offers/types';
 
 import { LOGO_MARK } from '../brand/logo-mark';
 
@@ -21,7 +22,7 @@ import {
   showUserScript,
   toScriptJson,
 } from './map-html';
-import { MAP_LOOK_SCRIPT, MAP_PALETTE } from './map-look';
+import { MAP_LOOK_SCRIPT, MAP_PALETTE, QUIET_PIN } from './map-look';
 import { PIN_GOODS } from './pin-goods';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
@@ -57,6 +58,14 @@ describe('placesToGeoJson', () => {
     );
   });
 
+  it('gibt Orten ohne Angebot die helle Nadel und einen eigenen Schlüssel', () => {
+    const quiet = { id: 'abc', lat: 50.95, lng: 6.92 } as MapLocation;
+    const [gold, white] = placesToGeoJson([place()], [quiet]).features;
+    expect(gold?.properties.key).toBe('51.96000,7.62000');
+    expect(white?.properties).toEqual({ key: 'ort:abc', count: 0, category: QUIET_PIN });
+    expect(white?.geometry.coordinates).toEqual([6.92, 50.95]);
+  });
+
   it('liefert ohne Standorte eine leere Sammlung', () => {
     expect(placesToGeoJson([]).features).toEqual([]);
   });
@@ -68,6 +77,12 @@ describe('Nadeln mit Gegenständen aus der Kiepe', () => {
   it('legt pro Kategorie eine goldene Nadel an', () => {
     expect(html).toContain("'pin-' + category");
     for (const category of OFFER_CATEGORIES) expect(html).toContain(`"${category}":{"box"`);
+  });
+
+  it('legt die weiße Nadel an und hält sie unter den goldenen', () => {
+    expect(html).toContain("look.addImage(map, 'pin-' + config.quiet");
+    expect(html.indexOf("addPins('quiet-pins'")).toBeLessThan(html.indexOf("addPins('pins'"));
+    expect(html.indexOf("addPins('quiet-pins'")).toBeGreaterThan(0);
   });
 
   it('bettet die Zeichnungen aller Gegenstände ein', () => {

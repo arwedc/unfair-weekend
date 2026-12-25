@@ -7,9 +7,10 @@
 import type { OfferCategory } from '@repo/shared';
 
 import type { OfferPlace } from '../offers/feed-logic';
+import type { MapLocation } from '../offers/types';
 
-import type { CitySummary } from './map-logic';
-import { ATTRIBUTION_HALO, MAP_LOOK, MAP_LOOK_SCRIPT, MAP_PALETTE } from './map-look';
+import { quietKeyOf, type CitySummary } from './map-logic';
+import { ATTRIBUTION_HALO, MAP_LOOK, MAP_LOOK_SCRIPT, MAP_PALETTE, QUIET_PIN } from './map-look';
 import { placeCategory } from './pin-goods';
 
 /**
@@ -81,25 +82,38 @@ export function parseMapMessage(raw: string): MapMessage | null {
 interface PlaceFeature {
   type: 'Feature';
   geometry: { type: 'Point'; coordinates: [number, number] };
-  properties: { key: string; count: number; category: OfferCategory };
+  properties: { key: string; count: number; category: OfferCategory | typeof QUIET_PIN };
 }
 
-/** Standorte als GeoJSON für die Nadeln (eine Nadel pro Adresse, keine Gruppen, Gegenstand nach Kategorie). */
-export function placesToGeoJson(places: readonly OfferPlace[]): {
+/**
+ * Standorte als GeoJSON für die Nadeln (eine Nadel pro Adresse, keine Gruppen, Gegenstand nach
+ * Kategorie). `quiet` sind Orte, die gerade nichts anbieten: Sie bekommen eine helle Nadel.
+ */
+export function placesToGeoJson(
+  places: readonly OfferPlace[],
+  quiet: readonly MapLocation[] = [],
+): {
   type: 'FeatureCollection';
   features: PlaceFeature[];
 } {
   return {
     type: 'FeatureCollection',
-    features: places.map((place) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [place.lng, place.lat] },
-      properties: {
-        key: place.key,
-        count: place.offers.length,
-        category: placeCategory(place),
-      },
-    })),
+    features: [
+      ...places.map((place): PlaceFeature => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [place.lng, place.lat] },
+        properties: {
+          key: place.key,
+          count: place.offers.length,
+          category: placeCategory(place),
+        },
+      })),
+      ...quiet.map((location): PlaceFeature => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [location.lng, location.lat] },
+        properties: { key: quietKeyOf(location), count: 0, category: QUIET_PIN },
+      })),
+    ],
   };
 }
 
@@ -131,8 +145,11 @@ export function setCitiesScript(cities: readonly CitySummary[]): string {
 }
 
 /** Befehl für die WebView: Nadeln ersetzen. */
-export function setPlacesScript(places: readonly OfferPlace[]): string {
-  return `window.setPlaces && window.setPlaces(${toScriptJson(placesToGeoJson(places))}); true;`;
+export function setPlacesScript(
+  places: readonly OfferPlace[],
+  quiet: readonly MapLocation[] = [],
+): string {
+  return `window.setPlaces && window.setPlaces(${toScriptJson(placesToGeoJson(places, quiet))}); true;`;
 }
 
 /**
@@ -188,6 +205,7 @@ export function buildMapHtml(options: { styleUrl: string }): string {
     zoom: DEFAULT_ZOOM,
     cityPinMaxZoom: CITY_PIN_MAX_ZOOM,
     pickedScale: PICKED_SCALE,
+    quiet: QUIET_PIN,
     look: MAP_LOOK,
   });
   const [cdn, fallbackCdn] = MAPLIBRE_CDNS;
@@ -279,7 +297,9 @@ ${MAP_LOOK_SCRIPT}
     if (!loaded) return;
     var feature = featureOf(selectedKey);
     var key = feature ? selectedKey : null;
-    map.setPaintProperty('pins', 'icon-opacity', ['case', ['==', ['get', 'key'], key || ''], 0, 1]);
+    ['pins', 'quiet-pins'].forEach(function (layer) {
+      map.setPaintProperty(layer, 'icon-opacity', ['case', ['==', ['get', 'key'], key || ''], 0, 1]);
+    });
     if (picked && picked.key === key) { picked.marker.setLngLat(feature.geometry.coordinates); return; }
     if (picked) { picked.marker.remove(); picked = null; }
     if (!feature) return;
@@ -401,13 +421,20 @@ ${MAP_LOOK_SCRIPT}
       look.addImage(map, 'pin-' + category, look.pin(category, false, 1));
     });
 
+    look.addImage(map, 'pin-' + config.quiet, look.pin(config.quiet, false, 1));
+
     // Jede Adresse bekommt eine eigene Nadel, auch wenn sie nah beieinanderliegen (keine Gruppen).
     map.addSource('places', { type: 'geojson', data: pending || empty });
 
     // Nadelspitze sitzt genau auf der Adresse. Was weiter vorn (südlicher) steht, liegt oben.
-    map.addLayer({ id: 'pins', type: 'symbol', source: 'places', minzoom: config.cityPinMaxZoom, layout: {
-      'icon-image': ['concat', 'pin-', ['get', 'category']], 'icon-anchor': 'bottom', 'symbol-z-order': 'viewport-y',
-      'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+    // Orte ohne Angebot liegen eine Ebene tiefer: Gold ist nie verdeckt.
+    function addPins(id, filter) {
+      map.addLayer({ id: id, type: 'symbol', source: 'places', minzoom: config.cityPinMaxZoom, filter: filter, layout: {
+        'icon-image': ['concat', 'pin-', ['get', 'category']], 'icon-anchor': 'bottom', 'symbol-z-order': 'viewport-y',
+        'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+    }
+    addPins('quiet-pins', ['==', ['get', 'category'], config.quiet]);
+    addPins('pins', ['!=', ['get', 'category'], config.quiet]);
 
     // Weite Ansicht: eine schlichte Nadel pro Stadt (ohne Zahl).
     look.addImage(map, 'pin-city', look.cityPin());
@@ -424,14 +451,12 @@ ${MAP_LOOK_SCRIPT}
       map.flyTo({ center: feature.geometry.coordinates, zoom: config.zoom, duration: 1200, essential: true });
     });
 
-    // Die Auswahl übernimmt die App (Kachel unten). Die Karte meldet nur den Tipp.
-    map.on('click', 'pins', function (event) {
-      var feature = event.features && event.features[0];
-      if (feature) send({ type: 'place', key: feature.properties.key });
-    });
+    // Die Auswahl übernimmt die App (Kachel unten). Die Karte meldet nur den Tipp, und zwar auf
+    // die oberste Nadel (die Treffer kommen von oben nach unten).
     map.on('click', function (event) {
-      var hits = map.queryRenderedFeatures(event.point, { layers: ['pins', 'city-pins'] });
-      if (hits.length === 0) send({ type: 'dismiss' });
+      var hit = map.queryRenderedFeatures(event.point, { layers: ['quiet-pins', 'pins', 'city-pins'] })[0];
+      if (!hit) send({ type: 'dismiss' });
+      else if (hit.layer.id !== 'city-pins') send({ type: 'place', key: hit.properties.key });
     });
 
     loaded = true;

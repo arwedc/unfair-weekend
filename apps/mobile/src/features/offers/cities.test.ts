@@ -12,6 +12,7 @@ import {
 
 const PRINZIPALMARKT = { lat: 51.9625, lng: 7.628 };
 const VILNIUS_ALTSTADT = { lat: 54.6811, lng: 25.2873 };
+const KOELN_EHRENFELD = { lat: 50.9486, lng: 6.9222 };
 const BERLIN = { lat: 52.52, lng: 13.405 };
 
 describe('distanceKm', () => {
@@ -51,8 +52,8 @@ describe('offersInCity und countOffersByCity', () => {
   });
 
   it('zählt je Stadt, auch leere', () => {
-    expect(countOffersByCity(offers)).toEqual({ muenster: 2, vilnius: 1 });
-    expect(countOffersByCity([])).toEqual({ muenster: 0, vilnius: 0 });
+    expect(countOffersByCity(offers)).toEqual({ muenster: 2, koeln: 0, vilnius: 1 });
+    expect(countOffersByCity([])).toEqual({ muenster: 0, koeln: 0, vilnius: 0 });
   });
 });
 
@@ -60,6 +61,7 @@ describe('nearestCityId', () => {
   it('findet die Stadt zum eigenen Standort', () => {
     expect(nearestCityId(PRINZIPALMARKT)).toBe('muenster');
     expect(nearestCityId(VILNIUS_ALTSTADT)).toBe('vilnius');
+    expect(nearestCityId(KOELN_EHRENFELD)).toBe('koeln');
     // Außerhalb aller Städte: die nächstgelegene
     expect(nearestCityId(BERLIN)).toBe('muenster');
   });

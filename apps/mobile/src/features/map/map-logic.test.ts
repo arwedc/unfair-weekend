@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Offer } from '@/features/offers/types';
+import { EMPTY_FILTERS } from '@/features/offers/feed-logic';
+import type { MapLocation, Offer } from '@/features/offers/types';
 
 import {
   citySummaries,
@@ -8,6 +9,8 @@ import {
   firstIndexAtPlace,
   mapOffers,
   nearestLoopPosition,
+  quietKeyOf,
+  quietLocations,
   realIndex,
   recenteredPosition,
   sameCityOffers,
@@ -58,6 +61,52 @@ describe('firstIndexAtPlace / countAtPlace', () => {
   });
 });
 
+describe('quietLocations', () => {
+  const location = (id: string, name: string, overrides: Partial<MapLocation> = {}) =>
+    ({
+      id,
+      name,
+      company_name: name,
+      street: 'Körnerstraße 20',
+      postal_code: '50823',
+      city: 'Köln',
+      lat: 50.95,
+      lng: 6.92,
+      ...overrides,
+    }) as MapLocation;
+  const at = (locationId: string, free_seats = 3): Offer => ({
+    ...offer(`angebot-${locationId}`, 6.92, 50.95, free_seats),
+    location_id: locationId,
+  });
+  const ids = (list: readonly MapLocation[]) => list.map((entry) => entry.id);
+  const all = [location('wein', 'IMI Winery'), location('ton', 'Ceramicz')];
+
+  it('zeigt Orte ohne Angebot und lässt die mit goldener Nadel weg', () => {
+    expect(ids(quietLocations(all, [], EMPTY_FILTERS))).toEqual(['wein', 'ton']);
+    expect(ids(quietLocations(all, [at('wein')], EMPTY_FILTERS))).toEqual(['ton']);
+  });
+
+  it('zeigt auch Orte, an denen alles ausgebucht ist', () => {
+    expect(ids(quietLocations(all, [at('wein', 0)], EMPTY_FILTERS))).toEqual(['wein', 'ton']);
+  });
+
+  it('fehlt, wenn nach Kategorie oder Tag gefiltert wird', () => {
+    expect(quietLocations(all, [], { ...EMPTY_FILTERS, times: ['heute'] })).toEqual([]);
+    expect(quietLocations(all, [], { ...EMPTY_FILTERS, categories: ['kochen_essen'] })).toEqual([]);
+  });
+
+  it('findet Orte über Name und Adresse', () => {
+    const search = (query: string) => ids(quietLocations(all, [], { ...EMPTY_FILTERS, query }));
+    expect(search('ceram')).toEqual(['ton']);
+    expect(search('winery koln')).toEqual(['wein']);
+    expect(search('pasta')).toEqual([]);
+  });
+
+  it('hat einen Schlüssel, der keinem Angebotsort gleicht', () => {
+    expect(quietKeyOf({ id: 'abc' })).toBe('ort:abc');
+  });
+});
+
 describe('snappedIndex', () => {
   it('rundet auf die nächste Kachel und bleibt im Bereich', () => {
     expect(snappedIndex(0, 300, 5)).toBe(0);
@@ -105,6 +154,11 @@ describe('citySummaries', () => {
   it('lässt Städte ohne Angebot weg', () => {
     expect(citySummaries([offer('m1', 7.62, 51.96)]).map((city) => city.id)).toEqual(['muenster']);
     expect(citySummaries([])).toEqual([]);
+  });
+
+  it('zählt auch Orte ohne Angebot, damit ihre Stadt in der weiten Ansicht steht', () => {
+    const summaries = citySummaries([offer('m1', 7.62, 51.96), { lat: 50.95, lng: 6.92 }]);
+    expect(summaries.map((city) => city.id)).toEqual(['muenster', 'koeln']);
   });
 });
 
