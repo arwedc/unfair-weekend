@@ -35,7 +35,7 @@ describe('geschützte Bereiche', () => {
   });
 
   it('öffentliche Seiten bleiben frei', () => {
-    for (const path of ['/', '/login', '/partner-werden', '/profilbild']) {
+    for (const path of ['/', '/login', '/partner-werden', '/passwort-vergessen', '/profilbild']) {
       expect(isProtectedPath(path), path).toBe(false);
     }
   });

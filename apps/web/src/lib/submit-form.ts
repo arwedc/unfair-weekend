@@ -15,6 +15,8 @@ export function submitWithoutReset(
   action: (formData: FormData) => void,
 ): void {
   event.preventDefault();
-  const formData = new FormData(event.currentTarget);
+  // Mit dem gedrückten Knopf, damit dessen `name` und `value` wie sonst auch mitkommen.
+  const { submitter } = event.nativeEvent as SubmitEvent;
+  const formData = new FormData(event.currentTarget, submitter);
   startTransition(() => action(formData));
 }

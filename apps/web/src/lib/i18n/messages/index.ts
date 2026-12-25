@@ -1,5 +1,6 @@
 import type { Locale } from '@repo/shared/i18n';
 import { commonDe, commonEn } from './sections/common';
+import { accountDe, accountEn } from './sections/account';
 import { offersDe, offersEn } from './sections/offers';
 import { templatesDe, templatesEn } from './sections/templates';
 import { reviewsDe, reviewsEn } from './sections/reviews';
@@ -16,6 +17,7 @@ import { shellDe, shellEn } from './sections/shell';
  */
 const de = {
   common: commonDe,
+  account: accountDe,
   offers: offersDe,
   templates: templatesDe,
   reviews: reviewsDe,
@@ -31,6 +33,7 @@ export type Messages = typeof de;
 
 const en: Messages = {
   common: commonEn,
+  account: accountEn,
   offers: offersEn,
   templates: templatesEn,
   reviews: reviewsEn,

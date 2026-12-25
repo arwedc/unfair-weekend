@@ -33,7 +33,7 @@ src/
   proxy.ts            frischt die Sitzung auf, schickt Nicht-Angemeldete zum Login
   app/(portal)/       Seiten für Partner
   app/(admin)/        Seiten für Admins
-  app/…               Login, Registrierung, Antragsstatus
+  app/…               Login, Registrierung, Passwort vergessen, Antragsstatus
   components/         Bausteine (ui.tsx) und Teile je Bereich
   lib/                Abfragen, Formulare, Texte (i18n/messages/sections, Deutsch und Englisch)
   styles/theme.css    aus @repo/shared erzeugt, nicht von Hand ändern
@@ -45,6 +45,7 @@ src/
 - **Rechte prüft die Datenbank.** `requireAccount()` und `requireAdmin()` (`src/lib/auth.ts`) sorgen nur dafür, dass niemand auf der falschen Seite landet.
 - **Fehler:** Erwartete Fehler als Text im Formular zeigen (`parseRpcError`), Störungen werfen. Dann erscheint die Fehlerseite des Bereichs mit „Erneut versuchen“.
 - **Abmelden** immer mit `scope: 'local'`, sonst fliegen alle Geräte des Standorts raus.
+- **Passwörter:** Feld `components/password-input.tsx`, Regeln für neue Passwörter `newPasswordSchema` aus `@repo/shared`. Ob es zu einer Adresse ein Konto gibt, darf keine Meldung verraten (`revealsAccount()` in `src/lib/account/password.ts`).
 - **Externe Quellen** (Skripte, Schnittstellen, eingebettete Seiten) sind durch die Header in `next.config.ts` gesperrt und müssen dort erlaubt werden.
 
 Backend-Vertrag (Tabellen, RPCs, Fehlercodes, Testzugänge): [docs/BACKEND.md](../../docs/BACKEND.md)

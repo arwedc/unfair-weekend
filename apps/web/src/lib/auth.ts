@@ -47,6 +47,13 @@ export const getMyAccount = cache(async (): Promise<MyAccountJson | null> => {
   return data ? (data as unknown as MyAccountJson) : null;
 });
 
+/** E-Mail-Adresse, mit der dieser Browser angemeldet ist. */
+export async function getMyEmail(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims.email ?? null;
+}
+
 /**
  * Angemeldeter Standort-Account oder `null`.
  * Nutzer- und Admin-Konten ohne Standort zählen hier nicht als angemeldet.
