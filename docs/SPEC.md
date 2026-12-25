@@ -186,12 +186,12 @@ Lege eine `.github/CODEOWNERS` und eine Pull-Request-Vorlage mit Checkliste an (
 - **Einzeltermin:**
   - `cancel_voucher` bis X Std. vor Start (Admin-Einstellung). Die Plätze gehen zurück ins Kontingent.
   - `mark_no_show` nur durch den Standort und erst ab der Startzeit.
-  - Nach N No-Shows wird der Nutzer für D Tage gesperrt. N und D sind Admin-Einstellungen (Startwert: 2 → 30 Tage). Danach wird der Zähler zurückgesetzt.
+  - Nach N No-Shows wird der Nutzer für D Tage gesperrt. N und D sind Admin-Einstellungen (Startwert: 2 → 30 Tage). Danach wird der Zähler zurückgesetzt. Ein Irrtum lässt sich bis 48 Std. nach Ende zurücknehmen.
 - **Zeitraum:** jederzeit stornierbar, kein No-Show. Nicht eingelöste Codes werden nach dem Ende abgelaufen.
 
 ### Weitere Daten
 
-- **Einstellungen:** Mindestrabatt, Storno-Frist, No-Show-Limit, Sperrdauer, Erinnerungszeit vor Start (Standard 2 Std.)
+- **Einstellungen:** Mindestrabatt, Storno-Frist, No-Show-Limit, Sperrdauer, Erinnerungszeit vor Start (Standard 2 Std.), höchstens aktive Codes pro Nutzer (5) und Codes in 24 Std. (10)
 - **Favoriten** von Nutzern: Standorte und Kategorien
 - **Push-Tokens:** mehrere Geräte pro Nutzer
 - **`notification_outbox`:** ausstehende Benachrichtigungen (Typ, Empfänger, Bezug, Status)
@@ -312,3 +312,10 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 34. **Geocoding:** Der öffentliche Nominatim-Server sperrt Anfragen aus der Supabase-Cloud (HTTP 403). Die Edge Function fragt deshalb zuerst Nominatim und weicht dann auf Photon (komoot, ebenfalls OpenStreetMap, ohne Schlüssel) aus. Für den Live-Betrieb mit mehr Last ist ein Anbieter mit eigenem Schlüssel sinnvoll (z. B. Geoapify oder LocationIQ).
 35. **Seed:** Alle Testkonten heißen `seed-…@example.com` und haben dasselbe Passwort (`SEED_TEST_PASSWORD` aus `.env`). Unternehmen und Angebote sind erfunden, die Adressen sind echte Straßen in Münster, die Bilder Platzhalter von picsum.photos. Die Zeiten sind relativ zum Einspiel-Zeitpunkt, die Angebote „altern“ also. Den Seed erneut anzupassen ist eine eigene Aufgabe (Abstimmung nötig).
 36. **SQL-Tests** legen ihre Fixtures selbst in der Test-Transaktion an und greifen nicht auf den Seed zurück. Nur der Sperr-Test braucht ein holbares Angebot und zwei Nutzer aus dem Seed; fehlen sie, wird er übersprungen.
+
+**Ergänzt für den Betrieb**
+
+37. **No-Show zurücknehmen:** Der Standort darf sich vertippen. Zurückgenommen zählt der No-Show weder beim Nutzer noch in den Kennzahlen. Eine Sperre fällt weg, wenn die übrigen No-Shows dafür nicht reichen. In allen anderen Fällen entsperrt der Admin von Hand.
+38. **Bewertungen melden** kann jedes angemeldete Konto, auch der betroffene Standort. Ausgeblendet wird erst durch den Admin, nur für die meldende Person verschwindet die Bewertung sofort. Kein automatisches Ausblenden ab einer bestimmten Zahl von Meldungen, sonst könnten sich Standorte schlechte Bewertungen wegmelden.
+39. **Aufbewahrung:** Cron-Protokoll 7 Tage, verschickte und fehlgeschlagene Benachrichtigungen 30 Tage. Nach 90 Tagen ist nicht mehr gespeichert, wer sich ein Angebot angesehen hat, nur noch wie oft es angesehen wurde.
+40. **E-Mail-Adressen** von Nutzern und Standorten sieht nur der Admin, und nur dort, wo er sie zum Antworten braucht (Nutzersuche, offene Anträge, gemeldete Bewertungen).
