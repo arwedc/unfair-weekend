@@ -339,7 +339,7 @@ create table public.review_reports (
   constraint review_reports_one_per_reporter unique (review_id, reporter_id)
 );
 comment on table public.review_reports is
-  'Meldungen zu Bewertungen. Zugriff nur über RPCs (report_review, list_reported_reviews, dismiss_review_reports, set_review_hidden).';
+  'Meldungen zu Bewertungen. Zugriff nur über RPCs (report_review, get_my_review_reports, list_reported_reviews, dismiss_review_reports, set_review_hidden).';
 comment on column public.review_reports.resolved_at is
   'Vom Admin bearbeitet (Bewertung ausgeblendet oder Meldung verworfen). null = offen.';
 
@@ -472,6 +472,27 @@ $$;
 
 comment on function public.dismiss_review_reports is
   'Nur Admin: verwirft alle offenen Meldungen zu einer Bewertung, sie bleibt sichtbar. Gibt die Anzahl zurück. Zum Ausblenden set_review_hidden nehmen, das erledigt die Meldungen mit.';
+
+create function public.get_my_review_reports()
+returns table (
+  review_id uuid,
+  reported_at timestamptz,
+  resolved_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select rr.review_id, rr.created_at, rr.resolved_at
+  from public.review_reports rr
+  where rr.reporter_id = (select auth.uid())
+  order by rr.created_at desc, rr.id desc
+  limit 200;
+$$;
+
+comment on function public.get_my_review_reports is
+  'Die eigenen Meldungen zu Bewertungen, neueste zuerst (max. 200). resolved_at gesetzt = der Admin hat sie bearbeitet; ist die Bewertung dann noch sichtbar, wurde die Meldung verworfen.';
 
 -- Unverändert, nur: Ausblenden erledigt offene Meldungen mit
 create or replace function public.set_review_hidden(
@@ -873,6 +894,7 @@ revoke all on function public.undo_no_show(uuid) from public;
 revoke all on function public.unblock_user(uuid) from public;
 revoke all on function public.list_users(text, boolean, integer, integer) from public;
 revoke all on function public.report_review(uuid, public.review_report_reason, text) from public;
+revoke all on function public.get_my_review_reports() from public;
 revoke all on function public.list_reported_reviews() from public;
 revoke all on function public.dismiss_review_reports(uuid) from public;
 revoke all on function public.update_settings(integer, integer, integer, integer, integer, integer, integer) from public;
@@ -883,6 +905,7 @@ grant execute on function public.undo_no_show(uuid) to authenticated;
 grant execute on function public.unblock_user(uuid) to authenticated;
 grant execute on function public.list_users(text, boolean, integer, integer) to authenticated;
 grant execute on function public.report_review(uuid, public.review_report_reason, text) to authenticated;
+grant execute on function public.get_my_review_reports() to authenticated;
 grant execute on function public.list_reported_reviews() to authenticated;
 grant execute on function public.dismiss_review_reports(uuid) to authenticated;
 grant execute on function public.update_settings(integer, integer, integer, integer, integer, integer, integer) to authenticated;
