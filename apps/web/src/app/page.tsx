@@ -1,5 +1,46 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { Categories } from '@/components/home/categories';
+import { Faq } from '@/components/home/faq';
+import { Features } from '@/components/home/features';
+import { Hero } from '@/components/home/hero';
+import { HowItWorks } from '@/components/home/how-it-works';
+import { Closing, SiteFooter, SiteHeader } from '@/components/home/site-chrome';
+import { getT } from '@/lib/i18n/locale';
 
-export default function Home() {
-  redirect('/angebote');
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  const title = { absolute: `Kiepn · ${t.home.metaTitle}` };
+  const description = t.home.metaDescription;
+  return { title, description, openGraph: { title, description, type: 'website' } };
+}
+
+/**
+ * Öffentliche Startseite: erklärt Partnern, was Kiepn ist und wie sie mitmachen. Wer schon
+ * angemeldet ist, landet durch `proxy.ts` direkt in seinem Bereich.
+ */
+export default async function HomePage() {
+  const i18n = await getT();
+  const { t } = i18n;
+  return (
+    <>
+      <a
+        href="#inhalt"
+        className="btn sr-only bg-accent-solid text-accent-on-solid focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
+      >
+        {t.shell.skip}
+      </a>
+      <SiteHeader t={t} />
+      <main id="inhalt" tabIndex={-1} className="overflow-x-clip focus:outline-none">
+        <Hero i18n={i18n} />
+        <div className="mx-auto max-w-7xl space-y-20 px-4 pb-20 sm:px-8 sm:pb-28 lg:space-y-32">
+          <HowItWorks i18n={i18n} />
+          <Features t={t} />
+          <Categories i18n={i18n} />
+          <Faq t={t} />
+          <Closing t={t} />
+        </div>
+      </main>
+      <SiteFooter t={t} />
+    </>
+  );
 }

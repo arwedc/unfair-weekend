@@ -6,7 +6,6 @@ export const templatesDe = {
     'Für Angebote, die du immer wieder machst. Aus einer Vorlage wird in Sekunden ein Angebot.',
   newTemplate: 'Neue Vorlage',
   editTitle: 'Vorlage bearbeiten',
-  backToTemplates: '← Zurück zu den Vorlagen',
   listLoading: 'Vorlagen werden geladen …',
   detailLoading: 'Vorlage wird geladen …',
   saved: 'Vorlage gespeichert.',
@@ -15,14 +14,13 @@ export const templatesDe = {
   emptyText:
     'Leg für Angebote, die du öfter machst, eine Vorlage an. Fällt kurzfristig etwas aus, wählst du nur noch den Beginn und das Angebot ist live.',
   count: (n: number, max: number) => `${n} von ${max} Vorlagen`,
-  seats: (n: number) => `${n} Plätze`,
+  price: 'Preis',
+  duration: 'Dauer',
+  spots: 'Plätze',
   edit: 'Bearbeiten',
   editAria: (name: string) => `Vorlage „${name}“ bearbeiten`,
   createOffer: 'Angebot erstellen',
-  createOfferAria: (name: string) => `Angebot aus Vorlage „${name}“ erstellen`,
-  label: 'Vorlage',
-  notApproved:
-    'Dein Standort ist noch nicht freigeschaltet. Sobald wir ihn geprüft haben, kannst du hier Vorlagen anlegen.',
+  createOfferAria: (name: string) => `Angebot erstellen aus Vorlage „${name}“`,
   prefilledFrom: (title: string) =>
     `Vorausgefüllt mit den Angaben aus „${title}“. Gib der Vorlage noch einen Namen.`,
   form: {
@@ -58,7 +56,6 @@ export const templatesEn: Widen<typeof templatesDe> = {
   intro: 'For offers you run again and again. A template turns into an offer in seconds.',
   newTemplate: 'New template',
   editTitle: 'Edit template',
-  backToTemplates: '← Back to templates',
   listLoading: 'Loading templates …',
   detailLoading: 'Loading template …',
   saved: 'Template saved.',
@@ -67,14 +64,13 @@ export const templatesEn: Widen<typeof templatesDe> = {
   emptyText:
     'Create a template for offers you run often. When something falls through at short notice, you only pick the start and the offer is live.',
   count: (n, max) => `${n} of ${max} templates`,
-  seats: (n) => `${n} ${n === 1 ? 'spot' : 'spots'}`,
+  price: 'Price',
+  duration: 'Duration',
+  spots: 'Spots',
   edit: 'Edit',
   editAria: (name) => `Edit template “${name}”`,
   createOffer: 'Create offer',
   createOfferAria: (name) => `Create offer from template “${name}”`,
-  label: 'Template',
-  notApproved:
-    'Your venue has not been approved yet. Once we have reviewed it, you can create templates here.',
   prefilledFrom: (title) => `Prefilled with the details from “${title}”. Give the template a name.`,
   form: {
     sectionTemplate: 'Template',

@@ -33,9 +33,13 @@ export async function updateLocationImagesAction(
   if (
     paths.length > 5 ||
     new Set(paths).size !== paths.length ||
-    paths.some((path) => !path.startsWith(`${location.id}/`) || path.includes('..'))
+    paths.some((path) => path.includes('..'))
   ) {
     return { paths, error: t.profile.locationImages.saveFailed };
+  }
+  // Beispieldaten haben fertige Adressen statt eigener Dateien. Die nimmt die Datenbank nicht an.
+  if (paths.some((path) => !path.startsWith(`${location.id}/`))) {
+    return { paths, error: t.profile.locationImages.samples };
   }
 
   const supabase = await createClient();
@@ -120,6 +124,7 @@ export async function updateCompanyAction(
   }
 
   revalidatePath('/profil');
+  revalidatePath('/angebote');
   return {
     errors: {},
     saved: true,

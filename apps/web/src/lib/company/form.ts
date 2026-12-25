@@ -15,7 +15,7 @@ export interface CompanyFormState {
   saved?: boolean;
 }
 
-export function companyToFormValues(company: Company): CompanyFormValues {
+export function companyToFormValues(company: Company): Required<CompanyFormValues> {
   return {
     name: company.name,
     description: company.description ?? '',

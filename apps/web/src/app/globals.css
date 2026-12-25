@@ -1,16 +1,60 @@
 @import 'tailwindcss';
 @import '../styles/theme.css';
 
-/* Inter wird über next/font geladen und hat dort einen eigenen Familiennamen. */
+/*
+ * Schriften wie in der App: Überschriften, Titel, Preise und Codes in Satoshi, Fließtext in Inter.
+ * Inter lädt next/font/google, Satoshi scripts/fetch-fonts.mjs. Fehlt Satoshi, gilt überall Inter.
+ */
 @theme inline {
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display:
+    var(--font-satoshi, var(--font-inter)), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Schrittwechsel im Angebots-Assistenten (nur mit motion-safe genutzt). */
 @theme {
+  /* Große Überschriften für die öffentlichen Seiten, wachsen mit der Fensterbreite. */
+  --text-hero: clamp(2.5rem, 1.55rem + 4vw, 4.5rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--font-weight: 900;
+  --text-hero--letter-spacing: -0.035em;
+  --text-section: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  --text-section--line-height: 1.08;
+  --text-section--font-weight: 900;
+  --text-section--letter-spacing: -0.028em;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.55;
+
+  /* Satoshi wirkt leichter als Inter, deshalb eine Stufe kräftiger. */
+  --text-display--font-weight: 900;
+  --text-title1--font-weight: 900;
+  --text-title2--font-weight: 800;
+  --text-title3--font-weight: 800;
+  --text-headline--font-weight: 700;
+
+  /*
+   * Bunte Töne je Kategorie, gleiche Werte wie `fun` in apps/mobile/src/theme.
+   * `-ink` ist der lesbare Text darauf (AA). Gold bleibt die Markenfarbe.
+   */
+  --color-tint-peach: #ffe4d6;
+  --color-tint-peach-ink: #8a3a12;
+  --color-tint-mint: #d5f4e4;
+  --color-tint-mint-ink: #14593a;
+  --color-tint-lilac: #e9e1ff;
+  --color-tint-lilac-ink: #4b2e91;
+  --color-tint-sky: #dceeff;
+  --color-tint-sky-ink: #1a4f80;
+  --color-tint-pink: #ffe0ec;
+  --color-tint-pink-ink: #8c1d4b;
+  --color-tint-lemon: #fdedc9;
+  --color-tint-lemon-ink: #66450f;
+
+  /* Bewegung: immer nur mit motion-safe nutzen. */
   --animate-step-in-forward: step-in-forward 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-step-in-back: step-in-back 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-rise: rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-in: fade-in 200ms ease-out both;
 
   @keyframes step-in-forward {
     from {
@@ -33,9 +77,254 @@
       transform: none;
     }
   }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
-body {
-  background: var(--color-background-subtle);
-  color: var(--color-text-primary);
+@layer base {
+  :root {
+    /* Höhe der Leiste unten (Handy, Tablet). Klebende Knöpfe setzen sich darüber. */
+    --shell-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --shell-bottom: 0px;
+    }
+  }
+
+  /* Sprunglinks auf der Startseite gleiten. `data-scroll-behavior` im Layout nimmt Next davon aus. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Überlange Wörter (Namen, Titel, Links) brechen um, statt die Seite breiter zu machen. */
+  body {
+    background: var(--color-background-subtle);
+    color: var(--color-text-primary);
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Tastatur-Fokus überall gleich. Eigene outline-Klassen gehen vor. */
+  :focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-gold-200);
+    color: var(--color-text-primary);
+  }
+}
+
+@layer components {
+  /*
+   * Maße der Buttons. Liegt bewusst in der Komponenten-Ebene: So gewinnen Klassen wie `px-3` oder
+   * `w-full` an der Stelle, wo der Button benutzt wird.
+   */
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-button);
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .btn-sm {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .btn-lg {
+    min-height: 3.25rem;
+    padding-inline: 1.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+
+  .btn > svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+  }
+
+  /* Textstile, die in der App Satoshi nutzen. `font-sans` stellt im Einzelfall auf Inter zurück. */
+  .text-hero,
+  .text-section,
+  .text-display,
+  .text-title1,
+  .text-title2,
+  .text-title3,
+  .text-headline,
+  .text-price,
+  .text-voucher-code {
+    font-family: var(--font-display);
+  }
+
+  /*
+   * Abrisskante eines Tickets: gestrichelte Linie mit zwei Kerben im Rand der Karte.
+   * Angebote und Codes sind Tickets, alles andere nicht. Die Kerben zeigen die Farbe hinter der
+   * Karte; liegt sie nicht auf dem Seitenhintergrund, `--ticket-canvas` setzen. Randfarbe und
+   * Strichfarbe kommen aus `--ticket-border` und `--ticket-dash`.
+   * `ticket-cut` trennt links und rechts, mit `ticket-cut-x` oben und unten.
+   */
+  .ticket-cut {
+    --notch: 9px;
+    position: relative;
+    display: block;
+    flex: none;
+    width: 0;
+    margin-block: 14px;
+    border-left: 1.5px dashed var(--ticket-dash, var(--color-border-strong));
+  }
+
+  .ticket-cut::before,
+  .ticket-cut::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--notch) * -1);
+    width: calc(var(--notch) * 2);
+    height: var(--notch);
+    background: var(--ticket-canvas, var(--color-background-subtle));
+    border: 1px solid var(--ticket-border, var(--color-border-subtle));
+  }
+
+  .ticket-cut::before {
+    top: -15px;
+    border-top: 0;
+    border-radius: 0 0 var(--notch) var(--notch);
+  }
+
+  .ticket-cut::after {
+    bottom: -15px;
+    border-bottom: 0;
+    border-radius: var(--notch) var(--notch) 0 0;
+  }
+
+  .ticket-cut-x {
+    width: auto;
+    height: 0;
+    margin-block: 0;
+    margin-inline: 14px;
+    border-left: 0;
+    border-top: 1.5px dashed var(--ticket-dash, var(--color-border-strong));
+  }
+
+  .ticket-cut-x::before,
+  .ticket-cut-x::after {
+    top: calc(var(--notch) * -1);
+    bottom: auto;
+    width: var(--notch);
+    height: calc(var(--notch) * 2);
+    border: 1px solid var(--ticket-border, var(--color-border-subtle));
+  }
+
+  .ticket-cut-x::before {
+    left: -15px;
+    border-left: 0;
+    border-radius: 0 var(--notch) var(--notch) 0;
+  }
+
+  .ticket-cut-x::after {
+    left: auto;
+    right: -15px;
+    border-right: 0;
+    border-radius: var(--notch) 0 0 var(--notch);
+  }
+}
+
+/*
+ * Kontrastmodus (Windows): Dort fallen alle Flächen weg. Deshalb zeigen Ränder, was ein Knopf und
+ * was gerade gewählt ist.
+ */
+@media (forced-colors: active) {
+  .btn,
+  [role='switch'] + span {
+    border: 1px solid;
+  }
+
+  [aria-current]:not(:focus-visible),
+  [aria-pressed='true']:not(:focus-visible),
+  label:has(input[type='radio']:checked:not(:focus-visible)) {
+    outline: 2px solid Highlight;
+  }
+}
+
+/*
+ * Papier, z. B. die Gästeliste am Einlass: ohne Knöpfe und Suche, Einträge brechen nicht mitten
+ * durch. Menüs und Reiter tragen `print:hidden`. Steht außerhalb der Ebenen und gewinnt so gegen
+ * Klassen wie `inline-flex`.
+ */
+@media print {
+  body {
+    background: none;
+  }
+
+  button,
+  .btn,
+  div:has(> [type='search']) {
+    display: none;
+  }
+
+  li,
+  tr {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
 }

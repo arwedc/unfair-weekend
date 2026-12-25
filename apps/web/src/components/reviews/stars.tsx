@@ -5,7 +5,28 @@ import { formatRating, starFill } from '@/lib/reviews/format';
 
 const STAR_PATH = 'M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z';
 
-function Star({ fill, size }: { fill: 'full' | 'half' | 'empty'; size: number }) {
+const TONES = {
+  gold: { fill: 'fill-accent-vivid', line: 'stroke-accent-vivid', empty: 'stroke-border-strong' },
+  // Auf goldenen Flächen.
+  ink: {
+    fill: 'fill-accent-on-solid',
+    line: 'stroke-accent-on-solid',
+    empty: 'stroke-accent-on-solid',
+  },
+} as const;
+
+type StarTone = keyof typeof TONES;
+
+function Star({
+  fill,
+  size,
+  tone,
+}: {
+  fill: 'full' | 'half' | 'empty';
+  size: number;
+  tone: StarTone;
+}) {
+  const look = TONES[tone];
   const clipId = useId();
   return (
     <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden className="shrink-0">
@@ -18,16 +39,16 @@ function Star({ fill, size }: { fill: 'full' | 'half' | 'empty'; size: number })
         d={STAR_PATH}
         className={
           fill === 'empty'
-            ? 'fill-transparent stroke-border-strong'
+            ? `fill-transparent ${look.empty}`
             : fill === 'full'
-              ? 'fill-accent-vivid stroke-accent-vivid'
-              : 'fill-transparent stroke-accent-vivid'
+              ? `${look.fill} ${look.line}`
+              : `fill-transparent ${look.line}`
         }
         strokeWidth="1.25"
         strokeLinejoin="round"
       />
       {fill === 'half' ? (
-        <path d={STAR_PATH} clipPath={`url(#${clipId})`} className="fill-accent-vivid" />
+        <path d={STAR_PATH} clipPath={`url(#${clipId})`} className={look.fill} />
       ) : null}
     </svg>
   );
@@ -37,10 +58,12 @@ function Star({ fill, size }: { fill: 'full' | 'half' | 'empty'; size: number })
 export function Stars({
   value,
   size = 16,
+  tone = 'gold',
   locale = DEFAULT_LOCALE,
 }: {
   value: number;
   size?: number;
+  tone?: StarTone;
   locale?: Locale;
 }) {
   return (
@@ -50,7 +73,7 @@ export function Stars({
       className="inline-flex items-center gap-0.5"
     >
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} fill={starFill(value, i)} size={size} />
+        <Star key={i} fill={starFill(value, i)} size={size} tone={tone} />
       ))}
     </span>
   );

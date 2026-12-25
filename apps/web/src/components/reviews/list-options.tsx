@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, use, useOptimistic, useTransition, type ReactNode } from 'react';
+import { createContext, use, useOptimistic, useRef, useTransition, type ReactNode } from 'react';
+import { Select } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import {
   REVIEW_PERIOD_DAYS,
@@ -9,6 +10,7 @@ import {
   reviewsHref,
   type ReviewFilters,
 } from '@/lib/reviews/filters';
+import { useEarlyInput } from '@/lib/use-early-input';
 
 /**
  * Sortierung und Zeitraum der Bewertungsliste.
@@ -72,42 +74,44 @@ export function ReviewsPending({ children }: { children: ReactNode }) {
   );
 }
 
-const selectClass =
-  'mt-1 block min-h-11 rounded-input border border-border-default bg-surface-default px-3 text-body text-text-primary';
-
 export function ReviewListOptions() {
   const { t } = useT();
   const r = t.reviews;
   const { filters, navigate } = useReviewsNavigation();
+  const ref = useRef<HTMLDivElement>(null);
+  useEarlyInput(ref);
 
   return (
-    <div role="group" aria-label={r.listOptions} className="flex flex-wrap items-end gap-2">
-      <label className="text-footnote text-text-secondary">
-        {r.sortLabel}
-        <select
+    <div
+      ref={ref}
+      role="group"
+      aria-label={r.listOptions}
+      className="grid grid-cols-2 gap-2.5 max-sm:w-full sm:flex"
+    >
+      <label>
+        <span className="sr-only">{r.sortLabel}</span>
+        <Select
           value={filters.sort}
           onChange={(event) => {
             const sort = REVIEW_SORTS.find((value) => value === event.target.value);
             if (sort) navigate({ sort });
           }}
-          className={selectClass}
         >
           {REVIEW_SORTS.map((sort) => (
             <option key={sort} value={sort}>
               {r.sortOptions[sort]}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
-      <label className="text-footnote text-text-secondary">
-        {r.periodLabel}
-        <select
+      <label>
+        <span className="sr-only">{r.periodLabel}</span>
+        <Select
           value={filters.period ?? ''}
           onChange={(event) => {
             const period = REVIEW_PERIOD_DAYS.find((days) => String(days) === event.target.value);
             navigate({ period });
           }}
-          className={selectClass}
         >
           <option value="">{r.periodAll}</option>
           {REVIEW_PERIOD_DAYS.map((days) => (
@@ -115,7 +119,7 @@ export function ReviewListOptions() {
               {r.periodOption(days)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
     </div>
   );

@@ -1,29 +1,30 @@
+import { LayoutTemplate, Plus, RotateCcw } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import type { Locale } from '@repo/shared/i18n';
 import { formatDateTime } from '@repo/shared/utils';
 import { GuestList, type Guest } from '@/components/checkin/guest-list';
-import { OfferForm } from '@/components/offers/offer-form';
+import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { CancelOffer } from '@/components/offers/cancel-offer';
-import { OfferStatusBadge, OfferTime } from '@/components/offers/offer-meta';
-import { Card } from '@/components/ui';
+import { OfferForm } from '@/components/offers/offer-form';
+import { OfferHeaderTicket } from '@/components/offers/offer-ticket';
+import { Tabs } from '@/components/tabs';
+import { BackLink, buttonClass, Loading, Notice, Skeleton } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
 import { getParticipants, guestName, type Participant } from '@/lib/checkin/queries';
+import { checkinWindow } from '@/lib/checkin/window';
+import { getMyLocationImages } from '@/lib/company/queries';
+import type { Locale } from '@repo/shared/i18n';
 import { getT } from '@/lib/i18n/locale';
-import { offerToFormValues } from '@/lib/offers/form';
-import { getMinDiscountPercent, getMyOffer, offerHasCodes } from '@/lib/offers/queries';
+import { isOfferEnded } from '@/lib/offers/archive';
+import { offerToFormValues, SEAT_HOLDING_STATUSES } from '@/lib/offers/form';
+import { getMinDiscountPercent, getMyOffer, type Offer } from '@/lib/offers/queries';
+import type { Messages } from '@/lib/i18n/messages';
 import { cancelOfferAction, updateOfferAction } from '../actions';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getT();
-  return { title: t.offers.editTitle };
-}
-
 /** Zeilen der Gästeliste, Zeiten schon in Europe/Berlin formatiert. */
-function toGuests(participants: Participant[], locale: Locale): Guest[] {
-  const now = new Date();
+function toGuests(participants: Participant[], now: Date, locale: Locale): Guest[] {
   return participants.map((p) => ({
     voucherId: p.voucher_id,
     shortCode: p.short_code,
@@ -35,120 +36,205 @@ function toGuests(participants: Participant[], locale: Locale): Guest[] {
   }));
 }
 
-/** Einzeltermin hat begonnen (Serverzeit). Die genaue Frist prüft `mark_no_show`. */
-function noShowAvailable(offer: { type: string; starts_at: string }): boolean {
-  return offer.type === 'einzeltermin' && Date.now() >= Date.parse(offer.starts_at);
-}
-
 interface PageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ abgesagt?: string }>;
+  /**
+   * `neu=1`: gerade angelegt. `abgesagt=3`: gerade abgesagt, dabei wurden drei Codes storniert.
+   * `ansicht=bearbeiten`: Formular statt Gästeliste (`Tabs`).
+   */
+  searchParams: Promise<{ abgesagt?: string; neu?: string }>;
+}
+
+/** Name des Angebots, damit sich mehrere offene Tabs unterscheiden lassen. */
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const [{ id }, { t }] = await Promise.all([params, getT()]);
+  const offer = await getMyOffer(id).catch(() => null);
+  return { title: offer?.title ?? t.offers.detailTitle };
+}
+
+function RepeatLink({ offer, t }: { offer: Offer; t: Messages }) {
+  return (
+    <Link href={`/angebote/neu?angebot=${offer.id}`} className={buttonClass('primary', '', 'sm')}>
+      <RotateCcw aria-hidden />
+      {t.overview.repeat}
+    </Link>
+  );
+}
+
+/** Warum es hier nichts mehr zu tun gibt: abgesagt, entfernt oder vorbei. */
+function ArchiveNotice({
+  offer,
+  cancelledCodes,
+  t,
+}: {
+  offer: Offer;
+  cancelledCodes: number | null;
+  t: Messages;
+}) {
+  const m = t.offers;
+  if (offer.status === 'aktiv') {
+    return (
+      <Notice tone="accent" title={m.detail.endedTitle} action={<RepeatLink offer={offer} t={t} />}>
+        {m.detail.endedText}
+      </Notice>
+    );
+  }
+  const cancelled = offer.status === 'abgesagt';
+  return (
+    <>
+      {cancelledCodes !== null ? (
+        <Notice tone="success" title={m.cancelled}>
+          {cancelledCodes === 0 ? m.cancelledNone : m.cancelledSome(cancelledCodes)}
+        </Notice>
+      ) : null}
+      <Notice
+        tone={cancelled ? 'neutral' : 'warning'}
+        title={cancelled ? m.inactiveCancelled : m.inactiveRemoved}
+        action={cancelled ? <RepeatLink offer={offer} t={t} /> : undefined}
+      >
+        <p>{cancelled ? m.inactiveCancelledText : m.inactiveRemovedText}</p>
+        {offer.status_reason ? (
+          <p className="mt-1 text-text-primary">{t.common.reason(offer.status_reason)}</p>
+        ) : null}
+      </Notice>
+    </>
+  );
 }
 
 async function OfferDetail({ params, searchParams }: PageProps) {
-  const [, { id }, { abgesagt }, { locale, t }] = await Promise.all([
+  const [{ location }, { id }, { abgesagt, neu }, i18n] = await Promise.all([
     requireAccount(),
     params,
     searchParams,
     getT(),
   ]);
-  const offer = await getMyOffer(id);
+  const { locale, t } = i18n;
+  const m = t.offers.detail;
+  // Alles gleichzeitig laden. Bei einem fremden oder unbekannten Angebot schlägt die Gästeliste
+  // fehl, das zeigt hier schon das leere Ergebnis von getMyOffer.
+  const participantsPromise = getParticipants(id);
+  participantsPromise.catch(() => {});
+  const [offer, minDiscountPercent, images] = await Promise.all([
+    getMyOffer(id),
+    getMinDiscountPercent(),
+    getMyLocationImages(location.id).catch(() => []),
+  ]);
   if (!offer) notFound();
-  const participants = await getParticipants(offer.id);
-  const guests = toGuests(participants, locale);
-  const guestList = (readOnly: boolean) =>
-    guests.length > 0 ? (
-      <GuestList
-        offerId={offer.id}
-        guests={guests}
-        readOnly={readOnly}
-        canMarkNoShow={noShowAvailable(offer)}
-      />
-    ) : null;
+  const participants = await participantsPromise;
 
-  const header = (
-    <div className="mb-6 mt-2">
-      <div className="flex items-center gap-2">
-        <OfferStatusBadge status={offer.status} locale={locale} />
-        <span className="text-subhead text-text-secondary">
-          <OfferTime offer={offer} locale={locale} />
-        </span>
-      </div>
-      <h1 className="mt-1 text-title2 text-text-primary">{offer.title}</h1>
-      <p className="mt-1 text-subhead text-text-secondary">
-        {t.offers.seatsTaken(offer.seats_taken, offer.capacity)}
-      </p>
-      <Link
-        href={`/vorlagen/neu?angebot=${offer.id}`}
-        className="mt-2 inline-block text-subhead text-text-link hover:underline"
-      >
-        {t.offers.saveAsTemplate}
-      </Link>
-    </div>
+  const now = new Date();
+  const times = checkinWindow(offer);
+  const guests = toGuests(participants, now, locale);
+  const archived = offer.status !== 'aktiv' || isOfferEnded(offer, now);
+  const guestList = (
+    <GuestList
+      offerId={offer.id}
+      guests={guests}
+      readOnly={offer.status !== 'aktiv'}
+      times={times}
+      opensLabel={formatDateTime(times.redeemFrom, now, locale)}
+      serverNow={now.getTime()}
+    />
   );
 
-  if (offer.status !== 'aktiv') {
-    return (
-      <>
-        {header}
-        {abgesagt !== undefined && (
-          <p
-            role="status"
-            className="mb-4 rounded-card bg-status-success-subtle px-4 py-3 text-callout text-status-success-on-subtle"
-          >
-            {t.offers.cancelled}{' '}
-            {abgesagt === '0' ? t.offers.cancelledNone : t.offers.cancelledSome(Number(abgesagt))}
-          </p>
-        )}
-        <Card className="p-6">
-          <p className="text-callout text-text-secondary">
-            {offer.status === 'abgesagt' ? t.offers.inactiveCancelled : t.offers.inactiveRemoved}
-          </p>
-          {offer.status_reason && (
-            <p className="mt-2 text-callout text-text-primary">
-              {t.common.reason(offer.status_reason)}
-            </p>
-          )}
-        </Card>
-        <div className="mt-8">{guestList(true)}</div>
-      </>
-    );
-  }
-
-  const [hasCodes, minDiscountPercent] = await Promise.all([
-    offerHasCodes(offer.id),
-    getMinDiscountPercent(),
-  ]);
-
   return (
-    <>
-      {header}
-      {guestList(false)}
-      <OfferForm
-        mode="edit"
-        action={updateOfferAction.bind(null, offer.id)}
-        initialValues={offerToFormValues(offer)}
-        minDiscountPercent={minDiscountPercent}
-        hasCodes={hasCodes}
-        seatsTaken={offer.seats_taken}
-      />
-      <CancelOffer action={cancelOfferAction.bind(null, offer.id)} seatsTaken={offer.seats_taken} />
-    </>
+    <div className="space-y-6">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <BackLink href={archived ? '/angebote?ansicht=archiv' : '/angebote'}>
+          {archived ? t.offers.views.archive : t.common.nav.offers}
+        </BackLink>
+        <Link
+          href={`/vorlagen/neu?angebot=${offer.id}`}
+          className={buttonClass('ghost', '-mr-2', 'sm')}
+        >
+          <LayoutTemplate aria-hidden />
+          {t.offers.saveAsTemplate}
+        </Link>
+      </div>
+
+      <OfferHeaderTicket offer={offer} now={now} i18n={i18n} />
+
+      {archived ? (
+        <>
+          <ArchiveNotice
+            offer={offer}
+            cancelledCodes={/^\d+$/.test(abgesagt ?? '') ? Number(abgesagt) : null}
+            t={t}
+          />
+          {guestList}
+        </>
+      ) : (
+        <>
+          {neu === '1' ? (
+            <Notice
+              tone="success"
+              title={m.createdTitle}
+              action={
+                <Link href="/angebote/neu" className={buttonClass('secondary', '', 'sm')}>
+                  <Plus aria-hidden />
+                  {m.another}
+                </Link>
+              }
+            >
+              {m.createdText}
+            </Notice>
+          ) : null}
+          <FreshOnVisit>
+            <Tabs
+              label={m.tabs}
+              param="ansicht"
+              tabs={[
+                {
+                  key: 'gaeste',
+                  label: m.guests,
+                  count: guests.filter((g) => SEAT_HOLDING_STATUSES.includes(g.status)).length,
+                  content: guestList,
+                },
+                {
+                  key: 'bearbeiten',
+                  label: m.edit,
+                  content: (
+                    <OfferForm
+                      mode="edit"
+                      action={updateOfferAction.bind(null, offer.id)}
+                      initialValues={offerToFormValues(offer)}
+                      minDiscountPercent={minDiscountPercent}
+                      hasCodes={participants.some((p) => SEAT_HOLDING_STATUSES.includes(p.status))}
+                      seatsTaken={offer.seats_taken}
+                      venue={{ name: location.name, image: images[0] }}
+                    >
+                      <CancelOffer
+                        action={cancelOfferAction.bind(null, offer.id)}
+                        seatsTaken={offer.seats_taken}
+                      />
+                    </OfferForm>
+                  ),
+                },
+              ]}
+            />
+          </FreshOnVisit>
+        </>
+      )}
+    </div>
+  );
+}
+
+function DetailSkeleton({ label }: { label: string }) {
+  return (
+    <Loading label={label} className="space-y-6">
+      <Skeleton className="mb-3 h-9 w-28" />
+      <Skeleton className="h-56 rounded-[20px]" />
+      <Skeleton className="h-12 w-56 rounded-full" />
+      <Skeleton className="h-80 rounded-card" />
+    </Loading>
   );
 }
 
 export default async function OfferPage(props: PageProps) {
   const { t } = await getT();
   return (
-    <>
-      <Link href="/angebote" className="text-subhead text-text-link hover:underline">
-        {t.common.backToOverview}
-      </Link>
-      <Suspense
-        fallback={<p className="mt-4 text-callout text-text-tertiary">{t.offers.detailLoading}</p>}
-      >
-        <OfferDetail {...props} />
-      </Suspense>
-    </>
+    <Suspense fallback={<DetailSkeleton label={t.offers.detailLoading} />}>
+      <OfferDetail {...props} />
+    </Suspense>
   );
 }

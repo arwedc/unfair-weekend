@@ -1,12 +1,14 @@
+import { CircleCheck, CircleDot, CircleX, Clock, UserX, type LucideIcon } from 'lucide-react';
 import type { Enums } from '@repo/shared';
 import { getLabels, type Locale } from '@repo/shared/i18n';
+import { Badge, type Tone } from '@/components/ui';
 
-const STATUS_CLASS: Record<Enums<'voucher_status'>, string> = {
-  aktiv: 'bg-accent-subtle text-accent-on-subtle',
-  eingeloest: 'bg-status-success-subtle text-status-success-on-subtle',
-  no_show: 'bg-status-warning-subtle text-status-warning-on-subtle',
-  storniert: 'bg-background-muted text-text-secondary',
-  abgelaufen: 'bg-background-muted text-text-secondary',
+const STATUS_LOOK: Record<Enums<'voucher_status'>, { tone: Tone; icon: LucideIcon }> = {
+  aktiv: { tone: 'accent', icon: CircleDot },
+  eingeloest: { tone: 'success', icon: CircleCheck },
+  no_show: { tone: 'warning', icon: UserX },
+  storniert: { tone: 'neutral', icon: CircleX },
+  abgelaufen: { tone: 'neutral', icon: Clock },
 };
 
 export function VoucherStatusBadge({
@@ -16,9 +18,10 @@ export function VoucherStatusBadge({
   status: Enums<'voucher_status'>;
   locale: Locale;
 }) {
+  const { tone, icon } = STATUS_LOOK[status];
   return (
-    <span className={`rounded-badge px-1.5 py-0.5 text-caption ${STATUS_CLASS[status]}`}>
+    <Badge tone={tone} icon={icon}>
       {getLabels(locale).voucherStatus[status]}
-    </span>
+    </Badge>
   );
 }

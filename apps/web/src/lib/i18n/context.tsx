@@ -1,16 +1,13 @@
 'use client';
 
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { DEFAULT_LOCALE, getLabels, type Locale } from '@repo/shared/i18n';
 import { getMessages } from './messages';
 
 const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
 
-/** Gibt die Sprache an Client Components weiter und setzt `<html lang>`. */
+/** Gibt die Sprache an Client Components weiter. */
 export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 

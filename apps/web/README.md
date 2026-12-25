@@ -1,43 +1,63 @@
-# apps/web: Website für Unternehmen und Admin (Next.js)
+# apps/web: Website für Partner und Admin (Next.js)
 
-**Zuständig:** @arwedc. Dieser Ordner ist ein Platzhalter. Die Website entsteht in einer eigenen Claude-Code-Session, die hier eine eigene `CLAUDE.md` anlegt.
+Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
 
 ## Start
 
 ```bash
-cd apps
-pnpm create next-app@latest web   # aktuell: Next.js 16, App Router, Tailwind v4
+cp apps/web/.env.example apps/web/.env.local   # Werte eintragen
+pnpm --filter @repo/web dev                    # http://localhost:3000
 ```
 
-Danach in `apps/web/package.json`:
+| Variable                               | Zweck                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Projekt-URL                                                                                       |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | öffentlicher Key. Den Secret Key hier nie eintragen.                                              |
+| `NEXT_PUBLIC_SITE_URL`                 | Adresse der Website. Im Betrieb Pflicht und gleich dem Function-Secret `PAYMENTS_RETURN_ORIGINS`. |
+| `NEXT_PUBLIC_CONTACT_EMAIL`            | optional: Adresse für Fragen von Partnern. Ohne sie fehlen die Kontaktzeilen.                     |
 
-- `"name": "@repo/web"`
-- `"@repo/shared": "workspace:*"` unter `dependencies`
-- gemeinsame Versionen (z. B. `zod`, `typescript`) über `"catalog:"` beziehen
+Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu bauen.
 
-`@repo/shared` liefert TypeScript-Quellcode ohne Build-Schritt. Turbopack transpiliert Workspace-Pakete automatisch. Nur falls nötig: `transpilePackages: ['@repo/shared']` in `next.config.ts`.
+## Befehle
 
-## Design-Tokens in Tailwind v4
+| Befehl                          | Zweck                                           |
+| ------------------------------- | ----------------------------------------------- |
+| `pnpm --filter @repo/web dev`   | Entwicklung                                     |
+| `pnpm --filter @repo/web build` | Produktions-Build (schreibt vorher `theme.css`) |
+| `pnpm --filter @repo/web start` | Produktions-Build starten                       |
+| `pnpm --filter @repo/web test`  | Unit-Tests (Vitest, neben der Datei)            |
 
-Tailwind v4 wird CSS-first über `@theme` konfiguriert. Die Tokens kommen aus `@repo/shared`:
+## Aufbau
 
-```ts
-// z. B. scripts/generate-theme.ts → schreibt src/styles/theme.css
-import { tailwindThemeCss } from '@repo/shared';
-// writeFileSync('src/styles/theme.css', tailwindThemeCss());
+```text
+src/
+  proxy.ts            frischt die Sitzung auf, schickt Nicht-Angemeldete zum Login und
+                      Angemeldete von der Startseite in ihren Bereich
+  app/page.tsx        öffentliche Startseite (Teile in components/home)
+  app/(portal)/       Seiten für Partner
+  app/(admin)/        Seiten für Admins
+  app/…               Login, Registrierung, Passwort vergessen, Antragsstatus (Rahmen in
+                      components/public)
+  components/         Bausteine (ui.tsx) und Teile je Bereich
+  lib/                Abfragen, Formulare, Texte (i18n/messages/sections, Deutsch und Englisch)
+  styles/theme.css    aus @repo/shared erzeugt, nicht von Hand ändern
 ```
 
-```css
-/* globals.css */
-@import 'tailwindcss';
-@import './theme.css';
-```
+## Regeln
 
-Daraus entstehen Klassen wie `bg-accent-solid`, `text-text-secondary`, `rounded-card`, `shadow-card` und `text-title1`.
+- **Neue Seite im Portal oder Admin-Bereich:** in `src/lib/protected-paths.ts` **und** im `matcher` von `src/proxy.ts` eintragen, sonst läuft die Sitzung dort ab. Ein Test prüft das.
+- **Neue Seite im Admin-Bereich:** zusätzlich ins Menü (`components/shell/nav.ts`), auch das prüft ein Test. Abfragen stehen in `lib/admin/queries.ts`, Aktionen in `app/(admin)/admin/actions.ts`. Was gerade passiert ist, meldet `ActionFeedback` über der Liste.
+- **Rechte prüft die Datenbank.** `requireAccount()` und `requireAdmin()` (`src/lib/auth.ts`) sorgen nur dafür, dass niemand auf der falschen Seite landet.
+- **Fehler:** Erwartete Fehler als Text im Formular zeigen (`parseRpcError`), Störungen werfen. Dann erscheint die Fehlerseite des Bereichs mit „Erneut versuchen“.
+- **Formulare:** Server Actions über `useFormAction` (`src/lib/use-form-action.ts`) aufrufen, nicht direkt mit `useActionState` oder `<form action>`. Sonst sind ohne Netz alle Eingaben weg. Bei Feldern mit `value` oder `checked` und ausgefüllten `<textarea>` gehört `useEarlyInput` (`src/lib/use-early-input.ts`) dazu, sonst geht verloren, was jemand vor dem Laden des Skripts tippt. Dasselbe gilt für Auswahlfelder, die sofort wirken, und für Felder, die ein Effekt setzt.
+- **Papier und Kontrastmodus:** Beides blendet Flächen aus, auf Papier fehlen auch alle Knöpfe (`globals.css`). Menüs, Filter und Blättern bekommen `print:hidden`. Trägt eine Farbfläche oder ein Knopf Informationen, muss sie sichtbar bleiben, Vorbild ist `weekly-chart.tsx`.
+- **Abmelden** immer mit `scope: 'local'`, sonst fliegen alle Geräte des Standorts raus.
+- **Passwörter:** Feld `components/password-input.tsx`, Regeln für neue Passwörter `newPasswordSchema` aus `@repo/shared`. Ob es zu einer Adresse ein Konto gibt, darf keine Meldung verraten (`revealsAccount()` in `src/lib/account/password.ts`).
+- **Externe Quellen** (Skripte, Schnittstellen, eingebettete Seiten) sind durch die Header in `next.config.ts` gesperrt und müssen dort erlaubt werden.
 
-## Anbindung
+## Überwachung
 
-- `.env.local` in diesem Ordner: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Den Secret Key nur serverseitig und nie mit `NEXT_PUBLIC_`.
-- Backend-Vertrag (Tabellen, RPCs, Fehlercodes, Testzugänge): [docs/BACKEND.md](../../docs/BACKEND.md)
-- Fehler aus RPCs: `parseRpcError(error)` aus `@repo/shared`, Eingaben mit den Zod-Schemas und `toRpcArgs()` prüfen
-- ESLint: eigene `eslint.config.js` (Next.js), kann die Root-Konfiguration importieren und erweitern.
+- `/api/health` antwortet mit 200, wenn Website und Datenbank laufen, sonst mit 503. Ein Überwachungsdienst kann die Adresse alle paar Minuten aufrufen. Der Grund einer Störung steht nur im Server-Protokoll.
+- `/admin/betrieb` zeigt, ob Push-Versand und Hintergrundaufgaben laufen. Störungen stehen auch auf der Übersicht (`/admin`).
+
+Backend-Vertrag (Tabellen, RPCs, Fehlercodes, Testzugänge): [docs/BACKEND.md](../../docs/BACKEND.md)

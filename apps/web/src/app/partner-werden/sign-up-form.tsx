@@ -1,71 +1,91 @@
 'use client';
 
-import { useActionState } from 'react';
-import { Button, Field, inputClass } from '@/components/ui';
+import { useEffect, useRef } from 'react';
+import { PasswordInput } from '@/components/password-input';
+import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
-import { signUpAction, type SignUpState } from './actions';
+import { submitWithoutReset } from '@/lib/submit-form';
+import { useFieldErrors } from '@/lib/use-field-errors';
+import { useFormAction } from '@/lib/use-form-action';
+import { signUpAction, type SignUpField } from './actions';
 
 export function SignUpForm() {
-  const [state, action, pending] = useActionState<SignUpState, FormData>(signUpAction, {});
+  const [state, action, pending] = useFormAction(
+    signUpAction,
+    { errors: {} },
+    (state, formError) => ({ ...state, errors: {}, formError }),
+  );
   const { t } = useT();
   const m = t.onboarding.signUp;
+  const formRef = useRef<HTMLFormElement>(null);
+  const { errors, stale, onChange } = useFieldErrors(state);
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
+
+  /** Gemeinsame Angaben je Feld: Name, Fehler und Hinweis für Screenreader. */
+  const field = (name: SignUpField, hint = false) => {
+    const error = errors[name];
+    return {
+      id: name,
+      name,
+      required: true,
+      'aria-invalid': error ? true : undefined,
+      'aria-describedby': error ? `${name}-error` : hint ? `${name}-hint` : undefined,
+    };
+  };
 
   return (
-    <form action={action} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="first_name" label={m.firstName}>
+    <form
+      ref={formRef}
+      action={action}
+      onSubmit={(event) => submitWithoutReset(event, action)}
+      onChange={onChange}
+      className="space-y-5"
+    >
+      {state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+        <Field id="first_name" label={m.firstName} error={errors.first_name}>
           <input
-            id="first_name"
-            name="first_name"
+            {...field('first_name')}
             autoComplete="given-name"
-            required
             maxLength={50}
+            defaultValue={state.values?.first_name}
             className={inputClass}
           />
         </Field>
-        <Field id="last_name" label={m.lastName}>
+        <Field id="last_name" label={m.lastName} error={errors.last_name}>
           <input
-            id="last_name"
-            name="last_name"
+            {...field('last_name')}
             autoComplete="family-name"
-            required
             maxLength={50}
+            defaultValue={state.values?.last_name}
             className={inputClass}
           />
         </Field>
       </div>
-      <Field id="email" label={m.email}>
+      <Field id="email" label={m.email} hint={m.emailHint} error={errors.email}>
         <input
-          id="email"
-          name="email"
+          {...field('email', true)}
           type="email"
-          autoComplete="email"
-          required
-          defaultValue={state.email}
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          defaultValue={state.values?.email}
           className={inputClass}
         />
       </Field>
-      <Field id="password" label={m.password} hint={m.passwordHint}>
-        <input
-          id="password"
-          name="password"
-          type="password"
+      <Field id="password" label={m.password} hint={m.passwordHint} error={errors.password}>
+        <PasswordInput
+          {...field('password', true)}
           autoComplete="new-password"
           minLength={8}
           maxLength={72}
-          required
-          className={inputClass}
         />
       </Field>
-      {state.error ? (
-        <p
-          role="alert"
-          className="rounded-input bg-status-error-subtle px-3 py-2 text-footnote text-status-error-on-subtle"
-        >
-          {state.error}
-        </p>
-      ) : null}
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" size="lg" disabled={pending} className="w-full">
+        {pending ? <Spinner /> : null}
         {pending ? m.submitting : m.submit}
       </Button>
     </form>

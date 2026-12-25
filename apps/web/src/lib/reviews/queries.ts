@@ -78,3 +78,14 @@ export async function listMyReviews(options: {
   }));
   return { reviews, hasMore: data.length > REVIEWS_PAGE_SIZE };
 }
+
+/** Was aus einer eigenen Meldung wurde: noch offen oder vom Team geprüft. */
+export type ReportStatus = 'offen' | 'geprueft';
+
+/** Die eigenen Meldungen zu Bewertungen, nach Bewertung (get_my_review_reports). */
+export async function getMyReviewReports(): Promise<Map<string, ReportStatus>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('get_my_review_reports');
+  if (error) throw new Error(`Meldungen konnten nicht geladen werden: ${error.message}`);
+  return new Map(data.map((row) => [row.review_id, row.resolved_at ? 'geprueft' : 'offen']));
+}
