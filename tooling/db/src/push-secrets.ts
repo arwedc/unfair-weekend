@@ -10,6 +10,7 @@
  */
 import { createClient, describePgError } from './db';
 import { requireEnv } from './env';
+import { assertSameProject } from './project';
 
 const SECRETS = [
   { name: 'project_url', env: 'SUPABASE_URL', description: 'Projekt-URL für pg_net (send-push)' },
@@ -21,6 +22,7 @@ const SECRETS = [
 ] as const;
 
 async function main(): Promise<void> {
+  assertSameProject();
   const values = SECRETS.map((secret) => ({ ...secret, value: requireEnv(secret.env).trim() }));
 
   const url = values.find((secret) => secret.name === 'project_url')?.value ?? '';
