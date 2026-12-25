@@ -73,7 +73,7 @@ function Stats({
   const taken = current.reduce((sum, offer) => sum + offer.seats_taken, 0);
   const capacity = current.reduce((sum, offer) => sum + offer.capacity, 0);
   const small =
-    'whitespace-nowrap font-sans text-caption font-normal tracking-normal text-text-tertiary sm:text-footnote';
+    'w-fit font-sans text-caption font-normal tracking-normal text-text-tertiary min-[22.5rem]:whitespace-nowrap sm:text-footnote';
 
   return (
     <Card>
@@ -118,7 +118,7 @@ function Stats({
             reviews.reviewCount > 0 ? (
               <Link
                 href="/bewertungen"
-                className={`${small} block w-fit hover:text-text-link hover:underline`}
+                className={`${small} block hover:text-text-link hover:underline`}
               >
                 {reviewCountLabel(reviews.reviewCount, locale)}
               </Link>
@@ -144,7 +144,7 @@ function OfferList({
   i18n: I18n;
 }) {
   return (
-    <ul className="space-y-3">
+    <ul className="@container space-y-3">
       {offers.map((offer) => (
         <li key={offer.id}>
           <OfferTicket offer={offer} archived={archived} now={now} i18n={i18n} />

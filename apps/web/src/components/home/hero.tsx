@@ -13,7 +13,7 @@ export function Hero({ i18n }: { i18n: I18n }) {
   return (
     <section
       aria-labelledby="start"
-      className="mx-auto grid max-w-7xl items-center gap-x-8 gap-y-10 px-4 pb-16 pt-8 sm:px-8 sm:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:pb-24"
+      className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-x-8 gap-y-10 px-4 pb-16 pt-8 sm:px-8 sm:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:pb-24"
     >
       <div className="motion-safe:animate-rise">
         <h1 id="start" className="text-hero text-text-primary">

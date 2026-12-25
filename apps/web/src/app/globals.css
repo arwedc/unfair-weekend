@@ -127,9 +127,11 @@
     }
   }
 
+  /* Überlange Wörter (Namen, Titel, Links) brechen um, statt die Seite breiter zu machen. */
   body {
     background: var(--color-background-subtle);
     color: var(--color-text-primary);
+    overflow-wrap: break-word;
   }
 
   h1,

@@ -99,7 +99,7 @@ export function Field({
           {error ? (
             <FieldError id={id} error={error} />
           ) : hint ? (
-            <p id={`${id}-hint`} className="mt-1.5 text-footnote text-text-tertiary">
+            <p id={`${id}-hint`} className="mt-1.5 min-w-0 text-footnote text-text-tertiary">
               {hint}
             </p>
           ) : (
@@ -183,7 +183,7 @@ export function PageHeader({
     <header className="mb-6 sm:mb-8">
       {back ? <div className="mb-3">{back}</div> : null}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0 max-w-2xl">
+        <div className="min-w-0 max-w-2xl flex-1 basis-80">
           <h1 className="text-title2 text-text-primary sm:text-title1">{title}</h1>
           {intro ? <p className="mt-1.5 text-callout text-text-secondary">{intro}</p> : null}
         </div>

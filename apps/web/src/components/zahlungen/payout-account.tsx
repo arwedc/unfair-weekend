@@ -86,7 +86,7 @@ export function PayoutAccount({
         <AccountAction status={status} t={t} />
       </section>
       {status === 'aktiv' ? null : (
-        <ol className="grid border-t border-border-subtle max-md:divide-y max-md:divide-border-subtle md:grid-cols-3 md:divide-x md:divide-border-subtle">
+        <ol className="grid grid-cols-1 border-t border-border-subtle max-md:divide-y max-md:divide-border-subtle md:grid-cols-3 md:divide-x md:divide-border-subtle">
           {steps.map((step, index) => {
             const ready = index < done;
             const current = index === done;

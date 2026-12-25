@@ -42,7 +42,7 @@ export function SignUpForm() {
       className="space-y-5"
     >
       {state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null}
-      <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
         <Field id="first_name" label={m.firstName} error={errors.first_name}>
           <input
             {...field('first_name')}

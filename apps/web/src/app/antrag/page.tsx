@@ -108,9 +108,9 @@ function Details({
       <h2 className="text-title3 text-text-primary">{m.title}</h2>
       <dl className="mt-4 space-y-3 text-callout">
         {rows.map(([label, value]) => (
-          <div key={label} className="grid gap-x-4 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
+          <div key={label} className="grid grid-cols-1 gap-x-4 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
             <dt className="text-text-tertiary">{label}</dt>
-            <dd className="break-words text-text-primary">
+            <dd className="text-text-primary">
               {value || <span className="text-text-tertiary">{m.missing}</span>}
             </dd>
           </div>
@@ -171,7 +171,7 @@ async function ApplicationStatus() {
           {location.status_reason ? (
             <div className="mt-6 max-w-xl rounded-input bg-background-muted px-4 py-3">
               <p className="text-footnote font-semibold text-text-secondary">{m.rejected.reason}</p>
-              <p className="mt-0.5 whitespace-pre-line break-words text-body text-text-primary">
+              <p className="mt-0.5 whitespace-pre-line text-body text-text-primary">
                 {location.status_reason}
               </p>
             </div>
@@ -211,7 +211,7 @@ async function ApplicationStatus() {
       )}
 
       {details || !rejected ? (
-        <div className={`grid gap-5 sm:gap-6 ${rejected ? '' : 'md:grid-cols-2'}`}>
+        <div className={`grid grid-cols-1 gap-5 sm:gap-6 ${rejected ? '' : 'md:grid-cols-2'}`}>
           {details ? <Details location={location} details={details} t={t} /> : null}
           {rejected ? null : <Prepare t={t} />}
         </div>

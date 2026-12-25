@@ -13,8 +13,7 @@ export interface Column<Row> {
   wide?: boolean;
 }
 
-const cellClass =
-  'min-w-0 break-words @2xl:px-3 @2xl:py-4 @2xl:align-top @2xl:first:pl-6 @2xl:last:pr-6';
+const cellClass = 'min-w-0 @2xl:px-3 @2xl:py-4 @2xl:align-top @2xl:first:pl-6 @2xl:last:pr-6';
 
 /**
  * Tabelle für den Admin-Bereich. Reicht der Platz nicht, wird jede Zeile zu einem Block: die erste

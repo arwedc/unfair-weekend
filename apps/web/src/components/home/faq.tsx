@@ -7,7 +7,7 @@ export function Faq({ t }: { t: Messages }) {
     <section
       id="fragen"
       aria-labelledby="fragen-titel"
-      className="grid scroll-mt-24 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      className="grid grid-cols-1 scroll-mt-24 gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
     >
       <h2 id="fragen-titel" className="text-section text-text-primary">
         {m.title}

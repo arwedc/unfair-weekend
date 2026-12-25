@@ -48,7 +48,7 @@ function mapUrl(name: string, address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
-const linkClass = 'break-words font-medium text-text-link underline underline-offset-2';
+const linkClass = 'font-medium text-text-link underline underline-offset-2';
 
 function Fact({
   icon: Icon,
@@ -69,7 +69,7 @@ function Fact({
       </span>
       <div className="min-w-0">
         <dt className="text-footnote text-text-tertiary">{label}</dt>
-        <dd className="break-words text-callout text-text-primary">{children}</dd>
+        <dd className="text-callout text-text-primary">{children}</dd>
       </div>
     </div>
   );
@@ -147,10 +147,7 @@ async function PendingApplications() {
               <div className="space-y-6 p-5 sm:p-7">
                 <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                   <div className="min-w-0">
-                    <h3
-                      id={`antrag-${location.id}`}
-                      className="break-words text-title3 text-text-primary"
-                    >
+                    <h3 id={`antrag-${location.id}`} className="text-title3 text-text-primary">
                       {location.name}
                     </h3>
                     {companyName === location.name ? null : (
@@ -183,7 +180,7 @@ async function PendingApplications() {
                   </p>
                 ) : null}
 
-                <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+                <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
                   <Fact icon={UserRound} label={a.contactPerson}>
                     {applicant || missing}
                   </Fact>

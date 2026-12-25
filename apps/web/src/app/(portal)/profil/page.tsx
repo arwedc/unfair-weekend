@@ -23,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="py-3 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4">
+    <div className="py-3 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
       <dt className="text-footnote text-text-secondary sm:text-callout">{label}</dt>
-      <dd className="min-w-0 break-words text-body text-text-primary">{children}</dd>
+      <dd className="min-w-0 text-body text-text-primary">{children}</dd>
     </div>
   );
 }
@@ -102,7 +102,7 @@ function ProfileSkeleton({ label }: { label: string }) {
   return (
     <Loading
       label={label}
-      className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] [&>span:first-child]:absolute"
+      className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] [&>span:first-child]:absolute"
     >
       <div className="space-y-6">
         <Skeleton className="h-80 rounded-card" />

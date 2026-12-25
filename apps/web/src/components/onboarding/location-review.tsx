@@ -143,7 +143,7 @@ function ApproveLocation({
   return (
     <form action={action} onSubmit={(event) => submitWithoutReset(event, action)}>
       <input type="hidden" name="location_id" value={id} />
-      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-6 lg:grid-cols-2">
         <div>
           <h3 className="font-sans text-subhead font-semibold text-text-primary">
             {a.checks.title}

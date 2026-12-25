@@ -83,7 +83,7 @@ export function HowItWorks({ i18n }: { i18n: I18n }) {
       <h2 id="ablauf-titel" className="text-section text-text-primary">
         {m.title}
       </h2>
-      <ol className="mt-10 grid gap-x-6 gap-y-10 sm:gap-y-6 lg:grid-cols-3">
+      <ol className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:gap-y-6 lg:grid-cols-3">
         {m.steps.map((step, index) => (
           <li key={step.title} className="sm:flex sm:items-center sm:gap-8 lg:block">
             <div

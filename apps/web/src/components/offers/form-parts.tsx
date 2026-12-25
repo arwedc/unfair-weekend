@@ -55,7 +55,7 @@ export function FormSection({
         {description ? (
           <p className="mt-1 text-callout text-text-secondary">{description}</p>
         ) : null}
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">{children}</div>
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">{children}</div>
       </Card>
     </section>
   );
@@ -102,7 +102,7 @@ export function TypePicker({
       <legend className="mb-1.5 text-subhead font-semibold text-text-primary">
         {t.offers.form.typeLegend}
       </legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {OFFER_TYPES.map((type) => {
           const selected = value === type;
           const Icon = TYPE_ICONS[type];

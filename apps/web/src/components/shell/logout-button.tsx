@@ -7,9 +7,9 @@ export function LogoutButton({ label }: { label: string }) {
     <form action={logout}>
       <button
         type="submit"
-        className="btn btn-sm text-text-secondary transition-colors hover:bg-background-muted hover:text-text-primary"
+        className="btn btn-sm text-text-secondary transition-colors max-[22.5rem]:px-2 hover:bg-background-muted hover:text-text-primary"
       >
-        <LogOut aria-hidden />
+        <LogOut aria-hidden className="max-[22.5rem]:hidden" />
         {label}
       </button>
     </form>
