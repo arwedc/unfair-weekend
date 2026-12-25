@@ -9,6 +9,7 @@ import {
   fetchLocationRatings,
   fetchLocationReviews,
   fetchMyReviews,
+  reportReview,
 } from './api';
 
 export const reviewKeys = {
@@ -80,5 +81,14 @@ export function useCreateReview() {
         queryClient.invalidateQueries({ queryKey: reviewKeys.all }),
         queryClient.invalidateQueries({ queryKey: userKeys.all }),
       ]),
+  });
+}
+
+/** Bewertung melden. Die Listen laden danach neu, ohne die gemeldete Bewertung. */
+export function useReportReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: reportReview,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: reviewKeys.all }),
   });
 }

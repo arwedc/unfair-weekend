@@ -10,8 +10,11 @@ export interface IconButtonProps {
   /** Pflicht: Icons allein sagen Screenreadern nichts. */
   accessibilityLabel: string;
   onPress?: () => void;
-  /** „floating“ = weißer Kreis mit Schatten, z. B. über Fotos oder der Karte. */
-  variant?: 'floating' | 'plain';
+  /**
+   * „floating“ = weißer Kreis mit Schatten, z. B. über Fotos oder der Karte.
+   * „quiet“ = blass, für Nebensachen in Listen, z. B. „Melden“.
+   */
+  variant?: 'floating' | 'plain' | 'quiet';
   /** Größer für schmale Zeichen, z. B. den Pfeil zurück. Standard: 22. */
   iconSize?: number;
   /** Aktiv, z. B. Herz gefüllt. */
@@ -32,7 +35,11 @@ export function IconButton({
   loading = false,
   style,
 }: IconButtonProps) {
-  const color = active ? colors.accent.strong : colors.text.primary;
+  const color = active
+    ? colors.accent.strong
+    : variant === 'quiet'
+      ? colors.text.tertiary
+      : colors.text.primary;
   return (
     <PressableScale
       accessibilityRole="button"

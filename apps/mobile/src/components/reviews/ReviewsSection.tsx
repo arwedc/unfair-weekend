@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { Flag } from 'lucide-react-native';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, SectionHeader, Skeleton, Text } from '@/components/ui';
+import { Button, IconButton, SectionHeader, type SheetRef, Skeleton, Text } from '@/components/ui';
 import { avatarBlock } from '@/features/profile/profile-logic';
 import type { LocationReview } from '@/features/reviews/api';
-import { useLocationRating, useLocationReviews } from '@/features/reviews/queries';
+import { useLocationRating, useLocationReviews, useMyReviews } from '@/features/reviews/queries';
 import { formatRating, reviewCountLabel, reviewDateLabel } from '@/features/reviews/review-logic';
 import { useT } from '@/lib/i18n/context';
 import { blocks, colors, displayFont, radii, space } from '@/theme';
 
+import { ReportReviewSheet } from './ReportReviewSheet';
 import { Stars } from './Stars';
 
 /** So viele Bewertungen stehen sofort da, der Rest hinter „Alle Bewertungen“. */
@@ -18,8 +20,14 @@ function initial(name: string): string {
   return name.trim().charAt(0).toUpperCase() || '?';
 }
 
-function ReviewItem({ review }: { review: LocationReview }) {
-  const { locale } = useT();
+interface ReviewItemProps {
+  review: LocationReview;
+  /** Fehlt bei der eigenen Bewertung, die lässt sich nicht melden. */
+  onReport?: () => void;
+}
+
+function ReviewItem({ review, onReport }: ReviewItemProps) {
+  const { t, locale } = useT();
   const block = blocks[avatarBlock(review.author_name)];
   return (
     <View style={styles.item}>
@@ -33,9 +41,19 @@ function ReviewItem({ review }: { review: LocationReview }) {
           <Text variant="bodyStrong" numberOfLines={1} style={styles.author}>
             {review.author_name}
           </Text>
-          <Text variant="footnote" color="tertiary">
+          <Text variant="footnote" color="tertiary" style={styles.date}>
             {reviewDateLabel(review.created_at, undefined, locale)}
           </Text>
+          {onReport ? (
+            <IconButton
+              icon={Flag}
+              iconSize={16}
+              variant="quiet"
+              accessibilityLabel={t.parts.report.action(review.author_name)}
+              onPress={onReport}
+              style={styles.report}
+            />
+          ) : null}
         </View>
         <Stars value={review.rating} size={14} />
         {review.comment ? (
@@ -61,11 +79,19 @@ export interface ReviewsSectionProps {
 export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps) {
   const rating = useLocationRating(locationId);
   const reviews = useLocationReviews(locationId);
+  const mine = useMyReviews();
   const [showAll, setShowAll] = useState(false);
+  const reportSheet = useRef<SheetRef>(null);
+  const [toReport, setToReport] = useState<LocationReview | null>(null);
   const { t, locale } = useT();
 
   const items = reviews.data ?? [];
   const visible = showAll ? items : items.slice(0, PREVIEW_COUNT);
+
+  const report = (review: LocationReview) => {
+    setToReport(review);
+    reportSheet.current?.present();
+  };
 
   return (
     <View style={styles.section}>
@@ -90,7 +116,13 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
 
           <View style={styles.items}>
             {visible.map((review) => (
-              <ReviewItem key={review.id} review={review} />
+              <ReviewItem
+                key={review.id}
+                review={review}
+                onReport={
+                  mine.data?.some((own) => own.id === review.id) ? undefined : () => report(review)
+                }
+              />
             ))}
           </View>
 
@@ -108,6 +140,8 @@ export function ReviewsSection({ locationId, locationName }: ReviewsSectionProps
           {t.parts.review.none(locationName)}
         </Text>
       )}
+
+      <ReportReviewSheet sheetRef={reportSheet} review={toReport} locationName={locationName} />
     </View>
   );
 }
@@ -139,5 +173,8 @@ const styles = StyleSheet.create({
   },
   meta: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
   author: { flexShrink: 1 },
+  date: { flexShrink: 0 },
+  // Die Touch-Fläche ist höher als die Zeile und soll sie nicht auseinanderschieben.
+  report: { marginLeft: 'auto', marginRight: -space[3], marginVertical: -space[3] },
   comment: { paddingTop: space[1] },
 });

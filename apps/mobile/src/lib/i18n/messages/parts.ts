@@ -145,6 +145,25 @@ export const partsDe = {
     starsAria: (rating: string) => `${rating} von 5 Sternen`,
     stars: 'Sterne',
   },
+  report: {
+    action: (author: string) => `Bewertung von ${author} melden`,
+    title: 'Bewertung melden',
+    intro:
+      'Wir prüfen sie und blenden sie aus, wenn sie gegen Regeln oder Gesetze verstößt. Kritik allein ist kein Grund.',
+    reason: 'Was stimmt nicht?',
+    comment: 'Was sollen wir wissen? (optional)',
+    commentPlaceholder: 'Zum Beispiel, was daran nicht stimmt',
+    send: 'Meldung senden',
+    doneTitle: 'Danke für deine Meldung!',
+    doneText: 'Wir schauen uns die Bewertung an. Du siehst sie ab jetzt nicht mehr.',
+    close: 'Fertig',
+    signIn: 'Melde dich an, dann kannst du die Bewertung melden.',
+    signInOrMail: 'Melde dich dafür an oder schreib uns. Wir prüfen die Bewertung dann.',
+    byMail: 'Per E-Mail melden',
+    mailSubject: (place: string) => `Bewertung melden: ${place}`,
+    mailText: (author: string, place: string, id: string) =>
+      `Es geht um die Bewertung von ${author} zu ${place} (${id}).\n\nDas stimmt daran nicht:\n`,
+  },
   categoryShort: {
     kochen_essen: 'Essen',
     sport_bewegung: 'Sport',
@@ -312,6 +331,25 @@ export const partsEn: Widen<typeof partsDe> = {
     showAll: 'All reviews',
     starsAria: (rating) => `${rating} out of 5 stars`,
     stars: 'Stars',
+  },
+  report: {
+    action: (author) => `Report the review by ${author}`,
+    title: 'Report review',
+    intro:
+      "We'll check it and hide it if it breaks our rules or the law. Criticism alone isn't a reason.",
+    reason: "What's wrong with it?",
+    comment: 'What should we know? (optional)',
+    commentPlaceholder: "For example, what isn't true",
+    send: 'Send report',
+    doneTitle: 'Thanks for your report!',
+    doneText: "We'll take a look at the review. You won't see it anymore.",
+    close: 'Done',
+    signIn: 'Sign in to report this review.',
+    signInOrMail: "Sign in to report this review, or send us an email. We'll then check it.",
+    byMail: 'Report by email',
+    mailSubject: (place) => `Report a review: ${place}`,
+    mailText: (author, place, id) =>
+      `This is about the review by ${author} of ${place} (${id}).\n\nWhat's wrong with it:\n`,
   },
   categoryShort: {
     kochen_essen: 'Food',

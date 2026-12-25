@@ -1,4 +1,5 @@
 /** Bewertungen: RPCs aus docs/BACKEND.md und die eigenen Zeilen direkt (RLS zeigt nur eigene). */
+import type { ReportReviewInput } from '@repo/shared';
 import type { RpcRow } from '@repo/shared/types';
 
 import { toApiError } from '@/lib/api-error';
@@ -66,6 +67,20 @@ export async function createReview(input: {
   const { error } = await supabase.rpc('create_review', {
     p_voucher_id: input.voucherId,
     p_rating: input.rating,
+    p_comment: input.comment.trim() || undefined,
+  });
+  if (error) throw toApiError(error);
+}
+
+/** Meldet eine Bewertung an das Team. Danach fehlt sie für dieses Konto in `list_location_reviews`. */
+export async function reportReview(input: {
+  reviewId: string;
+  reason: ReportReviewInput['reason'];
+  comment: string;
+}): Promise<void> {
+  const { error } = await supabase.rpc('report_review', {
+    p_review_id: input.reviewId,
+    p_reason: input.reason,
     p_comment: input.comment.trim() || undefined,
   });
   if (error) throw toApiError(error);

@@ -7,6 +7,8 @@ import { DEFAULT_LOCALE, type Locale } from '@repo/shared/i18n';
 
 import { getMessages } from '../../lib/i18n/messages';
 
+/** Höchstens so viele Zeichen hat der Text einer Meldung (wie `reportReviewSchema`). */
+export const REPORT_COMMENT_MAX = 500;
 export const REVIEW_COMMENT_MAX = 1000;
 
 /** „4,7“ auf Deutsch, „4.7“ auf Englisch (immer eine Nachkommastelle). */
