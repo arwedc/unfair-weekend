@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createClient } from './db';
 import { repoRoot, requireEnv } from './env';
+import { assertDevProject } from './project';
 
 interface SeedAccount {
   email: string;
@@ -123,6 +124,8 @@ async function createAuthUser(account: SeedAccount): Promise<'neu' | 'vorhanden'
 }
 
 async function main(): Promise<void> {
+  assertDevProject('SUPABASE_URL', 'SUPABASE_DB_URL');
+
   console.log('Seed: Testkonten anlegen …');
   for (const account of SEED_ACCOUNTS) {
     const result = await createAuthUser(account);

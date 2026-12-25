@@ -18,6 +18,7 @@
 import type pg from 'pg';
 import { createClient, describePgError } from './db';
 import { requireEnv } from './env';
+import { assertDevProject } from './project';
 
 const STRIPE_VERSION = '2026-10-28.endive';
 const STAMP = Date.now();
@@ -397,6 +398,7 @@ async function cleanup(db: pg.Client, f: Fixtures | null): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  assertDevProject('SUPABASE_DB_URL');
   if (!requireEnv('STRIPE_SECRET_KEY').startsWith('sk_test_')) {
     throw new Error('pay:e2e läuft nur mit einem Sandbox-Key (sk_test_…).');
   }

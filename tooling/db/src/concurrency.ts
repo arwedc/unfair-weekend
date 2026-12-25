@@ -15,6 +15,7 @@
  */
 import type pg from 'pg';
 import { createClient, describePgError } from './db';
+import { assertDevProject } from './project';
 
 const RACE_USERS = 10;
 
@@ -358,6 +359,7 @@ export async function runPaidLockTest(): Promise<boolean> {
 
 // Direktaufruf: tsx src/concurrency.ts race
 if (process.argv[1]?.endsWith('concurrency.ts')) {
+  assertDevProject('SUPABASE_DB_URL');
   const mode = process.argv[2] ?? 'lock';
   const ok =
     mode === 'race'

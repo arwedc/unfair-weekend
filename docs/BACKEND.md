@@ -619,6 +619,8 @@ Voraussetzung: Root-`.env` ausgefüllt, `pnpm supabase login` und `pnpm supabase
 
 Bestehende Migrationen nie ändern. Umbenennen oder Löschen nur nach Absprache.
 
+**Schutz vor dem falschen Projekt** (`tooling/db/src/project.ts`): `db:test`, `db:test:race`, `db:seed` und `pay:e2e` brechen ab, wenn die `.env` nicht auf das Dev-Projekt zeigt. `db:check` nennt das geprüfte Projekt und bricht ab, wenn die CLI mit einem anderen verknüpft ist. Denn `db push --remote` geht an das verknüpfte Projekt, nicht an das aus der `.env`.
+
 **Neue Tabelle, Checkliste:** RLS aktivieren, Grants ausdrücklich setzen (Standardrechte für `anon`/`authenticated` sind entzogen), Policies mit `(select auth.uid())`, Indizes auf Policy- und FK-Spalten, Tests in `supabase/tests/`, Abschnitt hier ergänzen.
 
 **Neue Funktion, Checkliste:** `security definer` + `set search_path = ''`, voll qualifizierte Namen, `revoke all … from public` und gezielt `grant execute … to authenticated` (bzw. `anon`), Fehler über `private.raise_error`. Danach mit dem MCP-Tool `get_advisors` prüfen.
@@ -626,8 +628,8 @@ Bestehende Migrationen nie ändern. Umbenennen oder Löschen nur nach Absprache.
 ## 13. Umzug auf ein Live-Projekt
 
 1. Neues Supabase-Projekt in **Frankfurt (eu-central-1)** anlegen. Das Dev-Projekt liegt in Paris.
-2. Neue `.env`-Werte (URL, Keys, DB-Passwort, Pooler-URL), `pnpm supabase link --project-ref <live-ref>`.
-3. Migrationen einspielen: `pnpm db:check`, dann `db push`, **nur mit Bens ausdrücklichem OK**.
+2. Live-Werte (URL, Keys, DB-Passwort, Pooler-URL) in eine eigene Datei `.env.live` schreiben (wird nie committet). `.env` und `supabase link` **bleiben beim Dev-Projekt**. Wer umverknüpft, spielt mit dem nächsten `db push --remote` ungefragt ins Live-Projekt ein. Die Live-Werte gelten immer nur für einen Befehl, die Klammern sorgen dafür: `(set -a; source .env.live; set +a; pnpm db:check)`.
+3. Migrationen einspielen, jeweils mit den Live-Werten wie in Schritt 2: `pnpm db:check`, dann `pnpm supabase db push --remote=<live-ref>`, **nur mit Bens ausdrücklichem OK**.
 4. **Keinen** Seed einspielen. Ersten Admin per SQL setzen.
 5. Auth-Checkliste aus [Abschnitt 3](#auth-einstellungen-im-dashboard-checkliste) umsetzen (eigenes SMTP ist Pflicht).
    Danach den Security-Advisor im Dashboard öffnen: Außer den bekannten Hinweisen zu `security definer` (Absicht, alles läuft über RPCs) und „RLS ohne Policy“ bei `events`, `geocode_cache`, `notification_outbox` (Absicht) darf nichts offen sein.

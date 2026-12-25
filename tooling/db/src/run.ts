@@ -19,8 +19,9 @@ import { resolve } from 'node:path';
 import type pg from 'pg';
 import { runLockTest, runPaidLockTest } from './concurrency';
 import { createClient, describePgError } from './db';
-import { repoRoot } from './env';
+import { repoRoot, requireEnv } from './env';
 import { readAppliedVersions, readMigrationFiles } from './migrations';
+import { assertDevProject, describePushTarget, linkedRef, projectRef } from './project';
 
 const testsDir = resolve(repoRoot, 'supabase/tests');
 const helpersFile = resolve(testsDir, '_helpers.sql');
@@ -58,7 +59,7 @@ async function applyPendingMigrations(client: pg.Client): Promise<number> {
   const [files, applied] = await Promise.all([readMigrationFiles(), readAppliedVersions(client)]);
   const pending = files.filter((file) => !applied.has(file.version));
   if (pending.length === 0) {
-    console.log('Migrationen: alle bereits im Dev-Projekt.');
+    console.log('Migrationen: alle bereits eingespielt.');
     return 0;
   }
   console.log(`Migrationen: ${pending.length} offen, werden probeweise eingespielt …`);
@@ -133,6 +134,11 @@ async function runTests(client: pg.Client, filter: string | undefined): Promise<
 
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
+  if (options.migrationsOnly) {
+    console.log(describePushTarget(projectRef(requireEnv('SUPABASE_DB_URL')), linkedRef()));
+  } else {
+    assertDevProject('SUPABASE_DB_URL');
+  }
   const client = createClient('unfair-db-run');
   await client.connect();
   let success: boolean;
@@ -152,7 +158,7 @@ async function main(): Promise<void> {
   } finally {
     await client.query('rollback').catch(() => undefined);
     await client.end();
-    console.log('Zurückgerollt: Im Dev-Projekt hat sich nichts verändert.');
+    console.log('Zurückgerollt: In der Datenbank hat sich nichts verändert.');
   }
 
   // Sperr-Test mit zwei echten Verbindungen. Braucht das Schema im Dev-Projekt,
