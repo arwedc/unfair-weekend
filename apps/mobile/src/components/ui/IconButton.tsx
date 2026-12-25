@@ -12,6 +12,8 @@ export interface IconButtonProps {
   onPress?: () => void;
   /** „floating“ = weißer Kreis mit Schatten, z. B. über Fotos oder der Karte. */
   variant?: 'floating' | 'plain';
+  /** Größer für schmale Zeichen, z. B. den Pfeil zurück. Standard: 22. */
+  iconSize?: number;
   /** Aktiv, z. B. Herz gefüllt. */
   active?: boolean;
   /** Zeigt statt des Icons ein Ladesymbol, z. B. während der Ortung. */
@@ -25,6 +27,7 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   variant = 'floating',
+  iconSize = 22,
   active = false,
   loading = false,
   style,
@@ -44,7 +47,7 @@ export function IconButton({
         <ActivityIndicator size="small" color={colors.accent.strong} />
       ) : (
         <Icon
-          size={22}
+          size={iconSize}
           color={color}
           fill={active ? colors.accent.solid : 'none'}
           strokeWidth={2.25}

@@ -12,6 +12,7 @@ function offer(
   locationId: string,
   relevantAt: string,
   freeSeats = 3,
+  dealPriceCents = 2000,
 ): FavoriteOfferInput {
   return {
     id,
@@ -19,6 +20,7 @@ function offer(
     relevant_at: relevantAt,
     cover_image_path: `${id}.jpg`,
     free_seats: freeSeats,
+    deal_price_cents: dealPriceCents,
   };
 }
 
@@ -42,8 +44,20 @@ describe('summarizeFavoriteOffers', () => {
       [offer('a1', 'A', '2026-11-15T18:00:00Z', 0), offer('x1', 'X', '2026-11-15T18:00:00Z')],
       ['A'],
     );
-    expect(summary.get('A')).toEqual({ count: 0, next: null });
+    expect(summary.get('A')).toEqual({ count: 0, next: null, fromCents: null });
     expect(summary.has('X')).toBe(false);
+  });
+
+  it('nennt den günstigsten Preis, aber nicht den eines ausgebuchten Angebots', () => {
+    const summary = summarizeFavoriteOffers(
+      [
+        offer('a1', 'A', '2026-11-15T18:00:00Z', 3, 2900),
+        offer('a2', 'A', '2026-11-16T18:00:00Z', 3, 1600),
+        offer('a3', 'A', '2026-11-17T18:00:00Z', 0, 900),
+      ],
+      ['A'],
+    );
+    expect(summary.get('A')?.fromCents).toBe(1600);
   });
 });
 

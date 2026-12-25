@@ -1,6 +1,6 @@
 /**
- * Einstellungen (aus dem Profil): Hinweis zu den Handy-Einstellungen, Sprache,
- * Benachrichtigungen, Standortzugriff, Datenschutz, Version, Abmelden und Konto löschen.
+ * Einstellungen (aus dem Profil): Sprache, Benachrichtigungen, Standortzugriff, Datenschutz,
+ * Hinweis zu den Handy-Einstellungen, Abmelden, Konto löschen und ganz unten die Version.
  */
 import { LOCALE_NAMES, LOCALES } from '@repo/shared/i18n';
 import Constants from 'expo-constants';
@@ -8,16 +8,16 @@ import { useRouter } from 'expo-router';
 import {
   Bell,
   Check,
-  Info,
   Languages,
   LogOut,
   Navigation,
   ShieldCheck,
-  Smartphone,
+  Trash2,
 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, Switch, View } from 'react-native';
 
+import { LogoMark } from '@/components/brand/LogoMark';
 import {
   Button,
   ListGroup,
@@ -35,7 +35,7 @@ import { usePushStatus, useSetPushEnabled } from '@/features/push/use-push';
 import { errorMessage } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, radius, space } from '@/theme';
+import { colors, space } from '@/theme';
 
 function SettingSwitch({
   value,
@@ -55,6 +55,7 @@ function SettingSwitch({
       onValueChange={onChange}
       trackColor={{ true: colors.accent.solid, false: colors.border.strong }}
       accessibilityLabel={label}
+      style={styles.switch}
     />
   );
 }
@@ -154,56 +155,63 @@ export function SettingsScreen() {
   };
 
   return (
-    <Page>
-      <View style={styles.info}>
-        <Info size={20} color={colors.text.secondary} />
-        <Text variant="footnote" color="secondary" style={styles.infoText}>
+    <Page title={s.title}>
+      <View style={styles.rows}>
+        <ListGroup>
+          <ListRow
+            icon={Languages}
+            title={s.language}
+            detail={LOCALE_NAMES[locale]}
+            onPress={() => languageSheet.current?.present()}
+          />
+          {signedIn ? <PushRow /> : null}
+          <LocationRow />
+          <ListRow
+            icon={ShieldCheck}
+            title={s.privacy}
+            onPress={() =>
+              router.push({ pathname: '/rechtliches/[seite]', params: { seite: 'datenschutz' } })
+            }
+          />
+        </ListGroup>
+        <Text variant="footnote" color="tertiary">
           {s.deviceHint}
         </Text>
       </View>
 
-      <ListGroup>
-        <ListRow
-          icon={Languages}
-          title={s.language}
-          detail={LOCALE_NAMES[locale]}
-          onPress={() => languageSheet.current?.present()}
-        />
-        {signedIn ? <PushRow /> : null}
-        <LocationRow />
-        <ListRow
-          icon={ShieldCheck}
-          title={s.privacy}
-          onPress={() =>
-            router.push({ pathname: '/rechtliches/[seite]', params: { seite: 'datenschutz' } })
-          }
-        />
-        {version ? <ListRow icon={Smartphone} title={s.version(version)} /> : null}
-      </ListGroup>
-
       {signedIn ? (
         <View style={styles.account}>
-          <Button
-            label={t.common.signOut}
-            icon={LogOut}
-            variant="secondary"
-            size="lg"
-            fullWidth
-            onPress={() => void signOut().then(leave)}
-          />
-          {canDelete ? (
-            <Button
-              label={s.deleteAccount}
-              variant="ghost"
-              fullWidth
-              onPress={() => {
-                setDeleteError(null);
-                deleteSheet.current?.present();
-              }}
+          <ListGroup>
+            <ListRow
+              icon={LogOut}
+              title={t.common.signOut}
+              onPress={() => void signOut().then(leave)}
+              trailing={null}
             />
-          ) : null}
+            {canDelete ? (
+              <ListRow
+                icon={Trash2}
+                title={s.deleteAccount}
+                destructive
+                onPress={() => {
+                  setDeleteError(null);
+                  deleteSheet.current?.present();
+                }}
+                trailing={null}
+              />
+            ) : null}
+          </ListGroup>
         </View>
       ) : null}
+
+      <View style={styles.imprint}>
+        <LogoMark size={28} color={colors.border.strong} />
+        {version ? (
+          <Text variant="footnote" color="tertiary">
+            {s.version(version)}
+          </Text>
+        ) : null}
+      </View>
 
       <Sheet ref={languageSheet} title={s.languageTitle}>
         <ListGroup>
@@ -261,17 +269,10 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  info: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[3],
-    padding: space[4],
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.background.subtle,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border.subtle,
-  },
-  infoText: { flex: 1 },
-  account: { gap: space[2] },
+  rows: { gap: space[3] },
+  account: { borderTopWidth: 2, borderTopColor: colors.text.primary },
+  // React Native richtet den Schalter sonst oben aus.
+  switch: { alignSelf: 'center' },
+  // Zeichen und Version als leiser Abschluss.
+  imprint: { alignItems: 'center', gap: space[2], paddingTop: space[8] },
 });

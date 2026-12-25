@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FadeEdge, PressableScale, Text } from '@/components/ui';
@@ -32,7 +32,7 @@ function Dock({ children }: { children: ReactNode }) {
   );
 }
 
-export interface BuyBarProps {
+export interface PriceButtonProps {
   /** Links auf Gold: der Preis oder der eigene Code. */
   lead: string;
   /** Alter Preis, durchgestrichen. */
@@ -42,56 +42,76 @@ export interface BuyBarProps {
   /** Für Screenreader, z. B. „Code holen, 29 € statt 69 €“. */
   accessibilityLabel: string;
   accessibilityHint?: string;
+  loading?: boolean;
+  disabled?: boolean;
   onPress: () => void;
 }
 
 /**
- * Das Preisschild als Knopf: gleiche Form wie auf den Fotos, nur groß und immer im Blick.
- * Links steht der Preis auf Gold, rechts die Aktion auf Tinte. Die ganze Leiste ist antippbar.
+ * Das Preisschild als Knopf: gleiche Form wie auf den Fotos, nur groß. Links steht der Preis auf
+ * Gold, rechts die Aktion auf Tinte. Die ganze Fläche ist antippbar.
  */
-export function BuyBar({
+export function PriceButton({
   lead,
   was,
   label,
   accessibilityLabel,
   accessibilityHint,
+  loading = false,
+  disabled = false,
   onPress,
-}: BuyBarProps) {
+}: PriceButtonProps) {
+  const inactive = loading || disabled;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
+      pressedScale={0.98}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      style={[styles.bar, disabled && styles.disabled]}
+    >
+      <View style={styles.lead}>
+        <Text maxFontSizeMultiplier={MAX_SCALE} numberOfLines={1} style={styles.price}>
+          {lead}
+        </Text>
+        {was ? (
+          <Text maxFontSizeMultiplier={MAX_SCALE} numberOfLines={1} style={styles.was}>
+            {was}
+          </Text>
+        ) : null}
+      </View>
+      <View style={styles.action}>
+        {loading ? (
+          <ActivityIndicator color={colors.text.inverse} />
+        ) : (
+          <>
+            <Text
+              variant="headline"
+              maxFontSizeMultiplier={MAX_SCALE}
+              numberOfLines={1}
+              style={styles.actionLabel}
+            >
+              {label}
+            </Text>
+            <ArrowRight size={20} strokeWidth={2.5} color={colors.text.inverse} />
+          </>
+        )}
+      </View>
+    </PressableScale>
+  );
+}
+
+/** Das Preisschild unten auf der Angebotsseite, immer im Blick. */
+export function BuyBar(props: PriceButtonProps) {
   return (
     <Dock>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityHint={accessibilityHint}
-        pressedScale={0.98}
-        onPress={() => {
-          haptics.tap();
-          onPress();
-        }}
-        style={styles.bar}
-      >
-        <View style={styles.lead}>
-          <Text maxFontSizeMultiplier={MAX_SCALE} numberOfLines={1} style={styles.price}>
-            {lead}
-          </Text>
-          {was ? (
-            <Text maxFontSizeMultiplier={MAX_SCALE} numberOfLines={1} style={styles.was}>
-              {was}
-            </Text>
-          ) : null}
-        </View>
-        <View style={styles.action}>
-          <Text
-            variant="headline"
-            maxFontSizeMultiplier={MAX_SCALE}
-            numberOfLines={1}
-            style={styles.actionLabel}
-          >
-            {label}
-          </Text>
-          <ArrowRight size={20} strokeWidth={2.5} color={colors.text.inverse} />
-        </View>
-      </PressableScale>
+      <PriceButton {...props} />
     </Dock>
   );
 }
@@ -127,6 +147,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.inverse,
     boxShadow: shadow.floating,
   },
+  disabled: { opacity: 0.45 },
   lead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -158,7 +179,7 @@ const styles = StyleSheet.create({
     gap: space[2],
     paddingHorizontal: space[3],
   },
-  actionLabel: { color: colors.text.inverse },
+  actionLabel: { flexShrink: 1, color: colors.text.inverse },
   notice: {
     alignItems: 'center',
     justifyContent: 'center',

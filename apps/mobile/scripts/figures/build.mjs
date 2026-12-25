@@ -15,6 +15,7 @@ import * as categories from './categories.mjs';
 import * as city from './city.mjs';
 import { union } from './geometry.mjs';
 import * as goods from './goods.mjs';
+import * as guests from './guests.mjs';
 import * as hero from './hero.mjs';
 import * as scenes from './scenes.mjs';
 
@@ -73,7 +74,7 @@ function toFigure({ width, height, plane, pivots = {}, shapes, ghost }) {
 }
 
 const drawings = Object.fromEntries(
-  [hero, categories, scenes, goods, city].flatMap((module) =>
+  [hero, categories, scenes, goods, guests, city].flatMap((module) =>
     Object.entries(module)
       .filter(([, value]) => typeof value === 'function' && value.length === 0)
       .map(([name, draw]) => [name, toFigure(draw())]),

@@ -11,7 +11,8 @@ import { Lock } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, EmptyState, ListRow, Skeleton, Text } from '@/components/ui';
+import { Button, EmptyState, Skeleton, Text } from '@/components/ui';
+import { Perforation } from '@/components/vouchers/Perforation';
 import { cancelPolicyText, offerWhenText } from '@/features/offers/feed-logic';
 import { useOffer, useSettings } from '@/features/offers/queries';
 import { cancelPaidBooking, type StartedPaidBooking } from '@/features/payments/api';
@@ -31,7 +32,7 @@ import { seatsText } from '@/features/vouchers/voucher-logic';
 import { errorMessage, isOffline } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
-import { colors, layout, radii, radius, shadow, space, textStyle } from '@/theme';
+import { arcCorners, blocks, colors, layout, radii, radius, soft, space, textStyle } from '@/theme';
 
 /** Sekündlich tickende Uhr, solange `active` ist (für den Reservierungs-Timer). */
 function useNow(active: boolean) {
@@ -139,7 +140,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
           },
           shapes: { borderRadius: radius.input },
           primaryButton: {
-            colors: { background: colors.accent.solid, text: colors.accent.onSolid },
+            colors: { background: colors.background.inverse, text: colors.text.inverse },
             // radius.button ist „rund“ (9999); im PaymentSheet wirkt ein fester Wert sauberer.
             shapes: { borderRadius: radii.xl },
           },
@@ -279,39 +280,40 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     >
       {header}
 
-      <View style={styles.summary}>
-        <Text variant="overline" color="secondary">
-          {m.summary}
-        </Text>
-        <Text variant="title3">{offer.title}</Text>
-        <Text variant="callout" color="secondary">
-          {offer.location_name || offer.company_name} · {offerWhenText(offer, new Date(), locale)}
-        </Text>
-        <View style={styles.divider} />
-        <View style={styles.line}>
-          <Text variant="body" color="secondary">
-            {m.seatsTimes(
-              seatsText(seats, locale),
-              formatPrice(offer.deal_price_cents, { locale }),
-            )}
-          </Text>
+      {/* Die Buchung sieht schon aus wie das Ticket, das danach unter „Buchungen“ liegt. */}
+      <View style={styles.ticket}>
+        <View style={styles.main}>
+          <Text variant="bodyStrong">{offerWhenText(offer, new Date(), locale)}</Text>
+          <Text variant="title2">{offer.title}</Text>
+          <Text variant="body">{offer.location_name || offer.company_name}</Text>
         </View>
-        <View style={styles.line}>
-          <Text variant="headline">{m.total}</Text>
-          <Text variant="headline">{totalText}</Text>
+        <Perforation color={colors.background.default} />
+        <View style={styles.stub} accessible>
+          <View style={styles.stubText}>
+            <Text variant="bodyStrong">{m.total}</Text>
+            <Text variant="footnote">
+              {m.seatsTimes(
+                seatsText(seats, locale),
+                formatPrice(offer.deal_price_cents, { locale }),
+              )}
+            </Text>
+          </View>
+          <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={styles.total}>
+            {totalText}
+          </Text>
         </View>
       </View>
 
       {phase === 'reserviert' ? (
         <View
-          style={[styles.timer, urgent && styles.timerUrgent]}
+          style={styles.timer}
           accessible
           accessibilityLiveRegion="polite"
           accessibilityLabel={m.timerAria(countdown)}
         >
           <Text style={[styles.timerValue, urgent && styles.timerValueUrgent]}>{countdown}</Text>
           <View style={styles.timerText}>
-            <Text variant="bodyStrong">{m.reservedFor(countdown)}</Text>
+            <Text variant="bodyStrong">{m.reserved}</Text>
             <Text variant="footnote" color="secondary">
               {m.reservedHint}
             </Text>
@@ -362,7 +364,9 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
           {phase === 'reserviert' ? (
             <Button label={m.abort} variant="ghost" fullWidth onPress={abort} />
           ) : null}
-          <ListRow icon={Lock} title={m.secure} />
+          <Text variant="footnote" color="tertiary" align="center" style={styles.secure}>
+            {m.secure}
+          </Text>
         </View>
       ) : null}
     </ScrollView>
@@ -377,31 +381,31 @@ const styles = StyleSheet.create({
     paddingBottom: space[12],
     gap: space[5],
   },
-  summary: {
-    gap: space[2],
-    padding: space[5],
-    borderRadius: radius.card,
-    borderCurve: 'continuous',
-    backgroundColor: colors.surface.default,
-    boxShadow: shadow.card,
+  ticket: { backgroundColor: blocks.gold.bg, overflow: 'hidden', ...arcCorners('lg') },
+  // Rechts Platz für den Bogen.
+  main: { gap: space[1], padding: space[5], paddingRight: space[12], paddingBottom: space[3] },
+  stub: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space[4],
+    paddingHorizontal: space[5],
+    paddingTop: space[2],
+    paddingBottom: space[5],
   },
-  divider: { height: 1, backgroundColor: colors.border.subtle, marginVertical: space[2] },
-  line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  stubText: { flex: 1, gap: space[0.5] },
+  total: { ...textStyle('title1'), fontVariant: ['tabular-nums'] },
   timer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space[4],
     padding: space[4],
     borderRadius: radius.card,
-    backgroundColor: colors.accent.subtle,
+    backgroundColor: soft.tint,
   },
-  timerUrgent: { backgroundColor: colors.status.warning.subtle },
-  timerValue: {
-    ...textStyle('title1'),
-    color: colors.accent.onSubtle,
-    fontVariant: ['tabular-nums'],
-  },
-  timerValueUrgent: { color: colors.status.warning.onSubtle },
+  timerValue: { ...textStyle('title1'), fontVariant: ['tabular-nums'] },
+  // Koralle für das, was drängt, wie bei knappen Plätzen.
+  timerValueUrgent: { color: colors.spark.text },
   timerText: { flex: 1, gap: space[0.5] },
   confirming: {
     flexDirection: 'row',
@@ -409,7 +413,9 @@ const styles = StyleSheet.create({
     gap: space[4],
     padding: space[4],
     borderRadius: radius.card,
-    backgroundColor: colors.background.subtle,
+    backgroundColor: soft.tint,
   },
   actions: { gap: space[3] },
+  // Schmal, damit die zweite Zeile nicht nur aus einem Wort besteht.
+  secure: { alignSelf: 'center', maxWidth: 260 },
 });

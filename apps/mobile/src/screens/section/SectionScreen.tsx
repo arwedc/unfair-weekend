@@ -41,15 +41,17 @@ import {
   fitPlacesScript,
   parseMapMessage,
   selectPlaceScript,
+  setInsetScript,
   setPlacesScript,
 } from '@/features/map/map-html';
+import { MAP_PALETTE } from '@/features/map/map-look';
 import { firstIndexAtPlace, mapOffers } from '@/features/map/map-logic';
 import { clampSheetTop, isSheetAtTop, sheetBounds } from '@/features/map/sheet-logic';
 import { groupByPlace, placeKeyOf } from '@/features/offers/feed-logic';
 import { useSectionOffers } from '@/features/offers/use-section-offers';
 import { errorMessage, isOffline } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/context';
-import { colors, fonts, layout, radii, shadow, space } from '@/theme';
+import { arc, colors, fonts, layout, radii, shadow, space } from '@/theme';
 
 type MapWebView = WebView<object>;
 
@@ -57,8 +59,10 @@ type MapWebView = WebView<object>;
 const SHEET_SPRING = { damping: 32, stiffness: 320, mass: 1 } as const;
 /** Schätzwert, bis der Kopf gemessen ist. */
 const DEFAULT_HEAD = 96;
-/** Höhe der Trennlinie zwischen zwei Angeboten (Linie plus Rand oben und unten). */
-const SEPARATOR_HEIGHT = space[2];
+/** Abstand zwischen zwei Angeboten. */
+const SEPARATOR_HEIGHT = space[5];
+/** Höhe einer Nadel, damit auch die oberste frei unter dem Zurück-Knopf steht. */
+const PIN_ROOM = space[12];
 /** Weiter als so viele Punkte über den Listenanfang gezogen: Blatt wieder auf Startgröße. */
 const PULL_DOWN_TO_SHRINK = 56;
 /** Endet ein Zug so nah am oberen Rand, rastet das Blatt ganz oben ein (Liste voll). */
@@ -108,19 +112,22 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   const placesScript = setPlacesScript(places);
   // Ausschnitt für die Startlage: Nadeln zwischen Zurück-Knopf und Blatt.
   const fitScript = fitPlacesScript(places, {
-    top: insets.top + space[16],
-    bottom: height - startTop + space[4],
+    top: insets.top + space[16] + PIN_ROOM,
+    bottom: height - startTop + space[8],
   });
+  // Die Quellenangabe steht knapp über dem Blatt, sonst läge sie darunter.
+  const insetScript = setInsetScript(height - startTop);
 
   // Nadeln setzen und den Ausschnitt so wählen, dass alle zu sehen sind.
   useEffect(() => {
     if (!mapReady) return;
+    webview.current?.injectJavaScript(insetScript);
     webview.current?.injectJavaScript(placesScript);
     webview.current?.injectJavaScript(fitScript);
     // Kurz warten, bis die Karte den neuen Ausschnitt gezeichnet hat, dann einblenden.
     const timer = setTimeout(() => setMapFitted(true), 120);
     return () => clearTimeout(timer);
-  }, [mapReady, placesScript, fitScript]);
+  }, [mapReady, insetScript, placesScript, fitScript]);
 
   // Grenzen ändern sich, wenn Kopf oder Zeile gemessen sind: Blatt in den Grenzen halten.
   useEffect(() => {
@@ -243,30 +250,45 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
   const onHeadLayout = (event: LayoutChangeEvent) =>
     setHeadHeight(Math.round(event.nativeEvent.layout.height));
 
-  const empty = isPending ? (
-    <View style={styles.skeletons}>
-      <OfferListRowSkeleton />
-      <OfferListRowSkeleton />
-      <OfferListRowSkeleton />
-    </View>
-  ) : error ? (
-    <EmptyState
-      figure="kabel"
-      title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-      message={errorMessage(error)}
-      actionLabel={t.common.retry}
-      onAction={() => void refetch()}
-    />
-  ) : (
-    <EmptyState figure="pause" title={m.emptyTitle} message={m.emptyText} />
+  const hasOffers = offers.length > 0;
+
+  const backButton = (
+    <GlassSurface style={[styles.back, { top: insets.top + space[2] }]}>
+      <IconButton
+        variant="plain"
+        icon={ChevronLeft}
+        iconSize={28}
+        accessibilityLabel={m.back}
+        onPress={back}
+        style={styles.backButton}
+      />
+    </GlassSurface>
   );
 
-  const hasOffers = offers.length > 0;
+  // Ohne Angebote gibt es nichts auf der Karte: eine ruhige Seite statt eines halben Blatts.
+  if (!isPending && !hasOffers) {
+    return (
+      <View style={[styles.screen, { paddingTop: insets.top + space[16] }]}>
+        {error ? (
+          <EmptyState
+            figure="kabel"
+            title={isOffline(error) ? t.common.noNetwork : t.common.failed}
+            message={errorMessage(error)}
+            actionLabel={t.common.retry}
+            onAction={() => void refetch()}
+          />
+        ) : (
+          <EmptyState figure="pause" title={m.emptyTitle} message={m.emptyText} />
+        )}
+        {backButton}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen}>
-      {hasOffers ? (
-        <View style={styles.mapWrap}>
+      <View style={styles.mapWrap}>
+        {hasOffers ? (
           <WebView<object>
             ref={webview}
             source={{ html: APP_MAP_HTML }}
@@ -281,8 +303,8 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
             setSupportMultipleWindows={false}
             accessibilityLabel={m.showMapAria}
           />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
 
       {/* Das Blatt reicht nie höher als unter den Zurück-Knopf; so passt die Höhe genau. */}
       <Animated.View style={[styles.sheet, { height: height - minTop }, sheetStyle]}>
@@ -316,7 +338,13 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
             data={isPending ? [] : offers}
             keyExtractor={(offer) => offer.id}
             renderItem={({ item }) => <OfferListRow offer={item} />}
-            ListEmptyComponent={empty}
+            ListEmptyComponent={
+              <View style={styles.skeletons}>
+                <OfferListRowSkeleton />
+                <OfferListRowSkeleton />
+                <OfferListRowSkeleton />
+              </View>
+            }
             ItemSeparatorComponent={Separator}
             onScrollToIndexFailed={({ averageItemLength, index }) =>
               list.current?.scrollToOffset({ offset: averageItemLength * index, animated: true })
@@ -336,15 +364,7 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
       </Animated.View>
 
       {/* Gleiches Glas wie Stadt-Kachel und Lupe in „Entdecken“. */}
-      <GlassSurface style={[styles.back, { top: insets.top + space[2] }]}>
-        <IconButton
-          variant="plain"
-          icon={ChevronLeft}
-          accessibilityLabel={m.back}
-          onPress={back}
-          style={styles.backButton}
-        />
-      </GlassSurface>
+      {backButton}
 
       {preview ? (
         <View style={[styles.preview, { bottom: insets.bottom + space[4] }]}>
@@ -395,8 +415,8 @@ function Separator() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background.default },
-  mapWrap: { ...StyleSheet.absoluteFill, backgroundColor: colors.background.muted },
-  map: { flex: 1, backgroundColor: colors.background.muted },
+  mapWrap: { ...StyleSheet.absoluteFill, backgroundColor: MAP_PALETTE.land },
+  map: { flex: 1, backgroundColor: MAP_PALETTE.land },
   mapLoading: { opacity: 0 },
   sheet: {
     position: 'absolute',
@@ -405,7 +425,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: colors.background.default,
     borderTopLeftRadius: radii['2xl'],
-    borderTopRightRadius: radii['2xl'],
+    borderTopRightRadius: arc.lg,
     borderCurve: 'continuous',
     boxShadow: shadow.sheet,
   },
@@ -418,18 +438,15 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: space[1],
-    paddingHorizontal: layout.screenPaddingX,
-    paddingBottom: space[3],
+    // Rechts Platz für den Bogen, damit lange Titel nicht hineinlaufen.
+    paddingLeft: layout.screenPaddingX,
+    paddingRight: space[12],
+    paddingBottom: space[4],
   },
   list: { flex: 1 },
-  content: { paddingHorizontal: layout.screenPaddingX - space[2] },
-  skeletons: { gap: space[3] },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: space[2],
-    marginVertical: space[1],
-    backgroundColor: colors.border.subtle,
-  },
+  content: { paddingHorizontal: layout.screenPaddingX },
+  skeletons: { gap: SEPARATOR_HEIGHT },
+  separator: { height: SEPARATOR_HEIGHT },
   back: { position: 'absolute', left: layout.screenPaddingX, width: 48, height: 48 },
   preview: { position: 'absolute', left: 0, right: 0, gap: space[2] },
   close: { alignSelf: 'flex-end', marginRight: layout.screenPaddingX, width: 40, height: 40 },

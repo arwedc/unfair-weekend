@@ -29,15 +29,16 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   onClear?: () => void;
   /** Eigenes Element am Ende des Felds, z. B. ein Knopf zum Schließen der Suche. */
   trailing?: ReactNode;
-  /** Hohes, mehrzeiliges Feld für längere Texte (z. B. Nachricht an den Support). */
-  tall?: boolean;
+  /** Mehrzeiliges Feld für längere Texte, von Anfang an so viele Zeilen hoch. */
+  rows?: number;
   /** Kleiner Link rechts neben der Beschriftung, z. B. „Passwort vergessen?“. */
   labelAction?: { label: string; onPress: () => void; disabled?: boolean };
 }
 
 const bodyText = textStyle('body');
 // Einzeilige Felder ohne lineHeight: iOS setzt den Text sonst an den unteren Rand statt in die Mitte.
-const { lineHeight: _lineHeight, ...bodyTextSingleLine } = bodyText;
+const { lineHeight: ROW_HEIGHT = 0, ...bodyTextSingleLine } = bodyText;
+const BORDER = 1.5;
 
 export function Input({
   ref,
@@ -49,7 +50,7 @@ export function Input({
   elevated = false,
   onClear,
   trailing,
-  tall = false,
+  rows,
   labelAction,
   onFocus,
   onBlur,
@@ -57,6 +58,8 @@ export function Input({
 }: InputProps) {
   const { t } = useT();
   const [focused, setFocused] = useState(false);
+  // Im nativen Sheet reicht `flex` nicht, lange Texte liefen sonst rechts aus dem Feld.
+  const [rowsWidth, setRowsWidth] = useState<number | null>(null);
   const borderColor = error
     ? colors.status.error.solid
     : focused
@@ -85,11 +88,19 @@ export function Input({
         </View>
       ) : null}
       <View
+        onLayout={
+          rows
+            ? (event) =>
+                setRowsWidth(
+                  event.nativeEvent.layout.width - (styles.field.paddingHorizontal + BORDER) * 2,
+                )
+            : undefined
+        }
         style={[
           styles.field,
           shape === 'pill' ? styles.pill : styles.rounded,
           elevated && styles.elevated,
-          tall && styles.tallField,
+          rows !== undefined && styles.rowsField,
           focused && styles.focused,
           { borderColor },
         ]}
@@ -97,7 +108,7 @@ export function Input({
         {Icon ? <Icon size={20} color={colors.text.tertiary} /> : null}
         <TextInput
           ref={ref}
-          multiline={tall || rest.multiline}
+          multiline={rows !== undefined}
           accessibilityLabel={label ?? rest.placeholder}
           placeholderTextColor={colors.text.tertiary}
           selectionColor={colors.accent.strong}
@@ -112,9 +123,13 @@ export function Input({
             onBlur?.(event);
           }}
           style={[
-            tall || rest.multiline ? bodyText : bodyTextSingleLine,
+            rows ? bodyText : bodyTextSingleLine,
             styles.input,
-            tall && styles.tallInput,
+            rows !== undefined && {
+              minHeight: rows * ROW_HEIGHT + space[3] * 2,
+              maxWidth: rowsWidth ?? undefined,
+              textAlignVertical: 'top',
+            },
           ]}
           {...rest}
         />
@@ -162,7 +177,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space[3],
     paddingHorizontal: space[4],
-    borderWidth: 1.5,
+    borderWidth: BORDER,
     backgroundColor: colors.background.muted,
   },
   // Beim Tippen wird aus der ruhigen Fläche ein weißes Feld mit klarem Rand.
@@ -171,9 +186,8 @@ const styles = StyleSheet.create({
   pill: { borderRadius: radius.button },
   elevated: { backgroundColor: colors.surface.default, boxShadow: shadow.floating },
   input: { flex: 1, color: colors.text.primary, paddingVertical: space[3] },
-  // Hohes Feld: Text beginnt oben, Feld ist von Anfang an hoch.
-  tallField: { alignItems: 'flex-start' },
-  tallInput: { minHeight: 144, textAlignVertical: 'top' },
+  // Mehrere Zeilen: Der Text beginnt oben.
+  rowsField: { alignItems: 'flex-start' },
   clear: {
     width: 22,
     height: 22,

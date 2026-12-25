@@ -65,7 +65,7 @@ export function Stepper({ value, min, max, onChange, label }: StepperProps) {
         disabled={value <= min}
         onPress={() => onChange(value - 1)}
       />
-      <Text variant="title1" style={styles.value}>
+      <Text variant="display" maxFontSizeMultiplier={1.2} style={styles.value}>
         {value}
       </Text>
       <StepButton
@@ -89,5 +89,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonDisabled: { opacity: 0.35 },
-  value: { minWidth: 48, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  // Feste Breite, damit die Knöpfe beim Zählen stehen bleiben. Die Ziffern sitzen in der Schrift
+  // etwas hoch, der Abstand oben rückt sie auf die Mitte der Knöpfe.
+  value: { minWidth: 72, paddingTop: space[2], textAlign: 'center' },
 });

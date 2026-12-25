@@ -65,7 +65,7 @@ export const profileDe = {
   },
   giftCard: {
     title: 'Geschenkkarte senden',
-    soonTitle: 'Geschenkkarten kommen bald 🎁',
+    soonTitle: 'Geschenkkarten kommen bald',
     soonText:
       'Bald kannst du Freunden ein Erlebnis in ihrer Stadt schenken. Wir sagen Bescheid, sobald es losgeht.',
   },
@@ -208,7 +208,7 @@ export const profileEn: Widen<typeof profileDe> = {
   },
   giftCard: {
     title: 'Send a gift card',
-    soonTitle: 'Gift cards are coming soon 🎁',
+    soonTitle: 'Gift cards are coming soon',
     soonText:
       "Soon you can give friends an experience in their city. We'll let you know when it starts.",
   },

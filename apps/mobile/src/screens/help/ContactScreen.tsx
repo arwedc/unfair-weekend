@@ -20,17 +20,10 @@ export function ContactScreen() {
   const [triedToSend, setTriedToSend] = useState(false);
 
   return (
-    <Page>
-      <Text variant="body" color="secondary">
-        {m.intro}
-      </Text>
-
+    <Page title={m.title} intro={m.intro}>
       <View style={styles.form}>
-        <Text variant="title3" accessibilityRole="header">
-          {m.messageLabel}
-        </Text>
         <Input
-          tall
+          rows={5}
           accessibilityLabel={m.messageLabel}
           placeholder={m.placeholder}
           value={message}
@@ -52,13 +45,8 @@ export function ContactScreen() {
         ) : null}
       </View>
 
-      <View style={styles.divider} />
-
       <View style={styles.email}>
-        <Text variant="title3" accessibilityRole="header">
-          {m.emailTitle}
-        </Text>
-        <Text variant="body" color="secondary">
+        <Text variant="callout" color="secondary">
           {m.emailText}
         </Text>
         <Text variant="headline" selectable>
@@ -71,6 +59,10 @@ export function ContactScreen() {
 
 const styles = StyleSheet.create({
   form: { gap: space[3] },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border.default },
-  email: { gap: space[1] },
+  email: {
+    gap: space[0.5],
+    paddingTop: space[4],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border.strong,
+  },
 });

@@ -1,39 +1,31 @@
 /**
- * Mitgliedschaft: kostenlos (kein Abo, keine Gebühren), seit wann dabei,
- * dazu die Entdecker-Stufe mit Fortschritt und allen Stufen.
+ * Mitgliedschaft: kostenlos (kein Abo, keine Gebühren), seit wann dabei, dazu die Entdecker-Stufe
+ * mit Fortschritt. Alle Stufen stehen auf ihrer eigenen Seite.
  */
 import { berlinParts } from '@repo/shared';
 import { useRouter } from 'expo-router';
-import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { Figure, LEVEL_FIGURES } from '@/components/figures';
-import {
-  EmptyState,
-  ListGroup,
-  ListRow,
-  Page,
-  ProgressBar,
-  SectionHeader,
-  Skeleton,
-  Text,
-} from '@/components/ui';
+import { EmptyState, ListRow, Page, ProgressBar, Skeleton, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import {
   currentCard,
-  EXPLORER_LEVELS,
   levelProgress,
   STAMPS_PER_CARD,
+  type ExplorerLevel,
 } from '@/features/profile/profile-logic';
 import { useProfileStats } from '@/features/profile/use-profile-stats';
 import { useT } from '@/lib/i18n/context';
-import { arcCorners, colors, radius, space } from '@/theme';
+import { arcCorners, blocks, colors, radius, space } from '@/theme';
 
-function PlanCard() {
-  const { memberSince } = useAuth();
+/** Der Ausweis: Gold mit Bogen, darauf Name und Beitritt. Rechts steht die Kiepe der Stufe. */
+function MemberCard({ level }: { level: ExplorerLevel | null }) {
+  const { account, memberSince } = useAuth();
   const { t } = useT();
   const m = t.profile.membership;
   const p = t.common.profile;
+  const name = [account?.firstName, account?.lastName].filter(Boolean).join(' ');
   let since: string | null = null;
   if (memberSince) {
     const { month, year } = berlinParts(memberSince);
@@ -41,68 +33,22 @@ function PlanCard() {
   }
 
   return (
-    <View style={styles.plan}>
-      <Text variant="overline" color="secondary">
-        {m.planLabel}
-      </Text>
-      <Text variant="title1">{m.plan}</Text>
-      <Text variant="callout" color="secondary">
-        {m.planText}
-      </Text>
-      {since ? (
-        <Text variant="footnote" color="tertiary">
-          {since}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-function LevelSection() {
-  const { t } = useT();
-  const m = t.profile.membership;
-  const stats = useProfileStats();
-
-  if (stats.isPending) return <Skeleton height={160} radius={radius.card} />;
-
-  const p = t.common.profile;
-  const level = levelProgress(stats.stamps.length);
-  const card = currentCard(stats.stamps);
-  const progress = level.next === null ? 1 : card.stamps.length / STAMPS_PER_CARD;
-  const name = p.levels[level.level];
-
-  return (
-    <View style={styles.section}>
-      <SectionHeader title={m.levelTitle} detail={p.stampsCollected(stats.stamps.length)} />
-      <View style={styles.level}>
-        <Figure name={LEVEL_FIGURES[level.level]} width={64} />
-        <Text variant="title2" style={styles.levelName}>
-          {name}
-        </Text>
+    <View style={styles.card}>
+      <View style={styles.plan}>
+        <Text variant="title1">{m.plan}</Text>
+        <Text variant="callout">{m.planText}</Text>
       </View>
-      <ProgressBar value={progress} accessibilityLabel={name} />
-      <Text variant="footnote" color="secondary">
-        {level.next === null || level.left === null
-          ? p.topLevel
-          : p.stampsLeft(level.left, p.levels[level.next])}
-      </Text>
-
-      <SectionHeader title={m.levelsTitle} />
-      <ListGroup>
-        {EXPLORER_LEVELS.map((item, index) => (
-          <ListRow
-            key={item.key}
-            title={p.levels[item.key]}
-            trailing={
-              index <= level.index ? (
-                <View style={styles.reached} accessibilityLabel={m.reached}>
-                  <Check size={14} color={colors.text.onAccent} strokeWidth={3} />
-                </View>
-              ) : undefined
-            }
-          />
-        ))}
-      </ListGroup>
+      <View style={styles.holder}>
+        {name ? (
+          <Text variant="headline" numberOfLines={1}>
+            {name}
+          </Text>
+        ) : null}
+        {since ? <Text variant="footnote">{since}</Text> : null}
+      </View>
+      {level ? (
+        <Figure name={LEVEL_FIGURES[level]} width={CARD_FIGURE} style={styles.cardFigure} />
+      ) : null}
     </View>
   );
 }
@@ -112,44 +58,99 @@ export function MembershipScreen() {
   const { userId } = useAuth();
   const { t } = useT();
   const m = t.profile.membership;
+  const stats = useProfileStats();
 
   if (userId === null) {
     return (
-      <EmptyState
-        figure="kiepe"
-        title={m.signInTitle}
-        message={m.signInText}
-        actionLabel={t.common.signIn}
-        onAction={() => router.replace('/anmelden')}
-      />
+      <Page>
+        <EmptyState
+          figure="kiepe"
+          title={m.signInTitle}
+          message={m.signInText}
+          actionLabel={t.common.signIn}
+          onAction={() => router.replace('/anmelden')}
+        />
+      </Page>
     );
   }
 
+  const p = t.common.profile;
+  const count = stats.stamps.length;
+  const level = levelProgress(count);
+  const name = p.levels[level.level];
+
   return (
-    <Page>
-      <PlanCard />
-      <LevelSection />
+    <Page title={m.title}>
+      <MemberCard level={stats.isPending ? null : level.level} />
+
+      <View style={styles.level}>
+        {stats.isPending ? (
+          <Skeleton height={112} radius={radius.card} />
+        ) : (
+          <>
+            <Text variant="subhead" color="tertiary">
+              {m.levelTitle}
+            </Text>
+            <View style={styles.levelLine}>
+              <Text variant="title2" accessibilityRole="header" style={styles.levelName}>
+                {name}
+              </Text>
+              <Text variant="subhead" color="tertiary">
+                {p.stampsCollected(count)}
+              </Text>
+            </View>
+            <ProgressBar
+              value={
+                level.next === null ? 1 : currentCard(stats.stamps).stamps.length / STAMPS_PER_CARD
+              }
+              accessibilityLabel={name}
+              style={styles.bar}
+            />
+            <Text variant="footnote" color="secondary">
+              {level.next === null || level.left === null
+                ? p.topLevel
+                : p.stampsLeft(level.left, p.levels[level.next])}
+            </Text>
+          </>
+        )}
+        <View style={styles.more}>
+          <ListRow title={m.levelsTitle} onPress={() => router.push('/stufen')} />
+        </View>
+      </View>
     </Page>
   );
 }
 
+const CARD_FIGURE = 124;
+
 const styles = StyleSheet.create({
-  plan: {
-    gap: space[1.5],
+  card: {
+    minHeight: 236,
+    justifyContent: 'space-between',
+    gap: space[6],
     padding: space[5],
-    paddingRight: space[16],
-    backgroundColor: colors.accent.solid,
-    ...arcCorners('lg'),
+    backgroundColor: blocks.gold.bg,
+    ...arcCorners('xl'),
   },
-  level: { flexDirection: 'row', alignItems: 'center', gap: space[4], paddingTop: space[2] },
-  levelName: { flex: 1 },
-  section: { gap: space[3] },
-  reached: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accent.solid,
+  plan: { gap: space[1], paddingRight: space[16] },
+  holder: { gap: space[0.5], paddingRight: CARD_FIGURE },
+  // Steht auf der Unterkante des Ausweises. Unter dem Boden der Kiepe hat die Zeichnung etwas Luft.
+  cardFigure: { position: 'absolute', right: space[5], bottom: -space[2] },
+  level: { gap: space[1], paddingTop: space[4] },
+  levelLine: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: space[3],
+  },
+  levelName: { flexShrink: 1 },
+  bar: { marginTop: space[3], marginBottom: space[1] },
+  more: {
+    marginTop: space[4],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border.strong,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border.strong,
   },
 });

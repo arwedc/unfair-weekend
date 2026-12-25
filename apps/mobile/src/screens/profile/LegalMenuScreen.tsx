@@ -15,7 +15,7 @@ export function LegalMenuScreen() {
     router.push({ pathname: '/rechtliches/[seite]', params: { seite } });
 
   return (
-    <Page>
+    <Page title={t.profile.legal.title}>
       <ListGroup>
         <ListRow icon={FileText} title={p.terms} onPress={() => open('nutzungsbedingungen')} />
         <ListRow icon={ShieldCheck} title={p.privacy} onPress={() => open('datenschutz')} />

@@ -2,7 +2,7 @@
 import { useRouter } from 'expo-router';
 import { CircleHelp, Compass, MessageCircle } from 'lucide-react-native';
 
-import { ListGroup, ListRow, Page, Text } from '@/components/ui';
+import { ListGroup, ListRow, Page } from '@/components/ui';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
 import { useT } from '@/lib/i18n/context';
 
@@ -13,10 +13,7 @@ export function HelpScreen() {
   const m = t.profile.help;
 
   return (
-    <Page>
-      <Text variant="body" color="secondary">
-        {m.intro}
-      </Text>
+    <Page title={m.title} intro={m.intro} figure="hilfe">
       <ListGroup>
         <ListRow
           icon={CircleHelp}

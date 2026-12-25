@@ -75,6 +75,7 @@ export function VenueTopBar({ title, scrollY, photoEnd, titleEnd, onShare }: Ven
       </Animated.View>
       <IconButton
         icon={ChevronLeft}
+        iconSize={28}
         accessibilityLabel={v.back}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       />

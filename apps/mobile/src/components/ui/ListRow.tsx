@@ -14,7 +14,7 @@ export interface ListRowProps {
   onPress?: () => void;
   /** Rot, für endgültige Aktionen wie „Konto löschen“. */
   destructive?: boolean;
-  /** Eigenes Element rechts statt des Pfeils, z. B. ein Herz-Button. */
+  /** Eigenes Element rechts statt des Pfeils, z. B. ein Schalter. `null` lässt den Pfeil weg. */
   trailing?: ReactNode;
 }
 
@@ -41,7 +41,11 @@ export function ListRow({
           </Text>
         ) : null}
       </View>
-      {trailing ?? (onPress ? <ChevronRight size={20} color={colors.text.tertiary} /> : null)}
+      {trailing !== undefined ? (
+        trailing
+      ) : onPress ? (
+        <ChevronRight size={20} color={colors.text.tertiary} />
+      ) : null}
     </>
   );
 
