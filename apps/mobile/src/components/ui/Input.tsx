@@ -29,7 +29,10 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   onClear?: () => void;
   /** Eigenes Element am Ende des Felds, z. B. ein Knopf zum Schließen der Suche. */
   trailing?: ReactNode;
-  /** Mehrzeiliges Feld für längere Texte, von Anfang an so viele Zeilen hoch. */
+  /**
+   * Mehrzeiliges Feld für längere Texte, von Anfang an so viele Zeilen hoch. Die Eingabetaste
+   * schließt die Tastatur, sonst bliebe der Knopf darunter verdeckt.
+   */
   rows?: number;
   /** Kleiner Link rechts neben der Beschriftung, z. B. „Passwort vergessen?“. */
   labelAction?: { label: string; onPress: () => void; disabled?: boolean };
@@ -109,6 +112,7 @@ export function Input({
         <TextInput
           ref={ref}
           multiline={rows !== undefined}
+          {...(rows !== undefined && { submitBehavior: 'blurAndSubmit', returnKeyType: 'done' })}
           accessibilityLabel={label ?? rest.placeholder}
           placeholderTextColor={colors.text.tertiary}
           selectionColor={colors.accent.strong}
