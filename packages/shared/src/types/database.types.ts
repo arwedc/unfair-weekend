@@ -1623,6 +1623,14 @@ export type Database = {
         }[];
       };
       get_my_account: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_review_reports: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          reported_at: string;
+          resolved_at: string;
+          review_id: string;
+        }[];
+      };
       get_my_review_summary: {
         Args: Record<PropertyKey, never>;
         Returns: {

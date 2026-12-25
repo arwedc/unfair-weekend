@@ -26,12 +26,14 @@ $$;
 -- ---------------------------------------------------------------------------
 select tests.authenticate_as_anon();
 select throws_ok(format('select public.report_review(%L, %L)', tests.id('r_mia'), 'spam'), '42501', null, 'Ohne Login keine Rechte');
+select throws_ok('select public.get_my_review_reports()', '42501', null, 'auch nicht zum Lesen der eigenen');
 
 select tests.authenticate_as(tests.id('lea'));
 select throws_ok(format('select public.report_review(%L, null)', tests.id('r_mia')), 'P0001', 'UNGUELTIGE_EINGABE', 'Grund ist Pflicht');
 select throws_ok(format('select public.report_review(%L, %L, %L)', tests.id('r_mia'), 'spam', repeat('x', 501)), 'P0001', 'UNGUELTIGE_EINGABE', 'Text über 500 Zeichen');
 select throws_ok(format('select public.report_review(%L, %L)', gen_random_uuid(), 'spam'), 'P0001', 'BEWERTUNG_NICHT_GEFUNDEN', 'unbekannte Bewertung');
 select throws_ok('select count(*) from public.review_reports', '42501', null, 'Tabelle ist gesperrt');
+select is_empty('select * from public.get_my_review_reports()', 'noch keine eigenen Meldungen');
 
 select is(pg_temp.visible(), 2, 'vorher sieht Lea beide Bewertungen');
 select lives_ok(format('select public.report_review(%L, %L, %L)', tests.id('r_mia'), 'beleidigung', '  Beschimpft das Team  '), 'Lea meldet');
@@ -47,6 +49,12 @@ select is(pg_temp.visible(), 2, 'auch ohne Login');
 select tests.authenticate_as(tests.id('loc_user'));
 select lives_ok(format('select public.report_review(%L, %L)', tests.id('r_mia'), 'falsch'), 'auch der Standort kann melden');
 select lives_ok(format('select public.report_review(%L, %L)', tests.id('r_jonas'), 'sonstiges'), 'Standort meldet die zweite');
+
+select results_eq(
+  'select review_id, resolved_at is null from public.get_my_review_reports() order by review_id',
+  format('select id, true from unnest(array[%L, %L]::uuid[]) id order by id', tests.id('r_mia'), tests.id('r_jonas')),
+  'Standort sieht seine beiden Meldungen als offen, Leas nicht'
+);
 
 select tests.clear_authentication();
 select results_eq(
@@ -96,6 +104,12 @@ select tests.clear_authentication();
 select is(
   (select array_agg(distinct resolved_by) from public.review_reports where review_id in (tests.id('r_mia'), tests.id('r_jonas'))),
   array[tests.id('admin')], 'wer bearbeitet hat, ist gespeichert'
+);
+
+select tests.authenticate_as(tests.id('loc_user'));
+select is(
+  (select count(*)::int from public.get_my_review_reports() where resolved_at is not null),
+  2, 'wer gemeldet hat, sieht: beide bearbeitet'
 );
 
 select tests.authenticate_as(tests.id('jonas'));
