@@ -646,7 +646,7 @@ Seit dem 12.11.2026 im Dev-Projekt. **Alle Konten haben dasselbe Passwort: `SEED
 - 18 Angebote (15 im Feed, alle Kategorien, beide Arten)
 - 11 Codes in allen 5 Status
 - etwa 250 Kennzahlen-Events
-- 20 mögliche Partner in Köln (echte Betriebe, nicht kontaktiert, keine Zusage): Status `pending`, ohne Konto, ohne Angebote. Sie stehen nur in der Freischalt-Liste der Admins. E-Mail-Adressen gehören nicht ins Repo
+- 20 mögliche Partner in Köln (echte Betriebe, nicht kontaktiert, keine Zusage): Status `pending`, ohne Konto, ohne Angebote. Sie stehen nur in der Freischalt-Liste der Admins. Im Dev-Projekt sind sie seit dem 25.12.2026 freigeschaltet und auf der Karte zu sehen. E-Mail-Adressen gehören nicht ins Repo
 
 Die Zeiten sind relativ zum Einspielen, nach einigen Wochen läuft der Feed deshalb leer. Den Seed neu einzuspielen hilft nicht, er überspringt vorhandene Daten. Frische Termine legt `pnpm db:demo` an (Abschnitt 12): Es kopiert die abgelaufenen Testangebote auf die nächsten vier Wochen, die alten bleiben mit ihren Codes stehen. Seed-Daten nicht von Hand ändern. Eigene Testdaten mit Präfix anlegen („TEST Ben …“, „TEST Arwed …“).
 
