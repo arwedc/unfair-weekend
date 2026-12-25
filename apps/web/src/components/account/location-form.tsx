@@ -70,7 +70,7 @@ export function LocationForm({
     >
       <Card className="p-5 sm:p-7">
         <h2 className="text-title3 text-text-primary">{m.addressTitle}</h2>
-        <div className="mt-5 grid gap-5 sm:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
           {field('name', m.name, {
             hint: m.nameHint,
             className: 'sm:col-span-3',
@@ -91,7 +91,7 @@ export function LocationForm({
 
       <Card className="p-5 sm:p-7">
         <h2 className="text-title3 text-text-primary">{m.contactTitle}</h2>
-        <div className="mt-5 grid gap-5">
+        <div className="mt-5 grid grid-cols-1 gap-5">
           {field('phone', m.phone, { hint: m.phoneHint, type: 'tel', autoComplete: 'tel' })}
           {field('website', m.website, {
             type: 'text',

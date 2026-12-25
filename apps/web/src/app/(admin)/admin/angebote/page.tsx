@@ -59,7 +59,7 @@ function OfferRow({ offer, now, i18n }: { offer: AdminOffer; now: Date; i18n: I1
         <CategoryTile category={offer.category} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 className="min-w-0 break-words text-headline text-text-primary">{offer.title}</h2>
+            <h2 className="min-w-0 text-headline text-text-primary">{offer.title}</h2>
             <OfferStatusBadge offer={offer} now={now} locale={locale} quiet />
           </div>
           <DotList className="mt-0.5 text-callout text-text-secondary">
@@ -83,7 +83,7 @@ function OfferRow({ offer, now, i18n }: { offer: AdminOffer; now: Date; i18n: I1
               {m.description}
             </summary>
             <div className="mt-2 max-w-2xl space-y-2 text-callout text-text-secondary">
-              <p className="whitespace-pre-line break-words">{offer.description}</p>
+              <p className="whitespace-pre-line">{offer.description}</p>
               <p>{offer.address}</p>
             </div>
           </details>

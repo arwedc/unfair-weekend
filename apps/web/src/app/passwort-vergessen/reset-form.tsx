@@ -42,9 +42,7 @@ export function ResetForm() {
       >
         {heading.title}
       </h1>
-      <p className="mb-8 mt-2 text-body text-text-secondary [overflow-wrap:anywhere]">
-        {heading.intro}
-      </p>
+      <p className="mb-8 mt-2 text-body text-text-secondary">{heading.intro}</p>
 
       {step === 'done' ? (
         state.home ? (

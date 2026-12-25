@@ -140,7 +140,13 @@ function Stock({ current, i18n }: { current: AdminMetrics['current']; i18n: I18n
   const m = i18n.t.adminArea.overview;
   const tiles = [
     { href: '/admin/angebote', icon: Ticket, label: m.activeOffers, value: current.active_offers },
-    { href: '/admin/partner', icon: Store, label: m.partners, value: current.approved_locations },
+    {
+      href: '/admin/partner',
+      icon: Store,
+      label: m.partners,
+      value: current.approved_locations,
+      detail: m.partnersDetail,
+    },
     {
       href: '/admin/nutzer',
       icon: Users,
@@ -152,7 +158,7 @@ function Stock({ current, i18n }: { current: AdminMetrics['current']; i18n: I18n
   return (
     <section aria-labelledby="gerade">
       <SectionTitle id="gerade" title={m.nowTitle} />
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {tiles.map(({ href, ...tile }) => (
           <li key={href}>
             <Link href={href} className="group block h-full rounded-card">

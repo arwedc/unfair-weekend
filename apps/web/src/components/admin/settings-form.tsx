@@ -56,7 +56,7 @@ export function SettingsForm({
   const section = (title: string, fields: SettingsField[]) => (
     <Card className="p-5 sm:p-7">
       <h2 className="text-title3 text-text-primary">{title}</h2>
-      <div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
         {fields.map((name) => (
           <div key={name}>{field(name)}</div>
         ))}

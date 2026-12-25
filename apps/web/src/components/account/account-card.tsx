@@ -13,7 +13,7 @@ export async function AccountCard({ passwordHref }: { passwordHref: string }) {
     >
       <div className="min-w-0">
         <h2 className="text-title3 text-text-primary">{t.account.access}</h2>
-        <p className="mt-1 text-callout text-text-secondary [overflow-wrap:anywhere]">{email}</p>
+        <p className="mt-1 text-callout text-text-secondary">{email}</p>
       </div>
       <Link href={passwordHref} className={buttonClass('secondary', '', 'sm')}>
         {t.account.password.title}

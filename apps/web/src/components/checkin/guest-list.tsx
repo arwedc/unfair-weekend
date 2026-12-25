@@ -281,7 +281,7 @@ function GuestRow({
 
         {active ? (
           (canRedeem || canNoShow) && !asking ? (
-            <div className="flex items-center gap-1 max-sm:w-full max-sm:pl-[3.375rem]">
+            <div className="flex items-center justify-end gap-1 max-sm:w-full">
               {canNoShow ? (
                 <Button
                   ref={focusRef}
@@ -296,7 +296,7 @@ function GuestRow({
                 </Button>
               ) : null}
               {canRedeem ? (
-                <form action={redeemAction} className="max-sm:order-first">
+                <form action={redeemAction}>
                   <input type="hidden" name="code" value={guest.shortCode} />
                   <Button type="submit" disabled={busy}>
                     {redeeming ? <Spinner /> : null}

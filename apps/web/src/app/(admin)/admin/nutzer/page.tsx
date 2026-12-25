@@ -51,7 +51,7 @@ function UserRow({
       }
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="min-w-0 break-words text-headline text-text-primary">
+        <h2 className="min-w-0 text-headline text-text-primary">
           {[user.first_name, user.last_name].filter(Boolean).join(' ') || m.noName}
         </h2>
         {user.role === 'nutzer' ? null : <Badge>{labels.appRole[user.role]}</Badge>}
@@ -63,10 +63,7 @@ function UserRow({
       </div>
       <DotList className="mt-0.5 text-callout text-text-secondary">
         {user.email ? (
-          <a
-            href={`mailto:${user.email}`}
-            className="break-all hover:text-text-primary hover:underline"
-          >
+          <a href={`mailto:${user.email}`} className="hover:text-text-primary hover:underline">
             {user.email}
           </a>
         ) : null}

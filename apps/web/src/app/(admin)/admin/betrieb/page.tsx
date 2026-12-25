@@ -45,7 +45,7 @@ function Failures({
       <ul className="mt-2 space-y-1.5 text-callout text-text-secondary">
         {failures.map(({ text, count }) => (
           <li key={text} className="flex justify-between gap-4">
-            <span className="min-w-0 break-words">{text}</span>
+            <span className="min-w-0">{text}</span>
             <span className="shrink-0 tabular-nums">
               {i18n.t.adminArea.operations.times(count)}
             </span>
@@ -77,7 +77,7 @@ function Push({ push, time, i18n }: { push: PushStatus; time: TimeLabel; i18n: I
           {m.pushOk}
         </Notice>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatTile label={m.waiting} value={push.waiting} />
         <StatTile
           label={m.sent}
@@ -117,9 +117,7 @@ function JobRow({ job, time, i18n }: { job: JobStatus; time: TimeLabel; i18n: I1
           {title ? job.name : null}
         </DotList>
         {job.last_error && (job.ok === false || job.failed_24h > 0) ? (
-          <p className="mt-1.5 break-words text-footnote text-status-error-text">
-            {job.last_error}
-          </p>
+          <p className="mt-1.5 text-footnote text-status-error-text">{job.last_error}</p>
         ) : null}
       </div>
       {job.ok === null ? (

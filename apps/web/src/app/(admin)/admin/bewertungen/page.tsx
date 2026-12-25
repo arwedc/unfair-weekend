@@ -86,7 +86,7 @@ function ReviewRow({
           {reviewDateLabel(review.createdAt, undefined, locale)}
         </DotList>
         <p
-          className={`mt-2 max-w-2xl whitespace-pre-line break-words text-callout ${
+          className={`mt-2 max-w-2xl whitespace-pre-line text-callout ${
             review.comment ? 'text-text-primary' : 'text-text-tertiary'
           }`}
         >
@@ -128,9 +128,7 @@ function Reports({ reports, i18n }: { reports: readonly ReviewReport[]; i18n: I1
             {labels.reviewReportReason[report.reason]}
           </p>
           {report.comment ? (
-            <p className="mt-0.5 whitespace-pre-line break-words text-text-primary">
-              {report.comment}
-            </p>
+            <p className="mt-0.5 whitespace-pre-line text-text-primary">{report.comment}</p>
           ) : null}
           <DotList className="mt-0.5 text-footnote text-text-secondary">
             {report.reporter_email ? (
@@ -138,7 +136,7 @@ function Reports({ reports, i18n }: { reports: readonly ReviewReport[]; i18n: I1
                 {m.reportedBy}{' '}
                 <a
                   href={`mailto:${report.reporter_email}`}
-                  className="break-all font-semibold text-text-link hover:underline"
+                  className="font-semibold text-text-link hover:underline"
                 >
                   {report.reporter_email}
                 </a>
@@ -242,7 +240,7 @@ async function AllReviews({
               {review.hiddenAt ? (
                 <>
                   {review.hiddenReason ? (
-                    <p className="max-w-2xl break-words text-callout text-text-secondary">
+                    <p className="max-w-2xl text-callout text-text-secondary">
                       {m.hiddenReason(review.hiddenReason)}
                     </p>
                   ) : null}
