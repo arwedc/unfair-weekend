@@ -1,0 +1,52 @@
+'use client';
+
+import { RotateCw, Unplug } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect } from 'react';
+import { StandaloneFrame, StatusMessage } from '@/components/status-message';
+import { Button, buttonClass } from '@/components/ui';
+import { useT } from '@/lib/i18n/context';
+
+/** Der Fehler kommt vom Server ohne Text (nur Kennung), aus dem Browser kann es alles sein. */
+function digestOf(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('digest' in error)) return null;
+  return typeof error.digest === 'string' ? error.digest : null;
+}
+
+/** Fehlerseite eines Bereichs. Menü und Kopfzeile bleiben stehen, nur der Inhalt wird ersetzt. */
+export function ErrorView({ error, retry }: { error: unknown; retry: () => void }) {
+  const { t } = useT();
+  const m = t.common.errorPage;
+  const digest = digestOf(error);
+
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
+  return (
+    <div role="alert">
+      <StatusMessage icon={Unplug} title={m.title} text={m.text}>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button type="button" onClick={() => retry()}>
+            <RotateCw aria-hidden />
+            {m.retry}
+          </Button>
+          <Link href="/" className={buttonClass('secondary')}>
+            {m.toStart}
+          </Link>
+        </div>
+        {digest ? <p className="mt-6 text-footnote text-text-tertiary">{m.code(digest)}</p> : null}
+      </StatusMessage>
+    </div>
+  );
+}
+
+/** Dasselbe für Seiten ohne Menü, z. B. Login und Startseite. */
+export function StandaloneErrorView(props: { error: unknown; retry: () => void }) {
+  const { t } = useT();
+  return (
+    <StandaloneFrame homeLabel={t.shell.toHome}>
+      <ErrorView {...props} />
+    </StandaloneFrame>
+  );
+}

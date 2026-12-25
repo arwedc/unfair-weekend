@@ -4,19 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "node scripts/fetch-fonts.mjs",
+    "fonts": "node scripts/fetch-fonts.mjs",
     "theme": "tsx scripts/generate-theme.ts",
-    "predev": "pnpm theme",
+    "predev": "pnpm theme && pnpm fonts",
     "dev": "next dev",
-    "prebuild": "pnpm theme",
+    "prebuild": "pnpm theme && pnpm fonts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "pnpm fonts && next typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@repo/shared": "workspace:*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
+    "lucide-react": "^1.96.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -34,6 +38,7 @@
     "prettier": "catalog:",
     "tailwindcss": "4.3.3",
     "tsx": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

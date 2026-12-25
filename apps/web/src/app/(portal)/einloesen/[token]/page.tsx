@@ -1,3 +1,4 @@
+import { SearchX } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -5,9 +6,10 @@ import { formatDateTime } from '@repo/shared/utils';
 import { RedeemToken } from '@/components/checkin/redeem-token';
 import { VoucherStatusBadge } from '@/components/checkin/voucher-status-badge';
 import { OfferTime } from '@/components/offers/offer-meta';
-import { buttonClass, Card } from '@/components/ui';
+import { BackLink, buttonClass, EmptyState, Loading, PageHeader, Skeleton } from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
 import { getVoucherByToken } from '@/lib/checkin/queries';
+import { checkinWindow } from '@/lib/checkin/window';
 import { getT } from '@/lib/i18n/locale';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,15 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 interface PageProps {
   params: Promise<{ token: string }>;
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex justify-between gap-4 py-2">
-      <dt className="text-callout text-text-secondary">{label}</dt>
-      <dd className="text-right text-callout text-text-primary">{children}</dd>
-    </div>
-  );
 }
 
 /**
@@ -39,52 +32,86 @@ async function TokenDetail({ params }: PageProps) {
 
   if (!voucher) {
     return (
-      <Card className="p-6">
-        <h2 className="text-headline text-text-primary">{m.notFoundTitle}</h2>
-        <p className="mt-1 text-callout text-text-secondary">{m.notFoundText}</p>
-        <Link href="/einloesen" className={`${buttonClass('secondary')} mt-4`}>
-          {m.enterShortCode}
-        </Link>
-      </Card>
+      <EmptyState
+        icon={SearchX}
+        title={m.notFoundTitle}
+        action={
+          <Link href="/einloesen" className={buttonClass()}>
+            {m.enterShortCode}
+          </Link>
+        }
+      >
+        {m.notFoundText}
+      </EmptyState>
     );
   }
 
   const now = new Date();
+  const times = checkinWindow(voucher.offer);
   return (
-    <Card className="p-6">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-title3 text-text-primary">
-          {voucher.guestName ?? t.checkin.guests.deletedAccount}
-        </h2>
-        <VoucherStatusBadge status={voucher.status} locale={locale} />
+    <article className="rounded-[20px] border border-border-subtle bg-surface-raised">
+      <div className="p-5 sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-footnote text-text-secondary">{m.guest}</p>
+            <h2 className="mt-0.5 text-title1 text-text-primary">{voucher.guestName ?? m.guest}</h2>
+          </div>
+          <VoucherStatusBadge status={voucher.status} locale={locale} />
+        </div>
+        <p className="mt-3 inline-flex rounded-badge bg-badge-deal-background px-2.5 py-1 font-display text-headline font-extrabold text-badge-deal-foreground">
+          {t.checkin.seats(voucher.seats)}
+        </p>
+        <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0">
+            <dt className="text-footnote text-text-secondary">{m.offer}</dt>
+            <dd className="mt-0.5 text-body-strong text-text-primary">
+              {voucher.offer.title}
+              <span className="block text-callout font-normal text-text-secondary">
+                <OfferTime offer={voucher.offer} locale={locale} />
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-footnote text-text-secondary">{m.shortCode}</dt>
+            <dd className="mt-0.5 font-display text-headline font-extrabold tracking-wide text-text-primary">
+              {voucher.shortCode}
+            </dd>
+          </div>
+        </dl>
       </div>
-      <dl className="mb-6 mt-3 divide-y divide-border-subtle">
-        <Row label={m.offer}>
-          {voucher.offer.title}
-          <span className="block text-footnote text-text-secondary">
-            <OfferTime offer={voucher.offer} locale={locale} />
-          </span>
-        </Row>
-        <Row label={m.seatsLabel}>{t.checkin.seats(voucher.seats)}</Row>
-        <Row label={m.shortCode}>{voucher.shortCode}</Row>
-      </dl>
-      <RedeemToken
-        token={token}
-        offerId={voucher.offer.id}
-        status={voucher.status}
-        redeemedLabel={voucher.redeemedAt ? formatDateTime(voucher.redeemedAt, now, locale) : null}
-      />
-    </Card>
+      <span aria-hidden className="ticket-cut ticket-cut-x" />
+      <div className="p-5 sm:p-7">
+        <RedeemToken
+          token={token}
+          offerId={voucher.offer.id}
+          status={voucher.status}
+          isPaid={voucher.isPaid}
+          redeemedLabel={
+            voucher.redeemedAt ? formatDateTime(voucher.redeemedAt, now, locale) : null
+          }
+          times={times}
+          opensLabel={formatDateTime(times.redeemFrom, now, locale)}
+          serverNow={now.getTime()}
+        />
+      </div>
+    </article>
   );
 }
 
 export default async function RedeemTokenPage(props: PageProps) {
   const { t } = await getT();
   return (
-    <div className="max-w-xl">
-      <h1 className="mb-6 text-title2 text-text-primary">{t.checkin.token.title}</h1>
+    <div className="mx-auto max-w-xl">
+      <PageHeader
+        title={t.checkin.token.title}
+        back={<BackLink href="/einloesen">{t.checkin.title}</BackLink>}
+      />
       <Suspense
-        fallback={<p className="text-callout text-text-tertiary">{t.checkin.token.loading}</p>}
+        fallback={
+          <Loading label={t.checkin.token.loading}>
+            <Skeleton className="h-96 rounded-[20px]" />
+          </Loading>
+        }
       >
         <TokenDetail {...props} />
       </Suspense>

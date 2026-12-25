@@ -3,6 +3,7 @@ import type { RpcRow, Tables } from '@repo/shared';
 import { createClient } from '@/lib/supabase/server';
 import { requireAccount } from '@/lib/auth';
 import { requirePaymentAdmin } from './auth';
+import type { PaymentTotals, PaymentWeek } from './weeks';
 
 export type LocationBooking = RpcRow<'get_location_bookings'>;
 export type LocationOfferOption = Pick<Tables<'offers'>, 'id' | 'title'>;
@@ -61,21 +62,9 @@ export async function getLocationPayoutData(): Promise<{
 
 export interface AdminPaymentMetrics {
   range: { from: string; to: string };
-  totals: {
-    bookings: number;
-    gross_cents: number;
-    refunded_cents: number;
-    paid_out_cents: number;
-    commission_cents: number;
-  };
-  by_week: Array<{
-    week_start: string;
-    bookings: number;
-    gross_cents: number;
-    refunded_cents: number;
-    paid_out_cents: number;
-    commission_cents: number;
-  }>;
+  totals: PaymentTotals;
+  /** Nur Wochen mit Bewegung, siehe `fillWeeks`. */
+  by_week: PaymentWeek[];
   current: {
     payments_enabled: boolean;
     open_reservations: number;
@@ -100,7 +89,7 @@ export interface DisputeEvidence {
   redeemedAt: string | null;
 }
 
-export async function getAdminPaymentData(): Promise<{
+export interface AdminPaymentData {
   settings: PaymentSettings;
   metrics: AdminPaymentMetrics;
   bookings: LocationBooking[];
@@ -109,7 +98,9 @@ export async function getAdminPaymentData(): Promise<{
   disputes: AdminDispute[];
   failedJobs: AdminJob[];
   evidence: Record<string, DisputeEvidence>;
-}> {
+}
+
+export async function getAdminPaymentData(): Promise<AdminPaymentData> {
   const supabase = await requirePaymentAdmin();
   const [
     settingsResult,

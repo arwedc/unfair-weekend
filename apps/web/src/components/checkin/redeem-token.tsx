@@ -1,19 +1,28 @@
 'use client';
 
+import { TicketCheck } from 'lucide-react';
 import Link from 'next/link';
-import { useActionState } from 'react';
 import type { Enums } from '@repo/shared';
-import { redeemCodeAction, type RedeemState } from '@/app/(portal)/einloesen/actions';
-import { Button, buttonClass } from '@/components/ui';
+import { redeemCodeAction } from '@/app/(portal)/einloesen/actions';
+import { Button, buttonClass, Notice, Spinner } from '@/components/ui';
+import { redeemPhase, type CheckinWindow } from '@/lib/checkin/window';
 import { useT } from '@/lib/i18n/context';
+import { useFormAction } from '@/lib/use-form-action';
+import { useServerClock } from '@/lib/use-server-clock';
 import { RedeemedNotice } from './redeemed-notice';
 
 interface RedeemTokenProps {
   token: string;
   offerId: string;
   status: Enums<'voucher_status'>;
+  isPaid: boolean;
   /** Fertig formatierte Einlösezeit (Europe/Berlin), falls schon eingelöst. */
   redeemedLabel: string | null;
+  times: CheckinWindow;
+  /** „heute, 17:00“: ab wann sich der Code einlösen lässt. */
+  opensLabel: string;
+  /** Uhrzeit des Servers beim Aufbau der Seite. */
+  serverNow: number;
 }
 
 /**
@@ -21,58 +30,72 @@ interface RedeemTokenProps {
  * nie beim Öffnen der Seite (Link-Vorschauen und Prefetch würden sonst einlösen).
  * Bleibt nach dem Einlösen stehen, auch wenn die Seite neu geladen wird.
  */
-export function RedeemToken({ token, offerId, status, redeemedLabel }: RedeemTokenProps) {
-  const { t, labels } = useT();
+export function RedeemToken({
+  token,
+  offerId,
+  status,
+  isPaid,
+  redeemedLabel,
+  times,
+  opensLabel,
+  serverNow,
+}: RedeemTokenProps) {
+  const { t } = useT();
   const m = t.checkin.token;
-  const [state, action, pending] = useActionState<RedeemState, FormData>(redeemCodeAction, {});
+  const now = useServerClock(serverNow);
+  const [state, action, pending] = useFormAction(redeemCodeAction, {}, (_, error) => ({ error }));
+  const phase = redeemPhase(times, now);
 
-  const links = (
-    <div className="flex flex-wrap gap-3">
-      <Link href="/einloesen" className={buttonClass('secondary')}>
-        {m.nextCode}
-      </Link>
-      <Link href={`/angebote/${offerId}`} className={buttonClass('ghost')}>
-        {m.toGuestList}
-      </Link>
-    </div>
-  );
-
+  let content;
   if (state.ok) {
-    return (
-      <div className="space-y-4">
-        <RedeemedNotice code={state.ok} />
-        {links}
-      </div>
+    content = <RedeemedNotice code={state.ok} />;
+  } else if (status === 'eingeloest') {
+    content = (
+      <Notice tone="warning" title={m.alreadyTitle}>
+        {redeemedLabel ? m.alreadyRedeemed(redeemedLabel) : null}
+      </Notice>
     );
-  }
-
-  if (status !== 'aktiv') {
-    return (
-      <div className="space-y-4">
-        <p
-          role="status"
-          className="rounded-card bg-status-warning-subtle px-4 py-3 text-callout text-status-warning-on-subtle"
-        >
-          {status === 'eingeloest' && redeemedLabel
-            ? m.alreadyRedeemed(redeemedLabel)
-            : m.notRedeemable(labels.voucherStatus[status])}
-        </p>
-        {links}
-      </div>
+  } else if (status !== 'aktiv') {
+    content = (
+      <Notice tone="error" title={m.notRedeemable}>
+        {m.inactive[status]}
+        {/* Meist kommt der Gast nur später. Dann hilft die Gästeliste weiter. */}
+        {status === 'no_show' && !isPaid && phase === 'offen' ? ` ${m.undoInList}` : null}
+      </Notice>
+    );
+  } else if (phase !== 'offen') {
+    content = (
+      <Notice tone="warning">
+        {phase === 'zu_frueh' ? m.tooEarly(opensLabel) : t.checkin.guests.over}
+      </Notice>
     );
   }
 
   return (
-    <form action={action} className="space-y-3">
-      <input type="hidden" name="code" value={token} />
-      {state.error && (
-        <p role="alert" className="text-callout text-status-error-text">
-          {state.error}
-        </p>
+    <>
+      <div role="status">{content}</div>
+      {content ? (
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Link href="/einloesen" className={buttonClass('primary', 'max-sm:flex-auto')}>
+            {m.nextCode}
+          </Link>
+          <Link
+            href={`/angebote/${offerId}`}
+            className={buttonClass('secondary', 'max-sm:flex-auto')}
+          >
+            {m.toGuestList}
+          </Link>
+        </div>
+      ) : (
+        <form action={action} className="space-y-4">
+          <input type="hidden" name="code" value={token} />
+          {state.error ? <Notice tone="error">{state.error}</Notice> : null}
+          <Button type="submit" size="lg" disabled={pending} className="w-full">
+            {pending ? <Spinner /> : <TicketCheck aria-hidden />}
+            {pending ? t.checkin.submitting : m.confirm}
+          </Button>
+        </form>
       )}
-      <Button type="submit" disabled={pending} className="w-full sm:w-auto">
-        {pending ? t.checkin.submitting : m.confirm}
-      </Button>
-    </form>
+    </>
   );
 }

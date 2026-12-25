@@ -1,4 +1,4 @@
-import type { Tables } from '@repo/shared';
+import type { Enums, Tables } from '@repo/shared';
 import { berlinParts } from '@repo/shared/utils';
 
 /** Namen der Formularfelder. Weitgehend wie die RPC-Parameter, Adresse ist aufgeteilt. */
@@ -32,6 +32,9 @@ export const LOCKED_WHEN_CODES: readonly OfferFormField[] = [
   'city',
 ];
 
+/** Codes in diesen Status belegen Plätze und sperren die Felder (`private.offer_has_codes`). */
+export const SEAT_HOLDING_STATUSES: Enums<'voucher_status'>[] = ['aktiv', 'eingeloest', 'no_show'];
+
 export type OfferFormValues = Partial<Record<(typeof OFFER_FORM_FIELDS)[number], string>> & {
   image_paths?: string[];
 };
@@ -43,6 +46,8 @@ export interface OfferFormState {
   values?: OfferFormValues;
   /** Erfolgsmeldung beim Bearbeiten (die Seite bleibt offen). */
   saved?: boolean;
+  /** Auf den letzten Versuch kam keine Antwort. Vielleicht steht das Angebot trotzdem schon da. */
+  unanswered?: boolean;
 }
 
 /** „29,90“, „29.90“, „29“ → Cent. `null`, wenn keine gültige Zahl. */

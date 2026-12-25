@@ -1,23 +1,10 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { useT } from '@/lib/i18n/context';
 
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden className="h-3.5 w-3.5">
-      <path
-        d="M3.5 8.5l3 3 6-7"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /**
- * Fortschritt im Angebots-Assistenten: Balken plus nummerierte Schritte.
+ * Fortschritt im Angebots-Assistenten: ein Balken je Schritt mit dem Namen darunter.
  * Schon erreichte Schritte lassen sich direkt anklicken.
  */
 export function StepProgress({
@@ -34,69 +21,50 @@ export function StepProgress({
 }) {
   const { t } = useT();
   const p = t.offers.progress;
-  const total = steps.length;
-  const percent = Math.round(((current + 1) / total) * 100);
-  const currentTitle = steps[current]?.title ?? '';
 
   return (
     <nav aria-label={p.label}>
-      <p className="text-footnote font-semibold uppercase tracking-wider text-text-accent">
-        {p.stepOf(current + 1, total)}
+      <p className="mb-3 text-subhead font-semibold text-text-secondary sm:hidden">
+        {p.stepOf(current + 1, steps.length)}
       </p>
-
-      <div
-        role="progressbar"
-        aria-valuemin={1}
-        aria-valuemax={total}
-        aria-valuenow={current + 1}
-        aria-valuetext={p.stepOfTitle(current + 1, total, currentTitle)}
-        className="mt-2.5 h-2 overflow-hidden rounded-full bg-background-muted"
-      >
-        <div
-          className="h-full rounded-full bg-linear-to-r from-accent-vivid to-accent-solid transition-[width] duration-500 ease-out motion-reduce:transition-none"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-
-      <ol className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${total}, 1fr)` }}>
-        {steps.map((s, i) => {
-          const done = i < current;
-          const active = i === current;
-          const selectable = i <= reached && !active;
+      <ol className="flex gap-2 sm:gap-3">
+        {steps.map((step, index) => {
+          const done = index < current;
+          const active = index === current;
+          const selectable = index <= reached && !active;
           return (
-            <li key={s.id} className="min-w-0">
+            <li key={step.id} className="min-w-0 flex-1">
               <button
                 type="button"
-                onClick={() => onSelect(i)}
+                onClick={() => onSelect(index)}
                 disabled={!selectable}
                 aria-current={active ? 'step' : undefined}
-                aria-label={p.stepLabel(i + 1, s.title, done)}
-                title={selectable ? p.goTo(s.title) : undefined}
-                className="group flex w-full min-w-0 items-center gap-2 rounded-input py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus enabled:cursor-pointer disabled:cursor-default"
+                aria-label={p.stepLabel(index + 1, step.title, done)}
+                title={selectable ? p.goTo(step.title) : undefined}
+                className="group block w-full rounded-badge py-1 text-left disabled:cursor-default"
               >
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-footnote font-semibold transition-colors duration-200 ${
-                    done
-                      ? 'bg-accent-solid text-accent-on-solid group-enabled:group-hover:bg-accent-solid-pressed'
-                      : active
-                        ? 'bg-accent-subtle text-text-accent ring-2 ring-accent-strong'
-                        : i <= reached
-                          ? 'border border-accent-strong text-text-accent group-hover:bg-accent-subtle'
-                          : 'border border-border-default text-text-tertiary'
+                  className={`block h-2 rounded-full transition-colors duration-300 ${
+                    done || active
+                      ? 'bg-accent-solid group-enabled:group-hover:bg-accent-solid-pressed'
+                      : 'bg-gray-100'
                   }`}
-                >
-                  {done ? <CheckIcon /> : i + 1}
-                </span>
+                />
                 <span
-                  className={`hidden truncate text-subhead sm:block ${
+                  className={`mt-2.5 hidden items-center gap-1.5 text-subhead sm:flex ${
                     active
-                      ? 'text-text-primary'
-                      : i <= reached
-                        ? 'text-text-secondary underline-offset-4 group-enabled:group-hover:text-text-primary group-enabled:group-hover:underline'
+                      ? 'font-semibold text-text-primary'
+                      : selectable
+                        ? 'text-text-secondary group-hover:text-text-primary'
                         : 'text-text-tertiary'
                   }`}
                 >
-                  {s.title}
+                  {done ? (
+                    <Check aria-hidden className="size-4 shrink-0" strokeWidth={2.5} />
+                  ) : (
+                    <span aria-hidden>{index + 1}.</span>
+                  )}
+                  <span className="truncate">{step.title}</span>
                 </span>
               </button>
             </li>

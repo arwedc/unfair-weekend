@@ -1,6 +1,7 @@
 import 'server-only';
 import { FUNCTION_ERROR_MESSAGES, getErrorMessages, isRpcErrorCode } from '@repo/shared';
 import { getLocale } from '@/lib/i18n/locale';
+import { siteUrl } from '@/lib/site-url';
 import { createClient } from '@/lib/supabase/server';
 
 type ConnectRequest =
@@ -49,7 +50,7 @@ export async function invokeConnect(request: ConnectRequest): Promise<{
 }
 
 export function paymentReturnUrls() {
-  const origin = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+  const origin = siteUrl();
   return {
     return_url: `${origin}/auszahlungen?zurueck=1`,
     refresh_url: `${origin}/auszahlungen?neu=1`,

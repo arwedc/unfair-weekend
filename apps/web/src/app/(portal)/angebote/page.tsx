@@ -1,13 +1,26 @@
+import { Archive, LayoutTemplate, Plus, Star, Ticket } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense } from 'react';
-import { discountPercent, formatDiscount, formatPrice } from '@repo/shared/utils';
-import { OfferStatusBadge, OfferTime } from '@/components/offers/offer-meta';
-import { buttonClass, Card } from '@/components/ui';
+import { Suspense, type ReactNode } from 'react';
+import { NextOfferTicket, OfferTicket } from '@/components/offers/offer-ticket';
+import { OfferTabs } from '@/components/offers/offer-tabs';
+import { isSetupComplete, SetupChecklist, WelcomePanel } from '@/components/offers/setup-checklist';
+import {
+  buttonClass,
+  Card,
+  EmptyState,
+  Loading,
+  Meter,
+  PageHeader,
+  Skeleton,
+} from '@/components/ui';
 import { requireAccount } from '@/lib/auth';
+import { getMyCompany, getMyLocationImages } from '@/lib/company/queries';
 import { getT } from '@/lib/i18n/locale';
-import { isOfferEnded, parseOfferView, splitOffers, type OfferView } from '@/lib/offers/archive';
+import { splitOffers } from '@/lib/offers/archive';
 import { listMyOffers, type Offer } from '@/lib/offers/queries';
+import { formatRating, reviewCountLabel } from '@/lib/reviews/format';
+import { getMyReviewSummary, type ReviewSummary } from '@/lib/reviews/queries';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -16,171 +29,236 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type I18n = Awaited<ReturnType<typeof getT>>;
 
-interface PageProps {
-  searchParams: Promise<{ ansicht?: string }>;
+function Stat({
+  label,
+  short = label,
+  value,
+  children,
+}: {
+  label: string;
+  /** Kürzerer Name fürs Handy. */
+  short?: string;
+  value: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="min-w-0 px-3 py-4 first:pl-4 last:pr-4 sm:px-6 sm:py-5 sm:first:pl-6 sm:last:pr-6">
+      <dt className="truncate text-caption text-text-secondary sm:text-subhead">
+        <span className="sm:hidden">{short}</span>
+        <span className="max-sm:hidden">{label}</span>
+      </dt>
+      <dd>
+        <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-title2 text-text-primary sm:text-title1">
+          {value}
+        </span>
+        {children}
+      </dd>
+    </div>
+  );
 }
 
-function OfferRow({
-  offer,
-  archived,
-  now,
+/** Kennzahlen zu den aktuellen Angeboten. Ohne Bewertungen (Abfrage gescheitert) fehlt nur die. */
+function Stats({
+  current,
+  reviews,
   i18n,
 }: {
-  offer: Offer;
-  archived: boolean;
-  now: Date;
+  current: Offer[];
+  reviews: ReviewSummary | null;
   i18n: I18n;
 }) {
-  const { locale, t, labels } = i18n;
-  const free = offer.capacity - offer.seats_taken;
+  const { locale, t } = i18n;
+  const s = t.overview.stats;
+  const soldOut = current.filter((offer) => offer.seats_taken >= offer.capacity).length;
+  const taken = current.reduce((sum, offer) => sum + offer.seats_taken, 0);
+  const capacity = current.reduce((sum, offer) => sum + offer.capacity, 0);
+  const small =
+    'w-fit font-sans text-caption font-normal tracking-normal text-text-tertiary min-[22.5rem]:whitespace-nowrap sm:text-footnote';
+
   return (
-    <Link href={`/angebote/${offer.id}`} className="block rounded-card focus-visible:outline-2">
-      <Card
-        className={`flex flex-col gap-3 p-4 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between ${
-          archived ? 'opacity-70' : ''
-        }`}
-      >
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-caption text-text-tertiary">
-            <OfferStatusBadge
-              status={offer.status}
-              locale={locale}
-              endedLabel={isOfferEnded(offer, now) ? t.offers.views.ended : undefined}
-            />
-            <span>{labels.offerCategory[offer.category]}</span>
-            <span aria-hidden>·</span>
-            <span>{labels.offerType[offer.type]}</span>
-          </div>
-          <h2 className="mt-1 truncate text-headline text-text-primary">{offer.title}</h2>
-          <p className="mt-0.5 text-subhead text-text-secondary">
-            <OfferTime offer={offer} locale={locale} />
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-4 sm:text-right">
-          <div>
-            <p className="text-body-strong text-text-primary">
-              {formatPrice(offer.deal_price_cents, { locale })}{' '}
-              <span className="text-footnote text-text-tertiary line-through">
-                {formatPrice(offer.original_price_cents, { locale })}
+    <Card>
+      <h2 className="sr-only">{s.title}</h2>
+      <dl className="grid grid-cols-3 divide-x divide-border-subtle">
+        <Stat label={s.offers} short={s.offersShort} value={current.length}>
+          {soldOut > 0 ? <p className={small}>{s.soldOut(soldOut)}</p> : null}
+        </Stat>
+        <Stat
+          label={s.seats}
+          short={s.seatsShort}
+          value={
+            <>
+              {taken}
+              <span className={small}>{s.seatsOf(capacity)}</span>
+            </>
+          }
+        >
+          <Meter
+            value={taken}
+            max={capacity}
+            label={t.offers.seatsTaken(taken, capacity)}
+            className="mt-2 max-w-48"
+          />
+        </Stat>
+        <Stat
+          label={s.rating}
+          value={
+            reviews?.averageRating ? (
+              <>
+                {formatRating(reviews.averageRating, locale)}
+                <Star aria-hidden className="size-5 self-center fill-gold-400 text-gold-400" />
+              </>
+            ) : (
+              <span aria-hidden className="text-text-tertiary">
+                –
               </span>
-            </p>
-            <p className="text-footnote text-text-secondary">
-              {t.offers.seatsFree(free, offer.capacity)}
-            </p>
-          </div>
-          <span className="rounded-badge bg-badge-deal-background px-2 py-1 text-caption font-bold text-badge-deal-foreground">
-            {formatDiscount(
-              discountPercent(offer.original_price_cents, offer.deal_price_cents),
-              locale,
-            )}
-          </span>
-        </div>
-      </Card>
-    </Link>
-  );
-}
-
-function ViewTabs({
-  view,
-  counts,
-  i18n,
-}: {
-  view: OfferView;
-  counts: Record<OfferView, number>;
-  i18n: I18n;
-}) {
-  const v = i18n.t.offers.views;
-  const tabs: { key: OfferView; href: string; label: string }[] = [
-    { key: 'aktuell', href: '/angebote', label: v.current },
-    { key: 'archiv', href: '/angebote?ansicht=archiv', label: v.archive },
-  ];
-  return (
-    <nav aria-label={v.label} className="mb-4 flex gap-1 border-b border-border-default">
-      {tabs.map((tab) => {
-        const active = tab.key === view;
-        return (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            aria-current={active ? 'page' : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-subhead transition-colors focus-visible:outline-2 focus-visible:outline-border-focus ${
-              active
-                ? 'border-accent-solid text-text-primary'
-                : 'border-transparent text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            {tab.label} <span className="tabular-nums text-text-tertiary">{counts[tab.key]}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-function EmptyState({ title, text }: { title: string; text: string }) {
-  return (
-    <Card className="p-10 text-center">
-      <p className="text-headline text-text-primary">{title}</p>
-      <p className="mt-1 text-callout text-text-secondary">{text}</p>
+            )
+          }
+        >
+          {reviews ? (
+            reviews.reviewCount > 0 ? (
+              <Link
+                href="/bewertungen"
+                className={`${small} block hover:text-text-link hover:underline`}
+              >
+                {reviewCountLabel(reviews.reviewCount, locale)}
+              </Link>
+            ) : (
+              <p className={small}>{s.noRating}</p>
+            )
+          ) : null}
+        </Stat>
+      </dl>
     </Card>
   );
 }
 
-async function OfferList({ searchParams }: PageProps) {
-  await requireAccount();
-  const [offers, { ansicht }, i18n] = await Promise.all([listMyOffers(), searchParams, getT()]);
-  const { t } = i18n;
-
-  if (offers.length === 0) {
-    return <EmptyState title={t.offers.emptyTitle} text={t.offers.emptyText} />;
-  }
-
-  const view = parseOfferView(ansicht);
-  const now = new Date();
-  const { current, archived } = splitOffers(offers, now);
-  const shown = view === 'archiv' ? archived : current;
-  const v = t.offers.views;
-
+function OfferList({
+  offers,
+  archived = false,
+  now,
+  i18n,
+}: {
+  offers: Offer[];
+  archived?: boolean;
+  now: Date;
+  i18n: I18n;
+}) {
   return (
-    <>
-      <ViewTabs
-        view={view}
-        counts={{ aktuell: current.length, archiv: archived.length }}
-        i18n={i18n}
-      />
-      {shown.length === 0 ? (
-        view === 'archiv' ? (
-          <EmptyState title={v.archiveEmptyTitle} text={v.archiveEmptyText} />
-        ) : (
-          <EmptyState title={v.currentEmptyTitle} text={v.currentEmptyText} />
-        )
-      ) : (
-        <ul className="space-y-3">
-          {shown.map((offer) => (
-            <li key={offer.id}>
-              <OfferRow offer={offer} archived={view === 'archiv'} now={now} i18n={i18n} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+    <ul className="@container space-y-3">
+      {offers.map((offer) => (
+        <li key={offer.id}>
+          <OfferTicket offer={offer} archived={archived} now={now} i18n={i18n} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
-export default async function OffersPage({ searchParams }: PageProps) {
+async function Overview() {
+  const [{ location }, i18n] = await Promise.all([requireAccount(), getT()]);
+  // Ohne Angebote geht hier nichts, alles andere darf fehlen.
+  const [offers, images, company, reviews] = await Promise.all([
+    listMyOffers(),
+    getMyLocationImages(location.id).catch(() => null),
+    getMyCompany(location.company_id).catch(() => null),
+    getMyReviewSummary().catch(() => null),
+  ]);
+  const { t } = i18n;
+  const v = t.offers.views;
+  const now = new Date();
+  const { current, archived } = splitOffers(offers, now);
+  const next = current[0];
+
+  const setup = {
+    images: images === null || images.length > 0,
+    profile: company === null || Boolean(company.logo_path && company.description),
+    offer: offers.length > 0,
+  };
+  const checklist = isSetupComplete(setup) ? null : <SetupChecklist setup={setup} t={t} />;
+
+  const newOffer = (
+    <Link href="/angebote/neu" className={buttonClass()}>
+      <Plus aria-hidden />
+      {t.offers.newOffer}
+    </Link>
+  );
+
+  if (offers.length === 0) {
+    return <WelcomePanel name={location.name} setup={setup} i18n={i18n} />;
+  }
+
+  return (
+    <div className="space-y-6">
+      {next ? <NextOfferTicket offer={next} image={images?.[0]} now={now} i18n={i18n} /> : null}
+      {current.length > 0 ? <Stats current={current} reviews={reviews} i18n={i18n} /> : null}
+      {checklist}
+      <section className="pt-4">
+        <OfferTabs
+          counts={{ aktuell: current.length, archiv: archived.length }}
+          current={
+            current.length > 0 ? (
+              <OfferList offers={current} now={now} i18n={i18n} />
+            ) : (
+              <EmptyState
+                icon={Ticket}
+                title={v.currentEmptyTitle}
+                action={
+                  <>
+                    {newOffer}
+                    <Link href="/vorlagen" className={buttonClass('secondary')}>
+                      <LayoutTemplate aria-hidden />
+                      {t.templates.title}
+                    </Link>
+                  </>
+                }
+              >
+                {v.currentEmptyText}
+              </EmptyState>
+            )
+          }
+          archive={
+            archived.length > 0 ? (
+              <OfferList offers={archived} archived now={now} i18n={i18n} />
+            ) : (
+              <EmptyState icon={Archive} title={v.archiveEmptyTitle}>
+                {v.archiveEmptyText}
+              </EmptyState>
+            )
+          }
+        />
+      </section>
+    </div>
+  );
+}
+
+function OverviewSkeleton({ label }: { label: string }) {
+  return (
+    <Loading label={label} className="space-y-6">
+      <Skeleton className="h-80 rounded-[20px] md:h-60" />
+      <Skeleton className="h-28 rounded-card" />
+      <div className="space-y-3 pt-4">
+        <Skeleton className="mb-4 h-10 w-52" />
+        <Skeleton className="h-32 rounded-card" />
+        <Skeleton className="h-32 rounded-card" />
+        <Skeleton className="h-32 rounded-card" />
+      </div>
+    </Loading>
+  );
+}
+
+export default async function OffersPage() {
   const { t } = await getT();
   return (
     <>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-title2 text-text-primary">{t.offers.listTitle}</h1>
-        <Link href="/angebote/neu" className={buttonClass('primary')}>
+      <PageHeader title={t.offers.listTitle}>
+        {/* Auf dem Handy steht „Neu“ schon in der Leiste unten. */}
+        <Link href="/angebote/neu" className={buttonClass('primary', 'max-lg:hidden')}>
+          <Plus aria-hidden />
           {t.offers.newOffer}
         </Link>
-      </div>
-      <Suspense
-        fallback={<p className="text-callout text-text-tertiary">{t.offers.listLoading}</p>}
-      >
-        <OfferList searchParams={searchParams} />
+      </PageHeader>
+      <Suspense fallback={<OverviewSkeleton label={t.offers.listLoading} />}>
+        <Overview />
       </Suspense>
     </>
   );

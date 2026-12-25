@@ -53,9 +53,9 @@ function toInt(value: string | undefined): number {
   return /^\d+$/.test(value ?? '') ? Number(value) : Number.NaN;
 }
 
-/** Wandelt Formularwerte in die Eingabe für create_offer_template/update_offer_template um. */
 type I18n = Awaited<ReturnType<typeof getT>>;
 
+/** Wandelt Formularwerte in die Eingabe für create_offer_template/update_offer_template um. */
 function buildInput(
   values: TemplateFormValues,
   minDiscountPercent: number,
@@ -75,8 +75,7 @@ function buildInput(
     errors.duration_value = t.templates.validation.duration;
   }
 
-  if (Object.keys(errors).length > 0) return { errors };
-
+  // Trotzdem alles prüfen, damit alle Fehler auf einmal erscheinen. Die Texte von oben gehen vor.
   const parsed = createOfferTemplateSchema({ minDiscountPercent }).safeParse({
     name: v('name'),
     title: v('title'),
@@ -91,15 +90,12 @@ function buildInput(
     duration_minutes: durationMinutes,
   });
 
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? '');
-      const field = SCHEMA_FIELD_TO_FORM[key] ?? (key as TemplateFormField);
-      errors[field] ??= translateValidationMessage(issue.message, locale);
-    }
-    return { errors };
+  for (const issue of parsed.error?.issues ?? []) {
+    const key = String(issue.path[0] ?? '');
+    const field = SCHEMA_FIELD_TO_FORM[key] ?? (key as TemplateFormField);
+    errors[field] ??= translateValidationMessage(issue.message, locale);
   }
-  return { input: parsed.data, errors };
+  return Object.keys(errors).length === 0 ? { input: parsed.data, errors } : { errors };
 }
 
 function rpcFailure(

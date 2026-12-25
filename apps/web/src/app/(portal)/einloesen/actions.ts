@@ -4,8 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { parseRpcError, redeemCodeSchema } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
+import { formatDateTime } from '@repo/shared/utils';
 import { requireAccount } from '@/lib/auth';
-import { guestName } from '@/lib/checkin/queries';
+import { getRedeemedAt, guestName } from '@/lib/checkin/queries';
 import { getT } from '@/lib/i18n/locale';
 import { createClient } from '@/lib/supabase/server';
 
@@ -42,17 +43,24 @@ export async function redeemCodeAction(
   const { locale, t } = await getT();
   const input = String(formData.get('code') ?? '').trim();
 
-  const parsed = redeemCodeSchema.safeParse({ code: input });
+  const parsed = redeemCodeSchema.safeParse({ code: extractCode(input) });
   if (!parsed.success) {
     const issue = parsed.error.issues[0]?.message;
     return { error: issue ? translateValidationMessage(issue, locale) : t.checkin.failed, input };
   }
 
+  const { code } = parsed.data;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('redeem_voucher', {
-    p_code: extractCode(parsed.data.code),
-  });
-  if (error) return { error: parseRpcError(error, locale)?.message ?? t.checkin.failed, input };
+  const { data, error } = await supabase.rpc('redeem_voucher', { p_code: code });
+  if (error) {
+    const failure = parseRpcError(error, locale);
+    // Mit Uhrzeit: „heute, 18:02“ heißt oft, dass es beim ersten Versuch schon geklappt hat.
+    const redeemedAt = failure?.code === 'BEREITS_EINGELOEST' ? await getRedeemedAt(code) : null;
+    const message = redeemedAt
+      ? t.checkin.alreadyRedeemed(formatDateTime(redeemedAt, new Date(), locale))
+      : failure?.message;
+    return { error: message ?? t.checkin.failed, input };
+  }
 
   const row = data?.[0];
   if (!row) return { error: t.checkin.failed, input };
@@ -107,4 +115,33 @@ export async function markNoShowAction(
 
   revalidatePath(`/angebote/${offerId}`);
   return {};
+}
+
+export interface UndoNoShowState {
+  done?: true;
+  error?: string;
+}
+
+/**
+ * Nimmt „nicht erschienen“ zurück (`undo_no_show`): Der Code gilt wieder, der Gast bekommt keinen
+ * Minuspunkt. Bezahlte Buchungen schließt der Server aus.
+ */
+export async function undoNoShowAction(
+  _prev: UndoNoShowState,
+  formData: FormData,
+): Promise<UndoNoShowState> {
+  await requireAccount();
+  const { locale, t } = await getT();
+  const parsed = noShowInput
+    .omit({ paid: true })
+    .safeParse({ voucherId: formData.get('voucher_id'), offerId: formData.get('offer_id') });
+  if (!parsed.success) return { error: t.checkin.guests.undoFailed };
+
+  const { voucherId, offerId } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('undo_no_show', { p_voucher_id: voucherId });
+  if (error) return { error: parseRpcError(error, locale)?.message ?? t.checkin.guests.undoFailed };
+
+  revalidatePath(`/angebote/${offerId}`);
+  return { done: true };
 }

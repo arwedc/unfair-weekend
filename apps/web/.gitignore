@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Schrift Satoshi: Lizenz verbietet Weitergabe, wird beim Installieren geladen (scripts/fetch-fonts.mjs)
+/src/fonts/satoshi/
+/src/fonts/satoshi.generated.ts

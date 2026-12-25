@@ -141,3 +141,11 @@ export function addMinutesToBerlinInput(start: string, minutes: number): string 
   if (!startUtc) return null;
   return utcToBerlinInput(new Date(startUtc.getTime() + minutes * 60_000).toISOString());
 }
+
+/** Dauer zwischen zwei Eingaben in Minuten. `null`, wenn eine fehlt oder das Ende nicht danach liegt. */
+export function minutesBetweenBerlinInputs(start: string, end: string): number | null {
+  const from = berlinLocalToUtc(start);
+  const to = berlinLocalToUtc(end);
+  if (!from || !to || to <= from) return null;
+  return Math.round((to.getTime() - from.getTime()) / 60_000);
+}

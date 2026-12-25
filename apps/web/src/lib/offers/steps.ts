@@ -62,6 +62,37 @@ export function readFormValues(form: HTMLFormElement): OfferFormValues {
   };
 }
 
+/** Felder, die nur zusammen stimmen: Wer eines ändert, kann den Fehler am anderen beheben. */
+const LINKED_FIELDS: readonly (readonly OfferFormField[])[] = [
+  ['type', 'starts_at', 'ends_at'],
+  ['original_price', 'deal_price'],
+  ['capacity', 'max_per_user'],
+  ['street', 'postal_code', 'city'],
+];
+
+/**
+ * Fehler nach einer Änderung am Feld `changed`: Was jetzt stimmt, verschwindet, was noch nicht
+ * stimmt, bekommt den passenden Text. Neue Fehler kommen beim Tippen nicht dazu.
+ */
+export function remainingErrors(
+  errors: StepErrors,
+  changed: OfferFormField,
+  values: OfferFormValues,
+  context: Parameters<typeof validateStep>[2],
+): StepErrors {
+  const linked = LINKED_FIELDS.find((group) => group.includes(changed)) ?? [changed];
+  const step = OFFER_STEPS.find((s) => (s.fields as readonly OfferFormField[]).includes(changed));
+  if (!step || !linked.some((field) => errors[field])) return errors;
+  const found = validateStep(step.id, values, context);
+  const next = { ...errors };
+  for (const field of linked) {
+    if (!next[field]) continue;
+    if (found[field]) next[field] = found[field];
+    else delete next[field];
+  }
+  return next;
+}
+
 const toInt = (value: string | undefined) =>
   /^\d+$/.test(value ?? '') ? Number(value) : Number.NaN;
 
