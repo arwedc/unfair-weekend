@@ -78,11 +78,11 @@ function OfferRow({ offer, now, i18n }: { offer: AdminOffer; now: Date; i18n: I1
               {t.common.reason(offer.status_reason)}
             </p>
           ) : null}
-          <details className="mt-2">
-            <summary className="w-fit rounded-input text-footnote font-semibold text-text-link hover:underline">
+          <details className="-mb-2">
+            <summary className="w-fit rounded-input py-2 text-footnote font-semibold text-text-link hover:underline">
               {m.description}
             </summary>
-            <div className="mt-2 max-w-2xl space-y-2 text-callout text-text-secondary">
+            <div className="mb-2 max-w-2xl space-y-2 text-callout text-text-secondary">
               <p className="whitespace-pre-line">{offer.description}</p>
               <p>{offer.address}</p>
             </div>

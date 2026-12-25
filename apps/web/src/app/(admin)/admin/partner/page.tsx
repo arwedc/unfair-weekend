@@ -24,7 +24,8 @@ type I18n = Awaited<ReturnType<typeof getT>>;
 const PATH = '/admin/partner';
 const VIEWS = ['aktiv', 'gesperrt'] as const;
 
-const linkClass = 'font-semibold text-text-link hover:underline';
+/** `inline-block`, damit die ganze Zeilenhöhe antippbar ist. */
+const linkClass = 'inline-block font-semibold text-text-link hover:underline';
 
 function PartnerRow({ partner, i18n }: { partner: Partner; i18n: I18n }) {
   const { locale, t } = i18n;
@@ -64,19 +65,9 @@ function PartnerRow({ partner, i18n }: { partner: Partner; i18n: I18n }) {
         {partner.companyName === partner.name ? null : partner.companyName}
         {`${partner.street}, ${partner.postal_code} ${partner.city}`}
         {partner.phone}
-        {/* Nur echte Webadressen verlinken: Ältere Einträge hat noch niemand geprüft. */}
-        {partner.website && /^https?:\/\//i.test(partner.website) ? (
-          <a
-            href={partner.website}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-text-primary hover:underline"
-          >
-            {m.website}
-          </a>
-        ) : null}
       </DotList>
-      <DotList className="mt-1 text-footnote text-text-tertiary">
+      {/* Hohe Zeilen: Auf dem Handy stehen die Links in zwei Zeilen untereinander. */}
+      <DotList className="-mb-2 text-footnote leading-8 text-text-tertiary">
         {blocked ? m.blockedSince(since) : m.since(since)}
         {blocked ? null : partner.activeOffers > 0 ? (
           <Link
@@ -104,6 +95,12 @@ function PartnerRow({ partner, i18n }: { partner: Partner; i18n: I18n }) {
           >
             {m.showAccount}
           </Link>
+        ) : null}
+        {/* Nur echte Webadressen verlinken: Ältere Einträge hat noch niemand geprüft. */}
+        {partner.website && /^https?:\/\//i.test(partner.website) ? (
+          <a href={partner.website} target="_blank" rel="noreferrer" className={linkClass}>
+            {m.website}
+          </a>
         ) : null}
       </DotList>
       {partner.status_reason ? (

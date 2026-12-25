@@ -51,7 +51,7 @@ export function Button({
 }
 
 export const inputClass =
-  'block min-h-12 w-full rounded-input border border-border-strong bg-surface-default px-3.5 py-2.5 text-body text-text-primary transition-colors placeholder:text-text-tertiary hover:border-sand-400 focus:border-border-focus focus:outline-3 focus:outline-offset-0 focus:outline-border-focus/25 disabled:cursor-not-allowed disabled:bg-background-muted disabled:text-text-tertiary aria-invalid:border-status-error-solid aria-invalid:focus:outline-status-error-solid/20';
+  'block min-h-12 w-full rounded-input border border-border-strong bg-surface-default px-3.5 py-2.5 text-body text-ellipsis text-text-primary transition-colors placeholder:text-text-tertiary hover:border-sand-400 focus:border-border-focus focus:outline-3 focus:outline-offset-0 focus:outline-border-focus/25 disabled:cursor-not-allowed disabled:bg-background-muted disabled:text-text-tertiary aria-invalid:border-status-error-solid aria-invalid:focus:outline-status-error-solid/20';
 
 /** Fehler unter einem Feld. Das Feld verweist mit `aria-describedby="<id>-error"` darauf. */
 export function FieldError({ id, error }: { id: string; error?: string }) {
