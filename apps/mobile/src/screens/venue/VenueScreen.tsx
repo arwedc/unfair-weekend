@@ -23,13 +23,14 @@ import { ReviewsSection } from '@/components/reviews/ReviewsSection';
 import {
   Appear,
   EmptyState,
+  type Fact,
   FactList,
+  LoadError,
   PressableScale,
   SectionHeader,
+  type SheetRef,
   Skeleton,
   Text,
-  type Fact,
-  type SheetRef,
 } from '@/components/ui';
 import { ClaimSheet } from '@/components/vouchers/ClaimSheet';
 import { useAuth } from '@/features/auth/auth-context';
@@ -54,7 +55,6 @@ import { useBookingMode } from '@/features/payments/queries';
 import { useLocationRating } from '@/features/reviews/queries';
 import { formatRating, reviewCountLabel } from '@/features/reviews/review-logic';
 import { useActiveVoucherForOffer } from '@/features/vouchers/queries';
-import { errorMessage, isOffline } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { getMessages, type Messages } from '@/lib/i18n/messages';
@@ -232,13 +232,10 @@ export function VenueScreen({ locationId, offerId }: VenueScreenProps) {
 
   const error = entry.error ?? place.error ?? selected.error ?? offers.error;
   const errorState = error ? (
-    <EmptyState
+    <LoadError
       compact={pageState === 'ready'}
-      figure="kabel"
-      title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-      message={errorMessage(error)}
-      actionLabel={t.common.retry}
-      onAction={() => {
+      error={error}
+      onRetry={() => {
         // Nur was fehlgeschlagen ist: Abfragen ohne ID würden sonst mit leerer ID losgeschickt.
         for (const query of [entry, place, offers, selected]) {
           if (query.isError) void query.refetch();

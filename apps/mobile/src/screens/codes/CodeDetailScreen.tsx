@@ -10,12 +10,13 @@ import { Figure, figureHeight } from '@/components/figures';
 import {
   Button,
   EmptyState,
+  type Fact,
   FactList,
+  LoadError,
   Sheet,
+  type SheetRef,
   Skeleton,
   Text,
-  type Fact,
-  type SheetRef,
 } from '@/components/ui';
 import { Perforation } from '@/components/vouchers/Perforation';
 import { ReviewSheet } from '@/components/reviews/ReviewSheet';
@@ -33,7 +34,7 @@ import {
   voucherStatusInfo,
   voucherWhenText,
 } from '@/features/vouchers/voucher-logic';
-import { errorMessage, isOffline } from '@/lib/api-error';
+import { errorMessage } from '@/lib/api-error';
 import { env } from '@/lib/env';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
@@ -122,13 +123,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
     return (
       <View style={styles.screen}>
         {header}
-        <EmptyState
-          figure="kabel"
-          title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-          message={errorMessage(error)}
-          actionLabel={t.common.retry}
-          onAction={() => void refetch()}
-        />
+        <LoadError error={error} onRetry={() => void refetch()} />
       </View>
     );
   }

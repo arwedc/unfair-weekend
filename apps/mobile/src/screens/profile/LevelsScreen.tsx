@@ -11,7 +11,7 @@ import Svg, { Circle, G, Line } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Figure, LEVEL_FIGURES } from '@/components/figures';
-import { Skeleton, Text } from '@/components/ui';
+import { LoadError, Skeleton, Text } from '@/components/ui';
 import {
   currentCard,
   EXPLORER_LEVELS,
@@ -131,6 +131,7 @@ export function LevelsScreen() {
   const level = levelProgress(count);
   const card = currentCard(stats.stamps);
   const { name, step, hint } = useLevelTexts(level, count);
+  const unknown = stats.isPending || stats.error !== null;
   // Mittelpunkte der Stufen-Zeilen, damit die Leiste ihre Punkte genau auf Höhe der Zeilen setzt.
   const [centers, setCenters] = useState<number[]>([]);
   const setCenter = (index: number, y: number) =>
@@ -146,7 +147,9 @@ export function LevelsScreen() {
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space[8] }]}
     >
-      {stats.isPending ? (
+      {stats.error ? (
+        <LoadError compact error={stats.error} onRetry={stats.retry} />
+      ) : stats.isPending ? (
         <View style={styles.hero}>
           <Skeleton width="60%" height={38} />
           <Skeleton width={HERO_BASKET} height={180} />
@@ -172,15 +175,10 @@ export function LevelsScreen() {
       )}
 
       <View style={styles.list}>
-        <LevelTrack
-          centers={centers}
-          levelIndex={level.index}
-          count={count}
-          pending={stats.isPending}
-        />
+        <LevelTrack centers={centers} levelIndex={level.index} count={count} pending={unknown} />
         {EXPLORER_LEVELS.map((item, index) => {
-          const reached = !stats.isPending && index <= level.index;
-          const isCurrent = !stats.isPending && index === level.index;
+          const reached = !unknown && index <= level.index;
+          const isCurrent = !unknown && index === level.index;
           let detail = p.levelFrom(item.from);
           if (isCurrent) detail = p.stampsCollected(count);
           return (

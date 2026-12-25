@@ -11,6 +11,7 @@ export { IconButton, type IconButtonProps } from './IconButton';
 export { Input, type InputProps } from './Input';
 export { ListGroup, type ListGroupProps } from './ListGroup';
 export { ListRow, type ListRowProps } from './ListRow';
+export { LoadError, type LoadErrorProps } from './LoadError';
 export { Page, type PageProps } from './Page';
 export { PressableScale, type PressableScaleProps } from './PressableScale';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';

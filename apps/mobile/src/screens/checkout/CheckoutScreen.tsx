@@ -11,7 +11,7 @@ import { Lock } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, EmptyState, Skeleton, Text } from '@/components/ui';
+import { Button, EmptyState, LoadError, Skeleton, Text } from '@/components/ui';
 import { Perforation } from '@/components/vouchers/Perforation';
 import { cancelPolicyText, offerWhenText } from '@/features/offers/feed-logic';
 import { useOffer, useSettings } from '@/features/offers/queries';
@@ -29,7 +29,7 @@ import {
 import { paymentsAvailable, stripeReturnUrl } from '@/features/payments/stripe-provider';
 import { askForPushAfterClaim } from '@/features/push/push';
 import { seatsText } from '@/features/vouchers/voucher-logic';
-import { errorMessage, isOffline } from '@/lib/api-error';
+import { errorMessage } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { arcCorners, blocks, colors, layout, radii, radius, soft, space, textStyle } from '@/theme';
@@ -215,13 +215,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     return (
       <View style={styles.screen}>
         {header}
-        <EmptyState
-          figure="kabel"
-          title={isOffline(offerError) ? t.common.noNetwork : t.common.failed}
-          message={offerError ? errorMessage(offerError) : undefined}
-          actionLabel={t.common.retry}
-          onAction={() => void refetch()}
-        />
+        <LoadError error={offerError} onRetry={() => void refetch()} />
       </View>
     );
   }

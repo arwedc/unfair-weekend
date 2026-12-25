@@ -35,7 +35,14 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { MapOfferCarousel } from '@/components/map/MapOfferCarousel';
 import { MAP_TILE_HEIGHT } from '@/components/map/MapOfferTile';
 import { OfferListRow, OfferListRowSkeleton } from '@/components/offers/OfferListRow';
-import { EmptyState, GlassSurface, IconButton, PressableScale, Text } from '@/components/ui';
+import {
+  EmptyState,
+  GlassSurface,
+  IconButton,
+  LoadError,
+  PressableScale,
+  Text,
+} from '@/components/ui';
 import { APP_MAP_HTML } from '@/features/map/app-map-html';
 import {
   fitPlacesScript,
@@ -49,7 +56,6 @@ import { firstIndexAtPlace, mapOffers } from '@/features/map/map-logic';
 import { clampSheetTop, isSheetAtTop, sheetBounds } from '@/features/map/sheet-logic';
 import { groupByPlace, placeKeyOf } from '@/features/offers/feed-logic';
 import { useSectionOffers } from '@/features/offers/use-section-offers';
-import { errorMessage, isOffline } from '@/lib/api-error';
 import { useT } from '@/lib/i18n/context';
 import { arc, colors, fonts, layout, radii, shadow, space } from '@/theme';
 
@@ -285,13 +291,7 @@ export function SectionScreen({ sectionKey }: { sectionKey: string }) {
     return (
       <View style={[styles.screen, { paddingTop: insets.top + space[16] }]}>
         {error ? (
-          <EmptyState
-            figure="kabel"
-            title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-            message={errorMessage(error)}
-            actionLabel={t.common.retry}
-            onAction={() => void refetch()}
-          />
+          <LoadError error={error} onRetry={() => void refetch()} />
         ) : (
           <EmptyState figure="pause" title={m.emptyTitle} message={m.emptyText} />
         )}

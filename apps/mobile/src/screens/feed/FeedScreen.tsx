@@ -35,6 +35,7 @@ import {
   GlassSurface,
   IconButton,
   Input,
+  LoadError,
   SectionHeader,
   Text,
 } from '@/components/ui';
@@ -54,7 +55,6 @@ import {
 import { useOfferFilters } from '@/features/offers/filters-context';
 import { useOffers } from '@/features/offers/queries';
 import { useCityFromLocation } from '@/features/offers/use-location-city';
-import { errorMessage, isOffline } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { colors, layout, space } from '@/theme';
@@ -296,13 +296,7 @@ export function FeedScreen() {
   );
 
   const empty = isPending ? null : error ? (
-    <EmptyState
-      figure="kabel"
-      title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-      message={errorMessage(error)}
-      actionLabel={t.common.retry}
-      onAction={() => void refetch()}
-    />
+    <LoadError error={error} onRetry={() => void refetch()} />
   ) : cityOffers.length === 0 && !city.launched ? (
     <EmptyState
       figure="nadel"

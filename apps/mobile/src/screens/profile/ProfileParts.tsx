@@ -5,7 +5,15 @@ import { Pencil } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { CATEGORY_FIGURES, Figure } from '@/components/figures';
-import { Button, IconButton, PressableScale, SectionHeader, Skeleton, Text } from '@/components/ui';
+import {
+  Button,
+  IconButton,
+  LoadError,
+  PressableScale,
+  SectionHeader,
+  Skeleton,
+  Text,
+} from '@/components/ui';
 import type { Account } from '@/features/auth/account';
 import { useAuth } from '@/features/auth/auth-context';
 import { useFavoriteCategories, useToggleFavoriteCategory } from '@/features/favorites/queries';
@@ -93,7 +101,10 @@ export function StatsSection() {
   const p = t.common.profile;
   const stats = useProfileStats();
   const { userId } = useAuth();
-  const seen = useSeenStamps(userId, stats.isPending ? null : stats.stamps.length);
+  const known = !stats.isPending && stats.error === null;
+  const seen = useSeenStamps(userId, known ? stats.stamps.length : null);
+
+  if (stats.error) return <LoadError compact error={stats.error} onRetry={stats.retry} />;
 
   return (
     <View style={styles.stats}>

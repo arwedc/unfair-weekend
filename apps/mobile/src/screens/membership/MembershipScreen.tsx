@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Figure, LEVEL_FIGURES } from '@/components/figures';
-import { EmptyState, ListRow, Page, ProgressBar, Skeleton, Text } from '@/components/ui';
+import { EmptyState, ListRow, LoadError, Page, ProgressBar, Skeleton, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import {
   currentCard,
@@ -81,10 +81,12 @@ export function MembershipScreen() {
 
   return (
     <Page title={m.title}>
-      <MemberCard level={stats.isPending ? null : level.level} />
+      <MemberCard level={stats.isPending || stats.error ? null : level.level} />
 
       <View style={styles.level}>
-        {stats.isPending ? (
+        {stats.error ? (
+          <LoadError compact error={stats.error} onRetry={stats.retry} />
+        ) : stats.isPending ? (
           <Skeleton height={112} radius={radius.card} />
         ) : (
           <>

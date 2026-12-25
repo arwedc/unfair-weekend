@@ -41,8 +41,13 @@ export function useProfileStats() {
     category: prices.get(voucher.offer_id)?.category ?? null,
   }));
 
+  const missing = [vouchers, reviews].filter((query) => query.isLoadingError);
+
   return {
     isPending: vouchers.isPending || reviews.isPending,
+    /** Nicht geladen: Die Seiten sagen das, sonst stünde dort eine falsche Null. */
+    error: missing[0]?.error ?? null,
+    retry: () => missing.forEach((query) => void query.refetch()),
     stamps,
     savedCents: savedCents(redeemed, prices),
     experienced: redeemed.length,

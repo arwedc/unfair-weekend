@@ -2,12 +2,19 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
-import { Appear, EmptyState, Screen, SectionHeader, Skeleton, Text } from '@/components/ui';
+import {
+  Appear,
+  EmptyState,
+  LoadError,
+  Screen,
+  SectionHeader,
+  Skeleton,
+  Text,
+} from '@/components/ui';
 import { PastVoucherRow, VoucherTicket } from '@/components/vouchers/VoucherTicket';
 import { useAuth } from '@/features/auth/auth-context';
 import { useMyVouchers } from '@/features/vouchers/queries';
 import { splitVouchers } from '@/features/vouchers/voucher-logic';
-import { errorMessage, isOffline } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { arcCorners, colors, radii, space, type Block } from '@/theme';
@@ -83,13 +90,7 @@ export function CodesScreen() {
           <Skeleton height={148} radius={radii['2xl']} />
         </View>
       ) : error ? (
-        <EmptyState
-          figure="kabel"
-          title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-          message={errorMessage(error)}
-          actionLabel={t.common.retry}
-          onAction={() => void refetch()}
-        />
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : active.length === 0 && past.length === 0 ? (
         <EmptyState
           figure="ticket"

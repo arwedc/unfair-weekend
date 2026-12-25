@@ -8,7 +8,15 @@ import { OfferHeart } from '@/components/favorites/OfferHeart';
 import { Figure } from '@/components/figures';
 import { OfferImage } from '@/components/offers/OfferImage';
 import { PlaceTag } from '@/components/offers/PriceTag';
-import { Appear, EmptyState, Page, PressableScale, Skeleton, Text } from '@/components/ui';
+import {
+  Appear,
+  EmptyState,
+  LoadError,
+  Page,
+  PressableScale,
+  Skeleton,
+  Text,
+} from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import type { FavoriteLocation } from '@/features/favorites/api';
 import {
@@ -24,7 +32,6 @@ import { useOffers } from '@/features/offers/queries';
 import type { Offer } from '@/features/offers/types';
 import { useLocationRatings } from '@/features/reviews/queries';
 import { formatRating, reviewCountLabel } from '@/features/reviews/review-logic';
-import { errorMessage, isOffline } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { arcCorners, blocks, colors, fonts, radii, space } from '@/theme';
@@ -209,13 +216,7 @@ export function FavoritesScreen() {
       }
     >
       {error ? (
-        <EmptyState
-          figure="kabel"
-          title={isOffline(error) ? t.common.noNetwork : t.common.failed}
-          message={errorMessage(error)}
-          actionLabel={t.common.retry}
-          onAction={() => void refetch()}
-        />
+        <LoadError error={error} onRetry={() => void refetch()} />
       ) : sorted.length === 0 ? (
         <EmptyState
           figure="herz"
