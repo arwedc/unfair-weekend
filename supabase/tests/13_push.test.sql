@@ -276,4 +276,31 @@ update public.notification_outbox set next_attempt_at = now() + interval '1 day'
 where status in ('pending', 'processing');
 select is(private.invoke_push_worker(), null, 'Nichts fällig: kein Aufruf der Edge Function');
 
+-- Der Blick in die Outbox (jede Minute) kommt über den Teilindex statt über die ganze Tabelle
+create function pg_temp.plan_uses(p_sql text, p_index text)
+returns boolean
+language plpgsql
+as $$
+declare
+  v_line text;
+begin
+  for v_line in execute 'explain (costs off) ' || p_sql loop
+    if position(p_index in v_line) > 0 then
+      return true;
+    end if;
+  end loop;
+  return false;
+end;
+$$;
+set local enable_seqscan = off;
+select ok(
+  pg_temp.plan_uses(
+    $sql$select 1 from public.notification_outbox o
+         where o.status in ('pending', 'processing') and o.next_attempt_at <= now()$sql$,
+    'notification_outbox_due_idx'
+  ),
+  'Fällige Einträge werden über notification_outbox_due_idx gefunden'
+);
+set local enable_seqscan = on;
+
 select * from finish();

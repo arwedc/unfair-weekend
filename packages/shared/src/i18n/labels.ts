@@ -19,12 +19,14 @@ import { OFFER_CATEGORY_LABELS, OFFER_STATUS_LABELS, OFFER_TYPE_LABELS } from '.
 import type {
   AppRole,
   LocationStatus,
+  ReviewReportReason,
   VoucherCancelReason,
   VoucherStatus,
 } from '../constants/status';
 import {
   APP_ROLE_LABELS,
   LOCATION_STATUS_LABELS,
+  REVIEW_REPORT_REASON_LABELS,
   VOUCHER_CANCEL_REASON_LABELS,
   VOUCHER_STATUS_LABELS,
 } from '../constants/status';
@@ -39,6 +41,7 @@ export interface EnumLabels {
   voucherStatus: Record<VoucherStatus, string>;
   voucherCancelReason: Record<VoucherCancelReason, string>;
   locationStatus: Record<LocationStatus, string>;
+  reviewReportReason: Record<ReviewReportReason, string>;
   bookingStatus: Record<BookingStatus, string>;
   bookingCancelReason: Record<BookingCancelReason, string>;
   refundStatus: Record<RefundStatus, string>;
@@ -55,6 +58,7 @@ const de: EnumLabels = {
   voucherStatus: VOUCHER_STATUS_LABELS,
   voucherCancelReason: VOUCHER_CANCEL_REASON_LABELS,
   locationStatus: LOCATION_STATUS_LABELS,
+  reviewReportReason: REVIEW_REPORT_REASON_LABELS,
   bookingStatus: BOOKING_STATUS_LABELS,
   bookingCancelReason: BOOKING_CANCEL_REASON_LABELS,
   refundStatus: REFUND_STATUS_LABELS,
@@ -89,6 +93,13 @@ const en: EnumLabels = {
     konto_geloescht: 'Account deleted',
   },
   locationStatus: { pending: 'Under review', approved: 'Approved', rejected: 'Rejected' },
+  reviewReportReason: {
+    beleidigung: 'Offensive or hateful',
+    falsch: 'False claim',
+    spam: 'Advertising or spam',
+    persoenliche_daten: 'Contains personal data',
+    sonstiges: 'Something else',
+  },
   bookingStatus: {
     reserviert: 'Reserved',
     abgelaufen: 'Reservation expired',

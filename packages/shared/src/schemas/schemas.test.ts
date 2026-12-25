@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { translateValidationMessage } from '../i18n';
 import {
   createOfferInputSchema,
   createOfferTemplateSchema,
+  locationSignUpSchema,
+  newPasswordSchema,
   normalizeShortCode,
   offerInputSchema,
   offerTemplateSchema,
   profileSchema,
   registerCompanySchema,
+  reportReviewSchema,
+  settingsSchema,
   toRpcArgs,
 } from './index';
 
@@ -36,6 +41,30 @@ describe('toRpcArgs', () => {
       p_first_name: 'Mia',
       p_last_name: 'Muster',
     });
+  });
+});
+
+describe('newPasswordSchema', () => {
+  const message = (password: string) =>
+    newPasswordSchema.safeParse(password).error?.issues[0]?.message;
+
+  it('verlangt Länge, Groß- und Kleinbuchstaben und eine Zahl', () => {
+    expect(newPasswordSchema.safeParse('Sommer2026').success).toBe(true);
+    expect(message('Ab1')).toBe('Das Passwort braucht mindestens 8 Zeichen.');
+    for (const weak of ['sommer2026', 'SOMMER2026', 'SommerSonne', 'ÄÖÜ!sommer1']) {
+      expect(message(weak), weak).toMatch(/Groß- und Kleinbuchstaben/);
+    }
+  });
+
+  it('gilt auch für die Registrierung und ist übersetzt', () => {
+    const parsed = locationSignUpSchema.safeParse({
+      email: 'a@example.com',
+      password: 'einfach12',
+    });
+    const issue = parsed.error?.issues[0]?.message ?? '';
+    expect(translateValidationMessage(issue, 'en')).toBe(
+      'The password needs upper and lower case letters and at least one number.',
+    );
   });
 });
 
@@ -166,6 +195,52 @@ describe('offerTemplateSchema', () => {
     expect(issuePaths(schema.safeParse({ ...validTemplate, deal_price_cents: 3201 }))).toContain(
       'deal_price_cents',
     );
+  });
+});
+
+describe('settingsSchema', () => {
+  const valid = {
+    min_discount_percent: 20,
+    cancel_deadline_hours: 3,
+    no_show_limit: 2,
+    block_days: 30,
+    reminder_hours_before: 2,
+    max_active_vouchers: 5,
+    max_claims_per_day: 10,
+  };
+
+  it('akzeptiert die Standardwerte und nennt sonst Feld und Bereich', () => {
+    expect(settingsSchema.safeParse(valid).success).toBe(true);
+    for (const value of [0, 101, 2.5, Number.NaN, undefined]) {
+      const result = settingsSchema.safeParse({ ...valid, max_active_vouchers: value });
+      expect(result.error?.issues[0]?.message).toBe('Aktive Codes: ganze Zahl von 1 bis 100.');
+    }
+  });
+
+  it('hat einen englischen Text', () => {
+    const result = settingsSchema.safeParse({ ...valid, block_days: 0 });
+    expect(translateValidationMessage(result.error?.issues[0]?.message ?? '', 'en')).toBe(
+      'Block duration: whole number from 1 to 365.',
+    );
+  });
+});
+
+describe('reportReviewSchema', () => {
+  const review_id = '5eed0000-0000-4000-8000-000000000001';
+
+  it('braucht einen Grund, der Text ist optional', () => {
+    expect(reportReviewSchema.parse({ review_id, reason: 'spam', comment: '  ' })).toEqual({
+      review_id,
+      reason: 'spam',
+      comment: undefined,
+    });
+    const missing = reportReviewSchema.safeParse({ review_id });
+    expect(missing.error?.issues[0]?.message).toBe('Bitte einen Grund wählen.');
+    expect(
+      issuePaths(
+        reportReviewSchema.safeParse({ review_id, reason: 'spam', comment: 'x'.repeat(501) }),
+      ),
+    ).toContain('comment');
   });
 });
 
