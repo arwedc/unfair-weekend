@@ -7,16 +7,10 @@ export const offersDe = {
   listLoading: 'Angebote werden geladen …',
   detailLoading: 'Angebot wird geladen …',
   formLoading: 'Formular wird geladen …',
-  emptyTitle: 'Noch keine Angebote',
-  emptyText: 'Leg dein erstes Angebot an. Es ist sofort in der App sichtbar.',
-  seatsFree: (free: number, total: number) =>
-    `${free} von ${total} ${total === 1 ? 'Platz' : 'Plätzen'} frei`,
   seatsTaken: (taken: number, total: number) =>
     `${taken} von ${total} ${total === 1 ? 'Platz' : 'Plätzen'} vergeben`,
   takenShort: (taken: number, total: number) => `${taken} von ${total} vergeben`,
   saveAsTemplate: 'Als Vorlage speichern',
-  notApproved:
-    'Dein Standort ist noch nicht freigeschaltet. Sobald wir ihn geprüft haben, kannst du hier Angebote anlegen.',
   payoutSetupNotice:
     'Richte zuerst dein Stripe-Konto ein, damit neue Angebote bei aktivierter Bezahlung buchbar sind.',
   payoutSetupLink: 'Auszahlungen einrichten',
@@ -24,7 +18,6 @@ export const offersDe = {
     'Diese Vorlage gibt es nicht (mehr). Du kannst das Angebot hier von Hand anlegen.',
   repeatMissing: 'Dieses Angebot gibt es nicht (mehr). Du kannst hier ein neues anlegen.',
   start: {
-    intro: 'Womit möchtest du anfangen?',
     blank: 'Neu anfangen',
     blankText: 'Schritt für Schritt durch ein leeres Formular.',
     templates: 'Aus einer Vorlage',
@@ -89,8 +82,6 @@ export const offersDe = {
   progress: {
     label: 'Fortschritt',
     stepOf: (current: number, total: number) => `Schritt ${current} von ${total}`,
-    stepOfTitle: (current: number, total: number, title: string) =>
-      `Schritt ${current} von ${total}: ${title}`,
     stepLabel: (n: number, title: string, done: boolean) =>
       `Schritt ${n}: ${title}${done ? ' (erledigt)' : ''}`,
     goTo: (title: string) => `Zu „${title}“ wechseln`,
@@ -101,7 +92,6 @@ export const offersDe = {
     description: 'Beschreibung',
     descriptionHint: 'Was erwartet die Leute? Was ist inklusive, was sollen sie mitbringen?',
     category: 'Kategorie',
-    pleaseChoose: 'Bitte wählen',
     typeLegend: 'Art des Angebots',
     typeHints: {
       einzeltermin: 'Ein fester Termin, z. B. ein Kochkurs am Freitagabend.',
@@ -174,7 +164,6 @@ export const offersDe = {
     street: 'Bitte Straße und Hausnummer eingeben.',
     postalCode: 'Fünfstellige Postleitzahl.',
     city: 'Bitte den Ort eingeben.',
-    addressCheckFailed: 'Adresse konnte nicht geprüft werden.',
   },
   cancel: {
     title: 'Angebot absagen',
@@ -199,21 +188,15 @@ export const offersEn: Widen<typeof offersDe> = {
   listLoading: 'Loading offers …',
   detailLoading: 'Loading offer …',
   formLoading: 'Loading form …',
-  emptyTitle: 'No offers yet',
-  emptyText: 'Create your first offer. It shows up in the app right away.',
-  seatsFree: (free, total) => `${free} of ${total} ${total === 1 ? 'spot' : 'spots'} available`,
   seatsTaken: (taken, total) => `${taken} of ${total} ${total === 1 ? 'spot' : 'spots'} taken`,
   takenShort: (taken, total) => `${taken} of ${total} taken`,
   saveAsTemplate: 'Save as template',
-  notApproved:
-    "Your venue hasn't been approved yet. Once we've reviewed it, you can create offers here.",
   payoutSetupNotice:
     'Set up your Stripe account first so new offers can be booked when payment is enabled.',
   payoutSetupLink: 'Set up payouts',
   templateMissing: "This template doesn't exist (anymore). You can create the offer manually here.",
   repeatMissing: "This offer doesn't exist (anymore). You can create a new one here.",
   start: {
-    intro: 'What would you like to start with?',
     blank: 'Start from scratch',
     blankText: 'Step by step through a blank form.',
     templates: 'From a template',
@@ -275,7 +258,6 @@ export const offersEn: Widen<typeof offersDe> = {
   progress: {
     label: 'Progress',
     stepOf: (current, total) => `Step ${current} of ${total}`,
-    stepOfTitle: (current, total, title) => `Step ${current} of ${total}: ${title}`,
     stepLabel: (n, title, done) => `Step ${n}: ${title}${done ? ' (done)' : ''}`,
     goTo: (title) => `Go to “${title}”`,
   },
@@ -285,7 +267,6 @@ export const offersEn: Widen<typeof offersDe> = {
     description: 'Description',
     descriptionHint: 'What can people expect? What is included, what should they bring?',
     category: 'Category',
-    pleaseChoose: 'Please choose',
     typeLegend: 'Type of offer',
     typeHints: {
       einzeltermin: 'A fixed date, e.g. a cooking class on Friday evening.',
@@ -357,7 +338,6 @@ export const offersEn: Widen<typeof offersDe> = {
     street: 'Please enter street and number.',
     postalCode: 'Five-digit postcode.',
     city: 'Please enter the city.',
-    addressCheckFailed: "The address couldn't be checked.",
   },
   cancel: {
     title: 'Cancel offer',

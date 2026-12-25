@@ -1,12 +1,12 @@
 'use client';
 
-import { ChevronRight, Ellipsis, LogOut, X } from 'lucide-react';
+import { ChevronRight, Ellipsis, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useRef, type ReactNode } from 'react';
-import { logout } from '@/app/actions';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
 import { useT } from '@/lib/i18n/context';
+import { LogoutButton } from './logout-button';
 import { activeHref, NAV, TAB_ACTION, type NavItem, type ShellArea } from './nav';
 
 const tabClass =
@@ -157,15 +157,7 @@ function Tabs({
           </ul>
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-border-subtle px-2 pt-4">
             <LocaleSwitcher />
-            <form action={logout}>
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center gap-2 rounded-button px-4 text-subhead font-semibold text-text-secondary hover:bg-background-muted hover:text-text-primary"
-              >
-                <LogOut aria-hidden className="size-[18px]" />
-                {t.common.nav.logout}
-              </button>
-            </form>
+            <LogoutButton label={t.common.nav.logout} />
           </div>
         </div>
       </dialog>

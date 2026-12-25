@@ -76,7 +76,6 @@ export const paymentsDe = {
   payoutDue: (when: string) => `Auszahlung ab ${when}`,
   payoutNow: 'Auszahlung steht an',
   payoutBlocked: 'Wartet auf dein Stripe-Konto',
-  noPayout: 'Keine Auszahlung',
 };
 
 export const paymentsEn: Widen<typeof paymentsDe> = {
@@ -153,5 +152,4 @@ export const paymentsEn: Widen<typeof paymentsDe> = {
   payoutDue: (when) => `Payout from ${when}`,
   payoutNow: 'Payout is due',
   payoutBlocked: 'Waiting for your Stripe account',
-  noPayout: 'No payout',
 };

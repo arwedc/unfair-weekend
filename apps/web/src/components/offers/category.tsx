@@ -35,13 +35,3 @@ export function CategoryTile({
     </span>
   );
 }
-
-/** Kachel mit Namen, z. B. auf der Startseite. */
-export function CategoryChip({ category, label }: { category: OfferCategory; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-3 rounded-card border border-border-subtle bg-surface-default py-2 pl-2 pr-5 text-body-strong text-text-primary">
-      <CategoryTile category={category} />
-      {label}
-    </span>
-  );
-}

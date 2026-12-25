@@ -52,7 +52,6 @@ export const profileDe = {
   },
   logo: {
     label: 'Logo',
-    alt: (name: string) => `Logo von ${name}`,
     onlyTypes: 'Nur JPEG, PNG oder WebP.',
     tooLarge: 'Das Logo darf höchstens 2 MB groß sein.',
     uploadFailed: 'Hochladen hat nicht geklappt. Bitte erneut versuchen.',
@@ -125,7 +124,6 @@ export const profileEn: Widen<typeof profileDe> = {
   },
   logo: {
     label: 'Logo',
-    alt: (name) => `Logo of ${name}`,
     onlyTypes: 'JPEG, PNG or WebP only.',
     tooLarge: 'The logo can be at most 2 MB.',
     uploadFailed: 'Upload did not work. Please try again.',
