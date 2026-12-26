@@ -2,6 +2,9 @@
 assets/fonts/satoshi/
 src/theme/satoshi.generated.ts
 
+# MapLibre für die Karten-WebView, entsteht beim Installieren (scripts/bundle-maplibre.mjs)
+src/features/map/maplibre.generated.ts
+
 # Expo
 .expo/
 dist/

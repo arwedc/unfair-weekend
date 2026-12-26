@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { Captcha } from '@/components/captcha/captcha';
 import { PasswordInput } from '@/components/password-input';
 import { Button, buttonClass, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -130,6 +131,7 @@ export function ResetForm() {
             </>
           )}
 
+          {step === 'password' ? null : <Captcha answer={state} />}
           {state.formError ? <Notice tone="error">{state.formError}</Notice> : null}
           {state.notice ? <Notice tone="success">{state.notice}</Notice> : null}
 

@@ -11,6 +11,18 @@ function supabaseOrigin(): string[] {
   }
 }
 
+/** Fehlerberichte (Sentry) und Bot-Schutz (Turnstile) nur erlauben, wenn sie eingeschaltet sind. */
+function sentryOrigin(): string[] {
+  try {
+    return [new URL(process.env.NEXT_PUBLIC_SENTRY_DSN ?? '').origin];
+  } catch {
+    return [];
+  }
+}
+const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim()
+  ? 'https://challenges.cloudflare.com'
+  : false;
+
 /**
  * Was die Seite laden und wohin sie senden darf. `'unsafe-inline'` bei Skripten ist nötig,
  * weil Next.js vorab gerenderte Seiten (cacheComponents) keine Einmal-Kennung (Nonce) tragen
@@ -18,11 +30,12 @@ function supabaseOrigin(): string[] {
  */
 const contentSecurityPolicy = [
   ["default-src 'self'"],
-  ["script-src 'self' 'unsafe-inline'", isDev && "'unsafe-eval'"],
+  ["script-src 'self' 'unsafe-inline'", isDev && "'unsafe-eval'", turnstile],
   ["style-src 'self' 'unsafe-inline'"],
   ["img-src 'self' blob: data: https:"],
   ["font-src 'self'"],
-  ["connect-src 'self'", ...supabaseOrigin(), isDev && 'ws:'],
+  ["connect-src 'self'", ...supabaseOrigin(), ...sentryOrigin(), isDev && 'ws:'],
+  ["frame-src 'self'", turnstile],
   ["object-src 'none'"],
   ["base-uri 'self'"],
   // Die Buttons unter „Auszahlungen“ leiten nach dem Absenden zu Stripe weiter.

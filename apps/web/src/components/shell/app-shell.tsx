@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
+import { LegalLinks } from '@/components/legal/legal-links';
 import { LogoLink } from '@/components/logo';
 import { getT } from '@/lib/i18n/locale';
 import { LogoutButton } from './logout-button';
@@ -65,6 +66,7 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
           className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 focus:outline-none sm:px-6 sm:pt-8 lg:px-10 lg:pb-16 lg:pt-10 print:px-0 print:pb-0 print:pt-6"
         >
           {children}
+          <LegalLinks className="mt-16 border-t border-border-subtle pt-4 print:hidden" />
         </main>
       </div>
 

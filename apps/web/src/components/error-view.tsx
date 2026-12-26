@@ -7,6 +7,7 @@ import { kabel } from '@/components/figures/figures.generated';
 import { StandaloneFrame, StatusMessage } from '@/components/status-message';
 import { Button, buttonClass } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
+import { reportError } from '@/lib/monitoring/report-error';
 
 /** Der Fehler kommt vom Server ohne Text (nur Kennung), aus dem Browser kann es alles sein. */
 function digestOf(error: unknown): string | null {
@@ -21,7 +22,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
   const digest = digestOf(error);
 
   useEffect(() => {
-    console.error(error);
+    reportError(error);
   }, [error]);
 
   return (

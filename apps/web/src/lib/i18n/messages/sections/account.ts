@@ -15,6 +15,9 @@ export const accountDe = {
       'Dieses Passwort steht in bekannten Datenlecks und wäre leicht zu erraten. Bitte wähl ein anderes.',
     tooMany: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuch es dann noch einmal.',
     failed: 'Das hat nicht geklappt. Bitte versuch es gleich noch einmal.',
+    captcha: 'Die Sicherheitsprüfung war noch nicht fertig. Bitte versuch es noch einmal.',
+    captchaBlocked:
+      'Die Sicherheitsprüfung lädt nicht. Vielleicht blockiert sie ein Werbeblocker. Schalte ihn für diese Seite aus und lade sie neu.',
   },
   reset: {
     title: 'Passwort zurücksetzen',
@@ -90,6 +93,9 @@ export const accountEn: Widen<typeof accountDe> = {
       'This password appears in known data leaks and would be easy to guess. Please choose another one.',
     tooMany: 'Too many attempts. Please wait a few minutes and try again.',
     failed: "That didn't work. Please try again in a moment.",
+    captcha: 'The security check was not finished yet. Please try again.',
+    captchaBlocked:
+      'The security check does not load. An ad blocker may be stopping it. Turn it off for this page and reload.',
   },
   reset: {
     title: 'Reset password',

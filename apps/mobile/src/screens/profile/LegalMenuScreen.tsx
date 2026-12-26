@@ -1,11 +1,10 @@
 /** Ordner „Rechtliches“: Nutzungsbedingungen, Datenschutz und Impressum. */
+import type { LegalPage } from '@repo/shared/legal';
 import { useRouter } from 'expo-router';
 import { Building2, FileText, ShieldCheck } from 'lucide-react-native';
 
 import { ListGroup, ListRow, Page } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
-
-import type { LegalPage } from './LegalScreen';
 
 export function LegalMenuScreen() {
   const router = useRouter();

@@ -11,4 +11,5 @@ coverage/
 .expo/
 supabase/.temp/
 supabase/migrations/
-
+# Bibliothek als Text, entsteht beim Installieren
+apps/mobile/src/features/map/maplibre.generated.ts

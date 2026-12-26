@@ -61,6 +61,7 @@ import { getMessages, type Messages } from '@/lib/i18n/messages';
 import { arc, colors, displayFont, fonts, layout, radii, space } from '@/theme';
 
 import { ProviderCard } from './ProviderCard';
+import { ReportOffer } from './ReportOffer';
 import { VenueHero, venueHeroHeight } from './VenueHero';
 import { VenueTopBar } from './VenueTopBar';
 
@@ -503,6 +504,7 @@ export function VenueScreen({ locationId, offerId }: VenueScreenProps) {
           {resolvedLocationId ? (
             <ReviewsSection locationId={resolvedLocationId} locationName={name} />
           ) : null}
+          {offer ? <ReportOffer id={offer.id} title={offer.title} place={name} /> : null}
         </View>
 
         {/* Ähnliches bei anderen Anbietern */}

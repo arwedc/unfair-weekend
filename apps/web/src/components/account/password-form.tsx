@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { changePasswordAction } from '@/app/(portal)/profil/passwort/actions';
+import { Captcha } from '@/components/captcha/captcha';
 import { PasswordInput } from '@/components/password-input';
 import { Button, Card, Field, Notice } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -87,6 +88,7 @@ export function PasswordForm({ email }: { email: string }) {
           <p className="text-footnote text-text-secondary">{m.otherDevices}</p>
         )}
 
+        <Captcha answer={state} />
         <Button type="submit" disabled={pending}>
           {pending ? t.common.saving : t.account.savePassword}
         </Button>

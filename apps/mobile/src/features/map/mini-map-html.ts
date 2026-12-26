@@ -5,8 +5,9 @@
  */
 import type { OfferCategory } from '@repo/shared';
 
-import { MAP_ATTRIBUTION, MAPLIBRE_CDNS, toScriptJson } from './map-html';
+import { MAP_ATTRIBUTION, toScriptJson } from './map-html';
 import { ATTRIBUTION_HALO, MAP_LOOK, MAP_LOOK_SCRIPT, MAP_PALETTE } from './map-look';
+import { MAPLIBRE_CSS, MAPLIBRE_JS } from './maplibre.generated';
 
 /** Nah genug, dass Straßennamen lesbar sind. */
 export const MINI_MAP_ZOOM = 16;
@@ -28,14 +29,13 @@ export function buildMiniMapHtml(options: MiniMapOptions): string {
     category,
     look: { ...MAP_LOOK, goods: { [category]: MAP_LOOK.goods[category] } },
   });
-  const [cdn, fallbackCdn] = MAPLIBRE_CDNS;
 
   return `<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${cdn}/maplibre-gl.css" onerror="this.onerror=null;this.href='${fallbackCdn}/maplibre-gl.css'">
+<style>${MAPLIBRE_CSS}</style>
 <style>
   html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; }
   body { background: ${MAP_PALETTE.land}; }
@@ -49,10 +49,7 @@ export function buildMiniMapHtml(options: MiniMapOptions): string {
 <body>
 <div id="map"></div>
 <div id="attribution">${MAP_ATTRIBUTION}</div>
-<script src="${cdn}/maplibre-gl.js"></script>
-<script>
-  if (!window.maplibregl) document.write('<script src="${fallbackCdn}/maplibre-gl.js"><\\/script>');
-</script>
+<script>${MAPLIBRE_JS}</script>
 <script>
 ${MAP_LOOK_SCRIPT}
 (function () {

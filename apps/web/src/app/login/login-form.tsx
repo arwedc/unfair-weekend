@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { login } from '@/app/actions';
+import { Captcha } from '@/components/captcha/captcha';
 import { PasswordInput } from '@/components/password-input';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -62,6 +63,7 @@ export function LoginForm({ next }: { next?: string | null }) {
           {m.forgot}
         </Link>
       </div>
+      <Captcha answer={state} />
       <Button type="submit" size="lg" disabled={pending} className="w-full">
         {pending ? <Spinner /> : null}
         {pending ? m.submitting : m.submit}

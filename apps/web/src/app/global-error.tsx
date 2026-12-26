@@ -6,6 +6,7 @@ import { kabel } from '@/components/figures/figures.generated';
 import { StatusMessage } from '@/components/status-message';
 import { Button } from '@/components/ui';
 import { getMessages } from '@/lib/i18n/messages';
+import { reportError } from '@/lib/monitoring/report-error';
 import './globals.css';
 
 /**
@@ -17,7 +18,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   const en = getMessages('en').common;
 
   useEffect(() => {
-    console.error(error);
+    reportError(error);
   }, [error]);
 
   return (

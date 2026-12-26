@@ -10,6 +10,7 @@ import {
   revealsAccount,
 } from '@/lib/account/password';
 import { accountHome, type AccountRouting } from '@/lib/account-home';
+import { captchaOptions } from '@/lib/captcha';
 import { getT } from '@/lib/i18n/locale';
 import { createClient } from '@/lib/supabase/server';
 
@@ -61,7 +62,7 @@ async function requestCode(prev: ResetState, formData: FormData): Promise<ResetS
 
   const again = prev.step === 'code';
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, captchaOptions(formData));
   if (error && !revealsAccount(error)) {
     return { step: again ? 'code' : 'email', email, formError: authFailure(error, t) };
   }

@@ -30,7 +30,8 @@ export interface PageProps {
 }
 
 /** Höhe der nativen Kopfzeile unter der Statusleiste. Auf iOS läuft der Inhalt unter ihr durch. */
-const BAR = Platform.OS === 'ios' ? (Number.parseInt(Platform.Version, 10) >= 26 ? 54 : 44) : 0;
+export const HEADER_BAR =
+  Platform.OS === 'ios' ? (Number.parseInt(Platform.Version, 10) >= 26 ? 54 : 44) : 0;
 const FIGURE_WIDTH = 176;
 /** Ab dieser Systemschrift braucht der Text die ganze Breite, dann bleibt die Figur weg. */
 const FIGURE_MAX_FONT_SCALE = 1.3;
@@ -48,7 +49,7 @@ export function Page({ title, intro, figure, children, refreshControl }: PagePro
   const [collapsed, setCollapsed] = useState(false);
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const inset = Platform.OS === 'ios' ? insets.top + BAR : 0;
+    const inset = Platform.OS === 'ios' ? insets.top + HEADER_BAR : 0;
     setCollapsed(event.nativeEvent.contentOffset.y + inset > TOP + titleHeight);
   };
 

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Figure } from '@/components/figures/figure';
 import { crew } from '@/components/figures/figures.generated';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
+import { LegalLinks } from '@/components/legal/legal-links';
 import { Logo, LogoLink } from '@/components/logo';
 import { buttonClass } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/lib/contact';
@@ -93,6 +94,7 @@ export function SiteFooter({ t }: { t: Messages }) {
           ) : null}
         </nav>
         <LocaleSwitcher />
+        <LegalLinks className="basis-full" />
       </div>
     </footer>
   );

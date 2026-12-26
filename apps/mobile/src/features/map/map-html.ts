@@ -2,6 +2,8 @@
  * Karte als Webseite (MapLibre GL JS) für die WebView.
  *
  * Warum WebView: Die native MapLibre-Bibliothek läuft nicht in Expo Go (siehe docs/SPEC-APP.md, Annahmen).
+ * Die Bibliothek liegt in der App (scripts/bundle-maplibre.mjs). Sie bleibt in der 5er-Reihe: Ab 6 gibt
+ * es nur noch ES-Module, die sich nicht als einfaches <script> einbetten lassen.
  * Kacheln und Stil kommen von OpenFreeMap, ohne API-Key. Die Seite spricht per postMessage mit der App.
  */
 import type { OfferCategory } from '@repo/shared';
@@ -11,20 +13,8 @@ import type { MapLocation } from '../offers/types';
 
 import { quietKeyOf, type CitySummary } from './map-logic';
 import { ATTRIBUTION_HALO, MAP_LOOK, MAP_LOOK_SCRIPT, MAP_PALETTE, QUIET_PIN } from './map-look';
+import { MAPLIBRE_CSS, MAPLIBRE_JS } from './maplibre.generated';
 import { placeCategory } from './pin-goods';
-
-/**
- * MapLibre GL JS aus der 5er-Reihe (wird weiter gepflegt, npm-Tag `latest-5`).
- * Nicht auf 6 anheben: Ab Version 6 gibt es nur noch ES-Module (`.mjs`) und keine
- * `dist/maplibre-gl.js` mehr, die sich per <script> in die WebView laden lässt.
- */
-const MAPLIBRE_VERSION = '5.24.1';
-
-/** Zwei CDNs: Fällt das erste aus, lädt die Seite die Bibliothek vom zweiten. */
-export const MAPLIBRE_CDNS = [
-  `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist`,
-  `https://cdn.jsdelivr.net/npm/maplibre-gl@${MAPLIBRE_VERSION}/dist`,
-] as const;
 
 /** Rathaus Münster als Kartenmitte. */
 export const MUENSTER_CENTER = { lat: 51.9607, lng: 7.6261 } as const;
@@ -208,14 +198,13 @@ export function buildMapHtml(options: { styleUrl: string }): string {
     quiet: QUIET_PIN,
     look: MAP_LOOK,
   });
-  const [cdn, fallbackCdn] = MAPLIBRE_CDNS;
 
   return `<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${cdn}/maplibre-gl.css" onerror="this.onerror=null;this.href='${fallbackCdn}/maplibre-gl.css'">
+<style>${MAPLIBRE_CSS}</style>
 <style>
   html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; }
   body { background: ${MAP_PALETTE.land}; -webkit-tap-highlight-color: transparent; }
@@ -243,11 +232,7 @@ export function buildMapHtml(options: { styleUrl: string }): string {
 <div id="map"></div>
 <!-- Pflicht-Quellenangabe, fest sichtbar (der Stil bringt sie doppelt mit, deshalb eigene Zeile). -->
 <div id="attribution" aria-label="${MAP_ATTRIBUTION}"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></div>
-<script src="${cdn}/maplibre-gl.js"></script>
-<script>
-  // Erstes CDN nicht erreichbar: synchron vom zweiten nachladen, bevor die Karte startet.
-  if (!window.maplibregl) document.write('<script src="${fallbackCdn}/maplibre-gl.js"><\\/script>');
-</script>
+<script>${MAPLIBRE_JS}</script>
 <script>
 ${MAP_LOOK_SCRIPT}
 (function () {

@@ -19,6 +19,7 @@ import {
   supabaseSafeRedirectUrl,
   type Account,
 } from './account';
+import { runCaptcha } from './captcha';
 
 /** Der Nutzer hat den Login selbst abgebrochen. Dafür zeigen wir keinen Fehler. */
 export const CANCELLED = 'ABGEBROCHEN';
@@ -40,6 +41,7 @@ function authMessage(code: string): string | undefined {
     over_email_send_rate_limit: m.confirmRateLimit,
     over_request_rate_limit: m.rateLimit,
     email_address_invalid: m.emailInvalid,
+    captcha_failed: m.captchaFailed,
     provider_disabled: m.notSetUp,
     validation_failed: m.notSetUp,
   };
@@ -64,6 +66,18 @@ function toAuthError(error: AuthErrorLike): ApiError {
   return fallback.code === 'OFFLINE' ? fallback : new ApiError(code || 'AUTH', authText().failed);
 }
 
+/**
+ * Ergebnis des Bot-Schutzes für Supabase, leer solange er aus ist. Supabase verlangt es bei jeder
+ * Anmeldung mit Passwort und bei allem, was eine E-Mail verschickt.
+ */
+async function captchaOptions(): Promise<{ captchaToken?: string }> {
+  const result = await runCaptcha();
+  if (result === null) return {};
+  if (result === 'abbruch') throw new ApiError(CANCELLED, '');
+  if (result === 'fehler') throw new ApiError('CAPTCHA', authText().captchaFailed);
+  return { captchaToken: result.token };
+}
+
 export async function fetchAccount(): Promise<Account> {
   const { data, error } = await supabase.rpc('get_my_account');
   if (error) throw toApiError(error);
@@ -84,7 +98,11 @@ export async function updateProfile(firstName: string, lastName: string): Promis
 export async function requestEmailCode(email: string): Promise<void> {
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: {
+      ...(await captchaOptions()),
+      shouldCreateUser: true,
+      data: { locale: getLocale() },
+    },
   });
   if (error) throw toAuthError(error);
 }
@@ -96,13 +114,18 @@ export async function verifyEmailCode(email: string, token: string): Promise<voi
 
 /** Anmeldung mit E-Mail und Passwort (auch für die Seed-Konten in der Entwicklung). */
 export async function signInWithPassword(email: string, password: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: await captchaOptions(),
+  });
   if (error) throw toAuthError(error);
 }
 
 /**
  * Registriert einen Nutzer per E-Mail und Passwort. Gibt zurück, ob direkt eine Session besteht.
  * Vor- und Nachname übernimmt der Trigger `handle_new_user` aus den Metadaten ins Profil.
+ * In der Sprache `locale` schreiben wir später die E-Mails.
  */
 export async function signUpWithEmail(
   input: UserSignUpInput,
@@ -112,10 +135,12 @@ export async function signUpWithEmail(
     email: input.email,
     password: input.password,
     options: {
+      ...(await captchaOptions()),
       data: {
         ...(name ? { first_name: name.firstName, last_name: name.lastName } : {}),
         ...(input.age !== undefined ? { age: input.age } : {}),
         interests: input.interests,
+        locale: getLocale(),
       },
       emailRedirectTo: authRedirectUrl(),
     },
@@ -138,7 +163,7 @@ export async function resendSignUpConfirmation(email: string): Promise<void> {
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: authRedirectUrl() },
+    options: { ...(await captchaOptions()), emailRedirectTo: authRedirectUrl() },
   });
   if (error) throw toAuthError(error);
 }
@@ -148,7 +173,7 @@ export async function resendSignUpConfirmation(email: string): Promise<void> {
  * Verrät nicht, ob es das Konto gibt: Auch dann läuft die App weiter zur Eingabe des Codes.
  */
 export async function requestPasswordReset(email: string): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, await captchaOptions());
   if (!error) return;
   if (!revealsAccount(error.code)) throw toAuthError(error);
   if (__DEV__) console.warn(`Es ging keine E-Mail raus: ${error.code}`);

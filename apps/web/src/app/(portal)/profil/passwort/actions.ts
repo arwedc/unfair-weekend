@@ -5,6 +5,7 @@ import { newPasswordSchema } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
 import { authFailure, newPasswordError } from '@/lib/account/password';
 import { getMyEmail } from '@/lib/auth';
+import { captchaOptions } from '@/lib/captcha';
 import { getT } from '@/lib/i18n/locale';
 import { createClient } from '@/lib/supabase/server';
 
@@ -41,6 +42,7 @@ export async function changePasswordAction(
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email,
     password: current,
+    options: captchaOptions(formData),
   });
   if (signInError?.code === 'invalid_credentials') {
     return { errors: { current: t.account.password.currentWrong } };

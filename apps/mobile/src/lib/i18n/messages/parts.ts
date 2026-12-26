@@ -151,6 +151,12 @@ export const partsDe = {
     stars: 'Sterne',
     starCount: (n: number) => (n === 1 ? '1 Stern' : `${n} Sterne`),
   },
+  reportOffer: {
+    action: 'Angebot melden',
+    mailSubject: (title: string) => `Angebot melden: ${title}`,
+    mailText: (title: string, place: string, id: string) =>
+      `Es geht um „${title}“ bei ${place} (${id}).\n\nDas stimmt daran nicht oder verstößt gegen Gesetze:\n\n\nMein Name:\n\nMeine Angaben sind nach bestem Wissen richtig und vollständig.`,
+  },
   report: {
     action: (author: string) => `Bewertung von ${author} melden`,
     title: 'Bewertung melden',
@@ -343,6 +349,12 @@ export const partsEn: Widen<typeof partsDe> = {
     starsAria: (rating) => `${rating} out of 5 stars`,
     stars: 'Stars',
     starCount: (n) => (n === 1 ? '1 star' : `${n} stars`),
+  },
+  reportOffer: {
+    action: 'Report offer',
+    mailSubject: (title) => `Report an offer: ${title}`,
+    mailText: (title, place, id) =>
+      `This is about “${title}” at ${place} (${id}).\n\nWhat is wrong with it or illegal about it:\n\n\nMy name:\n\nMy information is correct and complete to the best of my knowledge.`,
   },
   report: {
     action: (author) => `Report the review by ${author}`,

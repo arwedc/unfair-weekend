@@ -216,6 +216,9 @@ export const adminAreaDe = {
         hint: 'In dieser Zeit kann die Person keine neuen Codes holen.',
       },
     },
+    legalTitle: 'Die Bedingungen nennen andere Werte',
+    legalText: (list: string) =>
+      `Dort steht: ${list}. Ändere entweder die Einstellung zurück oder die Texte (docs/RECHTSTEXTE.md).`,
     save: 'Einstellungen speichern',
     saved: 'Einstellungen gespeichert.',
     lastChange: (date: string) => `Zuletzt geändert: ${date}`,
@@ -468,6 +471,9 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
         hint: 'During this time the person cannot claim new codes.',
       },
     },
+    legalTitle: 'The terms state different values',
+    legalText: (list) =>
+      `They say: ${list}. Either change the setting back or update the texts (docs/RECHTSTEXTE.md).`,
     save: 'Save settings',
     saved: 'Settings saved.',
     lastChange: (date) => `Last changed: ${date}`,

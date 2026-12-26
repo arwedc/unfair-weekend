@@ -9,12 +9,13 @@ cp apps/web/.env.example apps/web/.env.local   # Werte eintragen
 pnpm --filter @repo/web dev                    # http://localhost:3000
 ```
 
-| Variable                               | Zweck                                                                                             |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Projekt-URL                                                                                       |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | öffentlicher Key. Den Secret Key hier nie eintragen.                                              |
-| `NEXT_PUBLIC_SITE_URL`                 | Adresse der Website. Im Betrieb Pflicht und gleich dem Function-Secret `PAYMENTS_RETURN_ORIGINS`. |
-| `NEXT_PUBLIC_CONTACT_EMAIL`            | optional: Adresse für Fragen von Partnern. Ohne sie fehlen die Kontaktzeilen.                     |
+| Variable                               | Zweck                                                                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Projekt-URL                                                                                                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | öffentlicher Key. Den Secret Key hier nie eintragen.                                                                 |
+| `NEXT_PUBLIC_SITE_URL`                 | Adresse der Website. Im Betrieb Pflicht und gleich dem Function-Secret `PAYMENTS_RETURN_ORIGINS`.                    |
+| `NEXT_PUBLIC_CONTACT_EMAIL`            | optional: Adresse für Fragen von Partnern. Ohne sie fehlen die Kontaktzeilen.                                        |
+| `NEXT_PUBLIC_OPERATOR`                 | Betreiber für Impressum, Datenschutz und Bedingungen, siehe `docs/RECHTSTEXTE.md`. Ohne ihn stehen dort Platzhalter. |
 
 Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu bauen.
 
