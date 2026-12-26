@@ -177,9 +177,9 @@ const privacy = (f: LegalFacts): LegalText => ({
       id: 'warteliste',
       title: 'Warteliste',
       blocks: [
-        'Vor dem Start kannst du dich auf unserer Website in die Schlange stellen. Deine E-Mail-Adresse nutzen wir nur, um dir zum Start zu schreiben. Außerdem speichern wir deine Stadt, die gewählte Figur, was dich interessiert, deine Sprache und wer dich eingeladen hat. Für alle sichtbar sind nur deine Nummer, deine Figur, dein erstes Interesse und wie viele Leute du mitgebracht hast.',
-        'Gegen Missbrauch merken wir uns einen Tag lang eine Prüfsumme deines Internetanschlusses, nicht die IP-Adresse. Den Schlüssel zu deinem Platz speichert dein Browser.',
-        'Grundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst die Schlange jederzeit verlassen, dann löschen wir deinen Eintrag sofort. Spätestens drei Monate nach dem Start löschen wir die ganze Liste.',
+        'Vor dem Start kannst du dich auf unserer Website in die Schlange stellen. Deine E-Mail-Adresse nutzen wir nur für zwei Dinge: Wir bitten dich, sie zu bestätigen, und wir schreiben dir einmal zum Start. Außerdem speichern wir deine Stadt, die gewählte Figur, was dich interessiert, deine Sprache, wer dich eingeladen hat und wann du deine Adresse bestätigt hast. Für alle sichtbar sind nur deine Nummer, deine Figur, dein erstes Interesse und wie viele Leute du mitgebracht hast.',
+        'Gegen Missbrauch merken wir uns einen Tag lang eine Prüfsumme deines Internetanschlusses und deiner E-Mail-Adresse. Die IP-Adresse selbst speichern wir dafür nicht. Den Schlüssel zu deinem Platz speichert dein Browser.',
+        'Grundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst die Schlange jederzeit verlassen, dann löschen wir deinen Eintrag sofort. Bestätigst du deine Adresse nicht, löschen wir ihn sieben Tage nach unserer letzten E-Mail dazu. Spätestens drei Monate nach dem Start löschen wir die ganze Liste.',
       ],
     },
     {

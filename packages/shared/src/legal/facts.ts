@@ -9,7 +9,7 @@ import * as z from 'zod';
 import type { Locale } from '../i18n/locale';
 
 /** Stand der Texte. Bei jeder inhaltlichen Änderung anpassen. */
-export const LEGAL_UPDATED = '2026-12-25';
+export const LEGAL_UPDATED = '2026-12-26';
 
 /** Erst auf `true` setzen, wenn eine Anwältin oder ein Anwalt die Texte geprüft hat. */
 export const LEGAL_REVIEWED: boolean = false;
