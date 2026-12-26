@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { loadTurnstile } from '@/components/captcha/turnstile-script';
 import { TURNSTILE_SITE_KEY } from '@/lib/captcha';
 
-/** Vertrag mit der App: `apps/mobile/src/features/auth/captcha`. */
+/** Gegenstück in der App: `apps/mobile/src/features/auth/captcha-logic.ts`. */
 type Message = { type: 'token'; token: string } | { type: 'interaktion' } | { type: 'fehler' };
 
 function send(message: Message) {
@@ -31,10 +31,13 @@ export function AppCaptcha() {
           sitekey: TURNSTILE_SITE_KEY,
           language: language === 'en' ? 'en' : 'de',
           theme: 'light',
+          // Die App gibt der Seite genau den Platz für das Kästchen (`CaptchaCheck`).
+          size: window.innerWidth < 300 ? 'compact' : 'flexible',
           appearance: 'interaction-only',
           'response-field': false,
           callback: (token: string) => send({ type: 'token', token }),
           'before-interactive-callback': () => send({ type: 'interaktion' }),
+          'unsupported-callback': () => send({ type: 'fehler' }),
           'error-callback': () => {
             send({ type: 'fehler' });
             return true;
@@ -50,7 +53,7 @@ export function AppCaptcha() {
   }, []);
 
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
+    <main>
       <div ref={boxRef} />
     </main>
   );
