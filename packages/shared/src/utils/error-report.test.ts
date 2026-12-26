@@ -14,17 +14,21 @@ describe('scrubText', () => {
     ['unfairweekend://auth/callback#access_token=geheim', 'unfairweekend://auth/callback'],
     ['Bearer eyJhbGciOi.eyJzdWIi.sig_-1', 'Bearer [Token]'],
     ['Code 482913 falsch', 'Code [Zahl] falsch'],
+    ['Code:482913', 'Code:[Zahl]'],
+    ['a@example.com, B@EXAMPLE.DE.', '[E-Mail], [E-Mail].'],
   ])('%s', (input, expected) => {
     expect(scrubText(input)).toBe(expected);
   });
 
-  it('lässt technische Angaben stehen', () => {
-    const text =
-      "TypeError: Cannot read properties of undefined (reading 'id') at CodeCard.tsx:120:15";
+  it.each([
+    "TypeError: Cannot read properties of undefined (reading 'id') at CodeCard.tsx:120:15",
+    '123e4567-e89b-12d3-a456-426614174000',
+    // Stellen im gebauten Programm
+    'at LoginScreen (app:///main.jsbundle:1:482913)',
+    'app:///main.jsbundle:482913:44',
+    'node_modules/.pnpm/next@16.5.3_@babel+core@7.29.13_react@19.3.0/node_modules/next/dist/server.js',
+  ])('lässt stehen: %s', (text) => {
     expect(scrubText(text)).toBe(text);
-    expect(scrubText('123e4567-e89b-12d3-a456-426614174000')).toBe(
-      '123e4567-e89b-12d3-a456-426614174000',
-    );
   });
 });
 
@@ -42,7 +46,10 @@ describe('scrubErrorReport', () => {
           { type: 'Error', value: 'a@example.com fehlt', stacktrace: { frames: [{ lineno: 12 }] } },
         ],
       },
-      contexts: { device: { model: 'iPhone 16' }, os: { name: 'iOS', version: '26.1' } },
+      contexts: {
+        device: { name: 'Mias Handy', model: 'iPhone 16' },
+        os: { name: 'iOS', version: '26.1' },
+      },
     });
     expect(clean).toEqual({
       event_id: '0123456789abcdef0123456789abcdef',
