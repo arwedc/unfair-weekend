@@ -17,6 +17,7 @@ apps/
 packages/
   shared/            @repo/shared: Typen, Zod-Schemas, Konstanten, Design-Tokens, Hilfsfunktionen
     src/constants/   Kategorien, Statuswerte, Fehlercodes
+    src/legal/       Rechtstexte für App und Website (Import aus @repo/shared/legal)
     src/tokens/      Design-Tokens (Farben, Abstände, Radien, Schatten, Typografie)
     src/utils/       Preise, Rabatte, Datum (Europe/Berlin), Zeitlabels
 tooling/db/          @repo/db-tools: Probelauf, SQL-Test-Runner, Typgenerierung, Seed
@@ -25,7 +26,7 @@ supabase/
   functions/         Edge Functions
   tests/             SQL-Tests (pgTAP)
   config.toml        CLI-Konfiguration (wir starten KEIN lokales Supabase)
-docs/                SPEC.md, BACKEND.md, design-referenz/
+docs/                SPEC.md, BACKEND.md, RECHTSTEXTE.md, design-referenz/
 ```
 
 ## Befehle
