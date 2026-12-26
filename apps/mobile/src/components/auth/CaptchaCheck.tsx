@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Keyboard, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
@@ -10,6 +10,8 @@ import { env } from '@/lib/env';
 import { useT } from '@/lib/i18n/context';
 import { openWebsite } from '@/lib/open-external';
 import { arc, colors, layout, space } from '@/theme';
+
+import { INTRO_WIDTH } from './AuthStage';
 
 /** Maße des Kästchens von Turnstile. Auf schmalen Geräten passt nur die hohe Fassung. */
 const BOX = { minWidth: 300, height: 65, compactHeight: 140 } as const;
@@ -41,9 +43,16 @@ function Check({ page }: { page: string }) {
 
   const visible = run?.visible === true;
   useEffect(() => {
+    if (!visible) return;
     // Die Tastatur läge sonst über dem Kästchen.
-    if (visible) Keyboard.dismiss();
-  }, [visible]);
+    Keyboard.dismiss();
+    // Android: Zurück schließt nur das Kästchen, nicht die Seite dahinter.
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      runner.cancel();
+      return true;
+    });
+    return () => back.remove();
+  }, [visible, runner]);
 
   if (!run) return null;
 
@@ -57,17 +66,21 @@ function Check({ page }: { page: string }) {
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
     >
       <View style={[styles.panel, { paddingBottom: insets.bottom + space[4] }]}>
-        <Text variant="title2" accessibilityRole="header">
-          {t.common.auth.captchaTitle}
-        </Text>
-        <Text variant="body" color="secondary">
-          {t.common.auth.captchaText}
-        </Text>
+        <View style={styles.intro}>
+          <Text variant="title2" accessibilityRole="header">
+            {t.common.auth.captchaTitle}
+          </Text>
+          <Text variant="body" color="secondary">
+            {t.common.auth.captchaText}
+          </Text>
+        </View>
         <View style={{ height: wide ? BOX.height : BOX.compactHeight }}>
           <WebView
             key={run.id}
             source={{ uri: `${page}?sprache=${locale}` }}
-            // `about:` brauchen die Rahmen, in denen Turnstile läuft.
+            // Das verlangt Cloudflare. `about:` brauchen die Rahmen, in denen Turnstile läuft.
+            javaScriptEnabled
+            domStorageEnabled
             originWhitelist={['https://*', 'http://*', 'about:*']}
             onMessage={(event) => runner.receive(event.nativeEvent.data)}
             onError={runner.fail}
@@ -103,5 +116,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface.raised,
     borderTopRightRadius: arc.xl,
   },
+  intro: { maxWidth: INTRO_WIDTH, gap: space[2] },
   page: { flex: 1, backgroundColor: 'transparent' },
 });
