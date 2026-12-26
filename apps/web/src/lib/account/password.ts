@@ -42,7 +42,8 @@ export function newPasswordError(error: AuthErrorLike, t: Messages): string | nu
 
 /** Text für alles, was zu keinem Feld gehört. */
 export function authFailure(error: AuthErrorLike, t: Messages): string {
-  return error.code === 'over_request_rate_limit'
+  if (error.code === 'captcha_failed') return t.account.errors.captcha;
+  return error.code === 'over_request_rate_limit' || error.code === 'over_email_send_rate_limit'
     ? t.account.errors.tooMany
     : t.account.errors.failed;
 }

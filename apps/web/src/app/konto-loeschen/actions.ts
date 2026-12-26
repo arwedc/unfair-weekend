@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { emailSchema, otpVerifySchema, STORAGE_BUCKETS, type Database } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
 import { authFailure, cleanEmailCode, revealsAccount } from '@/lib/account/password';
+import { captchaOptions } from '@/lib/captcha';
 import { getT } from '@/lib/i18n/locale';
 import { assertSupabaseEnv, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/lib/supabase/env';
 
@@ -35,7 +36,7 @@ export async function deleteAccountAction(
     .toLowerCase();
   switch (formData.get('schritt')) {
     case 'anfordern':
-      return requestCode(email);
+      return requestCode(email, formData);
     case 'loeschen':
       return deleteAccount(email, formData.get('code'));
     default:
@@ -43,7 +44,7 @@ export async function deleteAccountAction(
   }
 }
 
-async function requestCode(email: string): Promise<DeletionState> {
+async function requestCode(email: string, formData: FormData): Promise<DeletionState> {
   const { locale, t } = await getT();
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) {
@@ -52,7 +53,7 @@ async function requestCode(email: string): Promise<DeletionState> {
   }
   const { error } = await createOneTimeClient().auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: false },
+    options: { shouldCreateUser: false, ...captchaOptions(formData) },
   });
   // Ohne Konto lehnt Supabase ab (`otp_disabled`). Das bleibt im Protokoll, sonst ließe sich
   // abfragen, wer hier registriert ist.
