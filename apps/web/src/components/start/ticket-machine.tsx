@@ -208,11 +208,11 @@ function FieldLabel({ id, label, error }: { id: string; label: string; error?: s
   if (!error)
     return <span className="flex h-6 items-center text-subhead font-semibold">{label}</span>;
   return (
-    <span className="flex h-6 items-center">
+    <span className="flex min-h-6 items-center">
       <span className="sr-only">{label}: </span>
       <span
         id={`${id}-error`}
-        className="inline-flex h-6 items-center gap-1.5 rounded-md bg-surface-default px-2 text-footnote font-semibold text-status-error-text motion-safe:animate-pop"
+        className="inline-flex min-h-6 items-center gap-1.5 rounded-md bg-surface-default px-2 text-footnote font-semibold leading-tight text-status-error-text motion-safe:animate-pop max-[24rem]:text-caption max-[24rem]:font-semibold"
       >
         <CircleAlert aria-hidden className="size-3.5 shrink-0" />
         {error}
