@@ -326,6 +326,9 @@ select is(
 select tests.authenticate_as(tests.id('loc_user'));
 select throws_ok('select public.get_operating_status()', 'P0001', 'KEIN_ZUGRIFF', 'nur Admins sehen den Status');
 
+-- Der Job ist im Dev-Projekt schon gelaufen, hier zählt der Zustand davor
+select tests.clear_authentication();
+delete from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'unfair-cleanup');
 select tests.authenticate_as(tests.id('admin'));
 create temp table status as select public.get_operating_status() as s;
 select is((select (s -> 'push' ->> 'ok')::boolean from status), false, 'überfällige Nachricht: Push nicht in Ordnung');
