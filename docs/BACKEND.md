@@ -607,6 +607,14 @@ Verschickt fällige Einträge der `notification_outbox` über die Expo-Push-API 
   3. `pnpm supabase functions deploy send-push --use-api --no-verify-jwt`.
 - **Stand Dev-Projekt:** Die Vault-Secrets sind seit 13.11.2026 angelegt (auch für den Stripe-Worker).
 
+### `send-email` und `auth-email`
+
+`send-email` verschickt die `email_outbox` (Aufruf wie `send-push`), `auth-email` ist der „Send Email Hook“ von Supabase Auth für alle Codes. Beide sind noch **nicht deployt**. Einrichtung, Secrets und Fehlersuche: [E-MAILS.md](E-MAILS.md).
+
+- Beide haben `verify_jwt = false`. `send-email` prüft den Secret Key, `auth-email` die Signatur des Hooks (höchstens 5 Minuten alt).
+- Die Sprache kommt aus `user_metadata.locale` (`de` oder `en`). App und Website schreiben sie bei der Registrierung hinein.
+- Tests ohne Deno: `tooling/db/src/email.test.ts`.
+
 ### Zahlungen: `stripe-*` (Variante B, hinter dem Flag)
 
 Alle Stripe-Aufrufe laufen nur hier, nie in App oder Website. Antwort bei Fehlern wie bei `geocode`: `{ error: { code, message } }`. Die Codes sind die RPC-Codes (z. B. `AUSGEBUCHT`, `FRIST_ABGELAUFEN`) bzw. `STRIPE_NICHT_ERREICHBAR`, `KEIN_STRIPE_KONTO` (`FUNCTION_ERROR_MESSAGES`).
@@ -753,8 +761,8 @@ Bestehende Migrationen nie ändern. Umbenennen oder Löschen nur nach Absprache.
 2. Live-Werte (URL, Keys, DB-Passwort, Pooler-URL) in eine eigene Datei `.env.live` schreiben (wird nie committet). `.env` und `supabase link` **bleiben beim Dev-Projekt**. Wer umverknüpft, spielt mit dem nächsten `db push --remote` ungefragt ins Live-Projekt ein. Die Live-Werte gelten immer nur für einen Befehl, die Klammern sorgen dafür: `(set -a; source .env.live; set +a; pnpm db:check)`.
 3. Migrationen einspielen, jeweils mit den Live-Werten wie in Schritt 2: `pnpm db:check`, dann `pnpm supabase db push --remote=<live-ref>`, **nur mit Bens ausdrücklichem OK**.
 4. **Keinen** Seed einspielen. Ersten Admin per SQL setzen.
-5. Auth-Checkliste aus [Abschnitt 3](#auth-einstellungen-im-dashboard-checkliste) umsetzen (eigenes SMTP ist Pflicht).
+5. Auth-Checkliste aus [Abschnitt 3](#auth-einstellungen-im-dashboard-checkliste) umsetzen (ein eigener E-Mail-Versand ist Pflicht, siehe [E-MAILS.md](E-MAILS.md)).
    Danach den Security-Advisor im Dashboard öffnen: Außer den bekannten Hinweisen zu `security definer` (Absicht, alles läuft über RPCs) und „RLS ohne Policy“ bei `events`, `geocode_cache`, `notification_outbox`, `review_reports`, `private.waitlist_state`, `private.waitlist_attempts` (Absicht) darf nichts offen sein.
-6. Edge Functions `geocode` und `send-push` deployen, `pnpm db:push-secrets` mit den Live-Werten ausführen. Für mehr Last einen Geocoding-Anbieter mit Schlüssel einbauen.
+6. Edge Functions `geocode`, `send-push`, `send-email` und `auth-email` deployen, `pnpm db:push-secrets` mit den Live-Werten ausführen. Für mehr Last einen Geocoding-Anbieter mit Schlüssel einbauen.
 7. App und Website auf die neuen Werte umstellen (eigene `.env`/Build-Profile).
 8. Legacy-API-Keys (`anon`/`service_role`) deaktiviert lassen. Wir nutzen nur Publishable- und Secret-Keys.
