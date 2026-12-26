@@ -15,6 +15,7 @@ export default defineConfig(
     'android/',
     'expo-env.d.ts',
     'src/theme/satoshi.generated.ts',
+    'src/features/map/maplibre.generated.ts',
     'src/features/figures/figures.generated.ts',
   ]),
   js.configs.recommended,

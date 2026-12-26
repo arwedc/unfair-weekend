@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight, ReduceMotion } from 'react-native-reanimated';
 
+import { LegalInline } from '@/components/legal/LegalInline';
 import { Button, Input, ProgressBar, Text } from '@/components/ui';
 import { signUpWithEmail } from '@/features/auth/api';
 import {
@@ -271,6 +272,9 @@ export function RegisterFlow({ onSignIn, onConfirmationSent }: RegisterFlowProps
             {error}
           </Text>
         ) : null}
+        <Text variant="footnote" color="secondary">
+          <LegalInline text={t.common.legal.signUpConsent} variant="footnote" />
+        </Text>
         <Button
           label={a.createAccount}
           size="lg"

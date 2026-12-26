@@ -17,6 +17,7 @@ import { AuthStage, INTRO_WIDTH, type AuthScene } from '@/components/auth/AuthSt
 import { NameForm } from '@/components/auth/NameForm';
 import { PasswordResetForm } from '@/components/auth/PasswordResetForm';
 import { RegisterFlow } from '@/components/auth/RegisterFlow';
+import { LegalInline } from '@/components/legal/LegalInline';
 import { Button, EmptyState, IconButton, Input, Text } from '@/components/ui';
 import { cleanEmailCode, firstIssueMessage, splitName } from '@/features/auth/account';
 import {
@@ -333,6 +334,9 @@ export function LoginScreen() {
                 onPress={() => void run('google', signInWithGoogle)}
               />
             ) : null}
+            <Text variant="footnote" color="secondary">
+              <LegalInline text={t.common.legal.socialConsent} variant="footnote" />
+            </Text>
           </View>
         ) : null}
 

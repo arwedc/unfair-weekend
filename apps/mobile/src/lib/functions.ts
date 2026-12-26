@@ -6,12 +6,9 @@
 import { getErrorMessages, isRpcErrorCode, type FunctionErrorCode } from '@repo/shared';
 
 import { ApiError, toApiError } from '@/lib/api-error';
+import { readFunctionError, type FunctionErrorBody } from '@/lib/function-error';
 import { getLocale } from '@/lib/i18n/locale-store';
 import { supabase } from '@/lib/supabase';
-
-interface FunctionErrorBody {
-  error?: { code?: string; message?: string };
-}
 
 function functionError(code: string | undefined, fallback: unknown): ApiError {
   const messages = getErrorMessages(getLocale());
@@ -30,11 +27,6 @@ export async function invokeFunction<T>(name: string, body: Record<string, unkno
 
   let payload: FunctionErrorBody | null = data ?? null;
   const context = (error as { context?: unknown } | null)?.context;
-  if (!payload?.error && context instanceof Response) {
-    payload = (await context
-      .clone()
-      .json()
-      .catch(() => null)) as FunctionErrorBody | null;
-  }
+  if (!payload?.error) payload = await readFunctionError(context);
   throw functionError(payload?.error?.code, error ?? payload?.error?.message);
 }
