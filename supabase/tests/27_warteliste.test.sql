@@ -7,7 +7,7 @@ select tests.set_id('mia', tests.create_nutzer('Mia'));
 -- Leere Schlange, damit die Zahlen stimmen (alles in der Test-Transaktion)
 delete from public.waitlist_entries;
 update private.waitlist_state set last_number = 0;
-update public.settings set launch_at = null;
+update public.settings set launch_at = null, emails_enabled = false;
 
 create table tests.places (k text primary key, token uuid, number integer, ahead integer, already_waiting boolean);
 grant select, insert on tests.places to anon, authenticated;
@@ -281,12 +281,13 @@ select tests.authenticate_as(tests.id('admin'));
 select is(
   public.get_waitlist_metrics(),
   '{
-    "people": 4, "invited": 1, "last_24h": 3,
+    "people": 4, "confirmed": 0, "invited": 1, "last_24h": 3,
     "by_city": {"muenster": 2, "koeln": 1, "andere": 1},
     "by_category": {
       "kochen_essen": 0, "sport_bewegung": 1, "kreativ_workshops": 0,
       "wellness_beauty": 0, "kultur_events": 0, "sonstiges": 0
-    }
+    },
+    "launch_mails": {"sent": 0, "queued": 0, "missing": 0}
   }'::jsonb,
   'Zahlen für den Admin'
 );

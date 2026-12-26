@@ -4,10 +4,10 @@ Der Code ist fertig, verschickt wird noch nichts. Es fehlen ein Konto bei einem 
 
 ## Was es gibt
 
-| Function     | Wofür                                                                                       | Wer ruft sie auf          |
-| ------------ | ------------------------------------------------------------------------------------------- | ------------------------- |
-| `auth-email` | Codes für Registrierung, Anmeldung und neues Passwort                                       | Supabase Auth, per Hook   |
-| `send-email` | Freischaltung, Ablehnung, Absagen, Moderation, Sperren, Hinweise an Admins (`email_outbox`) | pg_cron, einmal je Minute |
+| Function     | Wofür                                                                                                   | Wer ruft sie auf          |
+| ------------ | ------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `auth-email` | Codes für Registrierung, Anmeldung und neues Passwort                                                   | Supabase Auth, per Hook   |
+| `send-email` | Freischaltung, Ablehnung, Absagen, Moderation, Sperren, Hinweise an Admins, Warteliste (`email_outbox`) | pg_cron, einmal je Minute |
 
 Beide nutzen denselben Versanddienst. Unterstützt werden **Brevo** und **Resend**, gewechselt wird über eine Einstellung. Wann welche E-Mail entsteht, steht in [BACKEND.md, Abschnitt 10](BACKEND.md#e-mails). Die Texte liegen in `supabase/functions/_shared/email/`.
 
@@ -80,3 +80,21 @@ Klappt etwas nicht: Hook ausschalten, dann verschickt wieder Supabase.
 ## 5. Einschalten
 
 `set_emails_enabled(true)` als Admin. Ab jetzt entstehen die übrigen E-Mails. Was vorher passiert ist, wird nicht nachgeholt.
+
+## 6. Warteliste
+
+Zwei Mails gehen an die Warteliste, beide über `send-email`:
+
+1. **Bestätigung**, gleich nach dem Anstellen. Der Link führt zum eigenen Platz, dort bestätigt man die Adresse mit einem Klick (Double-Opt-in). Sieben Tage nach der letzten Bestätigungsmail verfällt ein Platz ohne Bestätigung.
+2. **Mail zum Start**, einmal und nur an bestätigte Adressen. Sie geht nicht von allein raus: Ein Admin verschickt sie auf `/admin/warteliste`, frühestens zum Startdatum.
+
+Beide lassen sich auf derselben Seite als Probe an die eigene Adresse schicken (RPC `send_waitlist_test_mails`).
+
+**Beim Einschalten des Versands** bekommen auch alle ihre Bestätigung, die schon anstehen, 40 pro Minute. Das ist die einzige Mail, die nachgeholt wird. Im Dev-Projekt hält `EMAIL_ONLY_TO` fremde Adressen zurück.
+
+**Vor der Mail zum Start:**
+
+- **Tageslimit prüfen.** Kostenlose Tarife erlauben nur wenige Mails am Tag, im Dezember 2026 waren es [100 bei Resend](https://resend.com/docs/knowledge-base/resend-email-quota) und 300 bei Brevo. Ist das Limit erreicht, kommen auch keine Codes zum Anmelden mehr an, ausgerechnet am ersten Tag. Also vorher in einen bezahlten Tarif wechseln oder in Portionen verschicken und Platz für die Codes lassen.
+- **Startseite prüfen.** Der Knopf in der Mail führt dorthin. Ab dem Startdatum steht dort bisher nur „Gleich geht’s los“. Vorher muss sie zeigen, wo es die App gibt. Der Link „Platz löschen“ aus der Mail (`/#platz=…`) muss weiter zum eigenen Platz führen.
+
+**Zur Wahl des Dienstes:** Im [Brevo-Forum](https://community.brevo.com/t/header-of-transactional-emails-with-no-unsubscribe-links-are-wrongly-still-unsubscribable/1251) steht, dass Brevo jeder Mail einen Abmelde-Knopf mitgibt. Wer ihn benutzt, bekommt danach womöglich auch keine Codes mehr. Das vor der Entscheidung mit dem Support klären.

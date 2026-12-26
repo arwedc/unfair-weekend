@@ -15,10 +15,14 @@ export interface EmailContent {
   text: string[];
   /** Fremder Text (Begründung), abgesetzt dargestellt. */
   quote?: string;
-  /** Text nach Zitat oder Code. */
-  after?: string[];
   code?: string;
   link?: { label: string; url: string };
+  /** Text nach Zitat, Code oder Knopf. */
+  after?: string[];
+  /** Warum die Person diese E-Mail bekommt, falls sie kein Konto hat. */
+  why?: string;
+  /** Weiterer Link in der Fußzeile. */
+  footerLink?: { label: string; url: string };
 }
 
 export interface RenderedEmail {
@@ -64,11 +68,18 @@ function oneLine(value: string): string {
 
 export function renderEmail(content: EmailContent, locale: Locale, footer: Footer): RenderedEmail {
   const why =
-    locale === 'en'
+    content.why ??
+    (locale === 'en'
       ? 'You are receiving this email because you have an account with Kiepn or are creating one.'
-      : 'Du bekommst diese E-Mail, weil du ein Konto bei Kiepn hast oder gerade anlegst.';
-  const imprint = locale === 'en' ? 'Legal notice' : 'Impressum';
-  const privacy = locale === 'en' ? 'Privacy' : 'Datenschutz';
+      : 'Du bekommst diese E-Mail, weil du ein Konto bei Kiepn hast oder gerade anlegst.');
+  const footerLinks = [
+    ...(content.footerLink ? [content.footerLink] : []),
+    {
+      label: locale === 'en' ? 'Legal notice' : 'Impressum',
+      url: `${footer.siteUrl}/impressum`,
+    },
+    { label: locale === 'en' ? 'Privacy' : 'Datenschutz', url: `${footer.siteUrl}/datenschutz` },
+  ];
 
   const paragraph = (value: string) =>
     `<p style="margin:0 0 16px;font-size:16px;line-height:24px">${escapeHtml(value).replaceAll('\n', '<br>')}</p>`;
@@ -81,14 +92,16 @@ export function renderEmail(content: EmailContent, locale: Locale, footer: Foote
     content.code
       ? `<p style="margin:8px 0 24px;padding:16px;background:${COLOR.soft};border-radius:12px;font-size:32px;line-height:40px;font-weight:700;letter-spacing:6px;text-align:center">${escapeHtml(content.code)}</p>`
       : '',
-    ...(content.after ?? []).map(paragraph),
     content.link
       ? `<p style="margin:8px 0 24px"><a href="${escapeHtml(content.link.url)}" style="display:inline-block;padding:12px 20px;background:${COLOR.gold};border-radius:999px;color:${COLOR.text};font-size:16px;line-height:24px;font-weight:600;text-decoration:none">${escapeHtml(content.link.label)}</a></p>`
       : '',
+    ...(content.after ?? []).map(paragraph),
   ].join('');
 
-  const footerLink = (label: string, path: string) =>
-    `<a href="${escapeHtml(footer.siteUrl + path)}" style="color:${COLOR.goldText}">${label}</a>`;
+  const links = footerLinks.map(
+    ({ label, url }) =>
+      `<a href="${escapeHtml(url)}" style="color:${COLOR.goldText}">${escapeHtml(label)}</a>`,
+  );
 
   const html = `<!doctype html>
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(oneLine(content.subject))}</title></head>
@@ -98,7 +111,7 @@ export function renderEmail(content: EmailContent, locale: Locale, footer: Foote
 <p style="margin:0 0 32px;font-size:20px;line-height:28px;font-weight:800">Kiepn</p>
 <h1 style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700">${escapeHtml(content.title)}</h1>
 ${body}
-<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid ${COLOR.line};color:${COLOR.muted};font-size:13px;line-height:20px">${why}<br>${footer.operator ? `${escapeHtml(footer.operator)}<br>` : ''}${footerLink(imprint, '/impressum')} &nbsp; ${footerLink(privacy, '/datenschutz')}</p>
+<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid ${COLOR.line};color:${COLOR.muted};font-size:13px;line-height:20px">${escapeHtml(why)}<br>${footer.operator ? `${escapeHtml(footer.operator)}<br>` : ''}${links.join(' &nbsp; ')}</p>
 </td></tr></table></td></tr></table></body></html>`;
 
   const text = [
@@ -111,15 +124,10 @@ ${body}
           .join('\n')
       : '',
     content.code ?? '',
-    ...(content.after ?? []),
     content.link ? `${content.link.label}: ${content.link.url}` : '',
+    ...(content.after ?? []),
     '--',
-    [
-      why,
-      footer.operator,
-      `${imprint}: ${footer.siteUrl}/impressum`,
-      `${privacy}: ${footer.siteUrl}/datenschutz`,
-    ]
+    [why, footer.operator, ...footerLinks.map(({ label, url }) => `${label}: ${url}`)]
       .filter(Boolean)
       .join('\n'),
   ]
