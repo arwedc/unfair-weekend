@@ -37,6 +37,8 @@ export const env = {
    * auf deren Einlöse-Seite. Leer = der QR-Code enthält nur den Token.
    */
   webUrl: (process.env.EXPO_PUBLIC_WEB_URL ?? '').trim().replace(/\/+$/, '') || null,
+  /** Betreiber als JSON für Impressum und Datenschutz, siehe docs/RECHTSTEXTE.md. */
+  operator: process.env.EXPO_PUBLIC_OPERATOR,
   /** Postfach für Fragen und Meldungen von Nutzern. Leer = die App bietet keinen Kontakt an. */
   contactEmail: (process.env.EXPO_PUBLIC_CONTACT_EMAIL ?? '').trim() || null,
   /**

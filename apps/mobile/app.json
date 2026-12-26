@@ -11,7 +11,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "de.unfairweekend.app",
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "de",
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "package": "de.unfairweekend.app",
@@ -57,11 +61,32 @@
           "microphonePermission": false
         }
       ],
-      ["@stripe/stripe-react-native", { "enableGooglePay": false }]
+      [
+        "@stripe/stripe-react-native",
+        {
+          "enableGooglePay": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "locales": {
+      "de": {
+        "ios": {
+          "NSLocationWhenInUseUsageDescription": "Mit deinem Standort zeigen wir dir auf der Karte, welche Angebote in deiner Nähe sind.",
+          "NSPhotoLibraryUsageDescription": "Damit du ein Profilbild aus deinen Fotos auswählen kannst.",
+          "NSCameraUsageDescription": "Damit du ein Foto für dein Profilbild aufnehmen kannst."
+        }
+      },
+      "en": {
+        "ios": {
+          "NSLocationWhenInUseUsageDescription": "We use your location to show you offers near you on the map.",
+          "NSPhotoLibraryUsageDescription": "So you can choose a profile picture from your photos.",
+          "NSCameraUsageDescription": "So you can take a photo for your profile picture."
+        }
+      }
     }
   }
 }

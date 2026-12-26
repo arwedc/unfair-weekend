@@ -4,16 +4,16 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "postinstall": "node scripts/fetch-fonts.mjs",
-    "start": "node scripts/fetch-fonts.mjs && expo start",
-    "android": "node scripts/fetch-fonts.mjs && expo start --android",
-    "ios": "node scripts/fetch-fonts.mjs && expo start --ios",
-    "typecheck": "node scripts/fetch-fonts.mjs && tsc --noEmit",
-    "lint": "node scripts/fetch-fonts.mjs && eslint .",
-    "test": "node scripts/fetch-fonts.mjs && vitest run",
+    "postinstall": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs",
+    "start": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs && expo start",
+    "android": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs && expo start --android",
+    "ios": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs && expo start --ios",
+    "typecheck": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs && tsc --noEmit",
+    "lint": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs && eslint .",
+    "test": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs && vitest run",
     "doctor": "expo-doctor",
     "fonts": "node scripts/fetch-fonts.mjs",
-    "eas-build-post-install": "node scripts/fetch-fonts.mjs"
+    "eas-build-post-install": "node scripts/fetch-fonts.mjs && node scripts/bundle-maplibre.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -67,6 +67,7 @@
     "eslint": "catalog:",
     "eslint-config-prettier": "catalog:",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "maplibre-gl": "5.24.1",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
     "vitest": "catalog:"

@@ -217,13 +217,16 @@ export const commonDe = {
     version: (v: string) => `Version ${v}`,
   },
   legal: {
-    privacyIntro:
-      'Hier steht später die Datenschutzerklärung: welche Daten die App speichert (Name, E-Mail, Codes, Favoriten), wofür und wie du sie löschen kannst.',
-    imprintIntro: 'Hier stehen später Anbieter, Anschrift und Kontakt nach § 5 DDG.',
-    termsIntro:
-      'Hier stehen später die Nutzungsbedingungen: wie Codes, Stornieren und Sperren funktionieren und was für dein Konto gilt.',
-    notPublic:
-      'Diese Testversion ist noch nicht öffentlich. Der endgültige Text wird vor dem Start ergänzt.',
+    updated: (date: string) => `Stand: ${date}.`,
+    /** Nur in der Übersetzung: welche Fassung gilt. */
+    translation: '',
+    draftTitle: 'Entwurf',
+    draftText: 'Dieser Text ist noch nicht fertig geprüft.',
+    missing: (list: string) => `Es fehlen noch: ${list}.`,
+    signUpConsent:
+      'Mit „Konto erstellen“ akzeptierst du die [Nutzungsbedingungen](nutzungsbedingungen) und bestätigst, dass du mindestens 16 bist. Wie wir mit deinen Daten umgehen, steht in der [Datenschutzerklärung](datenschutz).',
+    socialConsent:
+      'Meldest du dich zum ersten Mal mit Apple oder Google an, akzeptierst du die [Nutzungsbedingungen](nutzungsbedingungen) und bestätigst, dass du mindestens 16 bist. Mehr zu deinen Daten steht in der [Datenschutzerklärung](datenschutz).',
   },
 };
 
@@ -435,11 +438,14 @@ export const commonEn: Widen<typeof commonDe> = {
     version: (v) => `Version ${v}`,
   },
   legal: {
-    privacyIntro:
-      'The privacy policy will go here: what data the app stores (name, email, codes, favourites), why, and how you can delete it.',
-    imprintIntro: 'The provider, address and contact details (§ 5 DDG) will go here.',
-    termsIntro:
-      'The terms of use will go here: how codes, cancelling and blocks work and what applies to your account.',
-    notPublic: 'This test version is not public yet. The final text will be added before launch.',
+    updated: (date) => `Last updated: ${date}.`,
+    translation: 'This is a translation. The German version applies.',
+    draftTitle: 'Draft',
+    draftText: 'This text has not been fully reviewed yet.',
+    missing: (list) => `Still missing: ${list}.`,
+    signUpConsent:
+      'By choosing “Create account” you accept the [terms of use](nutzungsbedingungen) and confirm that you are at least 16. Our [privacy policy](datenschutz) explains how we handle your data.',
+    socialConsent:
+      'When you sign in with Apple or Google for the first time, you accept the [terms of use](nutzungsbedingungen) and confirm that you are at least 16. Our [privacy policy](datenschutz) has more on your data.',
   },
 };

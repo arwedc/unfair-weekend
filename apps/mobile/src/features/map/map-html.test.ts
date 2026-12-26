@@ -11,7 +11,6 @@ import {
   CITY_PIN_MAX_ZOOM,
   fitPlacesScript,
   MAP_ATTRIBUTION,
-  MAPLIBRE_CDNS,
   parseMapMessage,
   placesToGeoJson,
   selectPlaceScript,
@@ -22,6 +21,8 @@ import {
   showUserScript,
   toScriptJson,
 } from './map-html';
+import { MAPLIBRE_CSS, MAPLIBRE_JS, MAPLIBRE_VERSION } from './maplibre.generated';
+import { buildMiniMapHtml } from './mini-map-html';
 import { MAP_LOOK_SCRIPT, MAP_PALETTE, QUIET_PIN } from './map-look';
 import { PIN_GOODS } from './pin-goods';
 
@@ -192,12 +193,16 @@ describe('buildMapHtml', () => {
     expect(html).toContain('https://www.openstreetmap.org/copyright');
   });
 
-  it('lädt MapLibre als klassisches Skript (5er-Reihe) von zwei CDNs', () => {
+  it('bringt MapLibre (5er-Reihe) selbst mit und lädt keine fremden Skripte', () => {
     // Ab Version 6 gibt es keine dist/maplibre-gl.js mehr, die Karte bliebe leer.
-    expect(MAPLIBRE_CDNS).toHaveLength(2);
-    for (const cdn of MAPLIBRE_CDNS) {
-      expect(cdn).toMatch(/maplibre-gl@5\.\d+\.\d+\/dist$/);
-      expect(html).toContain(`${cdn}/maplibre-gl.js`);
+    expect(MAPLIBRE_VERSION).toMatch(/^5\.\d+\.\d+$/);
+    for (const page of [
+      html,
+      buildMiniMapHtml({ styleUrl: 'https://example.org', lat: 1, lng: 2 }),
+    ]) {
+      expect(page).toContain(MAPLIBRE_JS);
+      expect(page).toContain(MAPLIBRE_CSS);
+      expect(page).not.toMatch(/<script src|<link /);
     }
   });
 });
