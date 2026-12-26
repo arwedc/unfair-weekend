@@ -15,6 +15,7 @@ export default defineConfig(
     'android/',
     'expo-env.d.ts',
     'src/theme/satoshi.generated.ts',
+    'src/features/map/maplibre.generated.ts',
     'src/features/figures/figures.generated.ts',
   ]),
   js.configs.recommended,
@@ -45,6 +46,12 @@ export default defineConfig(
   {
     files: ['scripts/figures/**/*.mjs'],
     languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
+  },
+  {
+    files: ['metro.config.js'],
+    languageOptions: {
+      globals: { require: 'readonly', module: 'readonly', __dirname: 'readonly' },
+    },
   },
   prettier,
 );

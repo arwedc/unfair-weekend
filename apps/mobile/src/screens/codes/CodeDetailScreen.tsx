@@ -2,14 +2,16 @@ import { formatPrice } from '@repo/shared';
 import * as Brightness from 'expo-brightness';
 import { Stack, useRouter } from 'expo-router';
 import { Navigation, Star, Ticket } from 'lucide-react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Figure, figureHeight } from '@/components/figures';
 import {
   Button,
   EmptyState,
+  HEADER_BAR,
   type Fact,
   FactList,
   LoadError,
@@ -80,6 +82,8 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
   const { t, locale } = useT();
   const m = t.screens.code;
   const cancelSheet = useRef<SheetRef>(null);
+  const insets = useSafeAreaInsets();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { ready, userId } = useAuth();
   const { vouchers, error, isPending, staleSince, isRefetching, refetch } = useMyCodes();
   const pull = usePullRefresh(refetch);
@@ -176,6 +180,8 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
       onSuccess: () => {
         haptics.success();
         cancelSheet.current?.dismiss();
+        // Oben steht jetzt, dass storniert ist.
+        scroll.current?.scrollTo({ y: Platform.OS === 'ios' ? -insets.top - HEADER_BAR : 0 });
       },
       onError: () => {
         haptics.error();
@@ -185,6 +191,7 @@ export function CodeDetailScreen({ voucherId }: { voucherId: string }) {
 
   return (
     <ScrollView
+      ref={scroll}
       style={[styles.screen, { backgroundColor: page }]}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"

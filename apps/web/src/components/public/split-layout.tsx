@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
+import { LegalLinks } from '@/components/legal/legal-links';
 import { LogoLink } from '@/components/logo';
 
 /**
@@ -40,6 +41,7 @@ export function SplitLayout({
         >
           {children}
         </main>
+        <LegalLinks className="border-t border-border-subtle py-4" />
       </div>
       <aside className="sticky top-0 hidden h-dvh p-3 lg:block">
         <div className="relative size-full overflow-hidden rounded-2xl rounded-tr-arc-xl bg-accent-solid text-accent-on-solid">

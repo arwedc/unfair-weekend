@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { LEGAL_RULES, rulesOutOfSync } from '@repo/shared/legal';
 import { formatDateTime } from '@repo/shared/utils';
 import { AccountCard } from '@/components/account/account-card';
 import { SettingsForm } from '@/components/admin/settings-form';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
-import { Loading, PageHeader, Skeleton } from '@/components/ui';
+import { Loading, Notice, PageHeader, Skeleton } from '@/components/ui';
 import { getAdminSettings } from '@/lib/admin/queries';
 import { settingsToValues } from '@/lib/admin/settings';
 import { requireAdmin } from '@/lib/auth';
@@ -20,8 +21,16 @@ async function Settings() {
   const [{ locale, t }] = await Promise.all([getT(), requireAdmin()]);
   const settings = await getAdminSettings();
   const m = t.adminArea.settings;
+  const outOfSync = rulesOutOfSync(settings).map(
+    (rule) => `${m.fields[rule].label}: ${LEGAL_RULES[rule]} ${m.fields[rule].unit}`,
+  );
   return (
     <div className="max-w-3xl space-y-5">
+      {outOfSync.length > 0 ? (
+        <Notice tone="warning" title={m.legalTitle}>
+          {m.legalText(outOfSync.join(', '))}
+        </Notice>
+      ) : null}
       <FreshOnVisit>
         <SettingsForm action={saveSettingsAction} initialValues={settingsToValues(settings)} />
       </FreshOnVisit>

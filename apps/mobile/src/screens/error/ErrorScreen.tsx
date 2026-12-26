@@ -3,14 +3,18 @@
  * Eingebunden im Root-Layout, einmal für jede Seite und einmal für das Layout selbst.
  */
 import { router, type ErrorBoundaryProps } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, EmptyState } from '@/components/ui';
+import { reportError } from '@/lib/error-reports';
 import { useT } from '@/lib/i18n/context';
 import { colors } from '@/theme';
 
-export function ErrorScreen({ retry }: ErrorBoundaryProps) {
+export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
   const { t } = useT();
+  useEffect(() => reportError(error), [error]);
+
   return (
     <View style={styles.screen}>
       <EmptyState

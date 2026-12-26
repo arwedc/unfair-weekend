@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { City, Figure } from '@/components/figures/figure';
 import { nadel } from '@/components/figures/figures.generated';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
+import { LegalInline } from '@/components/legal/legal-inline';
 import { RegistrationSteps } from '@/components/onboarding/registration-steps';
 import { SplitLayout } from '@/components/public/split-layout';
 import { getT } from '@/lib/i18n/locale';
@@ -61,7 +62,7 @@ export default async function PartnerSignUpPage() {
       <h1 className="text-title1 text-text-primary sm:text-display">{m.heading}</h1>
       <p className="mb-8 mt-2 text-body text-text-secondary">{m.intro}</p>
       <FreshOnVisit>
-        <SignUpForm />
+        <SignUpForm consent={<LegalInline text={t.legal.signUpConsent} />} />
       </FreshOnVisit>
       <p className="mt-8 border-t border-border-subtle pt-6 text-callout text-text-secondary">
         {m.alreadyRegistered}{' '}

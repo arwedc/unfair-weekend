@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, StyleSheet, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight, ReduceMotion } from 'react-native-reanimated';
 
+import { LegalInline } from '@/components/legal/LegalInline';
 import { Button, Input, ProgressBar, Text } from '@/components/ui';
-import { signUpWithEmail } from '@/features/auth/api';
+import { CANCELLED, signUpWithEmail } from '@/features/auth/api';
 import {
   authErrorField,
   checkPasswordStep,
@@ -138,6 +139,7 @@ export function RegisterFlow({ onSignIn, onConfirmationSent }: RegisterFlowProps
       const hasSession = await signUpWithEmail(parsed.data, person);
       if (!hasSession) onConfirmationSent(parsed.data.email);
     } catch (caught) {
+      if (caught instanceof ApiError && caught.code === CANCELLED) return;
       haptics.error();
       const message = errorMessage(caught);
       const field = caught instanceof ApiError ? authErrorField(caught.code) : null;
@@ -271,6 +273,9 @@ export function RegisterFlow({ onSignIn, onConfirmationSent }: RegisterFlowProps
             {error}
           </Text>
         ) : null}
+        <Text variant="footnote" color="secondary">
+          <LegalInline text={t.common.legal.signUpConsent} variant="footnote" />
+        </Text>
         <Button
           label={a.createAccount}
           size="lg"
