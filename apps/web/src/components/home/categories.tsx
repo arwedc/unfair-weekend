@@ -3,10 +3,16 @@ import { Drawing, Figure } from '@/components/figures/figure';
 import { BASKET } from '@/components/figures/figures.generated';
 import { CATEGORY_LOOK } from '@/components/offers/category';
 import type { getT } from '@/lib/i18n/locale';
+import type { Messages } from '@/lib/i18n/messages';
+
+interface CategoriesProps {
+  i18n: Awaited<ReturnType<typeof getT>>;
+  /** Texte der Seite, für Partner und Nutzer verschieden. */
+  texts: Pick<Messages['home'], 'categories' | 'name'>;
+}
 
 /** Die sechs Kategorien der App mit ihren Figuren, darunter die Geschichte zum Namen. */
-export function Categories({ i18n: { t, labels } }: { i18n: Awaited<ReturnType<typeof getT>> }) {
-  const m = t.home;
+export function Categories({ i18n: { labels }, texts: m }: CategoriesProps) {
   return (
     <section aria-labelledby="kategorien-titel">
       <h2 id="kategorien-titel" className="text-section text-text-primary">

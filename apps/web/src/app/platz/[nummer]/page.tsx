@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { StartView } from '@/components/start/start-view';
+import { getT } from '@/lib/i18n/locale';
+import { readPlaceNumber } from '@/lib/waitlist/number';
+import { getWaiter, getWaitlist, requestTime } from '@/lib/waitlist/queries';
+
+export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/platz/[nummer]'>): Promise<Metadata> {
+  const [{ nummer }, { t }] = await Promise.all([params, getT()]);
+  const number = readPlaceNumber(nummer);
+  const title = { absolute: number ? `${t.start.ticket.invited(number)} · Kiepn` : 'Kiepn' };
+  const description = t.start.metaDescription;
+  return {
+    title,
+    description,
+    alternates: { canonical: '/' },
+    // Tausend fast gleiche Seiten gehören nicht in die Suche, dort steht nur die Startseite.
+    robots: { index: false },
+    openGraph: { title, description, type: 'website' },
+  };
+}
+
+/** Einladung „Nr. 42 hält dir einen Platz frei“: die Startseite mit offenem Automaten. */
+export default async function InvitePage({ params }: PageProps<'/platz/[nummer]'>) {
+  const number = readPlaceNumber((await params).nummer);
+  if (!number) redirect('/');
+  const [waitlist, invitedBy] = await Promise.all([getWaitlist(), getWaiter(number)]);
+  // Den Platz gibt es nicht mehr: Anstellen kann man sich trotzdem.
+  if (!invitedBy) redirect('/#anstellen');
+  return <StartView waitlist={waitlist} serverNow={await requestTime()} invitedBy={invitedBy} />;
+}

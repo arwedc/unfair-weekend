@@ -105,7 +105,7 @@ export function stadtFlur() {
 }
 
 /** Haus mit Treppengiebel wie am Prinzipalmarkt, Ursprung unten in der Mitte. */
-function gable(width, height, steps = 3) {
+export function gable(width, height, steps = 3) {
   const half = width / 2;
   const stepX = half / (steps + 0.6);
   const rise = width * 0.2;

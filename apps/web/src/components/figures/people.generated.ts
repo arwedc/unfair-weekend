@@ -1,0 +1,83 @@
+// Automatisch erzeugt von scripts/figures.ts aus den Zeichnungen der App. Nicht von Hand ändern.
+
+/** Leinwand einer Person, Drehpunkte der Gelenke und die Plätze für Waren. */
+export const PERSON = {
+  width: 120,
+  height: 320,
+  pivots: {
+    head: [55, 82],
+    arm: [45, 102],
+    armBack: [66, 102],
+    leg: [46, 172],
+    legBack: [58, 172],
+  },
+  held: 'translate(88 134) rotate(8) scale(.62) translate(-37 -112)',
+  packed: [
+    'translate(-8 96) rotate(-8) scale(.56) translate(-36 -96)',
+    'translate(22 98) rotate(8) scale(.56) translate(-36 -96)',
+    'translate(6 92) rotate(1) scale(.56) translate(-36 -96)',
+    'translate(-17 99) rotate(-15) scale(.56) translate(-36 -96)',
+    'translate(30 104) rotate(16) scale(.56) translate(-36 -96)',
+    'translate(12 102) rotate(5) scale(.56) translate(-36 -96)',
+  ],
+} as const;
+
+/** Farben, die `lib/queue/look.ts` je Person einsetzt. */
+export const SLOTS = [
+  'skin',
+  'skinDeep',
+  'hair',
+  'accent',
+  'accentDeep',
+  'top',
+  'topDeep',
+  'topLight',
+  'leg',
+  'legDeep',
+  'shoe',
+] as const;
+
+/** Farben der Figuren, nur für Zeichnungen. */
+export const PALETTE = {
+  ink: '#14110F',
+  inkMid: '#2A2420',
+  inkSoft: '#3A332D',
+  white: '#FFFFFF',
+  cream: '#F7EFE0',
+  creamDeep: '#DDD1BC',
+  gold: '#FCC753',
+  goldDeep: '#E2A52C',
+  goldDark: '#B87E14',
+  butter: '#FFE7AE',
+  coral: '#F0714F',
+  coralLight: '#FF8F6E',
+  coralDeep: '#CB5232',
+  blue: '#3F5FA8',
+  blueLight: '#6685CC',
+  blueDeep: '#2F4A88',
+  sky: '#A9BFEF',
+  skyLight: '#C9D7F7',
+  skyDeep: '#7F9ADB',
+  basket: '#C2822A',
+  basketDeep: '#8F5A17',
+  basketLight: '#DDA045',
+  bread: '#EDBE8B',
+  breadDeep: '#C98F55',
+  clay: '#C4714B',
+  clayDeep: '#A05632',
+  wood: '#B98247',
+  steel: '#C9CDD6',
+  steelDeep: '#9AA1AF',
+  leaf: '#4E9A6B',
+  leafDeep: '#357A50',
+  hairBrown: '#7A3B1E',
+  hairGrey: '#B9B4AC',
+  skinLight: '#F0BE98',
+  skinLightDeep: '#D79A70',
+  skinTan: '#C98A5E',
+  skinTanDeep: '#9C6140',
+  skinBrown: '#9A6240',
+  skinBrownDeep: '#734528',
+  skinDark: '#6B402A',
+  skinDarkDeep: '#4A2A1A',
+} as const;
