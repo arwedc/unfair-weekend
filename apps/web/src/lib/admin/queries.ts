@@ -35,9 +35,13 @@ export async function getAdminMetrics(weeks: number): Promise<AdminMetrics> {
 
 export async function getOperatingStatus(): Promise<OperatingStatus> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('get_operating_status');
+  const [status, email] = await Promise.all([
+    supabase.rpc('get_operating_status'),
+    supabase.rpc('get_email_status'),
+  ]);
+  const error = status.error ?? email.error;
   if (error) fail('Angaben zum Betrieb', error);
-  return data as unknown as OperatingStatus;
+  return { ...(status.data as object), email: email.data } as unknown as OperatingStatus;
 }
 
 export type Partner = Pick<
@@ -211,7 +215,10 @@ export async function listReportedReviews(): Promise<ReportedReview[]> {
 export type AdminUser = Nullable<
   Rpc['list_users']['Returns'][number],
   'email' | 'first_name' | 'last_name' | 'location_name' | 'blocked_until'
->;
+> & {
+  /** Grund einer Sperre durch einen Admin. `null`: nicht gesperrt oder nur wegen No-Shows. */
+  blockReason: string | null;
+};
 
 export async function listUsers({
   search,
@@ -230,7 +237,26 @@ export async function listUsers({
     p_offset: (page - 1) * PAGE_SIZE,
   });
   if (error) fail('Nutzer', error);
-  return { rows: data, total: data[0]?.total_count ?? 0 };
+  const reasons = await listBlockReasons(
+    data.filter((user) => user.blocked_until).map((user) => user.user_id),
+  );
+  return {
+    rows: data.map((user) => ({ ...user, blockReason: reasons.get(user.user_id) ?? null })),
+    total: data[0]?.total_count ?? 0,
+  };
+}
+
+/** Gründe der Sperren, die ein Admin gesetzt hat und die noch laufen. */
+async function listBlockReasons(userIds: string[]): Promise<Map<string, string>> {
+  if (userIds.length === 0) return new Map();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, admin_block_reason')
+    .in('id', userIds)
+    .gt('admin_blocked_until', new Date().toISOString());
+  if (error) fail('Sperren', error);
+  return new Map(data.map((profile) => [profile.id, profile.admin_block_reason ?? '']));
 }
 
 export async function getAdminSettings(): Promise<Tables<'settings'>> {

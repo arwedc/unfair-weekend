@@ -68,6 +68,7 @@ Die Website sieht aus wie die App: flache Figuren rund um den Kiepenkerl, kräft
 ## Überwachung
 
 - `/api/health` antwortet mit 200, wenn Website und Datenbank laufen, sonst mit 503. Ein Überwachungsdienst kann die Adresse alle paar Minuten aufrufen. Der Grund einer Störung steht nur im Server-Protokoll.
-- `/admin/betrieb` zeigt, ob Push-Versand und Hintergrundaufgaben laufen. Störungen stehen auch auf der Übersicht (`/admin`).
+- `/admin/betrieb` zeigt, ob Push-Versand, E-Mails und Hintergrundaufgaben laufen. Störungen stehen auch auf der Übersicht (`/admin`).
+- E-Mails einschalten und eine Probe-Mail schicken geht ebenfalls unter `/admin/betrieb`.
 
 Backend-Vertrag (Tabellen, RPCs, Fehlercodes, Testzugänge): [docs/BACKEND.md](../../docs/BACKEND.md)
