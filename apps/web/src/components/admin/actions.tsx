@@ -109,8 +109,9 @@ export function ConfirmAction({
   open: string;
   title: string;
   text: string;
-  reasonLabel: string;
-  reasonHint: string;
+  /** Ohne Beschriftung fragt sie nur nach, ohne Grund. */
+  reasonLabel?: string;
+  reasonHint?: string;
   reasonRequired?: boolean;
   confirm: string;
   children?: ReactNode;
@@ -151,18 +152,20 @@ export function ConfirmAction({
         <p className="text-body-strong text-text-primary">{title}</p>
         <p className="mt-1 text-callout text-text-secondary">{text}</p>
       </div>
-      <Field id={field} label={reasonLabel} hint={reasonHint}>
-        <textarea
-          id={field}
-          name="reason"
-          rows={2}
-          maxLength={REASON_MAX}
-          required={reasonRequired}
-          autoFocus
-          aria-describedby={`${field}-hint`}
-          className={inputClass}
-        />
-      </Field>
+      {reasonLabel ? (
+        <Field id={field} label={reasonLabel} hint={reasonHint}>
+          <textarea
+            id={field}
+            name="reason"
+            rows={2}
+            maxLength={REASON_MAX}
+            required={reasonRequired}
+            autoFocus
+            aria-describedby={`${field}-hint`}
+            className={inputClass}
+          />
+        </Field>
+      ) : null}
       {state.error ? <Notice tone="error">{state.error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" variant="danger" disabled={pending}>

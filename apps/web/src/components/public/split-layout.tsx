@@ -14,7 +14,7 @@ export function SplitLayout({
   wide = false,
   children,
 }: {
-  /** Beschriftung des Logos, es führt zur Startseite. */
+  /** Beschriftung des Logos, es führt zur Seite für Unternehmen. */
   homeLabel: string;
   /** Weitere Knöpfe neben der Sprache, z. B. „Abmelden“. */
   actions?: ReactNode;
@@ -27,7 +27,7 @@ export function SplitLayout({
     <div className="min-h-dvh bg-surface-default lg:grid lg:grid-cols-2">
       <div className="flex min-h-dvh min-w-0 flex-col px-4 sm:px-8 lg:px-12">
         <header className="flex min-h-16 items-center justify-between gap-3 py-3 lg:min-h-20">
-          <LogoLink href="/" label={homeLabel} />
+          <LogoLink href="/partner" label={homeLabel} />
           <div className="flex items-center gap-2">
             {actions}
             <LocaleSwitcher />

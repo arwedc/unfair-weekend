@@ -28,6 +28,9 @@ import zeigSvg from './svg/zeig.svg';
 import kiepeWinktSvg from './svg/kiepeWinkt.svg';
 import stadtSvg from './svg/stadt.svg';
 import horizontSvg from './svg/horizont.svg';
+import silhouetteSvg from './svg/silhouette.svg';
+import lambertiSvg from './svg/lamberti.svg';
+import koelnerDomSvg from './svg/koelnerDom.svg';
 import kiepeVollSvg from './svg/kiepeVoll.svg';
 import wareKochenSvg from './svg/wareKochen.svg';
 import wareSportSvg from './svg/wareSport.svg';
@@ -149,6 +152,15 @@ export const CITY: StaticImageData = stadtSvg;
 
 /** Mühle, Giebel und Dom auf einem Hügel, für niedrige goldene Flächen. */
 export const HORIZON: StaticImageData = horizontSvg;
+
+/** Umrisse von Münster und Köln, lässt sich nebeneinander wiederholen. */
+export const SKYLINE: StaticImageData = silhouetteSvg;
+
+/** Türme der Startstädte, unten bündig. */
+export const TOWERS = { muenster: lambertiSvg, koeln: koelnerDomSvg } as const satisfies Record<
+  string,
+  StaticImageData
+>;
 
 /** Die Kiepe mit allen sechs Waren. */
 export const BASKET: StaticImageData = kiepeVollSvg;

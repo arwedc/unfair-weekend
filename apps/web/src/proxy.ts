@@ -9,7 +9,7 @@ import { assertSupabaseEnv, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/lib
 /**
  * Frischt bei jeder Anfrage die Supabase-Session auf (Token-Refresh über Cookies)
  * und schickt Nicht-Angemeldete aus dem Portal zum Login. Angemeldete landen von der
- * öffentlichen Startseite und vom Login direkt in ihrem Bereich.
+ * Seite für Unternehmen und vom Login direkt in ihrem Bereich.
  * Die eigentliche Rechteprüfung machen die RPCs in der Datenbank.
  */
 export async function proxy(request: NextRequest) {
@@ -45,7 +45,7 @@ export async function proxy(request: NextRequest) {
     const target = loginUrl(path + request.nextUrl.search);
     return redirectKeepingCookies(new URL(target, request.url), response);
   }
-  if (signedIn && (path === '/' || path === '/login')) {
+  if (signedIn && (path === '/partner' || path === '/login')) {
     // Rollen stehen nicht im JWT. Der DB-Vertrag liefert die aktuelle Rolle fürs Login-Routing;
     // die Zielseiten prüfen sie selbst erneut.
     const { data: accountData, error } = await supabase.rpc('get_my_account');
@@ -68,10 +68,10 @@ function redirectKeepingCookies(url: URL, from: NextResponse) {
   return redirect;
 }
 
-/** Muss zu PROTECTED_PREFIXES passen (ein Test prüft das), dazu Startseite und Login. */
+/** Muss zu PROTECTED_PREFIXES passen (ein Test prüft das), dazu die Seite für Unternehmen und Login. */
 export const config = {
   matcher: [
-    '/',
+    '/partner',
     '/angebote/:path*',
     '/einloesen/:path*',
     '/vorlagen/:path*',

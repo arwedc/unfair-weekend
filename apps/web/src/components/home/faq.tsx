@@ -3,8 +3,8 @@ import { Figure } from '@/components/figures/figure';
 import { hilfe } from '@/components/figures/figures.generated';
 import type { Messages } from '@/lib/i18n/messages';
 
-export function Faq({ t }: { t: Messages }) {
-  const m = t.home.faq;
+/** Fragen zum Aufklappen, `texts` von der jeweiligen Seite. */
+export function Faq({ texts: m }: { texts: Messages['home']['faq'] }) {
   return (
     <section
       id="fragen"

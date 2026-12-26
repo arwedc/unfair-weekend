@@ -6,7 +6,7 @@ export default async function NotFound() {
   const { t } = await getT();
   return (
     <StandaloneFrame homeLabel={t.shell.toHome}>
-      <NotFoundView />
+      <NotFoundView home="/" />
     </StandaloneFrame>
   );
 }
