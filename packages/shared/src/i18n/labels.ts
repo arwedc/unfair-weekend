@@ -30,6 +30,8 @@ import {
   VOUCHER_CANCEL_REASON_LABELS,
   VOUCHER_STATUS_LABELS,
 } from '../constants/status';
+import type { WaitlistCity } from '../constants/waitlist';
+import { WAITLIST_CITY_LABELS } from '../constants/waitlist';
 import type { Locale } from './locale';
 
 /** Alle Anzeigenamen für Enum-Werte, je Sprache. */
@@ -42,6 +44,7 @@ export interface EnumLabels {
   voucherCancelReason: Record<VoucherCancelReason, string>;
   locationStatus: Record<LocationStatus, string>;
   reviewReportReason: Record<ReviewReportReason, string>;
+  waitlistCity: Record<WaitlistCity, string>;
   bookingStatus: Record<BookingStatus, string>;
   bookingCancelReason: Record<BookingCancelReason, string>;
   refundStatus: Record<RefundStatus, string>;
@@ -59,6 +62,7 @@ const de: EnumLabels = {
   voucherCancelReason: VOUCHER_CANCEL_REASON_LABELS,
   locationStatus: LOCATION_STATUS_LABELS,
   reviewReportReason: REVIEW_REPORT_REASON_LABELS,
+  waitlistCity: WAITLIST_CITY_LABELS,
   bookingStatus: BOOKING_STATUS_LABELS,
   bookingCancelReason: BOOKING_CANCEL_REASON_LABELS,
   refundStatus: REFUND_STATUS_LABELS,
@@ -100,6 +104,7 @@ const en: EnumLabels = {
     persoenliche_daten: 'Contains personal data',
     sonstiges: 'Something else',
   },
+  waitlistCity: { muenster: 'Münster', koeln: 'Cologne', andere: 'Somewhere else' },
   bookingStatus: {
     reserviert: 'Reserved',
     abgelaufen: 'Reservation expired',

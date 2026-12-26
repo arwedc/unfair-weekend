@@ -320,3 +320,16 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 39. **Aufbewahrung:** Cron-Protokoll 7 Tage, verschickte und fehlgeschlagene Benachrichtigungen 30 Tage. Nach 90 Tagen ist nicht mehr gespeichert, wer sich ein Angebot angesehen hat, nur noch wie oft es angesehen wurde.
 40. **E-Mail-Adressen** von Nutzern und Standorten sieht nur der Admin, und nur dort, wo er sie zum Antworten braucht (Nutzersuche, offene Anträge, gemeldete Bewertungen).
 41. **Städte:** Der Test startet in Münster und Köln. Die Aufgabenstellung oben nennt nur Münster, Köln kam am 25.12.2026 dazu. Website und App nennen beide Städte.
+
+**Ergänzt für die Zeit vor dem Start**
+
+42. **Warteliste:** Anstellen geht mit E-Mail-Adresse und Stadt, ohne Konto. Die gezogene Nummer bleibt, auch wenn jemand davor austritt. Sie zeigt nur, wie lange man schon dabei ist, und verspricht keinen Vorteil beim Start.
+43. **Zahlen auf der Startseite** kommen immer aus der Datenbank. Als Partner zählt ein Unternehmen erst mit freigeschaltetem Standort und eigenem Zugang, vorgemerkte Betriebe ohne Zusage zählen nicht.
+44. **Mails an die Warteliste:** Eine Bestätigung der Adresse (Double-Opt-in) gibt es noch nicht, weil ein Mail-Dienst fehlt. Sie muss vor der ersten Mail dazukommen. Nach dem Start werden die Adressen nicht mehr gebraucht und gelöscht.
+45. **Startdatum:** Ohne Datum in `settings.launch_at` zeigt die Website keinen Countdown, sondern „Öffnet bald“.
+
+**Ergänzt für E-Mails**
+
+46. **E-Mails** gibt es nur, wenn sie zum Betrieb gehören: Entscheidungen über Standorte, Angebote, Bewertungen und Konten sowie Absagen. Keine Werbung. Ohne Versanddienst bleibt der Schalter aus und es wird nichts gesammelt.
+47. **Gründe:** Wer von einer Entscheidung betroffen ist, bekommt die Begründung. Gäste sehen bei einer Absage nur, was der Standort geschrieben hat, nicht die Begründung des Admins an den Partner.
+48. **Sperren durch den Admin** brauchen eine Begründung und ein Ende (höchstens zehn Jahre). Schon geholte Codes bleiben gültig, damit der Partner nicht vor leeren Plätzen steht.

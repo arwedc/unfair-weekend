@@ -38,6 +38,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      email_outbox: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          id: number;
+          kind: Database['public']['Enums']['email_kind'];
+          last_error: string | null;
+          next_attempt_at: string;
+          payload: NonNullable<Json>;
+          recipient_user_id: string;
+          sent_at: string | null;
+          status: Database['public']['Enums']['notification_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind: Database['public']['Enums']['email_kind'];
+          last_error?: string | null;
+          next_attempt_at?: string;
+          payload?: NonNullable<Json>;
+          recipient_user_id: string;
+          sent_at?: string | null;
+          status?: Database['public']['Enums']['notification_status'];
+        };
+        Update: {
+          attempts?: number;
+          created_at?: string;
+          id?: never;
+          kind?: Database['public']['Enums']['email_kind'];
+          last_error?: string | null;
+          next_attempt_at?: string;
+          payload?: NonNullable<Json>;
+          recipient_user_id?: string;
+          sent_at?: string | null;
+          status?: Database['public']['Enums']['notification_status'];
+        };
+        Relationships: [];
+      };
       events: {
         Row: {
           category: Database['public']['Enums']['offer_category'];
@@ -889,6 +929,8 @@ export type Database = {
       };
       profiles: {
         Row: {
+          admin_block_reason: string | null;
+          admin_blocked_until: string | null;
           age: number | null;
           avatar_path: string | null;
           block_no_shows: number;
@@ -904,6 +946,8 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          admin_block_reason?: string | null;
+          admin_blocked_until?: string | null;
           age?: number | null;
           avatar_path?: string | null;
           block_no_shows?: number;
@@ -918,6 +962,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          admin_block_reason?: string | null;
+          admin_blocked_until?: string | null;
           age?: number | null;
           avatar_path?: string | null;
           block_no_shows?: number;
@@ -1087,7 +1133,9 @@ export type Database = {
         Row: {
           block_days: number;
           cancel_deadline_hours: number;
+          emails_enabled: boolean;
           id: boolean;
+          launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
           min_discount_percent: number;
@@ -1100,7 +1148,9 @@ export type Database = {
         Insert: {
           block_days?: number;
           cancel_deadline_hours?: number;
+          emails_enabled?: boolean;
           id?: boolean;
+          launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
           min_discount_percent?: number;
@@ -1112,7 +1162,9 @@ export type Database = {
         Update: {
           block_days?: number;
           cancel_deadline_hours?: number;
+          emails_enabled?: boolean;
           id?: boolean;
+          launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
           min_discount_percent?: number;
@@ -1284,6 +1336,51 @@ export type Database = {
           },
         ];
       };
+      waitlist_entries: {
+        Row: {
+          categories: Database['public']['Enums']['offer_category'][];
+          city: Database['public']['Enums']['waitlist_city'];
+          created_at: string;
+          email: string;
+          figure: string;
+          invited_by: number | null;
+          locale: string;
+          number: number;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          categories?: Database['public']['Enums']['offer_category'][];
+          city: Database['public']['Enums']['waitlist_city'];
+          created_at?: string;
+          email: string;
+          figure: string;
+          invited_by?: number | null;
+          locale?: string;
+          number: number;
+          token?: string;
+        };
+        Update: {
+          categories?: Database['public']['Enums']['offer_category'][];
+          city?: Database['public']['Enums']['waitlist_city'];
+          created_at?: string;
+          email?: string;
+          figure?: string;
+          invited_by?: number | null;
+          locale?: string;
+          number?: number;
+          token?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'waitlist_entries_invited_by_fkey';
+            columns: ['invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'waitlist_entries';
+            referencedColumns: ['number'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1354,6 +1451,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      block_user: {
+        Args: { p_days: number; p_reason: string; p_user_id: string };
+        Returns: string;
+      };
       cancel_offer: { Args: { p_offer_id: string; p_reason?: string }; Returns: Json };
       cancel_paid_booking: {
         Args: { p_booking_id: string };
@@ -1371,6 +1472,18 @@ export type Database = {
           offer_id: string;
           seats: number;
           status: Database['public']['Enums']['voucher_status'];
+        }[];
+      };
+      claim_email_batch: {
+        Args: { p_limit?: number };
+        Returns: {
+          attempts: number;
+          email: string;
+          first_name: string;
+          kind: Database['public']['Enums']['email_kind'];
+          locale: string;
+          outbox_id: number;
+          payload: Json;
         }[];
       };
       claim_payment_jobs: {
@@ -1531,6 +1644,7 @@ export type Database = {
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_offer_template: { Args: { p_template_id: string }; Returns: undefined };
       dismiss_review_reports: { Args: { p_review_id: string }; Returns: number };
+      finish_email_batch: { Args: { p_failed?: Json; p_sent_ids?: number[] }; Returns: Json };
       finish_payment_job: {
         Args: {
           p_error?: string;
@@ -1549,6 +1663,7 @@ export type Database = {
       finish_webhook_event: { Args: { p_error?: string; p_event_id: string }; Returns: undefined };
       get_admin_metrics: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       get_admin_payment_metrics: { Args: { p_from?: string; p_to?: string }; Returns: Json };
+      get_email_status: { Args: Record<PropertyKey, never>; Returns: Json };
       get_location_bookings: {
         Args: { p_limit?: number; p_location_id?: string; p_offset?: number };
         Returns: {
@@ -1766,7 +1881,9 @@ export type Database = {
         Returns: {
           block_days: number;
           cancel_deadline_hours: number;
+          emails_enabled: boolean;
           id: boolean;
+          launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
           min_discount_percent: number;
@@ -1782,6 +1899,55 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      get_waitlist_entry: {
+        Args: { p_token: string };
+        Returns: {
+          ahead: number;
+          behind: number;
+          categories: Database['public']['Enums']['offer_category'][];
+          city: Database['public']['Enums']['waitlist_city'];
+          figure: string;
+          invited: number;
+          number: number;
+        }[];
+      };
+      get_waitlist_figure: {
+        Args: { p_number: number };
+        Returns: {
+          category: Database['public']['Enums']['offer_category'];
+          figure: string;
+          invited: number;
+          number: number;
+        }[];
+      };
+      get_waitlist_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_waitlist_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          launch_at: string;
+          next_number: number;
+          partners: number;
+          people: number;
+          people_koeln: number;
+          people_muenster: number;
+        }[];
+      };
+      join_waitlist: {
+        Args: {
+          p_city: Database['public']['Enums']['waitlist_city'];
+          p_email: string;
+          p_figure: string;
+          p_invited_by?: number;
+          p_locale?: string;
+        };
+        Returns: {
+          ahead: number;
+          already_waiting: boolean;
+          number: number;
+          token: string;
+        }[];
+      };
+      leave_waitlist: { Args: { p_token: string }; Returns: undefined };
       list_location_reviews: {
         Args: { p_limit?: number; p_location_id: string; p_offset?: number };
         Returns: {
@@ -1938,6 +2104,15 @@ export type Database = {
           user_id: string;
         }[];
       };
+      list_waitlist_figures: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category: Database['public']['Enums']['offer_category'];
+          figure: string;
+          invited: number;
+          number: number;
+        }[];
+      };
       log_offer_view: { Args: { p_offer_id: string }; Returns: undefined };
       mark_no_show: {
         Args: { p_voucher_id: string };
@@ -2050,6 +2225,7 @@ export type Database = {
       };
       reject_location: { Args: { p_location_id: string; p_reason?: string }; Returns: Json };
       remove_offer: { Args: { p_offer_id: string; p_reason?: string }; Returns: Json };
+      remove_waitlist_entry: { Args: { p_number: number }; Returns: undefined };
       report_review: {
         Args: {
           p_comment?: string;
@@ -2058,6 +2234,9 @@ export type Database = {
         };
         Returns: undefined;
       };
+      send_test_email: { Args: Record<PropertyKey, never>; Returns: number };
+      set_emails_enabled: { Args: { p_enabled: boolean }; Returns: boolean };
+      set_launch_at: { Args: { p_launch_at?: string }; Returns: string };
       set_review_hidden: {
         Args: { p_hidden: boolean; p_reason?: string; p_review_id: string };
         Returns: {
@@ -2181,6 +2360,8 @@ export type Database = {
       update_my_profile: {
         Args: { p_first_name: string; p_last_name: string };
         Returns: {
+          admin_block_reason: string | null;
+          admin_blocked_until: string | null;
           age: number | null;
           avatar_path: string | null;
           block_no_shows: number;
@@ -2318,7 +2499,9 @@ export type Database = {
         Returns: {
           block_days: number;
           cancel_deadline_hours: number;
+          emails_enabled: boolean;
           id: boolean;
+          launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
           min_discount_percent: number;
@@ -2334,6 +2517,14 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      update_waitlist_entry: {
+        Args: {
+          p_categories?: Database['public']['Enums']['offer_category'][];
+          p_figure?: string;
+          p_token: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       app_role: 'nutzer' | 'standort' | 'admin';
@@ -2348,6 +2539,17 @@ export type Database = {
         | 'eingeloest'
         | 'no_show'
         | 'ausgezahlt';
+      email_kind:
+        | 'antrag_neu'
+        | 'standort_freigeschaltet'
+        | 'standort_abgelehnt'
+        | 'angebot_entfernt'
+        | 'angebot_abgesagt'
+        | 'bewertung_gemeldet'
+        | 'bewertung_ausgeblendet'
+        | 'meldung_bearbeitet'
+        | 'konto_gesperrt'
+        | 'test';
       event_type:
         'angebot_angesehen' | 'code_geholt' | 'code_storniert' | 'code_eingeloest' | 'no_show';
       location_status: 'pending' | 'approved' | 'rejected';
@@ -2370,6 +2572,7 @@ export type Database = {
       transfer_status: 'ueberwiesen' | 'zurueckholen' | 'zurueckgeholt' | 'fehlgeschlagen';
       voucher_cancel_reason: 'nutzer' | 'angebot_abgesagt' | 'angebot_entfernt' | 'konto_geloescht';
       voucher_status: 'aktiv' | 'storniert' | 'eingeloest' | 'no_show' | 'abgelaufen';
+      waitlist_city: 'muenster' | 'koeln' | 'andere';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -2499,6 +2702,18 @@ export const Constants = {
         'no_show',
         'ausgezahlt',
       ],
+      email_kind: [
+        'antrag_neu',
+        'standort_freigeschaltet',
+        'standort_abgelehnt',
+        'angebot_entfernt',
+        'angebot_abgesagt',
+        'bewertung_gemeldet',
+        'bewertung_ausgeblendet',
+        'meldung_bearbeitet',
+        'konto_gesperrt',
+        'test',
+      ],
       event_type: [
         'angebot_angesehen',
         'code_geholt',
@@ -2527,6 +2742,7 @@ export const Constants = {
       transfer_status: ['ueberwiesen', 'zurueckholen', 'zurueckgeholt', 'fehlgeschlagen'],
       voucher_cancel_reason: ['nutzer', 'angebot_abgesagt', 'angebot_entfernt', 'konto_geloescht'],
       voucher_status: ['aktiv', 'storniert', 'eingeloest', 'no_show', 'abgelaufen'],
+      waitlist_city: ['muenster', 'koeln', 'andere'],
     },
   },
 } as const;
