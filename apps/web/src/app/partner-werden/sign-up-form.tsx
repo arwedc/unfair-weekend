@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { PasswordInput } from '@/components/password-input';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -9,7 +9,8 @@ import { useFieldErrors } from '@/lib/use-field-errors';
 import { useFormAction } from '@/lib/use-form-action';
 import { signUpAction, type SignUpField } from './actions';
 
-export function SignUpForm() {
+/** `consent`: Hinweis auf Bedingungen und Datenschutz, steht direkt über dem Knopf. */
+export function SignUpForm({ consent }: { consent: ReactNode }) {
   const [state, action, pending] = useFormAction(
     signUpAction,
     { errors: {} },
@@ -84,6 +85,7 @@ export function SignUpForm() {
           maxLength={72}
         />
       </Field>
+      <p className="text-footnote text-text-secondary">{consent}</p>
       <Button type="submit" size="lg" disabled={pending} className="w-full">
         {pending ? <Spinner /> : null}
         {pending ? m.submitting : m.submit}
