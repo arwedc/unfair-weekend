@@ -455,3 +455,11 @@ verify_jwt = false
 [functions.stripe-worker]
 # Aufruf nur durch pg_cron mit dem Secret Key im apikey-Header (withSupabase auth 'secret').
 verify_jwt = false
+
+[functions.send-email]
+# Aufruf nur durch pg_cron mit dem Secret Key im apikey-Header (withSupabase auth 'secret').
+verify_jwt = false
+
+[functions.auth-email]
+# Send Email Hook von Supabase Auth: kein JWT, die Function prüft die Signatur.
+verify_jwt = false

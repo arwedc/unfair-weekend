@@ -1,7 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // Für die Tests der Edge Functions, die mit Endung importieren (Deno)
+    "allowImportingTsExtensions": true
   },
   "include": ["src"]
 }
