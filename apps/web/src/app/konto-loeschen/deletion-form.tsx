@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { Captcha } from '@/components/captcha/captcha';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
@@ -85,6 +86,7 @@ export function DeletionForm() {
           </>
         )}
 
+        {step === 'email' ? <Captcha answer={state} /> : null}
         {state.formError ? <Notice tone="error">{state.formError}</Notice> : null}
 
         {step === 'email' ? (

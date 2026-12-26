@@ -30,6 +30,10 @@ export const onboardingDe = {
     weakPassword:
       'Das Passwort ist zu einfach. Nimm mindestens 8 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl.',
     tooMany: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuch es dann noch einmal.',
+    codeIntro: (email: string) =>
+      `Wir haben einen Code an ${email} geschickt. Schau auch im Spam-Ordner nach.`,
+    confirm: 'Bestätigen',
+    confirming: 'Wird geprüft …',
     aside: {
       title: 'In drei Schritten dabei',
       steps: [
@@ -215,6 +219,9 @@ export const onboardingEn: Widen<typeof onboardingDe> = {
     weakPassword:
       'The password is too simple. Use at least 8 characters with upper and lower case letters and a number.',
     tooMany: 'Too many attempts. Please wait a few minutes and try again.',
+    codeIntro: (email: string) => `We have sent a code to ${email}. Check your spam folder too.`,
+    confirm: 'Confirm',
+    confirming: 'Checking …',
     aside: {
       title: 'On board in three steps',
       steps: [
