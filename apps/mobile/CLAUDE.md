@@ -43,14 +43,13 @@ src/
     vouchers/         Codes: api.ts, queries.ts, voucher-logic.ts, offline-*.ts (aktive Codes auf dem Gerät); mit Tests
     push/             push.ts (Berechtigung, Token, An-/Abmelden), use-push.ts (Hooks),
                       push-logic.ts (Deep-Link-Ziel, Profilzeile; mit Tests)
-    brand/            logo-mark.ts (Kiepn-K als Zeichenpfade, z. B. für die Stadt-Nadel der Karte)
     onboarding/       onboarding-context.tsx (gesehen, Wiederholen), onboarding-logic.ts (Pins aus echten
                       Koordinaten, Karten im Kreis), stage-math.ts (Kamera, Lage der Karte je Schritt); mit Tests
   components/ui/    Komponentenbibliothek: Text, Button, IconButton, Chip, Badge, Input, Sheet, Skeleton,
                     EmptyState, LoadError, SectionHeader, Screen (Tabs), Page (Unterseiten), ListRow,
                     FactList, PressableScale
   components/figures/ Figure (Figur mit Fläche, versetztem Schatten und Winken), GoodSticker (Ware mit weißem Rand)
-  components/brand/ LogoMark
+  components/brand/ LogoMark (Zeichen, einfarbig), Brand (Schriftzug auf Gold)
   components/feed/  FeedStage (Bühne oben), CategoryRow, DealOfDay, FeedEnd (Schluss auf der Karte)
   components/offers/ fachliche Bausteine: OfferCard, OfferImage, PriceTag, BuyBar (Preis und Aktion in einem),
                     CategoryTile, FilterBar, FilterSheet, ImageGallery
@@ -69,7 +68,7 @@ scripts/figures/    Zeichnungen der Figuren als Code, build.mjs macht daraus fig
 Leitbild: Der Kiepenkerl trägt Erlebnisse durch die Stadt. Flache, gesichtslose Figuren mit versetztem Schatten, große Farbflächen, kräftige Schrift, viel Weiß.
 
 - **Farbrollen:** Gold = Fläche, Auswahl, Preis. Tinte (`ink`) = Text und Aktionen, auch die Haupt-Buttons. Koralle (`colors.spark`) = läuft gerade, knapp, Herz. Sand (`soft`) = ruhige Flächen. Auf Gold steht nie weißer Text.
-- **Bogen:** An Flächen und Fotos ist genau eine Ecke groß und rund, wie der Fuß im Logo. Immer über `arcCorners(…)`, eine pro Element.
+- **Bogen:** An Flächen und Fotos ist genau eine Ecke groß und rund, wie die Kiepe im Logo. Immer über `arcCorners(…)`, eine pro Element.
 - **Geteiltes Schild:** links Gold mit dem Preis, rechts Tinte mit Rabatt oder Aktion (`PriceTag`, `BuyBar`). Preise nirgends anders gestalten.
 - **Figuren** gehören zu Momenten: Start, leer, Fehler, Erfolg, Stufen, Kategorien. Einstellungen und Rechtliches bleiben reine Typografie. Zustände bauen immer auf `EmptyState` bzw. `LoadError` auf.
 - **Waren aus der Kiepe** (Brot, Schläger, Pinsel …) stehen für die Kategorien und sind überall dieselben: Nadeln der Karte, Suchvorschläge, „Deine Kiepe“.

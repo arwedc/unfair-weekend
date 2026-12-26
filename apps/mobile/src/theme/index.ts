@@ -131,7 +131,7 @@ export const blocks = {
 export type Block = keyof typeof blocks;
 
 /**
- * Der Bogen: An Flächen und Fotos ist die Ecke oben rechts groß und rund, wie der Fuß im Logo.
+ * Der Bogen: An Flächen und Fotos ist die Ecke oben rechts groß und rund, wie die Kiepe im Logo.
  * Das ist die Handschrift der App. Pro Element nur eine Ecke, die anderen bleiben `corner`.
  */
 export const arc = { xs: 28, sm: 44, md: 72, lg: 104, xl: 160 } as const;

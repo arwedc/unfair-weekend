@@ -17,6 +17,8 @@ import {
   OFFER_TYPES,
 } from '../constants/offers';
 import { REVIEW_REPORT_REASONS } from '../constants/status';
+import { WAITLIST_CITIES } from '../constants/waitlist';
+import { LOCALES } from '../i18n/locale';
 import { Constants } from '../types';
 import { formatPrice, meetsMinDiscount } from '../utils/money';
 
@@ -404,6 +406,20 @@ export const reportReviewSchema = z.object({
   comment: optionalText(500, 'Text'),
 });
 export type ReportReviewInput = z.infer<typeof reportReviewSchema>;
+
+// ---------------------------------------------------------------------------
+// Warteliste
+// ---------------------------------------------------------------------------
+
+/** join_waitlist: `figure` ist das Aussehen als kurzer Code (apps/web, lib/queue/look.ts) */
+export const joinWaitlistSchema = z.object({
+  email: z.string().trim().pipe(emailSchema),
+  city: z.enum(WAITLIST_CITIES, { error: 'Bitte wähle deine Stadt.' }),
+  figure: z.string().regex(/^[0-9a-z]{4,12}$/),
+  locale: z.enum(LOCALES),
+  invited_by: z.number().int().positive().optional(),
+});
+export type JoinWaitlistInput = z.infer<typeof joinWaitlistSchema>;
 
 // ---------------------------------------------------------------------------
 // Admin und Geräte

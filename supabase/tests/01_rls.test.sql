@@ -19,10 +19,11 @@ select is(
   pg_temp.executable('public', 'anon'),
   array[
     'get_location_ratings', 'get_locations_public', 'get_locations_public_with_images', 'get_offer',
-    'get_payment_settings', 'get_settings', 'list_location_reviews', 'list_map_locations', 'list_offer_created_at',
-    'list_offers', 'list_offers_v2', 'log_offer_view'
+    'get_payment_settings', 'get_settings', 'get_waitlist_entry', 'get_waitlist_figure', 'get_waitlist_status',
+    'join_waitlist', 'leave_waitlist', 'list_location_reviews', 'list_map_locations', 'list_offer_created_at',
+    'list_offers', 'list_offers_v2', 'list_waitlist_figures', 'log_offer_view', 'update_waitlist_entry'
   ],
-  'ohne Anmeldung aufrufbar sind nur die öffentlichen Lese-Funktionen'
+  'ohne Anmeldung aufrufbar sind nur die öffentlichen Lese-Funktionen und die Warteliste'
 );
 select is(
   pg_temp.executable('private', 'authenticated'),

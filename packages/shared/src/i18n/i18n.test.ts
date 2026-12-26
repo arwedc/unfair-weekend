@@ -12,6 +12,7 @@ import {
   createOfferInputSchema,
   createOfferTemplateSchema,
   emailSchema,
+  joinWaitlistSchema,
   offerInputSchema,
   paymentSettingsSchema,
   redeemCodeSchema,
@@ -136,6 +137,7 @@ describe('Validierungstexte', () => {
       ),
       registerCompanySchema.safeParse({ company_name: 'A', postal_code: '4814', phone: long }),
       userSignUpSchema.safeParse({ email: 'x', password: 'kurz', age: 0, interests: ['x'] }),
+      joinWaitlistSchema.safeParse({ email: 'x', figure: '01a2b3', locale: 'de' }),
     ];
     const messages = new Set(results.flatMap((r) => r.error?.issues.map((i) => i.message) ?? []));
     expect(messages.size).toBeGreaterThan(40);

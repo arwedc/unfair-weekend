@@ -16,7 +16,7 @@ export const RPC_ERROR_MESSAGES = {
   KEIN_PROFIL: 'Zu diesem Konto gibt es kein Profil.',
   NUR_NUTZER: 'Codes können nur mit einem Nutzerkonto geholt werden.',
   PROFIL_UNVOLLSTAENDIG: 'Bitte gib zuerst deinen Vor- und Nachnamen an.',
-  GESPERRT: 'Dein Konto ist wegen verpasster Termine vorübergehend gesperrt.',
+  GESPERRT: 'Dein Konto ist vorübergehend gesperrt.',
   KONTO_NICHT_LOESCHBAR: 'Dieses Konto kann nur vom Admin gelöscht werden.',
 
   // Angebote
@@ -82,6 +82,11 @@ export const RPC_ERROR_MESSAGES = {
   UNTERNEHMEN_NICHT_GEFUNDEN: 'Dieses Unternehmen gibt es nicht.',
   STATUS_UNGUELTIG: 'Diese Statusänderung ist nicht möglich.',
 
+  // Warteliste
+  ZU_VIELE_VERSUCHE:
+    'Hier haben sich gerade sehr viele angestellt. Bitte versuche es in ein paar Minuten noch einmal.',
+  WARTEPLATZ_NICHT_GEFUNDEN: 'Diesen Platz in der Schlange gibt es nicht mehr.',
+
   // Allgemein
   UNGUELTIGE_EINGABE: 'Bitte prüfe deine Eingaben.',
 } as const;
@@ -96,7 +101,7 @@ export const RPC_ERROR_MESSAGES_EN = {
   KEIN_PROFIL: 'There is no profile for this account.',
   NUR_NUTZER: 'Codes can only be claimed with a user account.',
   PROFIL_UNVOLLSTAENDIG: 'Please enter your first and last name first.',
-  GESPERRT: 'Your account is temporarily blocked because of missed appointments.',
+  GESPERRT: 'Your account is temporarily blocked.',
   KONTO_NICHT_LOESCHBAR: 'This account can only be deleted by an admin.',
 
   // Offers
@@ -159,6 +164,11 @@ export const RPC_ERROR_MESSAGES_EN = {
   STANDORT_NICHT_GEFUNDEN: "This venue doesn't exist.",
   UNTERNEHMEN_NICHT_GEFUNDEN: "This company doesn't exist.",
   STATUS_UNGUELTIG: 'This status change is not possible.',
+
+  // Waiting list
+  ZU_VIELE_VERSUCHE:
+    'A lot of people have just joined the queue from here. Please try again in a few minutes.',
+  WARTEPLATZ_NICHT_GEFUNDEN: 'This place in the queue no longer exists.',
 
   // General
   UNGUELTIGE_EINGABE: 'Please check your input.',

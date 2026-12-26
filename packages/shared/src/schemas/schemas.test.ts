@@ -3,6 +3,7 @@ import { translateValidationMessage } from '../i18n';
 import {
   createOfferInputSchema,
   createOfferTemplateSchema,
+  joinWaitlistSchema,
   locationSignUpSchema,
   newPasswordSchema,
   normalizeShortCode,
@@ -241,6 +242,30 @@ describe('reportReviewSchema', () => {
         reportReviewSchema.safeParse({ review_id, reason: 'spam', comment: 'x'.repeat(501) }),
       ),
     ).toContain('comment');
+  });
+});
+
+describe('joinWaitlistSchema', () => {
+  const valid = { email: 'mia@example.com', city: 'koeln', figure: '01a2b3', locale: 'de' };
+
+  it('schneidet Leerzeichen um die Adresse ab', () => {
+    expect(joinWaitlistSchema.parse({ ...valid, email: ' mia@example.com ' }).email).toBe(
+      'mia@example.com',
+    );
+  });
+
+  it('verlangt Adresse und Stadt mit verständlicher Meldung', () => {
+    const { error } = joinWaitlistSchema.safeParse({ ...valid, email: 'mia', city: undefined });
+    expect(error?.issues.map((issue) => issue.message)).toEqual([
+      'Bitte gib eine gültige E-Mail-Adresse an.',
+      'Bitte wähle deine Stadt.',
+    ]);
+  });
+
+  it('nimmt nur Figuren an, die auch die Datenbank annimmt', () => {
+    for (const figure of ['', 'abc', 'ABCDEF', '<script>', 'x'.repeat(13)]) {
+      expect(joinWaitlistSchema.safeParse({ ...valid, figure }).success, figure).toBe(false);
+    }
   });
 });
 

@@ -1,7 +1,7 @@
-/** Sechs Kategorien als Halbfiguren auf dem goldenen Bogen (Form aus dem Logo). */
+/** Sechs Kategorien als Halbfiguren auf dem goldenen Bogen. */
 import { bar, circle, createPad, limb, place, shape, SKIN, toPoints } from './parts.mjs';
 
-/** Fläche hinter der Figur: links gerade, rechts ein großer Bogen wie der Fuß im Logo. */
+/** Fläche hinter der Figur: links gerade, rechts ein großer Bogen. */
 const PLANE = 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z';
 
 /** Leinwand aller Kategorie-Figuren. Köpfe und Requisiten dürfen oben herausragen. */
@@ -198,22 +198,29 @@ export function kultur() {
   return { ...CANVAS, shapes: pad.shapes };
 }
 
-/** Sonstiges: jongliert die drei Logo-Formen */
+/** Sonstiges: jongliert Kappe, K und Kiepe aus dem Logo */
 export function sonstiges() {
   const pad = createPad();
   const { add, detail } = pad;
   const skin = SKIN.dark;
-  /** Nadel, Fuß und Winkel aus `features/brand/logo-mark.ts`, mit gerundeten Ecken. */
-  const pin =
-    'M5.62 39.09C-4 27 -1.5 1 23.75 1C49 1 51.5 27 41.88 39.09L25.17 58.82C24.2 59.9 23.3 59.9 22.33 58.82Z';
-  const foot =
-    'M3.75 71C3.75 67 6.5 65.5 9.5 65.5C31 79 36 100 36.8 108.3C36.8 110 35.6 110.8 34.3 110.8L6.25 110.8C4.5 110.8 3.75 109.6 3.75 108.3Z';
-  const angle =
-    'M76 25.3L95.1 25.3C98 25.3 98.6 28 97 30L64.2 69L96 107.6C97 109.4 96 111.5 94 111.5L74 111.5C73 111.5 72.4 111 71.8 110.3L38.6 70.6C37.7 69.5 37.7 68.6 38.6 67.4L73.8 26.4C74.5 25.6 75 25.3 76 25.3Z';
-  add(place(pin, { x: 100, y: -26, scale: 0.84 }), 'coral');
-  detail(circle(120, -6, 8), 'white');
-  add(place(foot, { x: 16, y: -40, scale: 1.04, rotate: -10 }), 'blue');
-  add(place(angle, { x: 154, y: -12, scale: 0.72, rotate: 12 }), 'ink');
+  /** Kappe und K aus `packages/shared/src/tokens/logo.ts`, um ihre Mitte gelegt. */
+  const cap =
+    'M-218 109C-236 109 -250 101 -260 85C-278 57 -286 17 -272 -21C-250 -81 -180 -109 -98 -109C-4 -109 68 -63 90 29C164 27 230 49 276 87C286 96 280 109 266 109Z';
+  const letter =
+    'M-301 -370L-151 -370C-145 -370 -141 -366 -141 -360L-141 -58C-141 -48 -129 -44 -123 -52L114 -366C116 -369 119 -370 122 -370L298 -370C306 -370 311 -360 306 -354L80 -59C77 -56 77 -51 79 -48L311 355C315 362 310 370 302 370L129 370C126 370 122 368 121 365L-28 104C-32 98 -40 98 -45 103L-139 227C-140 228 -141 231 -141 233L-141 360C-141 366 -145 370 -151 370L-301 370C-307 370 -311 366 -311 360L-311 -360C-311 -366 -307 -370 -301 -370Z';
+  add(place(cap, { x: 34, y: 52, scale: 0.105, rotate: -16 }), 'ink');
+  add(place(letter, { x: 118, y: 2, scale: 0.072, rotate: -6 }), 'coral');
+  const basket = (d) => place(d, { x: 204, y: 46, rotate: 14 });
+  add(basket(shape('-20 -16 c, 20 -16 c, 13 21 c, 9 24 c, -9 24 c, -13 21 c')), 'basket');
+  add(basket(bar([-22, -18], [22, -18], 5)), 'basketLight');
+  for (const [from, to, y] of [
+    [-12, -4, -6],
+    [4, 12, -6],
+    [-4, 4, 4],
+    [-10, -7, 14],
+    [2, 7, 14],
+  ])
+    detail(basket(bar([from, y], [to, y], 2.6)), 'basketDeep');
   pad.neck([114, 150], [116, 116], 12, skin);
   pad.hand('flat', 40, 116, -18, skin, { scale: 1.16 });
   add(limb('54 150, 40 114', [10, 8.5]), skin[0]);

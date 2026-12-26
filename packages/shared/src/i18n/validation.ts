@@ -72,6 +72,7 @@ const EXACT_EN: Record<string, string> = {
   'Bitte gib eine gültige E-Mail-Adresse an.': 'Please enter a valid email address.',
   'Bitte mindestens ein Bild hinzufügen.': 'Please add at least one image.',
   'Bitte mindestens einen Platz wählen.': 'Please choose at least one spot.',
+  'Bitte wähle deine Stadt.': 'Please choose your city.',
   'Das ist kein gültiger Code.': 'This is not a valid code.',
   'Das Alter darf höchstens 120 sein.': 'Age can be at most 120.',
   'Das Alter muss eine ganze Zahl sein.': 'Age must be a whole number.',

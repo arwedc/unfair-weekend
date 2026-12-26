@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { emailSchema, parseRpcError } from '@repo/shared';
 import { loginError } from '@/lib/account/password';
+import { captchaOptions } from '@/lib/captcha';
 import { loginDestination, type AccountRouting } from '@/lib/account-home';
 import { getT } from '@/lib/i18n/locale';
 import { NEXT_PARAM, safeNext } from '@/lib/safe-redirect';
@@ -23,7 +24,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: captchaOptions(formData),
+  });
   if (error) return { error: loginError(error, t), email };
 
   const { data: accountData, error: accountError } = await supabase.rpc('get_my_account');
