@@ -57,9 +57,10 @@ Die Website sieht aus wie die App: flache Figuren rund um den Kiepenkerl, kräft
 
 ## Startseite und Warteliste
 
-- **Ansehen mit voller Schlange:** `/?demo=240&tage=42` zeigt 240 erfundene Leute und 42 Tage bis zum Start. Das geht nur in der Entwicklung und speichert nichts.
-- **Nur echte Zahlen:** Wartende, Partner und Startdatum kommen aus der Datenbank. Ohne Startdatum steht „BALD“ auf der Tafel. Gesetzt wird es unter Admin → Warteliste, dort gibt es auch die Liste als CSV.
-- **Logik** ohne Oberfläche: `lib/queue` (Schlange, Countdown, Figuren) und `lib/waitlist` (Abfragen, eigener Platz).
+- **Ansehen mit voller Schlange:** `/?demo=240&tage=42` zeigt 240 erfundene Leute und 42 Tage bis zum Start, mit `#platz=demo` dahinter den Stempel aus der Mail zum Bestätigen. Das geht nur in der Entwicklung und speichert nichts.
+- **Nur echte Zahlen:** Wartende, Partner und Startdatum kommen aus der Datenbank. Ohne Startdatum steht „BALD“ auf der Tafel. Gesetzt wird es unter Admin → Warteliste, dort gibt es auch die Liste als CSV und den Knopf für die Mail zum Start.
+- **Links aus den Mails** sehen so aus: `/#platz=<Schlüssel>`. Der Schlüssel steht hinter dem `#`, damit er in keinem Server-Log landet, und verschwindet nach dem Öffnen aus der Adresse. Bestätigt wird erst mit dem Stempel, denn Virenscanner rufen Links in Mails von selbst auf.
+- **Logik** ohne Oberfläche: `lib/queue` (Schlange, Countdown, Figuren und wie sie fallen und rennen) und `lib/waitlist` (Abfragen, eigener Platz).
 - **Vorschaubild** für geteilte Links: `app/opengraph-image.jpg`, ein Bildschirmfoto der Seite. Ändert sich das erste Bild deutlich, neu aufnehmen (1200 × 630).
 
 ## Regeln

@@ -1,7 +1,7 @@
 import { OFFER_CATEGORIES } from '@repo/shared';
 import { randomLook } from '@/lib/queue/look';
 import { steadyRandom } from '@/lib/queue/random';
-import type { Waiter, Waitlist } from './types';
+import type { MailLink, Place, Waiter, Waitlist } from './types';
 
 const HEAD = 120;
 const TAIL = 240;
@@ -31,5 +31,31 @@ export function demoWaitlist(people: number, now: number, days: number | null = 
       partners: Math.min(9, people),
     },
     figures: people > HEAD + TAIL ? [...all.slice(0, HEAD), ...all.slice(-TAIL)] : all,
+  };
+}
+
+/** Der Link aus der Mail zum Ansehen: `/?demo=240#platz=demo`, mit einem anderen Schlüssel „weg“. */
+export function demoPlace(
+  waitlist: Waitlist | null,
+  key: string | null,
+): { place: Place | null; mailLink: MailLink | null } {
+  if (key === null) return { place: null, mailLink: null };
+  const waiter = waitlist?.figures.at(-12) ?? waitlist?.figures.at(-1);
+  if (key !== 'demo' || !waiter) return { place: null, mailLink: { state: 'gone' } };
+  const people = waitlist?.status.people ?? 0;
+  return {
+    place: {
+      token: 'demo',
+      number: waiter.number,
+      figure: waiter.figure,
+      city: 'muenster',
+      categories: waiter.category ? [waiter.category] : [],
+      ahead: waiter.number - 1,
+      behind: people - waiter.number,
+      invited: waiter.invited,
+      confirmed: false,
+      unconfirmedEmail: 'name@beispiel.de',
+    },
+    mailLink: { state: 'stamp', key },
   };
 }

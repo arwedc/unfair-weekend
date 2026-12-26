@@ -81,6 +81,8 @@
   /* Versetzter Schatten aus Papier, wie hinter allen Figuren (`figureGhost` in der App). */
   --color-ghost: rgb(122 74 0 / 0.2);
   --drop-shadow-ghost: 4px -5px 0 rgb(122 74 0 / 0.2);
+  /* Dasselbe für etwas, das man gerade hochhebt: Der Schatten bleibt weiter zurück. */
+  --drop-shadow-lifted: 12px -13px 0 rgb(122 74 0 / 0.16);
 
   /* Bewegung: immer nur mit motion-safe nutzen. */
   --animate-step-in-forward: step-in-forward 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -88,7 +90,8 @@
   --animate-rise: rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade-in: fade-in 200ms ease-out both;
-  /* Lädt zum Ziehen ein (Rollladen, Zettel) und hört nach ein paar Malen auf. */
+  --animate-pop: pop 260ms cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  /* Lädt zum Ziehen ein und hört nach ein paar Malen auf. */
   --animate-nudge: nudge 2.4s ease-in-out 1.2s 6;
 
   @keyframes step-in-forward {
@@ -139,6 +142,13 @@
     }
     to {
       opacity: 1;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
     }
   }
 

@@ -1,20 +1,19 @@
 'use client';
 
-import { ArrowDown, ArrowLeft, CircleAlert } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, CircleAlert } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
-import { joinWaitlistSchema, WAITLIST_CITIES, type WaitlistCity } from '@repo/shared';
+import { emailSchema, joinWaitlistSchema, WAITLIST_CITIES, type WaitlistCity } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
-import { FieldError, inputClass } from '@/components/ui';
+import { inputClass } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { useWaitlist } from '@/lib/waitlist/store';
-import { PaperNumber, TORN } from './paper';
+import { PaperNumber, TORN, tornOff } from './paper';
 
 /** Ab so vielen Pixeln reißt der Zettel beim Ziehen ab. */
-const TEAR_AT = 64;
-/** Weiter lässt er sich nicht herausziehen. */
-const PULL_MAX = 92;
-/** So viele Pixel darf ein Tippen verrutschen, ohne als Ziehen zu gelten. */
-const TAP_TOLERANCE = 8;
+const TEAR_AT = 56;
+/** Fehlt noch etwas, gibt er nur so weit nach. */
+const REFUSE_AT = 16;
 
 type Errors = Partial<Record<'email' | 'city', string>>;
 
@@ -36,11 +35,13 @@ export function TicketMachine({
   const m = t.start.ticket;
   const { waitlist, known, invitedBy, join } = useWaitlist();
   const [city, setCity] = useState<WaitlistCity | null>(null);
+  const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const missing = !city ? 'city' : emailSchema.safeParse(email.trim()).success ? null : 'email';
 
   // Auf dem Handy soll nicht gleich die Tastatur aufgehen, deshalb die Überschrift statt des Felds.
   useEffect(() => title.current?.focus({ preventScroll: true }), []);
@@ -48,10 +49,9 @@ export function TicketMachine({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (printing) return;
-    const data = new FormData(event.currentTarget);
     const parsed = joinWaitlistSchema.safeParse({
-      email: data.get('email'),
-      city: data.get('city') ?? undefined,
+      email,
+      city: city ?? undefined,
       figure,
       locale,
     });
@@ -78,7 +78,8 @@ export function TicketMachine({
       return;
     }
     setPrinting(false);
-    setMessage(result.status === 'already' ? m.already : result.message);
+    if (result.status === 'failed') setMessage(result.message);
+    else setMessage(result.mailSent ? m.alreadySent : m.already);
   }
 
   return (
@@ -97,12 +98,19 @@ export function TicketMachine({
           <ArrowLeft aria-hidden className="size-4" />
           {m.back}
         </button>
-        <h1 id="start" ref={title} tabIndex={-1} className="pr-10 text-section outline-none">
+        <h1
+          id="start"
+          ref={title}
+          tabIndex={-1}
+          className="pr-8 text-section outline-none lg:text-[2.5rem]"
+        >
           {invitedBy ? m.invited(invitedBy.number) : m.title}
         </h1>
 
         <fieldset className="mt-4">
-          <legend className="mb-1.5 text-subhead font-semibold">{m.city}</legend>
+          <legend className="mb-1.5 block">
+            <FieldLabel id="city" label={m.city} error={errors.city} />
+          </legend>
           <div className="grid grid-cols-3 gap-1.5">
             {WAITLIST_CITIES.map((value) => (
               <label
@@ -116,7 +124,7 @@ export function TicketMachine({
                   checked={city === value}
                   onChange={() => {
                     setCity(value);
-                    setErrors(({ email }) => ({ email }));
+                    setErrors(({ email: open }) => ({ email: open }));
                   }}
                   aria-describedby={errors.city ? 'city-error' : undefined}
                   className="absolute inset-0 cursor-pointer opacity-0"
@@ -125,11 +133,10 @@ export function TicketMachine({
               </label>
             ))}
           </div>
-          <MachineError id="city" error={errors.city} />
         </fieldset>
 
-        <label htmlFor="warteliste-email" className="mb-1.5 mt-4 block text-subhead font-semibold">
-          {m.email}
+        <label htmlFor="warteliste-email" className="mb-1.5 mt-4 block">
+          <FieldLabel id="email" label={m.email} error={errors.email} />
         </label>
         <input
           id="warteliste-email"
@@ -140,24 +147,16 @@ export function TicketMachine({
           autoCapitalize="none"
           spellCheck={false}
           placeholder={m.emailPlaceholder}
+          value={email}
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? 'email-error' : undefined}
-          onChange={() => {
+          onChange={(event) => {
+            setEmail(event.target.value);
             setErrors(({ city: open }) => ({ city: open }));
             setMessage(null);
           }}
           className={`${inputClass} border-transparent hover:border-transparent focus:border-ink focus:outline-ink/25 aria-invalid:border-ink`}
         />
-        <MachineError id="email" error={errors.email} />
-        {message ? (
-          <p
-            role="alert"
-            className="mt-3 flex items-start gap-2 rounded-input bg-surface-default px-3.5 py-3 text-callout text-text-primary"
-          >
-            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-status-error-text" />
-            {message}
-          </p>
-        ) : null}
       </div>
       <div className="relative z-20 min-h-40 flex-1">
         {/* Die Stange, auf der der Automat steht */}
@@ -172,31 +171,70 @@ export function TicketMachine({
         />
         <PaperTicket
           number={known ? waitlist.status.nextNumber : null}
+          missing={missing}
           printing={printing}
           onTear={() => form.current?.requestSubmit()}
         />
-        <p className="ml-[12.25rem] pt-4 text-footnote text-text-secondary sm:max-w-60">{m.note}</p>
+        {/* Neben dem Zettel, denn dort schaut man gerade hin. */}
+        <div role="alert" className="ml-[12.25rem] sm:max-w-60">
+          {message ? (
+            <p className="mt-4 flex gap-1.5 rounded-input bg-surface-default py-1 text-footnote font-medium text-text-primary motion-safe:animate-rise">
+              <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-status-error-text" />
+              {message}
+            </p>
+          ) : null}
+        </div>
+        {message ? null : (
+          <p className="ml-[12.25rem] pt-4 text-footnote text-text-secondary sm:max-w-60">
+            {m.note}{' '}
+            <Link
+              href="/datenschutz"
+              className="underline decoration-current/40 underline-offset-2 hover:decoration-current"
+            >
+              {t.start.legal.privacy}
+            </Link>
+          </p>
+        )}
       </div>
     </form>
   );
 }
 
-/** Rot auf Koralle liest niemand, deshalb steht der Fehler auf einem weißen Schild. */
-function MachineError({ id, error }: { id: string; error?: string }) {
-  return error ? (
-    <div className="mt-1.5 w-fit rounded-md bg-surface-default px-2 pb-1.5 pt-px">
-      <FieldError id={id} error={error} />
-    </div>
-  ) : null;
+/**
+ * Beschriftung eines Felds. Fehlt etwas, steht an derselben Stelle, was zu tun ist. So verrutscht
+ * nichts, während man gerade am Zettel zieht. Weiß unterlegt, denn Rot auf Koralle liest niemand.
+ */
+function FieldLabel({ id, label, error }: { id: string; label: string; error?: string }) {
+  if (!error)
+    return <span className="flex h-6 items-center text-subhead font-semibold">{label}</span>;
+  return (
+    <span className="flex h-6 items-center">
+      <span className="sr-only">{label}: </span>
+      <span
+        id={`${id}-error`}
+        className="inline-flex h-6 items-center gap-1.5 rounded-md bg-surface-default px-2 text-footnote font-semibold text-status-error-text motion-safe:animate-pop"
+      >
+        <CircleAlert aria-hidden className="size-3.5 shrink-0" />
+        {error}
+      </span>
+    </span>
+  );
 }
 
-/** Der Zettel mit der nächsten Nummer. Hängt aus dem Schlitz und lässt sich nach unten abreißen. */
+/**
+ * Der Zettel mit der nächsten Nummer. Er sagt selbst, was noch fehlt. Ist alles da, schiebt ihn der
+ * Automat ein Stück heraus. Beim Ziehen reißt er ab, sobald man weit genug ist, nicht erst beim
+ * Loslassen.
+ */
 function PaperTicket({
   number,
+  missing,
   printing,
   onTear,
 }: {
   number: number | null;
+  missing: 'city' | 'email' | null;
+  /** Abgerissen, die Datenbank antwortet gleich. */
   printing: boolean;
   onTear: () => void;
 }) {
@@ -206,7 +244,12 @@ function PaperTicket({
   const start = useRef<number | null>(null);
   /** Nach dem Ziehen feuert der Browser noch einen Klick, der darf nicht (noch einmal) absenden. */
   const skipClick = useRef(false);
+  const ready = missing === null;
 
+  const letGo = () => {
+    start.current = null;
+    setPull(null);
+  };
   const pointer = {
     onPointerDown(event: PointerEvent<HTMLButtonElement>) {
       skipClick.current = false;
@@ -216,50 +259,68 @@ function PaperTicket({
     },
     onPointerMove(event: PointerEvent<HTMLButtonElement>) {
       if (start.current === null) return;
-      // Papier gibt erst leicht nach und dann immer schwerer.
       const distance = Math.max(0, event.clientY - start.current);
-      setPull(PULL_MAX * (1 - Math.exp(-distance / PULL_MAX)));
-    },
-    onPointerUp(event: PointerEvent<HTMLButtonElement>) {
-      if (start.current === null) return;
-      const distance = event.clientY - start.current;
-      start.current = null;
-      setPull(null);
-      skipClick.current = Math.abs(distance) > TAP_TOLERANCE;
-      if (distance < TEAR_AT) return;
+      if (distance < (ready ? TEAR_AT : REFUSE_AT)) {
+        // Papier gibt am Ende etwas schwerer nach. Fehlt noch etwas, hält der Automat es fest.
+        setPull(ready ? distance * (1 - distance / (TEAR_AT * 4)) : distance / 3);
+        return;
+      }
+      letGo();
+      skipClick.current = true;
+      event.currentTarget.releasePointerCapture(event.pointerId);
       // Kurzes Rucken in der Hand, wo es das Gerät kann.
-      navigator.vibrate?.(14);
+      if (ready) navigator.vibrate?.(14);
       onTear();
     },
-    onPointerCancel() {
-      start.current = null;
-      setPull(null);
-    },
+    onPointerUp: letGo,
+    onPointerCancel: letGo,
   };
 
   return (
     // Oben abgeschnitten, damit das Papier im Schlitz verschwindet. Unten und seitlich ist Platz.
     <div className="pointer-events-none absolute -top-[2.125rem] left-7 w-36 [clip-path:inset(0_-2rem_-8rem_-2rem)]">
+      {/* Was nach dem Abreißen im Automaten bleibt */}
+      <span aria-hidden className="absolute inset-x-0 top-0 h-7 bg-accent-solid" style={TORN} />
       <button
         type="submit"
         aria-disabled={printing}
         {...pointer}
         onClick={(event) => {
-          if (skipClick.current) event.preventDefault();
+          // Von der Tastatur ausgelöst ist `detail` 0, das zählt immer.
+          if (skipClick.current && event.detail > 0) event.preventDefault();
           skipClick.current = false;
         }}
-        className={`pointer-events-auto -mt-28 block w-full origin-top cursor-grab touch-none select-none bg-accent-solid px-3 pb-5 pt-[7.75rem] text-center text-ink outline-none active:cursor-grabbing focus-visible:underline ${
-          pull === null ? 'transition-transform duration-300 ease-out' : ''
+        className={`pointer-events-auto relative -mt-28 block w-full origin-[50%_70%] touch-none select-none bg-accent-solid px-3 pb-5 pt-[7.75rem] text-center text-ink outline-none focus-visible:underline ${
+          ready && !printing ? 'cursor-grab active:cursor-grabbing' : ''
+        } ${
+          pull === null
+            ? 'transition-transform duration-300 ease-[cubic-bezier(0.3,1.5,0.6,1)] motion-reduce:transition-none'
+            : ''
         }`}
         style={{
-          ...TORN,
-          transform: printing ? 'translateY(4rem) rotate(-3deg)' : `translateY(${pull ?? 0}px)`,
+          ...(printing ? tornOff('6.625rem') : TORN),
+          transform: printing
+            ? 'translateY(3.5rem) rotate(-5deg)'
+            : `translateY(calc(${ready ? '0.875rem' : '0rem'} + ${pull ?? 0}px))`,
         }}
       >
         <PaperNumber label={printing ? m.printing : m.number} number={number}>
-          <span className="mt-2.5 flex items-center justify-center gap-1.5 text-subhead font-semibold">
-            <ArrowDown aria-hidden className="size-4 motion-safe:animate-nudge" />
-            {m.tear}
+          <span
+            className={`mt-2.5 flex items-center justify-center gap-1.5 text-subhead font-semibold ${
+              printing ? 'invisible' : ''
+            }`}
+          >
+            {ready ? (
+              <>
+                <ArrowDown aria-hidden className="size-4 motion-safe:animate-nudge" />
+                {m.tear}
+              </>
+            ) : (
+              <>
+                <ArrowUp aria-hidden className="size-4" />
+                {m.missing[missing]}
+              </>
+            )}
           </span>
         </PaperNumber>
       </button>

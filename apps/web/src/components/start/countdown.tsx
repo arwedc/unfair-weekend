@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { splitRemaining, type Remaining } from '@/lib/queue/countdown';
 import { useT } from '@/lib/i18n/context';
 
-/** Eine Ziffer auf der Anzeigetafel. `still` lässt das Klappen weg, wenn die Zeit vorspult. */
-function Flap({ char, still }: { char: string; still: boolean }) {
+/** Eine Ziffer auf der Anzeigetafel. */
+function Flap({ char }: { char: string }) {
   const [state, setState] = useState({ now: char, before: char, folds: 0 });
   if (char !== state.now) {
-    setState({ now: char, before: state.now, folds: still ? 0 : state.folds + 1 });
+    setState({ now: char, before: state.now, folds: state.folds + 1 });
   }
   const { now, before, folds } = state;
   const folding = folds > 0;
@@ -40,12 +40,10 @@ const UNITS = [
 /** Restzeit als Fallblatt-Anzeige: Tage, Stunden, Minuten, Sekunden. */
 export function Countdown({
   remaining,
-  still = false,
   className = '',
 }: {
   /** Millisekunden bis zum Start. */
   remaining: number;
-  still?: boolean;
   className?: string;
 }) {
   const { t } = useT();
@@ -62,7 +60,7 @@ export function Countdown({
               .padStart(2, '0')
               .split('')
               .map((char, index) => (
-                <Flap key={index} char={char} still={still} />
+                <Flap key={index} char={char} />
               ))}
           </span>
           <span className="mt-[0.5em] block text-center font-sans text-[max(0.3em,0.6875rem)] font-medium leading-none tracking-normal text-sand-300">
@@ -82,7 +80,7 @@ export function FlapWord({ word, className = '' }: { word: string; className?: s
       className={`flex gap-[0.07em] font-display font-black leading-none ${className}`}
     >
       {word.split('').map((char, index) => (
-        <Flap key={index} char={char} still />
+        <Flap key={index} char={char} />
       ))}
     </span>
   );

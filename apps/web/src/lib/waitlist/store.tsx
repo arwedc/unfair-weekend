@@ -13,7 +13,11 @@ import {
 import { parseRpcError, type OfferCategory, type WaitlistCity } from '@repo/shared';
 import { useT } from '@/lib/i18n/context';
 import { withOwnPlace } from '@/lib/queue/street';
-import type { Place, Waiter, Waitlist } from './types';
+import { replaceHash } from '@/lib/queue/use-hash';
+import { isUuid } from '@/lib/uuid';
+import { demoPlace } from './demo';
+import { JOIN_HREF, readMailKey } from './links';
+import type { MailLink, Place, Waiter, Waitlist } from './types';
 
 /** Hier merkt sich der Browser den Schlüssel zum eigenen Platz. Kein Cookie, der Server sieht ihn nicht. */
 const STORAGE_KEY = 'kiepn.platz';
@@ -24,7 +28,8 @@ const SAVE_DELAY_MS = 700;
 
 export type JoinResult =
   | { status: 'joined'; place: Place }
-  | { status: 'already' }
+  /** Die Adresse steht schon an. `mailSent`: Die Mail zum Bestätigen ging noch einmal raus. */
+  | { status: 'already'; mailSent: boolean }
   | { status: 'failed'; message: string };
 
 interface WaitlistStore {
@@ -36,10 +41,18 @@ interface WaitlistStore {
   settled: boolean;
   /** Wer eingeladen hat, bei Links wie `/platz/42`. */
   invitedBy: Waiter | null;
+  /** Was ein Link aus einer Mail ergeben hat. */
+  mailLink: MailLink | null;
   join: (input: { email: string; city: WaitlistCity; figure: string }) => Promise<JoinResult>;
   change: (patch: { figure?: string; categories?: readonly OfferCategory[] }) => void;
   /** Gibt den Platz auf und löscht alles dazu. `false`, wenn es nicht geklappt hat. */
   leave: () => Promise<boolean>;
+  /** Bestätigt die Adresse mit dem Schlüssel aus der Mail. `false`, wenn es nicht geklappt hat. */
+  confirm: () => Promise<boolean>;
+  /** Der Link aus der Mail ist erledigt, ab jetzt zeigt die Seite den Platz wie sonst. */
+  closeMailLink: () => void;
+  /** Schickt die Mail zum Bestätigen noch einmal. Gibt den Text des Fehlers zurück, sonst `null`. */
+  resend: () => Promise<string | null>;
 }
 
 const WaitlistContext = createContext<WaitlistStore | null>(null);
@@ -75,14 +88,50 @@ function writeToken(token: string | null): void {
 
 /** Der Platz zum Schlüssel. `null`, wenn es ihn nicht mehr gibt, `undefined` bei einer Störung. */
 async function loadPlace(token: string): Promise<Place | null | undefined> {
-  const { data, error } = await (
-    await database()
-  )
-    .rpc('get_waitlist_entry', { p_token: token })
-    .maybeSingle();
-  if (error) return undefined;
-  return data ? { token, ...data } : null;
+  try {
+    const { data, error } = await (
+      await database()
+    )
+      .rpc('get_waitlist_entry', { p_token: token })
+      .maybeSingle();
+    if (error) return undefined;
+    if (!data) return null;
+    const { unconfirmed_email, ...rest } = data;
+    return { token, ...rest, unconfirmedEmail: unconfirmed_email || null };
+  } catch {
+    return undefined;
+  }
 }
+
+/** Tauscht den Schlüssel aus einer Mail gegen den zum Platz. Antworten wie bei `loadPlace`. */
+async function openMailKey(key: string): Promise<string | null | undefined> {
+  if (!isUuid(key)) return null;
+  try {
+    const { data, error } = await (
+      await database()
+    ).rpc('open_waitlist_entry', { p_mail_token: key });
+    return error ? undefined : data;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Sucht den eigenen Platz: über den Link aus einer Mail, sonst den aus einem früheren Besuch. */
+async function findPlace(
+  key: string | null,
+): Promise<{ place: Place | null | undefined; mailLink: MailLink | null }> {
+  let mailLink: MailLink | null = null;
+  if (key !== null) {
+    const token = await openMailKey(key);
+    const place = typeof token === 'string' ? await loadPlace(token) : token;
+    if (place) return { place, mailLink: place.confirmed ? null : { state: 'stamp', key } };
+    mailLink = { state: place === null ? 'gone' : 'failed' };
+  }
+  const token = readToken();
+  return { place: token ? await loadPlace(token) : null, mailLink };
+}
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function WaitlistProvider({
   initial,
@@ -128,30 +177,56 @@ export function WaitlistProvider({
     };
   }, [demo]);
 
-  // --- Eigener Platz aus einem früheren Besuch -----------------------------
-  const [settled, setSettled] = useState(demo);
+  // --- Eigener Platz: aus einem früheren Besuch oder über den Link in einer Mail ---
+  const [settled, setSettled] = useState(false);
+  const [mailLink, setMailLink] = useState<MailLink | null>(null);
+  const first = useRef(initial);
   useEffect(() => {
-    if (demo) return;
-    let stopped = false;
-    const token = readToken();
-    void (token ? loadPlace(token) : Promise.resolve(undefined))
-      .then((found) => {
-        if (stopped || found === undefined) return;
-        if (found === null) writeToken(null);
-        setPlace(found);
-      })
-      .catch(() => {})
-      .then(() => {
-        if (!stopped) setSettled(true);
-      });
+    let latest = 0;
+    const load = async () => {
+      const run = (latest += 1);
+      const key = readMailKey(window.location.hash);
+      const found = await (demo ? demoPlace(first.current, key) : findPlace(key));
+      if (run !== latest) return;
+      if (found.place !== undefined) {
+        if (!demo) writeToken(found.place?.token ?? null);
+        setPlace(found.place);
+      }
+      setMailLink(found.mailLink);
+      setSettled(true);
+      // Der Schlüssel gehört nicht in die Adresszeile, sonst gibt ihn jemand mit dem Link weiter.
+      // Nur nach einer Störung bleibt er stehen, dann hilft neu laden.
+      if (key !== null && found.mailLink?.state !== 'failed') {
+        replaceHash(found.mailLink?.state === 'gone' ? '' : JOIN_HREF);
+      }
+    };
+    const onHashChange = () => {
+      if (readMailKey(window.location.hash) === null) return;
+      setSettled(false);
+      void load();
+    };
+    void load();
+    window.addEventListener('hashchange', onHashChange);
     return () => {
-      stopped = true;
+      latest = -1;
+      window.removeEventListener('hashchange', onHashChange);
     };
   }, [demo]);
 
+  /** Den Platz gibt es nicht mehr, etwa weil er woanders aufgegeben wurde. */
+  const forget = useCallback(() => {
+    writeToken(null);
+    setPlace(null);
+  }, []);
+
   const join = useCallback<WaitlistStore['join']>(
     async ({ email, city, figure }) => {
-      const seat = (token: string, number: number, ahead: number): JoinResult => {
+      const seat = (
+        token: string,
+        number: number,
+        ahead: number,
+        unconfirmedEmail: string | null,
+      ): JoinResult => {
         const joined: Place = {
           token,
           number,
@@ -161,14 +236,16 @@ export function WaitlistProvider({
           ahead,
           behind: 0,
           invited: 0,
+          confirmed: false,
+          unconfirmedEmail,
         };
         setPlace(joined);
         return { status: 'joined', place: joined };
       };
       if (demo) {
-        await new Promise((resolve) => setTimeout(resolve, 700));
+        await pause(700);
         const { people, nextNumber } = (waitlist ?? EMPTY).status;
-        return seat('demo', nextNumber, people);
+        return seat('demo', nextNumber, people, email);
       }
       try {
         const { data, error } = await (
@@ -188,9 +265,9 @@ export function WaitlistProvider({
             message: parseRpcError(error, locale)?.message ?? t.common.noAnswer,
           };
         }
-        if (data.already_waiting) return { status: 'already' };
+        if (data.already_waiting) return { status: 'already', mailSent: data.mail_sent };
         writeToken(data.token);
-        return seat(data.token, data.number, data.ahead);
+        return seat(data.token, data.number, data.ahead, data.mail_sent ? email : null);
       } catch (error) {
         console.error(error);
         return { status: 'failed', message: t.common.noAnswer };
@@ -220,14 +297,92 @@ export function WaitlistProvider({
             ...(figure ? { p_figure: figure } : {}),
             ...(categories ? { p_categories: [...categories] } : {}),
           });
-          if (parseRpcError(error)?.code !== 'WARTEPLATZ_NICHT_GEFUNDEN') return;
-          writeToken(null);
-          setPlace(null);
+          if (parseRpcError(error)?.code === 'WARTEPLATZ_NICHT_GEFUNDEN') forget();
         })().catch(() => {});
       }, SAVE_DELAY_MS);
     },
-    [demo, token],
+    [demo, forget, token],
   );
+
+  // --- Adresse bestätigen ---------------------------------------------------
+  /** Holt den Platz neu. Was man gerade umzieht, bleibt, das ist vielleicht noch nicht gespeichert. */
+  const reload = useCallback(
+    async (own: string) => {
+      const found = await loadPlace(own);
+      if (found === null) forget();
+      if (found) {
+        setPlace(
+          (previous) =>
+            previous && { ...found, figure: previous.figure, categories: previous.categories },
+        );
+      }
+    },
+    [forget],
+  );
+
+  // Die Mail öffnet man oft am Handy. Diese Seite soll trotzdem merken, dass alles erledigt ist.
+  const waiting = Boolean(place?.unconfirmedEmail);
+  useEffect(() => {
+    if (demo || !token || !waiting) return;
+    const check = () => {
+      if (!document.hidden) void reload(token);
+    };
+    const timer = setInterval(check, REFRESH_MS);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [demo, reload, token, waiting]);
+
+  const key = mailLink?.state === 'stamp' ? mailLink.key : null;
+  const confirm = useCallback<WaitlistStore['confirm']>(async () => {
+    if (key === null) return false;
+    if (demo) {
+      await pause(400);
+    } else {
+      try {
+        const { error } = await (
+          await database()
+        ).rpc('confirm_waitlist_entry', { p_mail_token: key });
+        if (parseRpcError(error)?.code === 'WARTEPLATZ_NICHT_GEFUNDEN') {
+          forget();
+          setMailLink({ state: 'gone' });
+          replaceHash('');
+        }
+        if (error) return false;
+      } catch {
+        return false;
+      }
+    }
+    setPlace((previous) => previous && { ...previous, confirmed: true, unconfirmedEmail: null });
+    return true;
+  }, [demo, forget, key]);
+
+  const closeMailLink = useCallback(() => setMailLink(null), []);
+
+  const resend = useCallback<WaitlistStore['resend']>(async () => {
+    if (demo || !token) {
+      await pause(500);
+      return null;
+    }
+    try {
+      const { data, error } = await (
+        await database()
+      ).rpc('resend_waitlist_confirmation', { p_token: token });
+      if (error) {
+        const known = parseRpcError(error, locale);
+        if (known?.code === 'WARTEPLATZ_NICHT_GEFUNDEN') forget();
+        return known?.message ?? t.common.noAnswer;
+      }
+      if (data) return null;
+      // Keine Mail: Entweder ist die Adresse inzwischen bestätigt oder der Versand ist aus.
+      await reload(token);
+      return t.start.place.resendLater;
+    } catch {
+      return t.common.noAnswer;
+    }
+  }, [demo, forget, locale, reload, t, token]);
 
   const leave = useCallback<WaitlistStore['leave']>(async () => {
     if (!token) return true;
@@ -243,6 +398,7 @@ export function WaitlistProvider({
     }
     const left = place?.number;
     setPlace(null);
+    setMailLink(null);
     // Der nächste Stand kommt erst in ein paar Sekunden, bis dahin selbst abziehen.
     setWaitlist((previous) =>
       previous && previous.figures.some(({ number }) => number === left)
@@ -262,11 +418,27 @@ export function WaitlistProvider({
       place,
       settled,
       invitedBy,
+      mailLink,
       join,
       change,
       leave,
+      confirm,
+      closeMailLink,
+      resend,
     }),
-    [waitlist, place, settled, invitedBy, join, change, leave],
+    [
+      waitlist,
+      place,
+      settled,
+      invitedBy,
+      mailLink,
+      join,
+      change,
+      leave,
+      confirm,
+      closeMailLink,
+      resend,
+    ],
   );
   return <WaitlistContext value={store}>{children}</WaitlistContext>;
 }

@@ -1,40 +1,133 @@
 'use client';
 
-import { ArrowLeft, Check, Link2, Shuffle, Share } from 'lucide-react';
+import { Check, ChevronDown, Link2, MailCheck, Send, UserPlus } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { OFFER_CATEGORIES, type OfferCategory } from '@repo/shared';
 import { CategoryTile } from '@/components/offers/category';
 import { Button } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { cheer } from '@/lib/queue/moves';
-import { randomLook } from '@/lib/queue/look';
-import { useConfirm } from '@/lib/use-confirm';
+import { steadyMark, type Mark } from '@/lib/queue/stamp';
 import { useWaitlist } from '@/lib/waitlist/store';
 import type { Place } from '@/lib/waitlist/types';
-import { PaperNumber, TORN } from './paper';
+import { GiveUp } from './give-up';
+import { OwnTicket } from './own-ticket';
 import { Person } from './person';
 
 /**
- * Der eigene Platz: Nummer, Figur zum Umziehen, Wünsche und der Link zum Mitbringen. Wer Leute
- * mitbringt, trägt eine Kiepe. Ein Vorteil beim Start ist das ausdrücklich nicht.
+ * Der eigene Platz. Oben steht groß, dass man fertig ist, oder das eine, was noch fehlt. Alles
+ * andere ist freiwillig und klein. Ein Vorteil beim Start ist mit dem Platz nicht verbunden.
  */
 export function OwnPlace({
   place,
-  onBack,
+  fresh,
+  mark,
+  onDone,
   onLeft,
 }: {
   place: Place;
-  onBack: () => void;
+  /** Eben erst gezogen oder gestempelt. */
+  fresh: boolean;
+  /** Wo man eben selbst gestempelt hat. Sonst sitzt der Abdruck, wo er bei dieser Nummer immer sitzt. */
+  mark: Mark | null;
+  onDone: () => void;
   /** Platz ist aufgegeben und gelöscht. */
   onLeft: () => void;
 }) {
+  const { t } = useT();
+  const m = t.start.place;
+  const title = useRef<HTMLHeadingElement>(null);
+  const portrait = useRef<HTMLSpanElement>(null);
+  const { number, confirmed, unconfirmedEmail } = place;
+  const done = unconfirmedEmail === null;
+
+  useEffect(() => title.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (fresh && portrait.current) cheer(portrait.current, 250);
+  }, [fresh]);
+
+  return (
+    <div className="relative rounded-2xl rounded-tr-arc-lg bg-block-sky p-5 text-ink motion-safe:animate-rise sm:p-7">
+      <div className="flex items-end justify-between gap-4 pr-8">
+        <span aria-hidden className="relative -mt-10 block -rotate-[4deg]">
+          <OwnTicket
+            number={number}
+            open={!done}
+            mark={confirmed ? (mark ?? steadyMark(number)) : null}
+          />
+          {done && !confirmed ? (
+            <span className="absolute -bottom-1 -right-6 grid size-14 rotate-[10deg] place-items-center rounded-full bg-block-coral motion-safe:animate-pop">
+              <Check className="size-8" strokeWidth={3.5} />
+            </span>
+          ) : null}
+        </span>
+        <span ref={portrait} className="block">
+          <Person
+            figure={place.figure}
+            category={place.categories[0]}
+            invited={place.invited}
+            className="h-32 sm:h-36"
+          />
+        </span>
+      </div>
+      {/* Boden unter Zettel und Figur */}
+      <span aria-hidden className="block h-1.5 rounded-full bg-ink" />
+
+      <h1
+        id="start"
+        ref={title}
+        tabIndex={-1}
+        className="mt-5 text-title1 outline-none sm:text-display"
+      >
+        {!done ? m.waiting : fresh ? m.done : m.title(number)}
+      </h1>
+      {done ? (
+        <p className="mt-2 text-body">
+          {fresh ? m.doneText(number) : `${m.ahead(place.ahead)} ${m.behind(place.behind)}`}{' '}
+          {confirmed ? m.mail : m.mailLater}
+        </p>
+      ) : (
+        <>
+          <p className="mt-2 text-body">
+            {m.waitingText.before}
+            <strong className="font-semibold wrap-anywhere">{unconfirmedEmail}</strong>
+            {m.waitingText.after(number)}
+          </p>
+          <p className="mt-2 text-footnote">{m.waitingHint}</p>
+        </>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <Button type="button" onClick={onDone}>
+          {m.finish}
+        </Button>
+        {done ? <Invite number={number} /> : <Resend />}
+      </div>
+      {done ? (
+        <>
+          <p className="mt-2.5 text-footnote">
+            {place.invited > 0 ? (
+              <strong className="font-semibold">{m.basketCount(place.invited)} </strong>
+            ) : null}
+            {m.basketHint}
+          </p>
+          <Wishes place={place} />
+        </>
+      ) : null}
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-1.5 text-caption text-ink/75">
+        {done ? m.leaveHint : m.leaveHintWaiting}
+        <GiveUp onLeft={onLeft} />
+      </div>
+    </div>
+  );
+}
+
+/** Worauf man Lust hat. Zugeklappt, damit es nicht nach einem Pflichtfeld aussieht. */
+function Wishes({ place }: { place: Place }) {
   const { t, labels } = useT();
   const m = t.start.place;
   const { change } = useWaitlist();
-  const title = useRef<HTMLHeadingElement>(null);
-  const portrait = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => title.current?.focus({ preventScroll: true }), []);
 
   /** Neues kommt nach vorn: Das trägt die Figur in der Hand. */
   const toggle = (category: OfferCategory) =>
@@ -45,49 +138,16 @@ export function OwnPlace({
     });
 
   return (
-    <div className="relative rounded-2xl rounded-tr-arc-lg bg-block-sky p-5 text-ink motion-safe:animate-rise sm:p-7">
-      <div className="flex items-end justify-between gap-4 pr-6">
-        <span
+    <details className="group mt-4 border-y border-ink/15">
+      <summary className="flex min-h-11 cursor-pointer list-none py-2 items-center justify-between gap-3 text-subhead font-medium [&::-webkit-details-marker]:hidden">
+        {m.wishes}
+        <ChevronDown
           aria-hidden
-          className="-mt-10 block w-32 -rotate-[4deg] bg-accent-solid px-3 pb-6 pt-5 text-center"
-          style={TORN}
-        >
-          <PaperNumber label={t.start.ticket.number} number={place.number} />
-        </span>
-        <span className="flex items-end gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              change({ figure: randomLook(place.figure) });
-              if (portrait.current) cheer(portrait.current);
-            }}
-            className="btn btn-sm bg-surface-default transition-colors hover:bg-ink hover:text-text-inverse"
-          >
-            <Shuffle aria-hidden />
-            <span className="max-sm:sr-only">{t.start.street.otherFigure}</span>
-          </button>
-          <span ref={portrait} className="-mt-3 block">
-            <Person
-              figure={place.figure}
-              category={place.categories[0]}
-              invited={place.invited}
-              className="h-32 sm:h-36"
-            />
-          </span>
-        </span>
-      </div>
-      {/* Boden unter Zettel und Figur */}
-      <span aria-hidden className="block h-1.5 rounded-full bg-ink" />
-
-      <h1 id="start" ref={title} tabIndex={-1} className="mt-4 text-title1 outline-none">
-        {m.title(place.number)}
-      </h1>
-      <p className="mt-1 text-callout">
-        {m.ahead(place.ahead)} {m.behind(place.behind)} {m.mail}
-      </p>
-
-      <fieldset className="mt-5">
-        <legend className="text-headline">{m.wishes}</legend>
+          className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+        />
+      </summary>
+      <fieldset className="pb-4">
+        <legend className="sr-only">{m.wishes}</legend>
         <p className="text-footnote">{m.wishesHint}</p>
         <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {OFFER_CATEGORIES.map((category) => (
@@ -107,28 +167,14 @@ export function OwnPlace({
           ))}
         </div>
       </fieldset>
-
-      <Invite place={place} />
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="-ml-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-full pl-1.5 pr-3 text-subhead font-semibold hover:bg-ink/10"
-        >
-          <ArrowLeft aria-hidden className="size-4" />
-          {t.start.ticket.back}
-        </button>
-        <GiveUp onLeft={onLeft} />
-      </div>
-    </div>
+    </details>
   );
 }
 
 const noChanges = () => () => {};
 
-/** Link zum Mitbringen, per Teilen-Menü oder zum Kopieren. */
-function Invite({ place }: { place: Place }) {
+/** Link zum Mitbringen: per Teilen-Menü, sonst in die Zwischenablage. */
+function Invite({ number }: { number: number }) {
   const { t } = useT();
   const m = t.start.place;
   const [copied, setCopied] = useState(false);
@@ -137,7 +183,6 @@ function Invite({ place }: { place: Place }) {
     () => typeof navigator.share === 'function',
     () => false,
   );
-  const link = () => new URL(`/platz/${place.number}`, window.location.origin).href;
 
   useEffect(() => {
     if (!copied) return;
@@ -146,95 +191,59 @@ function Invite({ place }: { place: Place }) {
   }, [copied]);
 
   return (
-    <section aria-labelledby="mitbringen" className="mt-5">
-      <h2 id="mitbringen" className="text-headline">
-        {m.basket}
-      </h2>
-      <p className="text-footnote">
-        {place.invited > 0 ? (
-          <strong className="font-semibold">{m.basketCount(place.invited)} </strong>
-        ) : null}
-        {m.basketHint}
-      </p>
-      <div className="mt-2.5 flex flex-wrap gap-2">
-        {canShare ? (
-          <Button
-            type="button"
-            onClick={() => {
-              // Abgebrochen heißt nur: doch nicht geteilt.
-              navigator.share({ text: m.shareText, url: link() }).catch(() => {});
-            }}
-          >
-            <Share aria-hidden />
-            {m.share}
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          variant={canShare ? 'secondary' : 'primary'}
-          onClick={() => {
-            navigator.clipboard
-              .writeText(link())
-              .then(() => setCopied(true))
-              .catch(() => window.prompt(m.copy, link()));
-          }}
-        >
-          {copied ? <Check aria-hidden /> : <Link2 aria-hidden />}
-          <span role="status">{copied ? m.copied : m.copy}</span>
-        </Button>
-      </div>
-    </section>
+    <Button
+      type="button"
+      variant="secondary"
+      onClick={() => {
+        const link = new URL(`/platz/${number}`, window.location.origin).href;
+        if (canShare) {
+          // Abgebrochen heißt nur: doch nicht geteilt.
+          navigator.share({ text: m.shareText, url: link }).catch(() => {});
+          return;
+        }
+        navigator.clipboard
+          .writeText(link)
+          .then(() => setCopied(true))
+          .catch(() => window.prompt(m.copy, link));
+      }}
+    >
+      {copied ? <Link2 aria-hidden /> : <UserPlus aria-hidden />}
+      <span role="status">{copied ? m.copied : m.share}</span>
+    </Button>
   );
 }
 
-/** Platz aufgeben, mit Rückfrage. Löscht den Eintrag samt Adresse sofort. */
-function GiveUp({ onLeft }: { onLeft: () => void }) {
+/** Mail zum Bestätigen noch einmal schicken. */
+function Resend() {
   const { t } = useT();
   const m = t.start.place;
-  const { leave } = useWaitlist();
-  const { open, focusRef, ask, dismiss } = useConfirm();
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
-  if (!open) {
-    return (
-      <button
-        ref={focusRef}
-        type="button"
-        onClick={ask}
-        className="min-h-9 rounded-full px-1 text-subhead font-medium underline underline-offset-4 hover:no-underline"
-      >
-        {m.leave}
-      </button>
-    );
-  }
+  const { resend } = useWaitlist();
+  const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
+  const [error, setError] = useState<string | null>(null);
   return (
-    <div
-      ref={focusRef}
-      tabIndex={-1}
-      role="group"
-      aria-label={m.leave}
-      className="flex basis-full flex-wrap items-center gap-2 rounded-input bg-surface-default p-3 outline-none"
-    >
-      <p className="min-w-48 flex-1 text-footnote">
-        {state === 'failed' ? <span role="alert">{m.leaveFailed}</span> : m.leaveSure}
-      </p>
+    <>
       <Button
         type="button"
-        size="sm"
-        variant="dangerSecondary"
+        variant="secondary"
         disabled={state === 'busy'}
         onClick={() => {
+          if (state === 'sent') return;
           setState('busy');
-          void leave().then((left) => {
-            if (left) onLeft();
-            else setState('failed');
+          setError(null);
+          void resend().then((problem) => {
+            setError(problem);
+            setState(problem ? 'idle' : 'sent');
           });
         }}
       >
-        {m.leaveYes}
+        {state === 'sent' ? <MailCheck aria-hidden /> : <Send aria-hidden />}
+        <span role="status">{state === 'sent' ? m.resent : m.resend}</span>
       </Button>
-      <Button type="button" size="sm" variant="secondary" onClick={dismiss}>
-        {m.leaveNo}
-      </Button>
-    </div>
+      {error ? (
+        <p role="alert" className="basis-full text-footnote font-semibold">
+          {error}
+        </p>
+      ) : null}
+    </>
   );
 }

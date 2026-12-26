@@ -57,6 +57,96 @@ export function fidget(person: Element, random: () => number = Math.random): voi
   );
 }
 
+/** Winkt herüber: Hier bin ich, nimm mich mit. */
+export function greet(person: Element): void {
+  if (prefersReducedMotion() || isBusy(person)) return;
+  const timing = { duration: 1700, easing: 'ease-in-out' };
+  limb(person, 'armBack')?.animate(
+    [
+      turn(0),
+      { ...turn(-150), offset: 0.22 },
+      { ...turn(-126), offset: 0.38 },
+      { ...turn(-152), offset: 0.54 },
+      { ...turn(-126), offset: 0.7 },
+      turn(0),
+    ],
+    timing,
+  );
+  limb(person, 'head')?.animate(
+    [turn(0), { ...turn(-7), offset: 0.25 }, { ...turn(-7), offset: 0.7 }, turn(0)],
+    timing,
+  );
+}
+
+/** Geht kurz in die Knie und schnellt hoch, `strength` 1 ist eine harte Landung. */
+export function bounce(person: Element, strength = 0.3): void {
+  if (prefersReducedMotion()) return;
+  const scale = (x: number, y: number) => ({
+    scale: `${1 + x * strength} ${1 + y * strength}`,
+    transformOrigin: 'bottom',
+  });
+  body(person)?.animate(
+    [
+      scale(0, 0),
+      { ...scale(0.24, -0.3), offset: 0.22 },
+      { ...scale(-0.08, 0.1), offset: 0.6 },
+      scale(0, 0),
+    ],
+    { duration: 240 + 200 * strength, easing: 'ease-out' },
+  );
+}
+
+/** Zuckt zusammen und schaut sich um, weil nebenan jemand vom Himmel fällt. */
+export function startle(person: Element, delay = 0): void {
+  if (prefersReducedMotion()) return;
+  body(person)?.animate(
+    [
+      { translate: '0 0' },
+      { translate: '0 -6%', offset: 0.3 },
+      { translate: '0 0', offset: 0.62 },
+      { translate: '0 -1%', offset: 0.8 },
+      { translate: '0 0' },
+    ],
+    { duration: 440, delay, easing: 'ease-out' },
+  );
+  limb(person, 'head')?.animate(
+    [turn(0), { ...turn(-15), offset: 0.3 }, { ...turn(-11), offset: 0.8 }, turn(0)],
+    { duration: 1300, delay, easing: 'ease-out' },
+  );
+}
+
+/** Rennt auf der Stelle. Die Rückgabe hält sie an. */
+export function sprint(person: Element): () => void {
+  const swing = (degrees: number) => [turn(degrees), turn(-degrees), turn(degrees)];
+  const steps = { duration: 340, iterations: Infinity, easing: 'ease-in-out' };
+  const running = [
+    limb(person, 'leg')?.animate(swing(36), steps),
+    limb(person, 'legBack')?.animate(swing(-36), steps),
+    limb(person, 'arm')?.animate(swing(-40), steps),
+    limb(person, 'armBack')?.animate(swing(40), steps),
+    body(person)?.animate(
+      [
+        { translate: '0 0', rotate: '6deg' },
+        { translate: '0 -3%', rotate: '6deg' },
+        { translate: '0 0', rotate: '6deg' },
+      ],
+      { duration: 170, iterations: Infinity },
+    ),
+  ];
+  return () => running.forEach((animation) => animation?.cancel());
+}
+
+/** Stellt die Glieder von Hand, in Grad. Ohne Angaben hängen sie wieder normal. */
+export function pose(
+  person: Element,
+  angles: Partial<Record<'head' | 'arm' | 'armBack' | 'leg' | 'legBack', number>> = {},
+): void {
+  for (const part of person.querySelectorAll<SVGGElement>('[data-limb]')) {
+    const angle = angles[part.dataset.limb as keyof typeof angles];
+    part.style.transform = angle ? `rotate(${angle.toFixed(1)}deg)` : '';
+  }
+}
+
 /** Kommt von links angelaufen und bleibt an ihrem Platz stehen. */
 export function walkIn(person: HTMLElement, distance: number): Promise<unknown> {
   if (prefersReducedMotion()) return Promise.resolve();

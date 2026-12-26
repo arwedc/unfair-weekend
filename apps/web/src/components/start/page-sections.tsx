@@ -7,10 +7,9 @@ import { Logo, LogoLink } from '@/components/logo';
 import { buttonClass } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import type { Messages } from '@/lib/i18n/messages';
+import { JoinLink } from './join-link';
 
-const JOIN = '#anstellen';
-
-/** Kopf der Startseite für Nutzer. Der Knopf zum Anstellen ist immer da. */
+/** Kopf der Startseite für Nutzer. Der Weg in die Schlange ist immer da. */
 export function StartHeader({ t }: { t: Messages }) {
   const m = t.start;
   return (
@@ -32,9 +31,9 @@ export function StartHeader({ t }: { t: Messages }) {
           <span className="hidden sm:block">
             <LocaleSwitcher />
           </span>
-          <a href={JOIN} className={buttonClass('primary', '', 'sm')}>
+          <JoinLink size="sm" own={m.street.yourSpot}>
             {m.join}
-          </a>
+          </JoinLink>
         </div>
       </div>
     </header>
@@ -77,10 +76,10 @@ export function StartClosing({ t }: { t: Messages }) {
           {m.title}
         </h2>
         <p className="mt-4 text-lead">{m.text}</p>
-        <a href={JOIN} className={buttonClass('primary', 'mt-8', 'lg')}>
+        <JoinLink size="lg" className="mt-8" own={t.start.street.yourSpot}>
           {t.start.join}
           <ArrowRight aria-hidden />
-        </a>
+        </JoinLink>
       </div>
       <Figure
         figure={crew}
@@ -106,6 +105,12 @@ export function StartFooter({ t }: { t: Messages }) {
         >
           <Link href="/partner" className={link}>
             {m.nav.business}
+          </Link>
+          <Link href="/impressum" className={link}>
+            {m.legal.imprint}
+          </Link>
+          <Link href="/datenschutz" className={link}>
+            {m.legal.privacy}
           </Link>
           {CONTACT_EMAIL ? (
             <a href={`mailto:${CONTACT_EMAIL}`} className={link}>

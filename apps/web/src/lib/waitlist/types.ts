@@ -39,4 +39,17 @@ export interface Place {
   ahead: number;
   behind: number;
   invited: number;
+  /** Adresse über den Link in der Mail bestätigt. */
+  confirmed: boolean;
+  /** Dorthin ging die Mail zum Bestätigen. `null`, wenn nichts (mehr) zu bestätigen ist. */
+  unconfirmedEmail: string | null;
 }
+
+/** Was der Link aus einer Mail ergeben hat. */
+export type MailLink =
+  /** Der Platz wartet auf den Stempel. `key` ist der Schlüssel aus der Mail. */
+  | { state: 'stamp'; key: string }
+  /** Den Platz gibt es nicht mehr. */
+  | { state: 'gone' }
+  /** Keine Antwort von der Datenbank. */
+  | { state: 'failed' };

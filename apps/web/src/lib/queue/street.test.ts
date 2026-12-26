@@ -34,6 +34,8 @@ const place = (number: number, extra: Partial<Place> = {}): Place => ({
   ahead: number - 1,
   behind: 0,
   invited: 1,
+  confirmed: false,
+  unconfirmedEmail: null,
   ...extra,
 });
 

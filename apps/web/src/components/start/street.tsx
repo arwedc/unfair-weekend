@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { SKYLINE } from '@/components/figures/figures.generated';
 import { useT } from '@/lib/i18n/context';
-import { cheer, fidget, prefersReducedMotion, walkIn } from '@/lib/queue/moves';
+import { cheer, fidget, prefersReducedMotion, startle, walkIn } from '@/lib/queue/moves';
 import { buildStreet, peopleBeyond, visibleItems, type StreetItem } from '@/lib/queue/street';
 import type { Place, Waitlist } from '@/lib/waitlist/types';
 import { Person } from './person';
@@ -27,6 +27,13 @@ type Target = 'front' | 'end' | 'own';
 export interface StreetHandle {
   /** Kamerafahrt zum Laden, zum freien Platz am Ende oder zum eigenen Platz. */
   ride: (to: Target) => void;
+  /** So viele Pixel fährt die Kamera noch. */
+  cameraLeft: () => number;
+  /**
+   * Bei `x` (im Fenster des Browsers) drängelt sich jemand hinein. Wer dort steht, erschrickt. Gibt
+   * zurück, wo die nächste Person steht, falls es in der Nähe eine gibt.
+   */
+  bump: (x: number) => DOMRect | null;
   /** Welle durch die Leute, ausgehend vom eigenen Platz. */
   wave: () => void;
 }
@@ -36,6 +43,9 @@ const FIRST_VIEW = { from: 0, to: 36, beyond: 0, atShop: true };
 /** Rand neben dem sichtbaren Ausschnitt und Raster, in dem er wächst (beides in Schritten). */
 const MARGIN = 8;
 const GRID = 6;
+
+/** So weit merkt man es, wenn jemand vom Himmel fällt (in Pixeln). */
+const BUMP_REACH = 260;
 
 const position = (at: number) => `calc(var(--front) + var(--step) * ${at})`;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -120,6 +130,8 @@ export function Street({
   const frame = useRef(0);
   /** Hier bleibt die Kamera stehen, auch wenn jemand dazukommt oder das Fenster wächst. */
   const target = useRef<Target | null>(null);
+  /** Wohin die laufende Fahrt führt, als Abstand vom rechten Rand. */
+  const aim = useRef<number | null>(null);
 
   const ride = useCallback(
     (to: Target, jump = false) => {
@@ -135,17 +147,20 @@ export function Street({
       const start = Math.abs(element.scrollLeft);
       const end = Math.min(element.scrollWidth - element.clientWidth, Math.max(0, wanted));
       const distance = Math.abs(end - start);
+      aim.current = null;
       if (distance < 1) return;
       if (jump || prefersReducedMotion()) {
         element.scrollLeft = -end;
         return;
       }
+      aim.current = end;
       const duration = Math.min(2600, 600 + distance * 0.5);
       const began = performance.now();
       const step = (time: number) => {
         const progress = Math.min(1, Math.max(0, (time - began) / duration));
         element.scrollLeft = -(start + (end - start) * easeInOut(progress));
         if (progress < 1) frame.current = requestAnimationFrame(step);
+        else aim.current = null;
       };
       frame.current = requestAnimationFrame(step);
     },
@@ -155,6 +170,7 @@ export function Street({
   const release = useCallback(() => {
     cancelAnimationFrame(frame.current);
     target.current = null;
+    aim.current = null;
   }, []);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -181,7 +197,29 @@ export function Street({
   const wave = useCallback(() => {
     waveFrom(crowd.current, street.own ?? street.length);
   }, [street]);
-  useImperativeHandle(ref, () => ({ ride, wave }), [ride, wave]);
+  const cameraLeft = useCallback(
+    () => (aim.current === null ? 0 : aim.current - Math.abs(scroller.current?.scrollLeft ?? 0)),
+    [],
+  );
+  const bump = useCallback((x: number) => {
+    let nearest: DOMRect | null = null;
+    let least = BUMP_REACH;
+    for (const person of crowd.current?.querySelectorAll('[data-person]') ?? []) {
+      const rect = person.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - x);
+      if (distance < BUMP_REACH) startle(person, distance * 0.7);
+      if (distance >= least) continue;
+      nearest = rect;
+      least = distance;
+    }
+    return nearest;
+  }, []);
+  useImperativeHandle(ref, () => ({ ride, cameraLeft, bump, wave }), [
+    ride,
+    cameraLeft,
+    bump,
+    wave,
+  ]);
 
   // Neue Leute kommen von links angelaufen.
   const newest = useRef<number | null>(null);
