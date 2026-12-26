@@ -1088,6 +1088,7 @@ export type Database = {
           block_days: number;
           cancel_deadline_hours: number;
           id: boolean;
+          launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
           min_discount_percent: number;
@@ -1101,6 +1102,7 @@ export type Database = {
           block_days?: number;
           cancel_deadline_hours?: number;
           id?: boolean;
+          launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
           min_discount_percent?: number;
@@ -1113,6 +1115,7 @@ export type Database = {
           block_days?: number;
           cancel_deadline_hours?: number;
           id?: boolean;
+          launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
           min_discount_percent?: number;
@@ -1281,6 +1284,51 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
+          },
+        ];
+      };
+      waitlist_entries: {
+        Row: {
+          categories: Database['public']['Enums']['offer_category'][];
+          city: Database['public']['Enums']['waitlist_city'];
+          created_at: string;
+          email: string;
+          figure: string;
+          invited_by: number | null;
+          locale: string;
+          number: number;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          categories?: Database['public']['Enums']['offer_category'][];
+          city: Database['public']['Enums']['waitlist_city'];
+          created_at?: string;
+          email: string;
+          figure: string;
+          invited_by?: number | null;
+          locale?: string;
+          number: number;
+          token?: string;
+        };
+        Update: {
+          categories?: Database['public']['Enums']['offer_category'][];
+          city?: Database['public']['Enums']['waitlist_city'];
+          created_at?: string;
+          email?: string;
+          figure?: string;
+          invited_by?: number | null;
+          locale?: string;
+          number?: number;
+          token?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'waitlist_entries_invited_by_fkey';
+            columns: ['invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'waitlist_entries';
+            referencedColumns: ['number'];
           },
         ];
       };
@@ -1767,6 +1815,7 @@ export type Database = {
           block_days: number;
           cancel_deadline_hours: number;
           id: boolean;
+          launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
           min_discount_percent: number;
@@ -1782,6 +1831,55 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      get_waitlist_entry: {
+        Args: { p_token: string };
+        Returns: {
+          ahead: number;
+          behind: number;
+          categories: Database['public']['Enums']['offer_category'][];
+          city: Database['public']['Enums']['waitlist_city'];
+          figure: string;
+          invited: number;
+          number: number;
+        }[];
+      };
+      get_waitlist_figure: {
+        Args: { p_number: number };
+        Returns: {
+          category: Database['public']['Enums']['offer_category'];
+          figure: string;
+          invited: number;
+          number: number;
+        }[];
+      };
+      get_waitlist_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_waitlist_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          launch_at: string;
+          next_number: number;
+          partners: number;
+          people: number;
+          people_koeln: number;
+          people_muenster: number;
+        }[];
+      };
+      join_waitlist: {
+        Args: {
+          p_city: Database['public']['Enums']['waitlist_city'];
+          p_email: string;
+          p_figure: string;
+          p_invited_by?: number;
+          p_locale?: string;
+        };
+        Returns: {
+          ahead: number;
+          already_waiting: boolean;
+          number: number;
+          token: string;
+        }[];
+      };
+      leave_waitlist: { Args: { p_token: string }; Returns: undefined };
       list_location_reviews: {
         Args: { p_limit?: number; p_location_id: string; p_offset?: number };
         Returns: {
@@ -1938,6 +2036,15 @@ export type Database = {
           user_id: string;
         }[];
       };
+      list_waitlist_figures: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category: Database['public']['Enums']['offer_category'];
+          figure: string;
+          invited: number;
+          number: number;
+        }[];
+      };
       log_offer_view: { Args: { p_offer_id: string }; Returns: undefined };
       mark_no_show: {
         Args: { p_voucher_id: string };
@@ -2050,6 +2157,7 @@ export type Database = {
       };
       reject_location: { Args: { p_location_id: string; p_reason?: string }; Returns: Json };
       remove_offer: { Args: { p_offer_id: string; p_reason?: string }; Returns: Json };
+      remove_waitlist_entry: { Args: { p_number: number }; Returns: undefined };
       report_review: {
         Args: {
           p_comment?: string;
@@ -2058,6 +2166,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      set_launch_at: { Args: { p_launch_at?: string }; Returns: string };
       set_review_hidden: {
         Args: { p_hidden: boolean; p_reason?: string; p_review_id: string };
         Returns: {
@@ -2319,6 +2428,7 @@ export type Database = {
           block_days: number;
           cancel_deadline_hours: number;
           id: boolean;
+          launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
           min_discount_percent: number;
@@ -2333,6 +2443,14 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      update_waitlist_entry: {
+        Args: {
+          p_categories?: Database['public']['Enums']['offer_category'][];
+          p_figure?: string;
+          p_token: string;
+        };
+        Returns: undefined;
       };
     };
     Enums: {
@@ -2370,6 +2488,7 @@ export type Database = {
       transfer_status: 'ueberwiesen' | 'zurueckholen' | 'zurueckgeholt' | 'fehlgeschlagen';
       voucher_cancel_reason: 'nutzer' | 'angebot_abgesagt' | 'angebot_entfernt' | 'konto_geloescht';
       voucher_status: 'aktiv' | 'storniert' | 'eingeloest' | 'no_show' | 'abgelaufen';
+      waitlist_city: 'muenster' | 'koeln' | 'andere';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -2527,6 +2646,7 @@ export const Constants = {
       transfer_status: ['ueberwiesen', 'zurueckholen', 'zurueckgeholt', 'fehlgeschlagen'],
       voucher_cancel_reason: ['nutzer', 'angebot_abgesagt', 'angebot_entfernt', 'konto_geloescht'],
       voucher_status: ['aktiv', 'storniert', 'eingeloest', 'no_show', 'abgelaufen'],
+      waitlist_city: ['muenster', 'koeln', 'andere'],
     },
   },
 } as const;
