@@ -7,9 +7,9 @@
  * Karte immer „hier gibt es etwas“. Orte, die gerade nichts anbieten, stehen in Weiß daneben.
  */
 import type { OfferCategory } from '@repo/shared';
+import { logoMarkSmall, type LogoMark } from '@repo/shared/tokens';
 
 import { figureColors, figureGhost } from '../../theme/figure-palette';
-import { LOGO_MARK } from '../brand/logo-mark';
 
 import { PIN_GOODS, type PinGood } from './pin-goods';
 
@@ -59,7 +59,7 @@ export interface MapLook {
   quiet: typeof QUIET_PIN;
   ghost: { color: string; opacity: number };
   goods: Record<OfferCategory, PinGood>;
-  logo: typeof LOGO_MARK;
+  logo: LogoMark;
 }
 
 /** Alles, was die Zeichenfunktionen in der Kartenseite brauchen, als JSON einbettbar. */
@@ -74,7 +74,7 @@ export const MAP_LOOK: MapLook = {
   quiet: QUIET_PIN,
   ghost: figureGhost,
   goods: PIN_GOODS,
-  logo: LOGO_MARK,
+  logo: logoMarkSmall,
 };
 
 /**
@@ -262,12 +262,10 @@ function Look(look) {
     var logo = look.logo, scale = size / logo.height;
     ctx.translate(cx - (logo.width * scale) / 2, cy - size / 2);
     ctx.scale(scale, scale);
-    ctx.fillStyle = look.pin.mark; ctx.strokeStyle = look.pin.mark;
-    logo.shapes.forEach(function (shape) {
-      var path = new Path2D(shape.d);
-      ctx.fill(path, shape.fillRule);
-      if (shape.roundStroke > 0) { ctx.lineWidth = shape.roundStroke; ctx.stroke(path); }
-    });
+    ctx.fillStyle = look.pin.edge;
+    ctx.fill(new Path2D(logo.basket));
+    ctx.fillStyle = look.pin.mark;
+    ctx.fill(new Path2D(logo.letter + logo.cap));
     return target.canvas;
   }
 

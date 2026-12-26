@@ -1,10 +1,9 @@
 import { OFFER_CATEGORIES } from '@repo/shared';
+import { logoMarkSmall } from '@repo/shared/tokens';
 import { describe, expect, it } from 'vitest';
 
 import type { OfferPlace } from '@/features/offers/feed-logic';
 import type { MapLocation } from '@/features/offers/types';
-
-import { LOGO_MARK } from '../brand/logo-mark';
 
 import {
   buildMapHtml,
@@ -328,9 +327,10 @@ describe('setCitiesScript', () => {
     expect(CITY_PIN_MAX_ZOOM).toBeGreaterThan(3);
   });
 
-  it('zeichnet das Logo-K in die Stadt-Nadel', () => {
+  it('zeichnet das Logo in die Stadt-Nadel', () => {
     const html = buildMapHtml({ styleUrl: STYLE_URL });
-    for (const shape of LOGO_MARK.shapes) expect(html).toContain(shape.d);
+    const { letter, cap, basket } = logoMarkSmall;
+    for (const path of [letter, cap, basket]) expect(html).toContain(path);
     expect(html).toContain("look.addImage(map, 'pin-city', look.cityPin())");
   });
 });
