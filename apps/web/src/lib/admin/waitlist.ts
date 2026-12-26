@@ -7,17 +7,31 @@ import type { Page } from './queries';
 /** Kennzahlen aus `get_waitlist_metrics()`. */
 export interface WaitlistMetrics {
   people: number;
+  /** Adresse über den Link in der Mail bestätigt. */
+  confirmed: number;
   invited: number;
   last_24h: number;
   by_city: Partial<Record<WaitlistCity, number>>;
   by_category: Partial<Record<OfferCategory, number>>;
+  /** Mail zum Start: verschickt, im Ausgang, noch nicht angestoßen (nur bestätigte Adressen). */
+  launch_mails: { sent: number; queued: number; missing: number };
 }
 
-/** Ohne `token`: Den Schlüssel zum Platz darf niemand lesen, `*` lehnt die Datenbank deshalb ab. */
-const COLUMNS = 'number, email, city, figure, categories, locale, invited_by, created_at';
+/** Ohne die Schlüssel zum Platz: Die darf niemand lesen, `*` lehnt die Datenbank deshalb ab. */
+const COLUMNS =
+  'number, email, city, figure, categories, locale, invited_by, created_at, confirmed_at, launch_mail_at';
 export type WaitlistEntry = Pick<
   Tables<'waitlist_entries'>,
-  'number' | 'email' | 'city' | 'figure' | 'categories' | 'locale' | 'invited_by' | 'created_at'
+  | 'number'
+  | 'email'
+  | 'city'
+  | 'figure'
+  | 'categories'
+  | 'locale'
+  | 'invited_by'
+  | 'created_at'
+  | 'confirmed_at'
+  | 'launch_mail_at'
 >;
 
 /** So viele Zeilen liefert die Schnittstelle höchstens auf einmal. */

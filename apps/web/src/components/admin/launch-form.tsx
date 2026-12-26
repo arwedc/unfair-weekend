@@ -14,7 +14,7 @@ export function LaunchForm({ action, value }: { action: AdminAction; value: stri
     error,
   }));
   return (
-    <Card className="p-5 sm:p-7">
+    <Card className="p-5 sm:p-6">
       <h2 className="text-title3 text-text-primary">{m.title}</h2>
       <p className="mt-1 max-w-2xl text-callout text-text-secondary">{m.text}</p>
       <form
