@@ -53,16 +53,16 @@ pnpm supabase functions deploy auth-email --use-api --no-verify-jwt
 
 ## 3. Probe-Mail
 
-Als Admin die RPC `send_test_email` aufrufen. Nach höchstens einer Minute ist die E-Mail da. Wenn nicht, zeigt `get_email_status` den Grund:
+Als Admin auf `/admin/betrieb` unter „E-Mails“ auf „Probe-Mail schicken“ klicken. Nach höchstens einer Minute ist die E-Mail da. Wenn nicht, steht der Grund auf derselben Seite:
 
-| Fehler                     | Bedeutung                                                                  |
-| -------------------------- | -------------------------------------------------------------------------- |
-| `HTTP_401`, `HTTP_403`     | API-Schlüssel falsch oder Domain nicht bestätigt                           |
-| `HTTP_400`, `HTTP_422`     | Absender oder Empfänger wird abgelehnt, meist `EMAIL_FROM`                 |
-| `HTTP_402`, `HTTP_429`     | Tageslimit erreicht. Es geht von allein weiter, bis zu einen Tag           |
-| `NICHT_FREIGEGEBEN`        | Adresse steht nicht in `EMAIL_ONLY_TO`                                     |
-| `KEINE_ADRESSE`            | Das Konto hat keine bestätigte Adresse                                     |
-| nichts, aber `overdue` > 0 | Function fehlt oder ein Secret. Der genaue Grund steht im Log der Function |
+| Fehler                 | Bedeutung                                                                  |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `HTTP_401`, `HTTP_403` | API-Schlüssel falsch oder Domain nicht bestätigt                           |
+| `HTTP_400`, `HTTP_422` | Absender oder Empfänger wird abgelehnt, meist `EMAIL_FROM`                 |
+| `HTTP_402`, `HTTP_429` | Tageslimit erreicht. Es geht von allein weiter, bis zu einen Tag           |
+| `NICHT_FREIGEGEBEN`    | Adresse steht nicht in `EMAIL_ONLY_TO`                                     |
+| `KEINE_ADRESSE`        | Das Konto hat keine bestätigte Adresse                                     |
+| „… kommt nicht raus“   | Function fehlt oder ein Secret. Der genaue Grund steht im Log der Function |
 
 ## 4. Anmelde-Mails umstellen
 
@@ -79,7 +79,7 @@ Klappt etwas nicht: Hook ausschalten, dann verschickt wieder Supabase.
 
 ## 5. Einschalten
 
-`set_emails_enabled(true)` als Admin. Ab jetzt entstehen die übrigen E-Mails. Was vorher passiert ist, wird nicht nachgeholt.
+Als Admin auf `/admin/betrieb` unter „E-Mails“ auf „Einschalten“ klicken. Ab jetzt entstehen die übrigen E-Mails. Was vorher passiert ist, wird nicht nachgeholt, außer den Bestätigungen für die Warteliste (Abschnitt 6).
 
 ## 6. Warteliste
 
@@ -88,7 +88,7 @@ Zwei Mails gehen an die Warteliste, beide über `send-email`:
 1. **Bestätigung**, gleich nach dem Anstellen. Der Link führt zum eigenen Platz, dort bestätigt man die Adresse mit einem Klick (Double-Opt-in). Sieben Tage nach der letzten Bestätigungsmail verfällt ein Platz ohne Bestätigung.
 2. **Mail zum Start**, einmal und nur an bestätigte Adressen. Sie geht nicht von allein raus: Ein Admin verschickt sie auf `/admin/warteliste`, frühestens zum Startdatum.
 
-Beide lassen sich auf derselben Seite als Probe an die eigene Adresse schicken (RPC `send_waitlist_test_mails`).
+Beide lassen sich auf derselben Seite als Probe an die eigene Adresse schicken („Proben schicken“).
 
 **Beim Einschalten des Versands** bekommen auch alle ihre Bestätigung, die schon anstehen, 40 pro Minute. Das ist die einzige Mail, die nachgeholt wird. Im Dev-Projekt hält `EMAIL_ONLY_TO` fremde Adressen zurück.
 
