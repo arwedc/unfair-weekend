@@ -173,7 +173,7 @@ const privacy = (f: LegalFacts): LegalText => ({
       id: 'warteliste',
       title: 'Waiting list',
       blocks: [
-        'Before the launch you can join the queue on our website. We store your email address, your city, the figure you chose, what you are interested in, your language and who invited you. Everyone can only see your number, your figure, your first interest and how many people you brought along.',
+        'Before the launch you can join the queue on our website. We only use your email address to write to you when we launch. We also store your city, the figure you chose, what you are interested in, your language and who invited you. Everyone can only see your number, your figure, your first interest and how many people you brought along.',
         'To prevent misuse, we keep a checksum of your internet connection for one day, not the IP address. Your browser stores the key to your place.',
         'The basis is your consent (Art. 6(1)(a) GDPR). You can leave the queue at any time, and we then delete your entry at once. We delete the whole list three months after the launch at the latest.',
       ],
