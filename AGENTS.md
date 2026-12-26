@@ -22,7 +22,7 @@ Das Repo ist ein pnpm-Monorepo: `apps/mobile` (Expo, Ben), `apps/web` (Next.js, 
   4. Commit auf Branch `db/<kurzname>`, PR
 - **Live-Projekt nur mit Bens ausdrücklichem OK.**
 - **Geschäftsregeln nur serverseitig** in Postgres-RPCs. Clients rufen RPCs auf und prüfen Eingaben mit den Zod-Schemas aus `@repo/shared`.
-- **`@repo/shared` nutzen, nicht nachbauen:** `parseRpcError`, `toRpcArgs`, Zod-Schemas, `formatPrice`, `formatDateTime`/`offerTimeLabel` (Europe/Berlin), Kategorien- und Status-Labels, Design-Tokens, `Database`-Typen.
+- **`@repo/shared` nutzen, nicht nachbauen:** `parseRpcError`, `toRpcArgs`, Zod-Schemas, `formatPrice`, `formatDateTime`/`offerTimeLabel` (Europe/Berlin), Kategorien- und Status-Labels, Design-Tokens, Logo, `Database`-Typen.
 - **Geld** in ganzen Cent (`*_cents`). **Zeit** als `timestamptz`, Anzeige immer in Europe/Berlin. **Oberfläche** auf Deutsch.
 - **Fehler** aus RPCs über den Code in `error.message` behandeln (z. B. `AUSGEBUCHT`), nie über freie Texte.
 - **Secrets** nur in `.env`-Dateien, nie committen, nie in Chats oder Cloud-Tasks kopieren. Das Repo ist öffentlich. Der Secret Key gehört nie in App-Code oder `NEXT_PUBLIC_`-/`EXPO_PUBLIC_`-Variablen.

@@ -17,7 +17,7 @@ apps/
 packages/
   shared/            @repo/shared: Typen, Zod-Schemas, Konstanten, Design-Tokens, Hilfsfunktionen
     src/constants/   Kategorien, Statuswerte, Fehlercodes
-    src/tokens/      Design-Tokens (Farben, Abstände, Radien, Schatten, Typografie)
+    src/tokens/      Design-Tokens (Farben, Abstände, Radien, Schatten, Typografie) und das Logo
     src/utils/       Preise, Rabatte, Datum (Europe/Berlin), Zeitlabels
 tooling/db/          @repo/db-tools: Probelauf, SQL-Test-Runner, Typgenerierung, Seed
 supabase/
@@ -71,6 +71,7 @@ Paket-Befehle gezielt: `pnpm --filter @repo/shared test`.
   - Komponenten nutzen nur semantische Tokens (`themes.light.text.primary`, `accent.solid`, `badge.deal` …), keine Hex-Werte.
   - Keine Logos, Farben, Illustrationen oder Texte anderer Apps.
   - Akzent „Gold“, warmes Goldgelb, für App und Website: `#FCC753` (Markenton, Flächen nur mit schwarzem Text) und `#885C11` (Akzent-Text, Links, Icons und Linien auf Weiß).
+  - Logo: Das K ist der Kiepenkerl mit Kappe und Kiepe. Pfade und Farben stehen nur in `packages/shared/src/tokens/logo.ts`. Auf Gold ist die Kiepe weiß, sonst golden. Nach einer Änderung baut `pnpm --filter @repo/web logo` App-Icon, Startbildschirm und Browser-Symbole neu.
 - **Gemeinsame Versionen** (zod, typescript …) stehen im Catalog in `pnpm-workspace.yaml`. In Paketen `"catalog:"` verwenden. React/React Native darf es nur in einer Version geben (Expo-Vorgabe).
 - **Tests:** Vitest für `packages/shared` (neben der Datei: `*.test.ts`), pgTAP für SQL (`supabase/tests/`).
 

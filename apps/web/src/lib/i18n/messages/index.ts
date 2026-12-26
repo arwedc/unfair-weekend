@@ -10,10 +10,10 @@ import { checkinDe, checkinEn } from './sections/checkin';
 import { adminDe, adminEn } from './sections/admin';
 import { adminAreaDe, adminAreaEn } from './sections/admin-area';
 import { onboardingDe, onboardingEn } from './sections/onboarding';
+import { startDe, startEn } from './sections/start';
 import { overviewDe, overviewEn } from './sections/overview';
 import { shellDe, shellEn } from './sections/shell';
 import { homeDe, homeEn } from './sections/home';
-import { startDe, startEn } from './sections/start';
 
 /**
  * Texte der Website. Deutsch ist die Vorlage, Englisch muss dieselbe Form haben
@@ -32,9 +32,9 @@ const de = {
   adminArea: adminAreaDe,
   onboarding: onboardingDe,
   shell: shellDe,
+  start: startDe,
   overview: overviewDe,
   home: homeDe,
-  start: startDe,
 };
 
 export type Messages = typeof de;
@@ -52,9 +52,9 @@ const en: Messages = {
   adminArea: adminAreaEn,
   onboarding: onboardingEn,
   shell: shellEn,
+  start: startEn,
   overview: overviewEn,
   home: homeEn,
-  start: startEn,
 };
 
 const MESSAGES: Record<Locale, Messages> = { de, en };
