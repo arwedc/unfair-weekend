@@ -327,3 +327,9 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 43. **Zahlen auf der Startseite** kommen immer aus der Datenbank. Als Partner zählt ein Unternehmen erst mit freigeschaltetem Standort und eigenem Zugang, vorgemerkte Betriebe ohne Zusage zählen nicht.
 44. **Mails an die Warteliste:** Eine Bestätigung der Adresse (Double-Opt-in) gibt es noch nicht, weil ein Mail-Dienst fehlt. Sie muss vor der ersten Mail dazukommen. Nach dem Start werden die Adressen nicht mehr gebraucht und gelöscht.
 45. **Startdatum:** Ohne Datum in `settings.launch_at` zeigt die Website keinen Countdown, sondern „Öffnet bald“.
+
+**Ergänzt für E-Mails**
+
+46. **E-Mails** gibt es nur, wenn sie zum Betrieb gehören: Entscheidungen über Standorte, Angebote, Bewertungen und Konten sowie Absagen. Keine Werbung. Ohne Versanddienst bleibt der Schalter aus und es wird nichts gesammelt.
+47. **Gründe:** Wer von einer Entscheidung betroffen ist, bekommt die Begründung. Gäste sehen bei einer Absage nur, was der Standort geschrieben hat, nicht die Begründung des Admins an den Partner.
+48. **Sperren durch den Admin** brauchen eine Begründung und ein Ende (höchstens zehn Jahre). Schon geholte Codes bleiben gültig, damit der Partner nicht vor leeren Plätzen steht.

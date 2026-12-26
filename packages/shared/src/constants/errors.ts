@@ -16,7 +16,7 @@ export const RPC_ERROR_MESSAGES = {
   KEIN_PROFIL: 'Zu diesem Konto gibt es kein Profil.',
   NUR_NUTZER: 'Codes können nur mit einem Nutzerkonto geholt werden.',
   PROFIL_UNVOLLSTAENDIG: 'Bitte gib zuerst deinen Vor- und Nachnamen an.',
-  GESPERRT: 'Dein Konto ist wegen verpasster Termine vorübergehend gesperrt.',
+  GESPERRT: 'Dein Konto ist vorübergehend gesperrt.',
   KONTO_NICHT_LOESCHBAR: 'Dieses Konto kann nur vom Admin gelöscht werden.',
 
   // Angebote
@@ -101,7 +101,7 @@ export const RPC_ERROR_MESSAGES_EN = {
   KEIN_PROFIL: 'There is no profile for this account.',
   NUR_NUTZER: 'Codes can only be claimed with a user account.',
   PROFIL_UNVOLLSTAENDIG: 'Please enter your first and last name first.',
-  GESPERRT: 'Your account is temporarily blocked because of missed appointments.',
+  GESPERRT: 'Your account is temporarily blocked.',
   KONTO_NICHT_LOESCHBAR: 'This account can only be deleted by an admin.',
 
   // Offers

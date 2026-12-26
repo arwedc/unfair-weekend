@@ -122,7 +122,7 @@ export const pause: FigureData = {
 export const sonstiges: FigureData = {
   image: sonstigesSvg,
   size: [240, 250],
-  bounds: [7, -37, 246, 288],
+  bounds: [4, -38, 255, 289],
   plane: 'M8 98C8 89 13 84 22 84C112 84 232 104 232 250L8 250Z',
 };
 export const sport: FigureData = {

@@ -6,6 +6,7 @@ import { fontFamily, fontWeight, nativeFontFamily, textStyles } from './typograp
 export * from './contrast';
 export * from './css';
 export * from './layout';
+export * from './logo';
 export * from './palette';
 export * from './themes';
 export * from './typography';
