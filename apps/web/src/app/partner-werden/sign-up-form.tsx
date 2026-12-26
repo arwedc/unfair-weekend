@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Captcha } from '@/components/captcha/captcha';
 import { PasswordInput } from '@/components/password-input';
 import { Button, Field, inputClass, Notice, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
@@ -22,7 +23,11 @@ export function SignUpForm({ consent }: { consent: ReactNode }) {
   const { errors, stale, onChange } = useFieldErrors(state);
 
   useEffect(() => {
-    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    const form = formRef.current;
+    const target =
+      form?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+      form?.querySelector<HTMLElement>('[data-first]');
+    target?.focus();
   }, [state]);
 
   /** Gemeinsame Angaben je Feld: Name, Fehler und Hinweis für Screenreader. */
@@ -37,8 +42,72 @@ export function SignUpForm({ consent }: { consent: ReactNode }) {
     };
   };
 
+  if (state.confirm) {
+    return (
+      <form
+        key="code"
+        ref={formRef}
+        action={action}
+        onSubmit={(event) => submitWithoutReset(event, action)}
+        onChange={onChange}
+        className="space-y-5"
+        noValidate
+      >
+        <p className="text-body text-text-primary">{m.codeIntro(state.confirm)}</p>
+        <input type="hidden" name="email" value={state.confirm} />
+        <Field id="code" label={t.account.reset.code} error={errors.code}>
+          <input
+            {...field('code')}
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            data-first
+            className={`${inputClass} tracking-widest tabular-nums`}
+          />
+        </Field>
+        <Captcha answer={state} />
+        {state.formError && !stale ? <Notice tone="error">{state.formError}</Notice> : null}
+        {state.notice ? <Notice tone="success">{state.notice}</Notice> : null}
+        <Button
+          type="submit"
+          name="schritt"
+          value="bestaetigen"
+          size="lg"
+          disabled={pending}
+          className="w-full"
+        >
+          {pending ? <Spinner /> : null}
+          {pending ? m.confirming : m.confirm}
+        </Button>
+        <div className="flex flex-wrap justify-center gap-x-2">
+          <Button
+            type="submit"
+            name="schritt"
+            value="erneut"
+            variant="ghost"
+            size="sm"
+            disabled={pending}
+          >
+            {t.account.reset.resend}
+          </Button>
+          <Button
+            type="submit"
+            name="schritt"
+            value="andere-adresse"
+            variant="ghost"
+            size="sm"
+            disabled={pending}
+          >
+            {t.account.reset.otherEmail}
+          </Button>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <form
+      key="start"
       ref={formRef}
       action={action}
       onSubmit={(event) => submitWithoutReset(event, action)}
@@ -85,6 +154,7 @@ export function SignUpForm({ consent }: { consent: ReactNode }) {
           maxLength={72}
         />
       </Field>
+      <Captcha answer={state} />
       <p className="text-footnote text-text-secondary">{consent}</p>
       <Button type="submit" size="lg" disabled={pending} className="w-full">
         {pending ? <Spinner /> : null}
