@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Figure } from '@/components/figures/figure';
 import type { FigureData } from '@/components/figures/figures.generated';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
+import { LegalLinks } from '@/components/legal/legal-links';
 import { LogoLink } from '@/components/logo';
 
 /** Fehlerseite oder „Nicht gefunden“: eine Figur, ein Satz dazu und der nächste Schritt. */
@@ -36,7 +37,7 @@ export function StatusMessage({
   );
 }
 
-/** Rahmen für solche Seiten außerhalb von Portal und Admin: nur Logo und Sprache. */
+/** Rahmen für solche Seiten außerhalb von Portal und Admin: Logo, Sprache und Rechtliches. */
 export function StandaloneFrame({
   homeLabel,
   children,
@@ -51,6 +52,7 @@ export function StandaloneFrame({
         <LocaleSwitcher />
       </header>
       <main className="grid flex-1 place-items-center pb-16">{children}</main>
+      <LegalLinks className="border-t border-border-subtle py-4" />
     </div>
   );
 }

@@ -20,7 +20,7 @@ Impressum, Datenschutzerklärung, Nutzungsbedingungen und Partnerbedingungen gib
 - Statistik über Aufrufe auf Grundlage des berechtigten Interesses, 90 Tage mit dem Konto verknüpft.
 - Pflichten nach dem Digital Services Act (Kontaktstelle, Meldungen, Begründungen) und der P2B-Verordnung (Partnerbedingungen): Haben wir sie als kleines Unternehmen vollständig erfüllt?
 - Haftung, Freistellung und Änderungsklauseln in beiden Bedingungen.
-- Warteliste: Die Adresse wird über einen Link in einer E-Mail bestätigt (Double-Opt-in). Wir speichern, wann das war und in welcher Sprache. Der Wortlaut der Einwilligung steht in der Git-Historie. Reicht das als Nachweis?
+- Warteliste: Die Adresse wird über einen Link in einer E-Mail bestätigt (Double-Opt-in). Wir speichern, wann das war und in welcher Sprache. Der Wortlaut der Einwilligung steht in der Git-Historie. Reicht das als Nachweis? Wer die Schlange verlässt, dessen Eintrag löschen wir sofort und den Nachweis gleich mit. Muss er länger bleiben?
 
 ## Wenn sich etwas ändert
 
