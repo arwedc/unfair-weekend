@@ -2,7 +2,7 @@
 
 Impressum, Datenschutzerklärung, Nutzungsbedingungen und Partnerbedingungen gibt es einmal für App und Website, auf Deutsch und Englisch: `packages/shared/src/legal/`. Es gilt die deutsche Fassung.
 
-**Stand: Entwurf.** Die Texte beschreiben, was der Code tut (Stand 25.12.2026). Sie ersetzen keine Rechtsberatung. Solange Angaben fehlen oder niemand sie geprüft hat, steht über jedem Text ein Hinweis.
+**Stand: Entwurf.** Die Texte beschreiben, was der Code tut (Stand 26.12.2026). Sie ersetzen keine Rechtsberatung. Solange Angaben fehlen oder niemand sie geprüft hat, steht über jedem Text ein Hinweis.
 
 ## Bis zur Veröffentlichung
 
@@ -20,7 +20,7 @@ Impressum, Datenschutzerklärung, Nutzungsbedingungen und Partnerbedingungen gib
 - Statistik über Aufrufe auf Grundlage des berechtigten Interesses, 90 Tage mit dem Konto verknüpft.
 - Pflichten nach dem Digital Services Act (Kontaktstelle, Meldungen, Begründungen) und der P2B-Verordnung (Partnerbedingungen): Haben wir sie als kleines Unternehmen vollständig erfüllt?
 - Haftung, Freistellung und Änderungsklauseln in beiden Bedingungen.
-- Warteliste ohne Bestätigung per E-Mail (Double-Opt-in): Reicht das für die Nachricht zum Start?
+- Warteliste: Die Adresse wird über einen Link in einer E-Mail bestätigt (Double-Opt-in). Wir speichern, wann das war und in welcher Sprache. Der Wortlaut der Einwilligung steht in der Git-Historie. Reicht das als Nachweis?
 
 ## Wenn sich etwas ändert
 
