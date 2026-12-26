@@ -15,7 +15,10 @@ export interface WaitlistMetrics {
 
 /** Ohne `token`: Den Schlüssel zum Platz darf niemand lesen, `*` lehnt die Datenbank deshalb ab. */
 const COLUMNS = 'number, email, city, figure, categories, locale, invited_by, created_at';
-export type WaitlistEntry = Omit<Tables<'waitlist_entries'>, 'token'>;
+export type WaitlistEntry = Pick<
+  Tables<'waitlist_entries'>,
+  'number' | 'email' | 'city' | 'figure' | 'categories' | 'locale' | 'invited_by' | 'created_at'
+>;
 
 /** So viele Zeilen liefert die Schnittstelle höchstens auf einmal. */
 const EXPORT_STEP = 1000;
