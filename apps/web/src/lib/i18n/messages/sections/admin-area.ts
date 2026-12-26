@@ -331,11 +331,17 @@ export const adminAreaDe = {
     intro: 'Wer vor dem Start eine Nummer gezogen hat, und wann der Laden aufgeht.',
     launch: {
       title: 'Start',
-      text: 'Läuft als Countdown auf der Startseite, spätestens nach einer halben Minute. Ohne Datum steht dort „Wir öffnen bald“.',
+      text: 'Läuft als Countdown auf der Startseite, spätestens nach einer halben Minute. Ist er bei null, geht der Laden dort von allein auf. Ohne Datum steht dort „Wir öffnen bald“.',
       label: 'Datum und Uhrzeit (Berlin)',
       save: 'Speichern',
       saved: 'Gespeichert.',
       invalid: 'Bitte gib ein gültiges Datum mit Uhrzeit an.',
+      /** Dahinter stehen die Links zu den Stores. */
+      stores: 'Ab dem Start führt die Startseite zu:',
+      storeMissing: (store: string) => `Für ${store} fehlt der Link noch.`,
+      noStores: 'Die Links zur App fehlen noch',
+      noStoresText:
+        'Ohne sie bleibt die Startseite auch nach dem Start bei der Warteliste. Sie gehören in die Einstellungen der Website: APP_STORE_URL und PLAY_STORE_URL.',
     },
     mail: {
       title: 'Mail zum Start',
@@ -347,13 +353,14 @@ export const adminAreaDe = {
       off: 'Der Versand von E-Mails ist aus.',
       offLink: 'Zum Betrieb',
       noDate: 'Leg oben zuerst ein Startdatum fest.',
+      noStores: 'Auf der Startseite fehlen noch die Links zur App.',
       tooEarly: (when: string) => `Verschicken kannst du sie ab dem Start: ${when}.`,
       nobody: 'Noch hat niemand die Adresse bestätigt.',
       finished: 'Alle mit bestätigter Adresse sind versorgt.',
       open: 'Verschicken',
       confirmTitle: 'Mail zum Start verschicken?',
       confirmText: (n: number) =>
-        `${n === 1 ? 'Sie geht an 1 Person' : `Sie geht an ${de.format(n)} Leute, vorn in der Schlange zuerst,`} und lässt sich nicht zurückholen. Steht auf der Startseite schon, wo es die App gibt?`,
+        `${n === 1 ? 'Sie geht an 1 Person' : `Sie geht an ${de.format(n)} Leute, vorn in der Schlange zuerst,`} und lässt sich nicht zurückholen. Probier vorher die Knöpfe zur App auf der Startseite aus.`,
       limit: 'Höchstens so viele Mails',
       limitHint:
         'Leer lassen für alle. Beim nächsten Mal geht es dort weiter, wo du aufgehört hast.',
@@ -722,11 +729,16 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
     intro: 'Who took a number before the launch, and when the shop opens.',
     launch: {
       title: 'Launch',
-      text: 'Runs as a countdown on the start page, after half a minute at the latest. Without a date it says “We open soon”.',
+      text: 'Runs as a countdown on the start page, after half a minute at the latest. At zero the shop opens there by itself. Without a date it says “We open soon”.',
       label: 'Date and time (Berlin)',
       save: 'Save',
       saved: 'Saved.',
       invalid: 'Please enter a valid date and time.',
+      stores: 'From the launch on, the start page leads to:',
+      storeMissing: (store: string) => `The link for ${store} is still missing.`,
+      noStores: 'The links to the app are still missing',
+      noStoresText:
+        'Without them the start page keeps showing the waitlist even after the launch. They belong in the settings of the website: APP_STORE_URL and PLAY_STORE_URL.',
     },
     mail: {
       title: 'Launch email',
@@ -737,13 +749,14 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
       off: 'Emails are turned off.',
       offLink: 'To Operations',
       noDate: 'Set a launch date above first.',
+      noStores: 'The start page still lacks the links to the app.',
       tooEarly: (when: string) => `You can send it from the launch on: ${when}.`,
       nobody: 'Nobody has confirmed their address yet.',
       finished: 'Everyone with a confirmed address is covered.',
       open: 'Send',
       confirmTitle: 'Send the launch email?',
       confirmText: (n: number) =>
-        `It goes to ${n === 1 ? '1 person' : `${en.format(n)} people, front of the queue first,`} and cannot be taken back. Does the start page say where to get the app?`,
+        `It goes to ${n === 1 ? '1 person' : `${en.format(n)} people, front of the queue first,`} and cannot be taken back. Try the app buttons on the start page first.`,
       limit: 'At most this many emails',
       limitHint: 'Leave empty for all. Next time it continues where you stopped.',
       limitInvalid: 'Please enter a whole number from 1.',

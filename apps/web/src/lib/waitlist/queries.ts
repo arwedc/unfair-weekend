@@ -1,18 +1,10 @@
 import 'server-only';
-import { createClient } from '@supabase/supabase-js';
 import { cacheLife, io } from 'next/cache';
-import type { Database } from '@repo/shared';
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/lib/supabase/env';
+import { anonymousClient } from '@/lib/supabase/anonymous';
 import type { Waiter, Waitlist } from './types';
 
 /** So lange wartet die Startseite höchstens auf die Datenbank. Danach kommt sie ohne Zahlen. */
 const TIMEOUT_MS = 2500;
-
-function anonymousClient() {
-  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
 
 /** Uhrzeit dieses Aufrufs, damit Server und Browser den Countdown gleich zeichnen. */
 export async function requestTime(): Promise<number> {

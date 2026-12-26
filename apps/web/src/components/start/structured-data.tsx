@@ -1,7 +1,18 @@
 import type { Messages } from '@/lib/i18n/messages';
+import type { AppStores } from '@/lib/launch/stores';
 
-/** Angaben für Suchmaschinen (schema.org): wer dahintersteckt und die Fragen mit Antworten. */
-export function StructuredData({ t }: { t: Messages }) {
+/**
+ * Angaben für Suchmaschinen (schema.org): wer dahintersteckt, die Fragen mit Antworten und ab dem
+ * Start die App.
+ */
+export function StructuredData({
+  faq,
+  app,
+}: {
+  faq: Messages['start']['faq'];
+  /** `null`, solange es die App noch nicht gibt. */
+  app: AppStores | null;
+}) {
   const site = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
   const data = {
     '@context': 'https://schema.org',
@@ -19,12 +30,26 @@ export function StructuredData({ t }: { t: Messages }) {
         : []),
       {
         '@type': 'FAQPage',
-        mainEntity: t.start.faq.items.map(({ question, answer }) => ({
+        mainEntity: faq.items.map(({ question, answer }) => ({
           '@type': 'Question',
           name: question,
           acceptedAnswer: { '@type': 'Answer', text: answer },
         })),
       },
+      ...(app
+        ? [
+            {
+              '@type': 'MobileApplication',
+              name: 'Kiepn',
+              applicationCategory: 'LifestyleApplication',
+              operatingSystem: [app.ios && 'iOS', app.android && 'Android']
+                .filter(Boolean)
+                .join(', '),
+              installUrl: [app.ios, app.android].filter(Boolean),
+              offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+            },
+          ]
+        : []),
     ],
   };
   return (

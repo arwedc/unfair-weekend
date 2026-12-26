@@ -19,7 +19,7 @@ const SIZES = {
 
 /**
  * Das Preisschild, gleich wie in der App (`PriceTag`): links auf Gold der Deal-Preis mit dem alten
- * Preis, rechts auf Tinte der Rabatt.
+ * Preis, rechts auf Tinte der Rabatt. Liegt es selbst auf Tinte, steht der Rabatt auf Weiß.
  */
 export function PriceTag({
   locale,
@@ -28,6 +28,7 @@ export function PriceTag({
   discount,
   size = 'md',
   sticker = false,
+  onInk = false,
   originalLabel,
   className = '',
 }: {
@@ -39,6 +40,7 @@ export function PriceTag({
   size?: keyof typeof SIZES;
   /** Weißer Rand wie bei den Waren, wenn das Schild selbst auf Gold liegt. */
   sticker?: boolean;
+  onInk?: boolean;
   /** Nur für Screenreader vor dem alten Preis, z. B. „Originalpreis“. Durchgestrichen hören sie nicht. */
   originalLabel?: string;
   className?: string;
@@ -62,7 +64,9 @@ export function PriceTag({
       </span>
       {discount ? (
         <span
-          className={`flex items-center bg-ink px-[0.65em] font-bold leading-none tabular-nums text-text-inverse print:text-ink ${look.off}`}
+          className={`flex items-center px-[0.65em] font-bold leading-none tabular-nums ${
+            onInk ? 'bg-surface-default text-ink' : 'bg-ink text-text-inverse print:text-ink'
+          } ${look.off}`}
         >
           {formatDiscount(discount, locale)}
         </span>

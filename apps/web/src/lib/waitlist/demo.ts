@@ -7,10 +7,23 @@ const HEAD = 120;
 const TAIL = 240;
 
 /**
+ * Wann der Laden beim Ansehen aufgeht. `tage=3` in drei Tagen, `tage=0` hat er schon auf, und jedes
+ * andere Wort (`tage=offen`) heißt: noch kein Datum. `start=10` öffnet in zehn Sekunden.
+ */
+export function demoLaunch(now: number, days = '42', seconds?: string): string | null {
+  if (seconds !== undefined) return new Date(now + Number(seconds) * 1000).toISOString();
+  const count = Number(days);
+  // Nicht genau auf den Tag, sonst steht hinter den Tagen überall null.
+  return Number.isFinite(count)
+    ? new Date(now + (count * 24 - 5.3) * 3_600_000).toISOString()
+    : null;
+}
+
+/**
  * Erfundene Schlange zum Ansehen beim Entwickeln: `/?demo=240`. Im Betrieb gibt es sie nicht, dort
  * stehen nur echte Leute.
  */
-export function demoWaitlist(people: number, now: number, days: number | null = 42): Waitlist {
+export function demoWaitlist(people: number, launchAt: string | null): Waitlist {
   const random = steadyRandom(4711);
   const all: Waiter[] = Array.from({ length: people }, (_, index) => ({
     number: index + 1,
@@ -23,7 +36,7 @@ export function demoWaitlist(people: number, now: number, days: number | null = 
   }));
   return {
     status: {
-      launchAt: days === null ? null : new Date(now + (days * 24 - 5.3) * 3_600_000).toISOString(),
+      launchAt,
       people,
       muenster: Math.round(people * 0.56),
       koeln: Math.round(people * 0.37),
