@@ -1,6 +1,6 @@
-# apps/web: Website für Partner und Admin (Next.js)
+# apps/web: Website für Nutzer, Partner und Admin (Next.js)
 
-Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
+Die Startseite erklärt Nutzern Kiepn und sammelt vor dem Start die Warteliste. Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
 
 ## Start
 
@@ -33,8 +33,10 @@ Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu ba
 ```text
 src/
   proxy.ts            frischt die Sitzung auf, schickt Nicht-Angemeldete zum Login und
-                      Angemeldete von der Startseite in ihren Bereich
-  app/page.tsx        öffentliche Startseite (Teile in components/home)
+                      Angemeldete von /partner in ihren Bereich
+  app/page.tsx        Startseite für Nutzer mit Warteliste (Teile in components/start)
+  app/platz/[nummer]/ Einladung von jemandem aus der Schlange, sonst wie die Startseite
+  app/partner/        Startseite für Unternehmen (Teile in components/home)
   app/(portal)/       Seiten für Partner
   app/(admin)/        Seiten für Admins
   app/…               Login, Registrierung, Passwort vergessen, Antragsstatus (Rahmen in
@@ -52,6 +54,13 @@ Die Website sieht aus wie die App: flache Figuren rund um den Kiepenkerl, kräft
 - **Bogen:** An großen Flächen und Fotos ist genau eine Ecke groß und rund (`rounded-tr-arc-…`).
 - **Figuren:** `Figure`, `Kiepenkerl` und `Drawing` aus `src/components/figures`. Sie sind reine Deko, die Aussage steht immer im Text daneben. Gezeichnet wird nur in der App, `pnpm figures` macht daraus die SVGs.
 - **Ticket mit Kerben** nur für echte Angebote und Codes.
+
+## Startseite und Warteliste
+
+- **Ansehen mit voller Schlange:** `/?demo=240&tage=42` zeigt 240 erfundene Leute und 42 Tage bis zum Start. Das geht nur in der Entwicklung und speichert nichts.
+- **Nur echte Zahlen:** Wartende, Partner und Startdatum kommen aus der Datenbank. Ohne Startdatum steht „BALD“ auf der Tafel. Gesetzt wird es unter Admin → Warteliste, dort gibt es auch die Liste als CSV.
+- **Logik** ohne Oberfläche: `lib/queue` (Schlange, Countdown, Figuren) und `lib/waitlist` (Abfragen, eigener Platz).
+- **Vorschaubild** für geteilte Links: `app/opengraph-image.jpg`, ein Bildschirmfoto der Seite. Ändert sich das erste Bild deutlich, neu aufnehmen (1200 × 630).
 
 ## Regeln
 

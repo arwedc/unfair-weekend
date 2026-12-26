@@ -34,13 +34,21 @@ describe('geschützte Bereiche', () => {
     }
   });
 
-  it('Startseite und Login leiten Angemeldete weiter, laufen also auch durch den Proxy', () => {
-    expect(config.matcher).toContain('/');
+  it('Die Seite für Unternehmen und Login leiten Angemeldete weiter, laufen also auch durch den Proxy', () => {
+    expect(config.matcher).toContain('/partner');
     expect(config.matcher).toContain('/login');
   });
 
   it('öffentliche Seiten bleiben frei', () => {
-    for (const path of ['/', '/login', '/partner-werden', '/passwort-vergessen', '/profilbild']) {
+    for (const path of [
+      '/',
+      '/platz/7',
+      '/partner',
+      '/login',
+      '/partner-werden',
+      '/passwort-vergessen',
+      '/profilbild',
+    ]) {
       expect(isProtectedPath(path), path).toBe(false);
     }
   });

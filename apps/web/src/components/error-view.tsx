@@ -15,7 +15,16 @@ function digestOf(error: unknown): string | null {
 }
 
 /** Fehlerseite eines Bereichs. Menü und Kopfzeile bleiben stehen, nur der Inhalt wird ersetzt. */
-export function ErrorView({ error, retry }: { error: unknown; retry: () => void }) {
+export function ErrorView({
+  error,
+  retry,
+  home = '/partner',
+}: {
+  error: unknown;
+  retry: () => void;
+  /** Wohin „Zum Start“ führt. Angemeldete landen über `/partner` in ihrem Bereich. */
+  home?: string;
+}) {
   const { t } = useT();
   const m = t.common.errorPage;
   const digest = digestOf(error);
@@ -32,7 +41,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
             <RotateCw aria-hidden />
             {m.retry}
           </Button>
-          <Link href="/" className={buttonClass('secondary')}>
+          <Link href={home} className={buttonClass('secondary')}>
             {m.toStart}
           </Link>
         </div>
@@ -47,7 +56,7 @@ export function StandaloneErrorView(props: { error: unknown; retry: () => void }
   const { t } = useT();
   return (
     <StandaloneFrame homeLabel={t.shell.toHome}>
-      <ErrorView {...props} />
+      <ErrorView {...props} home="/" />
     </StandaloneFrame>
   );
 }
