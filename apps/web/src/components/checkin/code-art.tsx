@@ -48,7 +48,7 @@ const CORNERS = [
 ] as const;
 
 /** Muster eines QR-Codes, nicht lesbar. */
-function QrArt({ className = '' }: { className?: string }) {
+export function QrArt({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 15 15" className={className}>
       {CORNERS.map(([x, y]) => (

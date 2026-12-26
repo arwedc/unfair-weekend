@@ -78,12 +78,18 @@
   --radius-arc-lg: 104px;
   --radius-arc-xl: 160px;
 
+  /* Versetzter Schatten aus Papier, wie hinter allen Figuren (`figureGhost` in der App). */
+  --color-ghost: rgb(122 74 0 / 0.2);
+  --drop-shadow-ghost: 4px -5px 0 rgb(122 74 0 / 0.2);
+
   /* Bewegung: immer nur mit motion-safe nutzen. */
   --animate-step-in-forward: step-in-forward 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-step-in-back: step-in-back 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-rise: rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade-in: fade-in 200ms ease-out both;
+  /* Lädt zum Ziehen ein (Rollladen, Zettel) und hört nach ein paar Malen auf. */
+  --animate-nudge: nudge 2.4s ease-in-out 1.2s 6;
 
   @keyframes step-in-forward {
     from {
@@ -133,6 +139,23 @@
     }
     to {
       opacity: 1;
+    }
+  }
+
+  @keyframes nudge {
+    0%,
+    64%,
+    100% {
+      transform: none;
+    }
+    76% {
+      transform: translateY(var(--nudge, 4px));
+    }
+    86% {
+      transform: none;
+    }
+    93% {
+      transform: translateY(calc(var(--nudge, 4px) * 0.5));
     }
   }
 }
@@ -192,6 +215,73 @@
 }
 
 @layer components {
+  /*
+   * Fallblatt wie auf der Anzeigetafel am Bahnhof (Countdown der Startseite). Vier Lagen: oben die
+   * neue Hälfte, unten die alte, darüber klappt erst die alte obere weg und dann die neue untere zu.
+   */
+  .flap {
+    position: relative;
+    display: block;
+    perspective: 5em;
+  }
+
+  .flap > span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background: inherit;
+    backface-visibility: hidden;
+  }
+
+  .flap > .flap-upper {
+    clip-path: inset(0 0 50% 0);
+  }
+
+  .flap > .flap-lower {
+    clip-path: inset(50% 0 0 0);
+  }
+
+  .flap::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    z-index: 1;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--flap-gap, var(--color-ink));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flap > .flap-away {
+      animation: flap-away 130ms ease-in both;
+    }
+
+    .flap > .flap-home {
+      animation: flap-home 170ms 130ms cubic-bezier(0.3, 1.4, 0.6, 1) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flap > .flap-away {
+      display: none;
+    }
+  }
+
+  @keyframes flap-away {
+    to {
+      transform: rotateX(-90deg);
+    }
+  }
+
+  @keyframes flap-home {
+    from {
+      transform: rotateX(90deg);
+    }
+  }
+
   /*
    * Maße der Buttons. Liegt bewusst in der Komponenten-Ebene: So gewinnen Klassen wie `px-3` oder
    * `w-full` an der Stelle, wo der Button benutzt wird.

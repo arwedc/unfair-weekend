@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { format, resolveConfig } from 'prettier';
 import type { OfferCategory } from '@repo/shared';
+import { peopleFiles, type Shape as PartShape } from './people';
 
 /** So legt die App ihre Figuren ab (`features/figures/types.ts`). */
 interface FigureData {
@@ -221,6 +222,37 @@ function horizonSvg(): string {
   );
 }
 
+/** Zeichnungen der App, die nur die Website nutzt und die deshalb nicht in `FIGURES` stehen. */
+const towers = (await import(
+  pathToFileURL(join(source, '../scripts/figures/towers.mjs')).href
+)) as Record<
+  'lamberti' | 'koelnerDom' | 'skyline',
+  () => { width: number; height: number; shapes: readonly (Shape & { ghost: boolean })[] }
+>;
+
+/** Einzelne Pfade: In einem gemeinsamen würden sich gegenläufige Flächen auslöschen. */
+const outlines = (shapes: readonly { d: string; ghost: boolean }[]) =>
+  shapes
+    .filter((item) => item.ghost)
+    .map(({ d }) => `<path d="${path(d)}"/>`)
+    .join('');
+
+/** Umrisse von Münster und Köln hinter der Schlange, nebeneinander wiederholbar. */
+function skylineSvg(): string {
+  const { width, height, shapes } = towers.skyline();
+  return svg([0, -height, width, height], `<g fill="${color('cream')}">${outlines(shapes)}</g>`);
+}
+
+/** Ein Turm mit versetztem Schatten. Der Ursprung liegt unten in der Mitte. */
+function towerSvg(name: 'lamberti' | 'koelnerDom'): string {
+  const { width, height, shapes } = towers[name]();
+  return svg(
+    // Bei St. Lamberti ragt rechts das Kirchenschiff über den Turm hinaus.
+    [-width / 2, -height, name === 'lamberti' ? width + 76 : width, height],
+    `${ghost([9, -11], outlines(shapes))}${fills(shapes)}`,
+  );
+}
+
 /** Die Kiepe mit einer Ware je Kategorie, wie „Deine Kiepe“ im Profil der App (`Basket.tsx`). */
 function basketSvg(): string {
   const [width, visible, scale] = [340, 90, 0.944];
@@ -253,6 +285,9 @@ for (const name of NAMES) files.set(name, figureSvg(name));
 files.set('kiepeWinkt', figureSvg('kiepe', true));
 files.set('stadt', citySvg());
 files.set('horizont', horizonSvg());
+files.set('silhouette', skylineSvg());
+files.set('lamberti', towerSvg('lamberti'));
+files.set('koelnerDom', towerSvg('koelnerDom'));
 files.set('kiepeVoll', basketSvg());
 for (const good of Object.values(GOODS)) files.set(good.name, goodSvg(good));
 
@@ -266,6 +301,9 @@ const entries = NAMES.map((name) => {
   return `export const ${name}: FigureData = { image: ${name}Svg, size: [${width}, ${height}], bounds: [${bounds.join(', ')}]${extra} };`;
 });
 const listFile = join(target, 'figures.generated.ts');
+/** Schreibt eine erzeugte Datei so, wie Prettier sie im Repo erwartet. */
+const write = async (file: string, content: string) =>
+  writeFileSync(file, await format(content, { ...(await resolveConfig(file)), filepath: file }));
 const list = `// Automatisch erzeugt von scripts/figures.ts aus den Figuren der App. Nicht von Hand ändern.
 import type { StaticImageData } from 'next/image';
 import type { OfferCategory } from '@repo/shared';
@@ -293,6 +331,15 @@ export const CITY: StaticImageData = stadtSvg;
 /** Mühle, Giebel und Dom auf einem Hügel, für niedrige goldene Flächen. */
 export const HORIZON: StaticImageData = horizontSvg;
 
+/** Umrisse von Münster und Köln, lässt sich nebeneinander wiederholen. */
+export const SKYLINE: StaticImageData = silhouetteSvg;
+
+/** Türme der Startstädte, unten bündig. */
+export const TOWERS = { muenster: lambertiSvg, koeln: koelnerDomSvg } as const satisfies Record<
+  string,
+  StaticImageData
+>;
+
 /** Die Kiepe mit allen sechs Waren. */
 export const BASKET: StaticImageData = kiepeVollSvg;
 
@@ -303,10 +350,17 @@ export const GOODS: Record<OfferCategory, StaticImageData> = {
     .join('\n  ')}
 };
 `;
-writeFileSync(
-  listFile,
-  await format(list, { ...(await resolveConfig(listFile)), filepath: listFile }),
-);
+await write(listFile, list);
+
+const goodShapes = Object.fromEntries(
+  Object.entries(GOODS).map(([category, { name }]) => [
+    category,
+    figure(name).layers.flatMap((layer) => layer.shapes),
+  ]),
+) as unknown as Record<OfferCategory, readonly PartShape[]>;
+const people = await peopleFiles({ source, palette: figureColors, goods: goodShapes });
+await write(join(target, 'people.generated.ts'), people.data);
+await write(join(target, 'people-parts.generated.ts'), people.parts);
 
 const size = [...files.values()].reduce((sum, content) => sum + content.length, 0);
 console.log(`${files.size} Bilder nach ${target} (${Math.round(size / 1024)} kB)`);
