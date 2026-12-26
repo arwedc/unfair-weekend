@@ -85,7 +85,10 @@ export const RPC_ERROR_MESSAGES = {
   // Warteliste
   ZU_VIELE_VERSUCHE:
     'Hier haben sich gerade sehr viele angestellt. Bitte versuche es in ein paar Minuten noch einmal.',
+  ZU_VIELE_MAILS:
+    'An diese Adresse gingen heute schon drei Mails. Schau auch im Spam-Ordner oder versuche es morgen noch einmal.',
   WARTEPLATZ_NICHT_GEFUNDEN: 'Diesen Platz in der Schlange gibt es nicht mehr.',
+  VERSAND_NICHT_MOEGLICH: 'Diese Mail lässt sich gerade nicht verschicken.',
 
   // Allgemein
   UNGUELTIGE_EINGABE: 'Bitte prüfe deine Eingaben.',
@@ -168,7 +171,10 @@ export const RPC_ERROR_MESSAGES_EN = {
   // Waiting list
   ZU_VIELE_VERSUCHE:
     'A lot of people have just joined the queue from here. Please try again in a few minutes.',
+  ZU_VIELE_MAILS:
+    'We have already sent three emails to this address today. Please check your spam folder or try again tomorrow.',
   WARTEPLATZ_NICHT_GEFUNDEN: 'This place in the queue no longer exists.',
+  VERSAND_NICHT_MOEGLICH: 'This email cannot be sent right now.',
 
   // General
   UNGUELTIGE_EINGABE: 'Please check your input.',

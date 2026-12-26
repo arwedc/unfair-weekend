@@ -47,9 +47,10 @@ export type Database = {
           last_error: string | null;
           next_attempt_at: string;
           payload: NonNullable<Json>;
-          recipient_user_id: string;
+          recipient_user_id: string | null;
           sent_at: string | null;
           status: Database['public']['Enums']['notification_status'];
+          waitlist_number: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -60,9 +61,10 @@ export type Database = {
           last_error?: string | null;
           next_attempt_at?: string;
           payload?: NonNullable<Json>;
-          recipient_user_id: string;
+          recipient_user_id?: string | null;
           sent_at?: string | null;
           status?: Database['public']['Enums']['notification_status'];
+          waitlist_number?: number | null;
         };
         Update: {
           attempts?: number;
@@ -72,11 +74,20 @@ export type Database = {
           last_error?: string | null;
           next_attempt_at?: string;
           payload?: NonNullable<Json>;
-          recipient_user_id?: string;
+          recipient_user_id?: string | null;
           sent_at?: string | null;
           status?: Database['public']['Enums']['notification_status'];
+          waitlist_number?: number | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'email_outbox_waitlist_number_fkey';
+            columns: ['waitlist_number'];
+            isOneToOne: false;
+            referencedRelation: 'waitlist_entries';
+            referencedColumns: ['number'];
+          },
+        ];
       };
       events: {
         Row: {
@@ -1340,11 +1351,14 @@ export type Database = {
         Row: {
           categories: Database['public']['Enums']['offer_category'][];
           city: Database['public']['Enums']['waitlist_city'];
+          confirmed_at: string | null;
           created_at: string;
           email: string;
           figure: string;
           invited_by: number | null;
+          launch_mail_at: string | null;
           locale: string;
+          mail_token: string;
           number: number;
           token: string;
         };
@@ -1352,22 +1366,28 @@ export type Database = {
         Insert: {
           categories?: Database['public']['Enums']['offer_category'][];
           city: Database['public']['Enums']['waitlist_city'];
+          confirmed_at?: string | null;
           created_at?: string;
           email: string;
           figure: string;
           invited_by?: number | null;
+          launch_mail_at?: string | null;
           locale?: string;
+          mail_token?: string;
           number: number;
           token?: string;
         };
         Update: {
           categories?: Database['public']['Enums']['offer_category'][];
           city?: Database['public']['Enums']['waitlist_city'];
+          confirmed_at?: string | null;
           created_at?: string;
           email?: string;
           figure?: string;
           invited_by?: number | null;
+          launch_mail_at?: string | null;
           locale?: string;
+          mail_token?: string;
           number?: number;
           token?: string;
         };
@@ -1541,6 +1561,7 @@ export type Database = {
           voucher_id: string;
         }[];
       };
+      confirm_waitlist_entry: { Args: { p_mail_token: string }; Returns: undefined };
       create_offer: {
         Args: {
           p_address: string;
@@ -1906,9 +1927,11 @@ export type Database = {
           behind: number;
           categories: Database['public']['Enums']['offer_category'][];
           city: Database['public']['Enums']['waitlist_city'];
+          confirmed: boolean;
           figure: string;
           invited: number;
           number: number;
+          unconfirmed_email: string;
         }[];
       };
       get_waitlist_figure: {
@@ -1943,6 +1966,7 @@ export type Database = {
         Returns: {
           ahead: number;
           already_waiting: boolean;
+          mail_sent: boolean;
           number: number;
           token: string;
         }[];
@@ -2132,6 +2156,7 @@ export type Database = {
           status: Database['public']['Enums']['voucher_status'];
         }[];
       };
+      open_waitlist_entry: { Args: { p_mail_token: string }; Returns: string };
       record_dispute: {
         Args: {
           p_amount_cents: number;
@@ -2234,7 +2259,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      resend_waitlist_confirmation: { Args: { p_token: string }; Returns: boolean };
+      send_launch_mails: { Args: { p_limit?: number }; Returns: number };
       send_test_email: { Args: Record<PropertyKey, never>; Returns: number };
+      send_waitlist_test_mails: { Args: Record<PropertyKey, never>; Returns: undefined };
       set_emails_enabled: { Args: { p_enabled: boolean }; Returns: boolean };
       set_launch_at: { Args: { p_launch_at?: string }; Returns: string };
       set_review_hidden: {
@@ -2549,7 +2577,9 @@ export type Database = {
         | 'bewertung_ausgeblendet'
         | 'meldung_bearbeitet'
         | 'konto_gesperrt'
-        | 'test';
+        | 'test'
+        | 'warteliste_bestaetigung'
+        | 'warteliste_start';
       event_type:
         'angebot_angesehen' | 'code_geholt' | 'code_storniert' | 'code_eingeloest' | 'no_show';
       location_status: 'pending' | 'approved' | 'rejected';
@@ -2713,6 +2743,8 @@ export const Constants = {
         'meldung_bearbeitet',
         'konto_gesperrt',
         'test',
+        'warteliste_bestaetigung',
+        'warteliste_start',
       ],
       event_type: [
         'angebot_angesehen',
