@@ -37,13 +37,16 @@ function Feedback({ children }: { children: ReactNode }) {
   );
 }
 
-function useAdminAction(action: AdminAction) {
+function useAdminAction(action: AdminAction, onDone?: () => void) {
   const notify = use(FeedbackContext);
   return useFormAction<AdminActionState>(
     async (prev, formData) => {
       notify(null);
       const state = await action(prev, formData);
-      if (state.done) notify(state.done);
+      if (state.done) {
+        notify(state.done);
+        onDone?.();
+      }
       return state;
     },
     {},
@@ -101,6 +104,8 @@ export function ConfirmAction({
   reasonHint,
   reasonRequired = false,
   confirm,
+  fields,
+  danger = true,
   children,
 }: {
   action: AdminAction;
@@ -109,16 +114,21 @@ export function ConfirmAction({
   open: string;
   title: string;
   text: string;
-  reasonLabel: string;
-  reasonHint: string;
+  /** Ohne Beschriftung fragt sie nur nach, ohne Grund. */
+  reasonLabel?: string;
+  reasonHint?: string;
   reasonRequired?: boolean;
   confirm: string;
+  /** Weitere Angaben über dem Grund, z. B. die Dauer einer Sperre. */
+  fields?: ReactNode;
+  /** `false`, wenn nichts verloren geht. Dann sind die Knöpfe nicht rot. */
+  danger?: boolean;
   children?: ReactNode;
 }) {
   const { t } = useT();
-  // `null`: noch nie geöffnet. Nach dem Abbrechen (`false`) bekommt der Knopf den Fokus zurück.
+  // `null`: noch nie geöffnet. Nach dem Schließen (`false`) bekommt der Knopf den Fokus zurück.
   const [open, setOpen] = useState<boolean | null>(null);
-  const [state, formAction, pending] = useAdminAction(action);
+  const [state, formAction, pending] = useAdminAction(action, () => setOpen(false));
   const field = `grund-${id}`;
 
   if (!open) {
@@ -127,7 +137,7 @@ export function ConfirmAction({
         <Button
           type="button"
           size="sm"
-          variant="dangerSecondary"
+          variant={danger ? 'dangerSecondary' : 'secondary'}
           autoFocus={open === false}
           onClick={() => setOpen(true)}
         >
@@ -150,22 +160,25 @@ export function ConfirmAction({
       <div className="max-w-xl">
         <p className="text-body-strong text-text-primary">{title}</p>
         <p className="mt-1 text-callout text-text-secondary">{text}</p>
+        {fields}
       </div>
-      <Field id={field} label={reasonLabel} hint={reasonHint}>
-        <textarea
-          id={field}
-          name="reason"
-          rows={2}
-          maxLength={REASON_MAX}
-          required={reasonRequired}
-          autoFocus
-          aria-describedby={`${field}-hint`}
-          className={inputClass}
-        />
-      </Field>
+      {reasonLabel ? (
+        <Field id={field} label={reasonLabel} hint={reasonHint}>
+          <textarea
+            id={field}
+            name="reason"
+            rows={2}
+            maxLength={REASON_MAX}
+            required={reasonRequired}
+            autoFocus
+            aria-describedby={`${field}-hint`}
+            className={inputClass}
+          />
+        </Field>
+      ) : null}
       {state.error ? <Notice tone="error">{state.error}</Notice> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" variant="danger" disabled={pending}>
+        <Button type="submit" size="sm" variant={danger ? 'danger' : 'primary'} disabled={pending}>
           {pending ? <Spinner /> : null}
           {confirm}
         </Button>
@@ -173,6 +186,8 @@ export function ConfirmAction({
           type="button"
           size="sm"
           variant="ghost"
+          // Ohne Grund-Feld hier: Ein gehaltenes Enter soll nichts bestätigen.
+          autoFocus={!reasonLabel}
           onClick={() => setOpen(false)}
           disabled={pending}
         >

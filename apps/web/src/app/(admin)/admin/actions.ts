@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { parseRpcError } from '@repo/shared';
-import { reasonProblem, type AdminActionState } from '@/lib/admin/action';
+import { formatDate } from '@repo/shared/utils';
+import { readBlockDays, reasonProblem, type AdminActionState } from '@/lib/admin/action';
 import { requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 import { createClient } from '@/lib/supabase/server';
@@ -13,11 +14,26 @@ import { isUuid } from '@/lib/uuid';
  * Fehler kommen als Text zurück: Geworfene Meldungen blendet Next im Live-Betrieb aus.
  */
 
-/** Was jede Aktion braucht: geprüfte Rolle, Verbindung, Texte und die Angaben aus dem Formular. */
-async function open(formData: FormData, { reasonRequired = false } = {}) {
+/** Was jede Aktion braucht: geprüfte Rolle, Verbindung und Texte. */
+async function connect() {
   await requireAdmin();
   const [supabase, { locale, t }] = await Promise.all([createClient(), getT()]);
   const m = t.adminArea;
+  return {
+    supabase,
+    locale,
+    t,
+    m,
+    failed: (error: { message: string }): AdminActionState => ({
+      error: parseRpcError(error, locale)?.message ?? m.actions.failed,
+    }),
+  };
+}
+
+/** Dazu die Angaben aus dem Formular einer Zeile. */
+async function open(formData: FormData, { reasonRequired = false } = {}) {
+  const context = await connect();
+  const { t, m } = context;
   const id = String(formData.get('id') ?? '');
   const name = String(formData.get('name') ?? '');
   const reason = String(formData.get('reason') ?? '').trim();
@@ -29,17 +45,7 @@ async function open(formData: FormData, { reasonRequired = false } = {}) {
       ? m.actions[problem === 'length' ? 'reasonLength' : 'reasonTooLong']
       : null;
 
-  return {
-    supabase,
-    m,
-    id,
-    name,
-    reason,
-    invalid,
-    failed: (error: { message: string }): AdminActionState => ({
-      error: parseRpcError(error, locale)?.message ?? m.actions.failed,
-    }),
-  };
+  return { ...context, id, name, reason, invalid };
 }
 
 function finish(done: string): AdminActionState {
@@ -126,6 +132,28 @@ export async function dismissReportsAction(
   return error ? failed(error) : finish(m.reviews.dismissed);
 }
 
+/** Gast sperren. Ersetzt eine frühere Sperre durch einen Admin. */
+export async function blockUserAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const { supabase, locale, t, m, id, name, reason, invalid, failed } = await open(formData, {
+    reasonRequired: true,
+  });
+  if (invalid) return { error: invalid };
+  const days = readBlockDays(formData.get('days'));
+  if (!days) return { error: t.common.invalidInput };
+  const { data, error } = await supabase.rpc('block_user', {
+    p_user_id: id,
+    p_reason: reason,
+    p_days: days,
+  });
+  if (error) return failed(error);
+  // Das Ende kommt vom Server: Eine längere Sperre wegen No-Shows bleibt bestehen.
+  const until = formatDate(data, { withWeekday: false, withYear: true, locale });
+  return finish(m.users.blocked(name, until));
+}
+
 export async function unblockUserAction(
   _prev: AdminActionState,
   formData: FormData,
@@ -134,4 +162,27 @@ export async function unblockUserAction(
   if (invalid) return { error: invalid };
   const { error } = await supabase.rpc('unblock_user', { p_user_id: id });
   return error ? failed(error) : finish(m.users.unblocked);
+}
+
+/** Probe-Mail an die eigene Adresse. Geht auch bei ausgeschaltetem Versand. */
+export async function sendTestEmailAction(): Promise<AdminActionState> {
+  const { supabase, m, failed } = await connect();
+  const { error } = await supabase.rpc('send_test_email');
+  return error ? failed(error) : finish(m.operations.testEmailQueued);
+}
+
+async function switchEmails(enabled: boolean): Promise<AdminActionState> {
+  const { supabase, m, failed } = await connect();
+  const { error } = await supabase.rpc('set_emails_enabled', { p_enabled: enabled });
+  return error
+    ? failed(error)
+    : finish(enabled ? m.operations.emailsTurnedOn : m.operations.emailsTurnedOff);
+}
+
+export async function turnOnEmailsAction(): Promise<AdminActionState> {
+  return switchEmails(true);
+}
+
+export async function turnOffEmailsAction(): Promise<AdminActionState> {
+  return switchEmails(false);
 }
