@@ -26,7 +26,9 @@ catalog:
 
 # Install-Skripte von Abhängigkeiten: ausdrücklich erlauben (true) oder ablehnen (false).
 # esbuild (über tsx) bringt sein Binary als optionales Paket mit, das Skript ist unnötig.
+# @sentry/cli lädt so sein Programm für Source Maps nach. Es liegt schon als optionales Paket bei.
 allowBuilds:
+  '@sentry/cli': false
   esbuild: false
 
 # Gemeldete Sicherheitslücken, die uns nicht betreffen. Nur mit Begründung eintragen,

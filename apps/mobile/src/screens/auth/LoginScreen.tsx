@@ -14,6 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthStage, INTRO_WIDTH, type AuthScene } from '@/components/auth/AuthStage';
+import { CaptchaCheck } from '@/components/auth/CaptchaCheck';
 import { NameForm } from '@/components/auth/NameForm';
 import { PasswordResetForm } from '@/components/auth/PasswordResetForm';
 import { RegisterFlow } from '@/components/auth/RegisterFlow';
@@ -472,6 +473,7 @@ export function LoginScreen() {
         onPress={close}
         style={[styles.close, { top: topInset }]}
       />
+      <CaptchaCheck />
     </View>
   );
 }

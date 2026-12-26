@@ -23,11 +23,14 @@ import { PaymentsProvider } from '@/features/payments/stripe-provider';
 import { usePushSetup } from '@/features/push/use-push';
 import { useKeepCodesOffline } from '@/features/vouchers/queries';
 import { hideDevToolsButton } from '@/lib/dev-tools';
+import { startErrorReports } from '@/lib/error-reports';
 import { useLoadLocale, useT } from '@/lib/i18n/context';
 import { queryClient } from '@/lib/query-client';
 import { ErrorScreen } from '@/screens/error/ErrorScreen';
 import { colors, displayFont } from '@/theme';
 import { satoshiFonts } from '@/theme/satoshi.generated';
+
+startErrorReports();
 
 // Splash bleibt sichtbar, bis die Schrift geladen ist (sonst springt der Text).
 void SplashScreen.preventAutoHideAsync();

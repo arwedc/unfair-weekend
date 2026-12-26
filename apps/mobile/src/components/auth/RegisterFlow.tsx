@@ -7,7 +7,7 @@ import Animated, { FadeInLeft, FadeInRight, ReduceMotion } from 'react-native-re
 
 import { LegalInline } from '@/components/legal/LegalInline';
 import { Button, Input, ProgressBar, Text } from '@/components/ui';
-import { signUpWithEmail } from '@/features/auth/api';
+import { CANCELLED, signUpWithEmail } from '@/features/auth/api';
 import {
   authErrorField,
   checkPasswordStep,
@@ -139,6 +139,7 @@ export function RegisterFlow({ onSignIn, onConfirmationSent }: RegisterFlowProps
       const hasSession = await signUpWithEmail(parsed.data, person);
       if (!hasSession) onConfirmationSent(parsed.data.email);
     } catch (caught) {
+      if (caught instanceof ApiError && caught.code === CANCELLED) return;
       haptics.error();
       const message = errorMessage(caught);
       const field = caught instanceof ApiError ? authErrorField(caught.code) : null;

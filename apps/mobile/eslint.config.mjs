@@ -47,5 +47,11 @@ export default defineConfig(
     files: ['scripts/figures/**/*.mjs'],
     languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
   },
+  {
+    files: ['metro.config.js'],
+    languageOptions: {
+      globals: { require: 'readonly', module: 'readonly', __dirname: 'readonly' },
+    },
+  },
   prettier,
 );

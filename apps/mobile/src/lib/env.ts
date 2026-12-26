@@ -20,6 +20,8 @@ function flag(value: string | undefined): boolean {
   return ['1', 'true', 'ja'].includes((value ?? '').trim().toLowerCase());
 }
 
+const webUrl = (process.env.EXPO_PUBLIC_WEB_URL ?? '').trim().replace(/\/+$/, '');
+
 export const env = {
   supabaseUrl: required('EXPO_PUBLIC_SUPABASE_URL', process.env.EXPO_PUBLIC_SUPABASE_URL),
   supabasePublishableKey: required(
@@ -36,7 +38,16 @@ export const env = {
    * Adresse der Partner-Website, ohne Slash am Ende. Der QR-Code enthält dann einen Link
    * auf deren Einlöse-Seite. Leer = der QR-Code enthält nur den Token.
    */
-  webUrl: (process.env.EXPO_PUBLIC_WEB_URL ?? '').trim().replace(/\/+$/, '') || null,
+  webUrl: webUrl || null,
+  /**
+   * Seite der Website, auf der der Bot-Schutz läuft (`features/auth/captcha.ts`). `null` = aus.
+   */
+  captchaPage: flag(process.env.EXPO_PUBLIC_CAPTCHA)
+    ? `${required('EXPO_PUBLIC_WEB_URL', webUrl)}/sicherheitspruefung`
+    : null,
+  /** Ziel der Absturzberichte (`lib/error-reports.ts`). Leer = es wird nichts verschickt. */
+  sentryDsn: (process.env.EXPO_PUBLIC_SENTRY_DSN ?? '').trim() || null,
+  sentryEnvironment: (process.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT ?? '').trim() || 'entwicklung',
   /** Betreiber als JSON für Impressum und Datenschutz, siehe docs/RECHTSTEXTE.md. */
   operator: process.env.EXPO_PUBLIC_OPERATOR,
   /** Postfach für Fragen und Meldungen von Nutzern. Leer = die App bietet keinen Kontakt an. */
