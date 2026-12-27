@@ -21,7 +21,9 @@
     "db:seed": "pnpm --filter @repo/db-tools db:seed",
     "db:demo": "pnpm --filter @repo/db-tools db:demo",
     "db:push-secrets": "pnpm --filter @repo/db-tools db:push-secrets",
-    "pay:e2e": "pnpm --filter @repo/db-tools pay:e2e"
+    "pay:e2e": "pnpm --filter @repo/db-tools pay:e2e",
+    "support:knowledge": "pnpm --filter @repo/db-tools support:knowledge",
+    "support:eval": "pnpm --filter @repo/db-tools support:eval"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

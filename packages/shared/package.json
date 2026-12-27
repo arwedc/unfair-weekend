@@ -14,7 +14,8 @@
     "./types": "./src/types/index.ts",
     "./schemas": "./src/schemas/index.ts",
     "./i18n": "./src/i18n/index.ts",
-    "./legal": "./src/legal/index.ts"
+    "./legal": "./src/legal/index.ts",
+    "./support": "./src/support/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
