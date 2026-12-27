@@ -16,9 +16,10 @@ import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { OnboardingExperience } from '@/components/onboarding/OnboardingExperience';
+import { useQuietUpdates } from '@/features/app-version/use-quiet-updates';
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import { OnboardingProvider } from '@/features/onboarding/onboarding-context';
-import { OfferFiltersProvider } from '@/features/offers/filters-context';
+import { OfferFiltersProvider, useOfferFilters } from '@/features/offers/filters-context';
 import { PaymentsProvider } from '@/features/payments/stripe-provider';
 import { usePushSetup } from '@/features/push/use-push';
 import { useKeepCodesOffline } from '@/features/vouchers/queries';
@@ -27,6 +28,7 @@ import { startErrorReports } from '@/lib/error-reports';
 import { useLoadLocale, useT } from '@/lib/i18n/context';
 import { queryClient } from '@/lib/query-client';
 import { ErrorScreen } from '@/screens/error/ErrorScreen';
+import { UpdateGate } from '@/screens/update/UpdateGate';
 import { colors, displayFont } from '@/theme';
 import { satoshiFonts } from '@/theme/satoshi.generated';
 
@@ -44,7 +46,14 @@ export { ErrorScreen as ErrorBoundary };
 /** Push-Einrichtung. Steht hinter dem Stack, damit ein Tap auf eine Benachrichtigung navigieren kann. */
 function PushBridge() {
   const { userId } = useAuth();
-  usePushSetup(userId);
+  const { cityId } = useOfferFilters();
+  usePushSetup(userId, cityId);
+  return null;
+}
+
+/** Holt Updates ohne Store. Steht hinter dem Stack, weil es wissen muss, welche Seite offen ist. */
+function UpdatesBridge() {
+  useQuietUpdates();
   return null;
 }
 
@@ -129,6 +138,8 @@ export default function RootLayout() {
                   <OnboardingExperience />
                   <PushBridge />
                   <OfflineCodesBridge />
+                  <UpdatesBridge />
+                  <UpdateGate />
                 </BottomSheetModalProvider>
               </OnboardingProvider>
             </OfferFiltersProvider>

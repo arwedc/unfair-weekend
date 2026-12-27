@@ -10,20 +10,34 @@ import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
+import { DEFAULT_CITY_ID, type CityId } from '@/features/offers/cities';
+import { toApiError } from '@/lib/api-error';
 import { getLocale } from '@/lib/i18n/locale-store';
 import { getMessages } from '@/lib/i18n/messages';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme';
 
-import { pushPlatform, type PushAvailability, type PushPermission } from './push-logic';
+import {
+  pushPlatform,
+  pushTargetFromData,
+  type PushAvailability,
+  type PushChoices,
+  type PushKind,
+  type PushPermission,
+} from './push-logic';
 
-/** Muss zu `channelId` in supabase/functions/send-push passen. */
-export const ANDROID_CHANNEL_ID = 'default';
+/** Android-Kanäle. Müssen zu `channelId` in supabase/functions/_shared/push passen. */
+const BOOKINGS_CHANNEL = 'default';
+const OFFERS_CHANNEL = 'angebote';
 
 const TOKEN_KEY = 'push.token';
-const OPT_OUT_KEY = 'push.optOut';
+/** „1“, wenn Nachrichten zu eigenen Buchungen ausgeschaltet sind. */
+const BOOKINGS_OFF_KEY = 'push.bookingsOff';
+/** Konto, das Nachrichten über neue Angebote erlaubt hat. Für ein anderes gilt das nicht. */
+const OFFERS_KEY = 'push.offers';
+const OFFERS_ASKED_KEY = 'push.offersAsked';
 /** Abmelden soll nicht hängen, wenn das Netz weg ist. */
 const UNREGISTER_TIMEOUT_MS = 3000;
 
@@ -43,25 +57,34 @@ export function pushAvailability(): PushAvailability {
   return 'ok';
 }
 
-/** Wie Benachrichtigungen erscheinen, während die App offen ist: als Banner mit Ton. */
+/** Wie Benachrichtigungen erscheinen, während die App offen ist: als Banner, zu Buchungen mit Ton. */
 export function configureNotificationHandler(): void {
   Notifications.setNotificationHandler({
-    handleNotification: () =>
+    handleNotification: ({ request }) =>
       Promise.resolve({
         shouldShowBanner: true,
         shouldShowList: true,
-        shouldPlaySound: true,
+        shouldPlaySound: pushTargetFromData(request.content.data)?.pathname === '/code/[id]',
         shouldSetBadge: false,
       }),
   });
 }
 
-/** Android braucht einen Kanal, bevor die Berechtigung abgefragt wird (ab Android 13). */
-export async function ensureAndroidChannel(): Promise<void> {
+/**
+ * Android braucht die Kanäle, bevor die Berechtigung abgefragt wird (ab Android 13). Fehlt einer,
+ * zeigt das Handy die Nachricht nicht an. Neue Angebote kommen leise.
+ */
+export async function ensureAndroidChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-    name: getMessages(getLocale()).common.pushChannel,
+  const names = getMessages(getLocale()).common.pushChannels;
+  await Notifications.setNotificationChannelAsync(BOOKINGS_CHANNEL, {
+    name: names.bookings,
     importance: Notifications.AndroidImportance.HIGH,
+    lightColor: colors.accent.solid,
+  });
+  await Notifications.setNotificationChannelAsync(OFFERS_CHANNEL, {
+    name: names.offers,
+    importance: Notifications.AndroidImportance.LOW,
     lightColor: colors.accent.solid,
   });
 }
@@ -79,47 +102,89 @@ export async function getPushPermission(): Promise<PushPermission> {
 
 /** Zeigt die System-Abfrage (nur, wenn noch nie gefragt wurde; sonst liefert sie den Stand). */
 export async function requestPushPermission(): Promise<PushPermission> {
-  await ensureAndroidChannel();
+  await ensureAndroidChannels();
   const { status } = await Notifications.requestPermissionsAsync();
   return toPermission(status);
 }
 
-export async function isPushOptedOut(): Promise<boolean> {
+async function currentUserId(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+export async function getPushChoices(): Promise<PushChoices> {
   try {
-    return (await AsyncStorage.getItem(OPT_OUT_KEY)) === '1';
+    const [bookingsOff, offersFor, userId] = await Promise.all([
+      AsyncStorage.getItem(BOOKINGS_OFF_KEY),
+      AsyncStorage.getItem(OFFERS_KEY),
+      currentUserId(),
+    ]);
+    return { bookings: bookingsOff !== '1', offers: userId !== null && offersFor === userId };
+  } catch {
+    return { bookings: true, offers: false };
+  }
+}
+
+async function saveChoice(kind: PushKind, enabled: boolean): Promise<void> {
+  if (kind === 'bookings') {
+    if (enabled) await AsyncStorage.removeItem(BOOKINGS_OFF_KEY);
+    else await AsyncStorage.setItem(BOOKINGS_OFF_KEY, '1');
+    return;
+  }
+  const userId = enabled ? await currentUserId() : null;
+  if (userId) await AsyncStorage.setItem(OFFERS_KEY, userId);
+  else await AsyncStorage.removeItem(OFFERS_KEY);
+}
+
+/** Gewählte Stadt. Neue Angebote zu Interessen kommen nur von dort. */
+let city: CityId = DEFAULT_CITY_ID;
+export function setPushCity(next: CityId): void {
+  city = next;
+}
+
+/** Schickt Gerät, Sprache, Stadt und die beiden Schalter an den Server. Wirft bei Fehlern. */
+async function sendDevice(choices: PushChoices): Promise<boolean> {
+  const projectId = easProjectId();
+  const platform = pushPlatform(Platform.OS);
+  if (pushAvailability() !== 'ok' || !projectId || !platform) return false;
+  if ((await getPushPermission()) !== 'granted') return false;
+
+  await ensureAndroidChannels();
+  const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+  const device = pushTokenSchema.parse({ token, platform, locale: getLocale(), city, ...choices });
+  const { error } = await supabase.rpc('register_push_token', {
+    p_token: device.token,
+    p_platform: device.platform,
+    p_locale: device.locale,
+    p_city: device.city,
+    p_bookings: device.bookings,
+    p_offers: device.offers,
+  });
+  if (error) throw toApiError(error);
+  await AsyncStorage.setItem(TOKEN_KEY, device.token);
+  return true;
+}
+
+/**
+ * Meldet das Gerät beim Server an. Tut nichts ohne echtes Gerät, Berechtigung oder EAS-Projekt und
+ * wirft nie. Braucht eine angemeldete Session. Liefert true, wenn das Gerät gespeichert wurde.
+ */
+export async function registerDevice(): Promise<boolean> {
+  try {
+    const choices = await getPushChoices();
+    return choices.bookings || choices.offers ? await sendDevice(choices) : false;
   } catch {
     return false;
   }
 }
 
-async function setPushOptedOut(value: boolean): Promise<void> {
-  if (value) await AsyncStorage.setItem(OPT_OUT_KEY, '1');
-  else await AsyncStorage.removeItem(OPT_OUT_KEY);
-}
-
-/**
- * Meldet das Gerät beim Server an. Tut nichts ohne echtes Gerät, Berechtigung oder EAS-Projekt.
- * Braucht eine angemeldete Session. Liefert true, wenn ein Token gespeichert wurde.
- */
-export async function registerDevice(): Promise<boolean> {
-  const projectId = easProjectId();
-  const platform = pushPlatform(Platform.OS);
-  if (pushAvailability() !== 'ok' || !projectId || !platform) return false;
-  if (await isPushOptedOut()) return false;
-  if ((await getPushPermission()) !== 'granted') return false;
-
-  await ensureAndroidChannel();
-  const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
-  const parsed = pushTokenSchema.safeParse({ token, platform });
-  if (!parsed.success) return false;
-
-  const { error } = await supabase.rpc('register_push_token', {
-    p_token: parsed.data.token,
-    p_platform: parsed.data.platform,
-  });
-  if (error) return false;
-  await AsyncStorage.setItem(TOKEN_KEY, parsed.data.token);
-  return true;
+/** Löscht das Gerät beim Server. Wirft bei Fehlern. */
+async function removeDevice(): Promise<void> {
+  const token = await AsyncStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  const { error } = await supabase.rpc('unregister_push_token', { p_token: token });
+  if (error) throw toApiError(error);
+  await AsyncStorage.removeItem(TOKEN_KEY);
 }
 
 /**
@@ -129,22 +194,20 @@ export async function registerDevice(): Promise<boolean> {
  */
 export async function unregisterDevice(): Promise<void> {
   try {
-    const token = await AsyncStorage.getItem(TOKEN_KEY);
-    if (!token) return;
     await Promise.race([
-      supabase.rpc('unregister_push_token', { p_token: token }),
+      removeDevice(),
       new Promise((resolve) => setTimeout(resolve, UNREGISTER_TIMEOUT_MS)),
     ]);
-    await AsyncStorage.removeItem(TOKEN_KEY);
   } catch {
     // bewusst ignoriert, Abmelden darf daran nicht scheitern
   }
+  await forgetDevice();
 }
 
-/** Nur den gespeicherten Token vergessen, z. B. nach dem Löschen des Kontos (Server hat ihn schon gelöscht). */
+/** Nur auf dem Gerät vergessen, z. B. nach dem Löschen des Kontos (Server hat es schon gelöscht). */
 export async function forgetDevice(): Promise<void> {
   try {
-    await AsyncStorage.removeItem(TOKEN_KEY);
+    await AsyncStorage.multiRemove([TOKEN_KEY, OFFERS_KEY, OFFERS_ASKED_KEY]);
   } catch {
     // bewusst ignoriert
   }
@@ -156,7 +219,7 @@ export async function forgetDevice(): Promise<void> {
  */
 export async function askForPushAfterClaim(): Promise<void> {
   try {
-    if (pushAvailability() !== 'ok' || (await isPushOptedOut())) return;
+    if (pushAvailability() !== 'ok' || !(await getPushChoices()).bookings) return;
     if ((await getPushPermission()) !== 'undetermined') return;
     if ((await requestPushPermission()) === 'granted') await registerDevice();
   } catch {
@@ -164,15 +227,39 @@ export async function askForPushAfterClaim(): Promise<void> {
   }
 }
 
-/** Schalter im Profil. Liefert den neuen Stand der Berechtigung. */
-export async function setPushEnabled(enabled: boolean): Promise<PushPermission> {
-  if (!enabled) {
-    await setPushOptedOut(true);
-    await unregisterDevice();
-    return getPushPermission();
+/**
+ * Nach dem ersten gemerkten Ort: einmal fragen, ob wir über neue Angebote schreiben dürfen. Ohne
+ * diese Frage fände den Schalter kaum jemand. Ein Nein gilt, danach steht er nur in den Einstellungen.
+ */
+export async function askForOffersAfterFavorite(): Promise<void> {
+  try {
+    if (pushAvailability() !== 'ok' || (await getPushPermission()) === 'denied') return;
+    if ((await getPushChoices()).offers || (await AsyncStorage.getItem(OFFERS_ASKED_KEY))) return;
+    await AsyncStorage.setItem(OFFERS_ASKED_KEY, '1');
+    const m = getMessages(getLocale()).common.offersPrompt;
+    Alert.alert(m.title, m.text, [
+      { text: m.no, style: 'cancel' },
+      { text: m.yes, onPress: () => void setPushChoice('offers', true).catch(() => undefined) },
+    ]);
+  } catch {
+    // bewusst ignoriert, der Ort ist schon gemerkt
   }
-  await setPushOptedOut(false);
-  const permission = await requestPushPermission();
-  if (permission === 'granted') await registerDevice();
-  return permission;
+}
+
+/**
+ * Schalter in den Einstellungen. Kommt der Wunsch nicht beim Server an, gilt wieder der alte Stand
+ * und die Funktion wirft: Wer Nachrichten abschaltet, muss sich darauf verlassen können.
+ */
+export async function setPushChoice(kind: PushKind, enabled: boolean): Promise<void> {
+  const before = await getPushChoices();
+  await saveChoice(kind, enabled);
+  if (enabled && (await requestPushPermission()) !== 'granted') return;
+  const choices = { ...before, [kind]: enabled };
+  try {
+    if (choices.bookings || choices.offers) await sendDevice(choices);
+    else await removeDevice();
+  } catch (error) {
+    await saveChoice(kind, before[kind]);
+    throw error;
+  }
 }

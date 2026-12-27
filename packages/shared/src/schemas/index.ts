@@ -437,11 +437,24 @@ export const settingsSchema = z.object({
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 
-/** register_push_token */
+/** set_min_app_version */
+export const appVersionSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, 'Bitte eine Version wie 1.2.0 angeben.');
+
+/** register_push_token. Was fehlt, bleibt auf dem Server, wie es ist. */
 export const pushTokenSchema = z.object({
   token: z.string().min(1).max(500),
   platform: z.enum(Constants.public.Enums.push_platform),
+  locale: z.enum(['de', 'en']).optional(),
+  city: z.string().max(50).optional(),
+  /** Eigene Buchungen: Erinnerungen, Absagen, ablaufende Codes */
+  bookings: z.boolean().optional(),
+  /** Neue Angebote, nur mit Einwilligung */
+  offers: z.boolean().optional(),
 });
+export type PushTokenInput = z.infer<typeof pushTokenSchema>;
 
 // ---------------------------------------------------------------------------
 // Zahlungen (Variante B)
