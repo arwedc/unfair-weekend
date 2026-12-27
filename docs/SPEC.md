@@ -326,7 +326,7 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 42. **Warteliste:** Anstellen geht mit E-Mail-Adresse und Stadt, ohne Konto. Die gezogene Nummer bleibt, auch wenn jemand davor austritt. Sie zeigt nur, wie lange man schon dabei ist, und verspricht keinen Vorteil beim Start.
 43. **Zahlen auf der Startseite** kommen immer aus der Datenbank. Als Partner zählt ein Unternehmen erst mit freigeschaltetem Standort und eigenem Zugang, vorgemerkte Betriebe ohne Zusage zählen nicht.
 44. **Mails an die Warteliste:** Es gibt nur zwei. Die erste kommt gleich nach dem Anstellen, mit ihr bestätigt man die Adresse (Double-Opt-in). Die Nummer hat man da schon. Die zweite verschickt ein Admin zum Start, einmal und nur an bestätigte Adressen. Wer sieben Tage nach der Bestätigungsmail nicht bestätigt hat, verliert den Platz, und die Adresse wird gelöscht. Pro Adresse gehen höchstens drei Bestätigungsmails am Tag raus, sonst ließen sich fremde Postfächer füllen. Drei Monate nach dem Start wird die ganze Liste gelöscht.
-45. **Startdatum:** Ohne Datum in `settings.launch_at` zeigt die Website keinen Countdown, sondern „Öffnet bald“.
+45. **Startdatum:** Ohne Datum in `settings.launch_at` zeigt die Website keinen Countdown, sondern „Wir öffnen bald“. Ab dem Startdatum führt sie statt in die Warteliste in die App, aber erst, wenn es einen Link zum App Store oder zu Google Play gibt. Einer genügt. Wer die Seite gerade offen hat, sieht den Wechsel, ohne neu zu laden.
 
 **Ergänzt für E-Mails**
 

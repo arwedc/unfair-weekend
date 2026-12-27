@@ -95,6 +95,6 @@ Beide lassen sich auf derselben Seite als Probe an die eigene Adresse schicken (
 **Vor der Mail zum Start:**
 
 - **Tageslimit prüfen.** Kostenlose Tarife erlauben nur wenige Mails am Tag, im Dezember 2026 waren es [100 bei Resend](https://resend.com/docs/knowledge-base/resend-email-quota) und 300 bei Brevo. Ist das Limit erreicht, kommen auch keine Codes zum Anmelden mehr an, ausgerechnet am ersten Tag. Also vorher in einen bezahlten Tarif wechseln oder in Portionen verschicken und Platz für die Codes lassen.
-- **Startseite prüfen.** Der Knopf in der Mail führt dorthin. Ab dem Startdatum steht dort bisher nur „Gleich geht’s los“. Vorher muss sie zeigen, wo es die App gibt. Der Link „Platz löschen“ aus der Mail (`/#platz=…`) muss weiter zum eigenen Platz führen.
+- **Startseite prüfen.** Der Knopf in der Mail führt dorthin. Sie zeigt ab dem Startdatum, wo es die App gibt, aber nur, wenn auf dem Server der Website `APP_STORE_URL` oder `PLAY_STORE_URL` eingetragen ist. Ohne die Links bleibt sie bei „Gleich geht’s los“, und die Mail lässt sich nicht verschicken. Vorher die Knöpfe dort ausprobieren. Der Link „Platz löschen“ aus der Mail (`/#platz=…`) muss weiter zum eigenen Platz führen.
 
 **Zur Wahl des Dienstes:** Im [Brevo-Forum](https://community.brevo.com/t/header-of-transactional-emails-with-no-unsubscribe-links-are-wrongly-still-unsubscribable/1251) steht, dass Brevo jeder Mail einen Abmelde-Knopf mitgibt. Wer ihn benutzt, bekommt danach womöglich auch keine Codes mehr. Das vor der Entscheidung mit dem Support klären.
