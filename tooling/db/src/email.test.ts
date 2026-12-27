@@ -38,6 +38,7 @@ const PAYLOAD = {
   until: '2027-03-01T00:00:00+00:00',
   number: 42,
   mail_token: '0b7c9f1e-5d3a-4c86-9f20-1a2b3c4d5e6f',
+  answer: 'Hallo,\ndein Konto ist wieder <b>frei</b>.',
 };
 const row = (kind: string, extra: Partial<OutboxEmail> = {}): OutboxEmail => ({
   kind,
@@ -112,6 +113,17 @@ describe('Texte', () => {
     for (const kind of ['warteliste_bestaetigung', 'warteliste_start']) {
       expect(notificationContent(row(kind, { payload: { number: 42 } }), SITE), kind).toBeNull();
     }
+  });
+
+  it('Support: Die Mail an den Gast zitiert die Antwort, die ans Team verrät nichts', () => {
+    const answer = renderEmail(notificationContent(row('support_antwort'), SITE)!, 'de', FOOTER);
+    expect(answer.text).toContain('> Hallo,\n> dein Konto ist wieder <b>frei</b>.');
+    expect(answer.html).not.toContain('<b>');
+    expect(notificationContent(row('support_antwort', { payload: {} }), SITE)).toBeNull();
+
+    const request = notificationContent(row('support_anfrage', { payload: {} }), SITE)!;
+    expect(request.link?.url).toBe(`${SITE}/admin/support`);
+    expect(request.quote).toBeUndefined();
   });
 
   it('Warteliste: Link zum eigenen Platz, kein Satz über ein Konto', () => {

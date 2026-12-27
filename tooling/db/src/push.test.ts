@@ -49,6 +49,7 @@ const ROWS: Record<string, Partial<PushRow>> = {
     voucher_id: VOUCHER,
     payload: { ...BOOKING, message: 'Der Ofen ist kaputt.' },
   },
+  support_antwort: { payload: {} },
 };
 const push = (type: string, extra: Partial<PushRow> = {}, locale: PushLocale = 'de', now = NOW) =>
   pushContent(
@@ -90,7 +91,9 @@ describe('alle Arten', () => {
   });
 
   it('ohne Pflichtangaben oder bei unbekannter Art kommt nichts', () => {
-    for (const type of Object.keys(ROWS)) expect(push(type, { payload: {} })).toBeNull();
+    // Eine Antwort vom Team braucht keine Angaben, siehe unten
+    const types = Object.keys(ROWS).filter((type) => type !== 'support_antwort');
+    for (const type of types) expect(push(type, { payload: {} })).toBeNull();
     expect(push('erinnerung', { voucher_id: null })).toBeNull();
     expect(push('gibt_es_nicht', { voucher_id: VOUCHER, payload: BOOKING })).toBeNull();
   });
@@ -235,5 +238,18 @@ describe('Erinnerung und Absage', () => {
     expect(booking('angebot_abgesagt', { message: 'x'.repeat(500) })!.body.length).toBeLessThan(
       220,
     );
+  });
+});
+
+describe('Antwort vom Team', () => {
+  it('führt in den Chat und verrät nichts auf dem Sperrbildschirm', () => {
+    const content = push('support_antwort', { payload: { answer: 'Dein Konto ist frei.' } })!;
+    expect(content).toEqual({
+      title: 'Antwort auf deine Frage',
+      body: 'Unser Team hat dir geschrieben. Tippe hier, um es zu lesen.',
+      url: '/hilfe/chat',
+      channel: 'default',
+      validUntil: new Date('2027-01-21T17:00:00Z'),
+    });
   });
 });

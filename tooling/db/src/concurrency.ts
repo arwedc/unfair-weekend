@@ -357,6 +357,83 @@ export async function runPaidLockTest(): Promise<boolean> {
   return passed;
 }
 
+/**
+ * Sperr-Test für den Kundensupport, nur Rollback, keine Spuren.
+ *
+ * Zwei Geräte derselben Person schicken gleichzeitig ihre erste Nachricht.
+ * Verbindung B wartet, bis A fertig ist (Lock-Timeout), statt ein zweites
+ * Gespräch anzulegen. Bricht A ab, kommt B ganz normal durch.
+ */
+export async function runSupportLockTest(): Promise<boolean> {
+  const setup = createClient('unfair-support-setup');
+  await setup.connect();
+  const guest = await setup.query<{ id: string }>(`
+    select p.id from public.profiles p
+    where p.role = 'nutzer'
+      and not exists (select 1 from public.support_conversations c where c.user_id = p.id)
+    order by p.created_at limit 1
+  `);
+  const userId = guest.rows[0]?.id;
+  if (!userId) {
+    await setup.end();
+    console.log(
+      'Sperr-Test (Support): übersprungen (kein Gast ohne Gespräch, z. B. vor dem Seed).',
+    );
+    return true;
+  }
+
+  const a = createClient('unfair-support-a');
+  const b = createClient('unfair-support-b');
+  await Promise.all([a.connect(), b.connect()]);
+  const send = (client: pg.Client) =>
+    client.query("select public.send_support_message(gen_random_uuid(), 'AUTOTEST Sperr-Test')");
+  let passed = false;
+  try {
+    await a.query('begin');
+    await actAs(a, userId);
+    await send(a);
+
+    await b.query('begin');
+    await b.query("set local lock_timeout = '1500ms'");
+    await actAs(b, userId);
+    await b.query('savepoint before_send');
+    try {
+      await send(b);
+      console.error('  ✗ Verbindung B legte trotz offener Nachricht von A ein Gespräch an.');
+    } catch (error) {
+      if ((error as pg.DatabaseError).code !== '55P03') throw error;
+      await b.query('rollback to savepoint before_send');
+      await a.query('rollback');
+      await send(b);
+      passed = true;
+    }
+  } catch (error) {
+    console.error(`  ✗ Unerwarteter Fehler: ${describePgError(error)}`);
+  } finally {
+    await Promise.all([
+      a.query('rollback').catch(() => undefined),
+      b.query('rollback').catch(() => undefined),
+    ]);
+    await Promise.all([a.end(), b.end()]);
+  }
+
+  const left = await setup.query<{ n: string }>(
+    "select count(*) as n from public.support_messages where body = 'AUTOTEST Sperr-Test'",
+  );
+  await setup.end();
+  if (Number(left.rows[0]?.n) !== 0) {
+    passed = false;
+    console.error('  ✗ Eine Testnachricht ist nach dem Rollback noch da!');
+  }
+
+  console.log(
+    passed
+      ? '  ✓ Sperr-Test (Support): gleichzeitige erste Nachrichten warten aufeinander, nichts gespeichert'
+      : '  ✗ Sperr-Test (Support) fehlgeschlagen',
+  );
+  return passed;
+}
+
 // Direktaufruf: tsx src/concurrency.ts race
 if (process.argv[1]?.endsWith('concurrency.ts')) {
   assertDevProject('SUPABASE_DB_URL');
@@ -366,6 +443,8 @@ if (process.argv[1]?.endsWith('concurrency.ts')) {
       ? await runRaceTest()
       : mode === 'paylock'
         ? await runPaidLockTest()
-        : await runLockTest();
+        : mode === 'support'
+          ? await runSupportLockTest()
+          : await runLockTest();
   process.exitCode = ok ? 0 : 1;
 }

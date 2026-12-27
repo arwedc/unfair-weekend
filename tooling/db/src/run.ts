@@ -12,12 +12,12 @@
  *   pnpm db:test                    Migrationen + alle Tests
  *   pnpm db:test -- claim           nur Testdateien, deren Name „claim“ enthält
  *
- * Danach (ohne Filter) der Sperr-Test für claim_voucher, siehe concurrency.ts.
+ * Danach (ohne Filter) die Sperr-Tests mit zwei Verbindungen, siehe concurrency.ts.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type pg from 'pg';
-import { runLockTest, runPaidLockTest } from './concurrency';
+import { runLockTest, runPaidLockTest, runSupportLockTest } from './concurrency';
 import { createClient, describePgError } from './db';
 import { repoRoot, requireEnv } from './env';
 import { readAppliedVersions, readMigrationFiles } from './migrations';
@@ -167,7 +167,7 @@ async function main(): Promise<void> {
     if (pending > 0) {
       console.log('Sperr-Test: übersprungen (offene Migrationen sind nur im Probelauf vorhanden).');
     } else {
-      success = (await runLockTest()) && (await runPaidLockTest());
+      success = (await runLockTest()) && (await runPaidLockTest()) && (await runSupportLockTest());
     }
   }
   process.exitCode = success ? 0 : 1;
