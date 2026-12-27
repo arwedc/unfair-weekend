@@ -79,6 +79,7 @@ export const config = {
     '/auszahlungen/:path*',
     '/profil/:path*',
     '/admin/:path*',
+    '/zweiter-faktor',
     '/registrieren',
     '/antrag',
     '/login',

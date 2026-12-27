@@ -14,6 +14,7 @@ export const PROTECTED_PREFIXES = [
   '/auszahlungen',
   '/profil',
   '/admin',
+  '/zweiter-faktor',
   '/registrieren',
   '/antrag',
 ] as const;

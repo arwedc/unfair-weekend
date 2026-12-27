@@ -4,6 +4,7 @@ import { PasswordForm } from '@/components/account/password-form';
 import { PasswordIntro } from '@/components/account/password-intro';
 import { FreshOnVisit } from '@/components/fresh-on-visit';
 import { BackLink, Loading, PageHeader, Skeleton } from '@/components/ui';
+import { getSecondFactorDevices } from '@/lib/admin/queries';
 import { getMyEmail, requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
 
@@ -13,10 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function PasswordSection() {
-  const [email] = await Promise.all([getMyEmail(), requireAdmin()]);
+  await requireAdmin();
+  const [email, devices] = await Promise.all([getMyEmail(), getSecondFactorDevices()]);
   return (
     <FreshOnVisit>
-      <PasswordForm email={email ?? ''} />
+      <PasswordForm email={email ?? ''} withCode={devices.length > 0} />
     </FreshOnVisit>
   );
 }

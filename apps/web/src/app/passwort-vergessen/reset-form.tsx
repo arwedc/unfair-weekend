@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { FactorCodeField } from '@/components/account/factor-code-field';
 import { Captcha } from '@/components/captcha/captcha';
 import { PasswordInput } from '@/components/password-input';
 import { Button, buttonClass, Field, inputClass, Notice, Spinner } from '@/components/ui';
@@ -18,7 +19,7 @@ export function ResetForm() {
   const [state, action, pending] = useFormAction(
     resetPasswordAction,
     START,
-    ({ step, email }, formError) => ({ step, email, formError }),
+    ({ step, email, factor }, formError) => ({ step, email, factor, formError }),
   );
   const { step, email, errors = {} } = state;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -128,6 +129,9 @@ export function ResetForm() {
                   aria-describedby={errors.password ? 'password-error' : 'password-hint'}
                 />
               </Field>
+              {step === 'password' && state.factor ? (
+                <FactorCodeField error={errors.code} hint={m.factorHint} />
+              ) : null}
             </>
           )}
 
