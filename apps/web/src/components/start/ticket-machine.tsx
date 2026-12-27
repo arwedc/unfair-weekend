@@ -191,7 +191,7 @@ export function TicketMachine({
               href="/datenschutz"
               className="underline decoration-current/40 underline-offset-2 hover:decoration-current"
             >
-              {t.start.legal.privacy}
+              {t.start.privacy}
             </Link>
           </p>
         )}

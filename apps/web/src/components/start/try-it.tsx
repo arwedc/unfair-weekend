@@ -15,7 +15,12 @@ const SCAN_AT = -96;
 const TAP_TOLERANCE = 6;
 
 /** Ablauf zum Mitspielen: Angebot antippen, Ticket an das Handy der Kochschule halten, eingelöst. */
-export function TryIt() {
+export function TryIt({
+  text,
+}: {
+  /** Satz unter der Überschrift, vor und nach dem Start ein anderer. */
+  text: string;
+}) {
   const { locale, t } = useT();
   const m = t.start.how;
   const [step, setStep] = useState(0);
@@ -29,7 +34,7 @@ export function TryIt() {
         <h2 id="ablauf-titel" className="text-section text-text-primary">
           {m.title}
         </h2>
-        <p className="mt-3 max-w-xl text-lead text-text-secondary">{m.text}</p>
+        <p className="mt-3 max-w-xl text-lead text-text-secondary">{text}</p>
         <ol className="mt-8 space-y-2">
           {m.steps.map(({ title, text }, index) => (
             <li key={title}>

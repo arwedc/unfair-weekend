@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -36,6 +37,8 @@ interface WaitlistStore {
   waitlist: Waitlist;
   /** Hat die Datenbank geantwortet? Sonst zeigt die Seite keine Zahlen. */
   known: boolean;
+  /** Der Laden ist aufgegangen, während diese Seite schon offen war. */
+  justOpened: boolean;
   place: Place | null;
   /** Ist klar, ob es schon einen eigenen Platz gibt? Kurz nach dem Öffnen noch nicht. */
   settled: boolean;
@@ -136,11 +139,14 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export function WaitlistProvider({
   initial,
   invitedBy = null,
+  open = false,
   demo = false,
   children,
 }: {
   initial: Waitlist | null;
   invitedBy?: Waiter | null;
+  /** Hat der Laden auf? Dann steht niemand mehr an, und es kommt niemand dazu. */
+  open?: boolean;
   /** Erfundene Schlange zum Ansehen, fragt und schreibt nichts (`lib/waitlist/demo.ts`). */
   demo?: boolean;
   children: ReactNode;
@@ -148,10 +154,11 @@ export function WaitlistProvider({
   const { locale, t } = useT();
   const [waitlist, setWaitlist] = useState(initial);
   const [place, setPlace] = useState<Place | null>(null);
+  const [closedAtFirst] = useState(!open);
 
   // --- Auffrischen, solange jemand zuschaut --------------------------------
   useEffect(() => {
-    if (demo) return;
+    if (demo || open) return;
     let last = Date.now();
     let stopped = false;
     const refresh = async () => {
@@ -175,12 +182,15 @@ export function WaitlistProvider({
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [demo]);
+  }, [demo, open]);
 
   // --- Eigener Platz: aus einem früheren Besuch oder über den Link in einer Mail ---
   const [settled, setSettled] = useState(false);
   const [mailLink, setMailLink] = useState<MailLink | null>(null);
   const first = useRef(initial);
+  // Der Schlüssel gehört nicht in die Adresszeile, sonst gibt ihn jemand mit dem Link weiter.
+  const hideKey = useEffectEvent((gone: boolean) => replaceHash(open || gone ? '' : JOIN_HREF));
+  // Geht der Laden auf, läuft das nicht noch einmal: Der Platz bleibt, wie er ist.
   useEffect(() => {
     let latest = 0;
     const load = async () => {
@@ -194,10 +204,9 @@ export function WaitlistProvider({
       }
       setMailLink(found.mailLink);
       setSettled(true);
-      // Der Schlüssel gehört nicht in die Adresszeile, sonst gibt ihn jemand mit dem Link weiter.
-      // Nur nach einer Störung bleibt er stehen, dann hilft neu laden.
+      // Nach einer Störung bleibt der Schlüssel stehen, dann hilft neu laden.
       if (key !== null && found.mailLink?.state !== 'failed') {
-        replaceHash(found.mailLink?.state === 'gone' ? '' : JOIN_HREF);
+        hideKey(found.mailLink?.state === 'gone');
       }
     };
     const onHashChange = () => {
@@ -415,6 +424,7 @@ export function WaitlistProvider({
     () => ({
       waitlist: withOwnPlace(waitlist ?? EMPTY, place),
       known: waitlist !== null,
+      justOpened: open && closedAtFirst,
       place,
       settled,
       invitedBy,
@@ -428,6 +438,8 @@ export function WaitlistProvider({
     }),
     [
       waitlist,
+      open,
+      closedAtFirst,
       place,
       settled,
       invitedBy,

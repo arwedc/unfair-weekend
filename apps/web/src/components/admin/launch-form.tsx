@@ -1,13 +1,23 @@
 'use client';
 
+import { ExternalLink } from 'lucide-react';
 import { Button, Card, Field, inputClass, Notice } from '@/components/ui';
 import type { AdminAction, AdminActionState } from '@/lib/admin/action';
 import { useT } from '@/lib/i18n/context';
+import type { AppStores } from '@/lib/launch/stores';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useFormAction } from '@/lib/use-form-action';
 
-/** Startdatum für den Countdown. Leer speichern nimmt es zurück. */
-export function LaunchForm({ action, value }: { action: AdminAction; value: string }) {
+/** Startdatum für den Countdown und wohin die Startseite danach führt. Leer nimmt es zurück. */
+export function LaunchForm({
+  action,
+  value,
+  stores,
+}: {
+  action: AdminAction;
+  value: string;
+  stores: AppStores | null;
+}) {
   const { t } = useT();
   const m = t.adminArea.waitlist.launch;
   const [state, formAction, pending] = useFormAction<AdminActionState>(action, {}, (_, error) => ({
@@ -45,6 +55,43 @@ export function LaunchForm({ action, value }: { action: AdminAction; value: stri
           {state.done}
         </Notice>
       ) : null}
+      {stores ? (
+        <StoreLinks stores={stores} />
+      ) : (
+        <Notice tone="warning" title={m.noStores} className="mt-5">
+          {m.noStoresText}
+        </Notice>
+      )}
     </Card>
+  );
+}
+
+/** Die eingetragenen Links zum Nachsehen, bevor sie auf der Startseite stehen. */
+function StoreLinks({ stores }: { stores: AppStores }) {
+  const { t } = useT();
+  const m = t.adminArea.waitlist.launch;
+  const names = t.start.open.stores;
+  return (
+    <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-callout text-text-secondary">
+      {m.stores}
+      {(['ios', 'android'] as const).map((store) => {
+        const { name } = names[store];
+        const href = stores[store];
+        return href ? (
+          <a
+            key={store}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-text-link hover:underline"
+          >
+            {name}
+            <ExternalLink aria-hidden className="size-3.5" />
+          </a>
+        ) : (
+          <span key={store}>{m.storeMissing(name)}</span>
+        );
+      })}
+    </p>
   );
 }
