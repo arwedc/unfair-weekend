@@ -3,14 +3,23 @@ import Link from 'next/link';
 import { Figure } from '@/components/figures/figure';
 import { crew, megafon } from '@/components/figures/figures.generated';
 import { LocaleSwitcher } from '@/components/i18n/locale-switcher';
+import { LegalLinks } from '@/components/legal/legal-links';
 import { Logo, LogoLink } from '@/components/logo';
 import { buttonClass } from '@/components/ui';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import type { Messages } from '@/lib/i18n/messages';
+import type { AppStores } from '@/lib/launch/stores';
 import { JoinLink } from './join-link';
+import { AppLink, StoreButtons } from './open/store-buttons';
 
-/** Kopf der Startseite für Nutzer. Der Weg in die Schlange ist immer da. */
-export function StartHeader({ t }: { t: Messages }) {
+interface SectionProps {
+  t: Messages;
+  /** Links zur App, sobald der Laden auf hat. `null` davor: Dann geht es in die Schlange. */
+  app: AppStores | null;
+}
+
+/** Kopf der Startseite für Nutzer. Der Weg in die Schlange oder zur App ist immer da. */
+export function StartHeader({ t, app }: SectionProps) {
   const m = t.start;
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface-default">
@@ -31,9 +40,15 @@ export function StartHeader({ t }: { t: Messages }) {
           <span className="hidden sm:block">
             <LocaleSwitcher />
           </span>
-          <JoinLink size="sm" own={m.street.yourSpot}>
-            {m.join}
-          </JoinLink>
+          {app ? (
+            <AppLink stores={app} size="sm">
+              {m.open.getApp}
+            </AppLink>
+          ) : (
+            <JoinLink size="sm" own={m.street.yourSpot}>
+              {m.join}
+            </JoinLink>
+          )}
         </div>
       </div>
     </header>
@@ -63,9 +78,9 @@ export function BusinessBand({ t }: { t: Messages }) {
   );
 }
 
-/** Goldene Fläche vor dem Fuß: noch einmal der Weg in die Schlange. */
-export function StartClosing({ t }: { t: Messages }) {
-  const m = t.start.closing;
+/** Goldene Fläche vor dem Fuß: noch einmal der Weg in die Schlange oder zur App. */
+export function StartClosing({ t, app }: SectionProps) {
+  const m = app ? t.start.open.closing : t.start.closing;
   return (
     <section
       aria-labelledby="letzter-aufruf"
@@ -76,10 +91,14 @@ export function StartClosing({ t }: { t: Messages }) {
           {m.title}
         </h2>
         <p className="mt-4 text-lead">{m.text}</p>
-        <JoinLink size="lg" className="mt-8" own={t.start.street.yourSpot}>
-          {t.start.join}
-          <ArrowRight aria-hidden />
-        </JoinLink>
+        {app ? (
+          <StoreButtons stores={app} className="mt-8" />
+        ) : (
+          <JoinLink size="lg" className="mt-8" own={t.start.street.yourSpot}>
+            {t.start.join}
+            <ArrowRight aria-hidden />
+          </JoinLink>
+        )}
       </div>
       <Figure
         figure={crew}
@@ -106,12 +125,6 @@ export function StartFooter({ t }: { t: Messages }) {
           <Link href="/partner" className={link}>
             {m.nav.business}
           </Link>
-          <Link href="/impressum" className={link}>
-            {m.legal.imprint}
-          </Link>
-          <Link href="/datenschutz" className={link}>
-            {m.legal.privacy}
-          </Link>
           {CONTACT_EMAIL ? (
             <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
               {t.home.contact}
@@ -119,6 +132,7 @@ export function StartFooter({ t }: { t: Messages }) {
           ) : null}
         </nav>
         <LocaleSwitcher />
+        <LegalLinks className="basis-full" />
       </div>
     </footer>
   );

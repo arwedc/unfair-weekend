@@ -5,7 +5,7 @@ import { splitRemaining, type Remaining } from '@/lib/queue/countdown';
 import { useT } from '@/lib/i18n/context';
 
 /** Eine Ziffer auf der Anzeigetafel. */
-function Flap({ char }: { char: string }) {
+export function Flap({ char }: { char: string }) {
   const [state, setState] = useState({ now: char, before: char, folds: 0 });
   if (char !== state.now) {
     setState({ now: char, before: state.now, folds: state.folds + 1 });

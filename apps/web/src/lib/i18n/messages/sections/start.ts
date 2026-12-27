@@ -1,9 +1,29 @@
 import { WAITLIST_CONFIRM_DAYS } from '@repo/shared';
 import type { Widen } from '../widen';
 
+/** Fragen, die vor und nach dem Start gelten. */
+const lastingFaqDe = {
+  what: {
+    question: 'Was ist Kiepn?',
+    answer:
+      'Eine App für freie Plätze in deiner Stadt. Lokale Unternehmen stellen sie kurzfristig und zum Sonderpreis ein, zum Beispiel Kochkurse, Yoga oder Kultur. Du sicherst dir einen Platz per Code und gehst einfach hin.',
+  },
+  cost: {
+    question: 'Was kostet mich das?',
+    answer:
+      'Nichts. Es gibt kein Abo und keine Gebühren. Du zahlst nur den vergünstigten Preis für das Angebot.',
+  },
+  cancel: {
+    question: 'Kann ich einen Platz wieder absagen?',
+    answer:
+      'Ja, bei festen Terminen bis zur Stornofrist kurz vor Beginn. Dein Platz wird dann für jemand anderen frei. Wer öfter ohne Absage nicht kommt, kann eine Weile keine Codes holen.',
+  },
+};
+
 /**
- * Öffentliche Startseite für Nutzer, vor dem Start. Nur echte Zahlen und nur Aussagen, die in
- * docs/SPEC.md stehen. Eine Nummer in der Schlange bringt keinen Vorteil, also nie einen versprechen.
+ * Öffentliche Startseite für Nutzer. Was nur ab dem Start gilt, steht unter `open`. Nur echte Zahlen
+ * und nur Aussagen, die in docs/SPEC.md stehen. Eine Nummer in der Schlange bringt keinen Vorteil,
+ * also nie einen versprechen.
  */
 export const startDe = {
   metaTitle: 'Freie Plätze in Münster und Köln, kurzfristig und günstiger',
@@ -15,7 +35,7 @@ export const startDe = {
     faq: 'Fragen',
     business: 'Für Unternehmen',
   },
-  legal: { imprint: 'Impressum', privacy: 'Datenschutz' },
+  privacy: 'Datenschutz',
   join: 'Nummer ziehen',
   hero: {
     /** `marked` bekommt einen Markerstrich. */
@@ -216,16 +236,8 @@ export const startDe = {
   faq: {
     title: 'Häufige Fragen',
     items: [
-      {
-        question: 'Was ist Kiepn?',
-        answer:
-          'Eine App für freie Plätze in deiner Stadt. Lokale Unternehmen stellen sie kurzfristig und zum Sonderpreis ein, zum Beispiel Kochkurse, Yoga oder Kultur. Du sicherst dir einen Platz per Code und gehst einfach hin.',
-      },
-      {
-        question: 'Was kostet mich das?',
-        answer:
-          'Nichts. Es gibt kein Abo und keine Gebühren. Du zahlst nur den vergünstigten Preis für das Angebot.',
-      },
+      lastingFaqDe.what,
+      lastingFaqDe.cost,
       {
         question: 'Was bringt mir die Nummer?',
         answer:
@@ -241,11 +253,7 @@ export const startDe = {
         answer:
           'Wir starten in Münster und Köln. Du wohnst woanders? Stell dich trotzdem an, dann wissen wir, wo es weitergehen soll.',
       },
-      {
-        question: 'Kann ich einen Platz wieder absagen?',
-        answer:
-          'Ja, bei festen Terminen bis zur Stornofrist kurz vor Beginn. Dein Platz wird dann für jemand anderen frei. Wer öfter ohne Absage nicht kommt, kann eine Weile keine Codes holen.',
-      },
+      lastingFaqDe.cancel,
       {
         question: 'Was passiert mit meiner E-Mail-Adresse?',
         answer: `Wir nutzen sie für zwei Mails: eine zum Bestätigen und eine zum Start. Bestätigst du sie nicht, löschen wir alles nach ${WAITLIST_CONFIRM_DAYS} Tagen, sonst spätestens drei Monate nach dem Start. Andere sehen deine Nummer, deine Figur, was sie in der Hand hält und wie viele Leute du mitgebracht hast. Mit „Platz aufgeben“ löschst du alles sofort.`,
@@ -255,6 +263,123 @@ export const startDe = {
   closing: {
     title: 'Hinter dir ist auch noch Platz.',
     text: 'Zu zweit wartet es sich besser. Bring gleich wen mit.',
+  },
+  /** Ab dem Start: Der Laden hat auf, niemand zieht mehr eine Nummer. */
+  open: {
+    metaDescription:
+      'Kochkurs, Yoga, Töpfern: Kiepn bringt freie Plätze aus Münster und Köln aufs Handy, kurzfristig und zum Sonderpreis. Hol dir die App und such dir was aus.',
+    /** Beschreibt das Bild `app/opengraph-offen.jpg`. */
+    previewAlt:
+      'Kiepn: Bunte Figuren gehen in einem gelben Laden ein und aus, auf der Tafel steht „Offen“.',
+    getApp: 'App holen',
+    hero: {
+      title: { before: 'Komm', marked: 'ruhig', after: 'rein.' },
+      text: 'Kiepn hat auf: freie Plätze aus Münster und Köln, kurzfristig und zum Sonderpreis.',
+      /** Steht hinter `text` und `thanks`. Gibt es die App erst in einem Store: `stores.only`. */
+      get: 'Hol dir die App und such dir was aus.',
+      /** Wer noch eine Nummer aus der Warteliste hat. Die Nummer steht in der ersten Zeile. */
+      turn: { before: (number: number) => `Nummer ${number},`, middle: 'du bist', marked: 'dran' },
+      thanks: 'Danke fürs Warten!',
+      keep: 'Deine Daten löschen wir spätestens drei Monate nach dem Start.',
+      erase: 'Jetzt löschen',
+      linkGone: 'Diesen Platz gibt es nicht mehr.',
+    },
+    stores: {
+      ios: { name: 'App Store', open: 'Kiepn im App Store' },
+      android: { name: 'Google Play', open: 'Kiepn bei Google Play' },
+      /** Solange es die App erst in einem der beiden gibt. */
+      only: {
+        ios: 'Noch gibt es die App nur fürs iPhone.',
+        android: 'Noch gibt es die App nur für Android.',
+      },
+    },
+    /** Schild mit dem QR-Code, nur am Computer. */
+    sign: {
+      title: 'Hier geht’s zur App',
+      text: 'Mit der Handykamera scannen',
+      code: 'QR-Code zur App',
+    },
+    shop: {
+      title: 'Wir haben auf',
+      text: 'Rund um die Uhr, auf deinem Handy.',
+      /** Steht auf der Fallblatt-Tafel. */
+      board: 'OFFEN',
+    },
+    /** Schaufenster: Man wirft der eigenen Figur Waren aus dem Regal in die Kiepe. */
+    basket: {
+      label: 'Fülle deine Kiepe',
+      hint: 'Wirf mir was rein!',
+      /** Ruft die Figur, wenn die Ware einer Kategorie in der Kiepe landet. */
+      lines: {
+        kochen_essen: 'Mmh, lecker!',
+        sport_bewegung: 'Los, bewegen!',
+        kreativ_workshops: 'Das mach ich selbst!',
+        wellness_beauty: 'Endlich Pause!',
+        kultur_events: 'Vorhang auf!',
+        sonstiges: 'Mal was Neues!',
+      },
+      missed: ['Knapp daneben!', 'Hoppla!', 'Fast!'],
+      out: 'Na gut, wieder raus.',
+      full: 'Voll! Jetzt noch die App.',
+      again: 'Noch mal',
+    },
+    /** Tafel mit echten Angeboten. */
+    offers: {
+      title: 'Kurz entschlossen?',
+      text: (time: string) =>
+        `Echte Angebote, Stand ${time} Uhr. Deinen Platz holst du dir in der App.`,
+      cities: 'Stadt',
+      /** Über der Uhrzeit, wenn sich ein Angebot bis dahin einlösen lässt. */
+      until: (day: string) => `bis ${day}`,
+      original: 'statt',
+      none: (city: string) => `In ${city} ist gerade nichts frei. Schau später noch mal rein.`,
+      more: (count: number, shown: string) =>
+        count === 1 ? 'Und noch 1 weiteres in der App.' : `Und noch ${shown} weitere in der App.`,
+      many: 'Und viele weitere in der App.',
+    },
+    /** Statt `how.text`. */
+    how: 'So holst du dir in der App einen Platz. Das Angebot ist nur ein Beispiel.',
+    faq: {
+      ...lastingFaqDe,
+      app: {
+        question: 'Wo bekomme ich die App?',
+        /** Gibt es sie erst in einem Store, steht hier `stores.only`. */
+        both: 'Im App Store fürs iPhone und bei Google Play für Android.',
+        scan: 'Am Computer scannst du den QR-Code oben auf dieser Seite mit der Handykamera.',
+      },
+      cities: {
+        question: 'In welchen Städten gibt es Angebote?',
+        answer: 'In Münster und Köln. Was gerade frei ist, siehst du in der App.',
+      },
+      /** Nur, solange noch jemand aus der Warteliste gespeichert ist. */
+      number: {
+        question: 'Ich hatte eine Nummer gezogen. Was jetzt?',
+        answer:
+          'Hol dir einfach die App, mehr musst du nicht tun. Deine Nummer und deine E-Mail-Adresse löschen wir spätestens drei Monate nach dem Start. Sofort geht es oben auf dieser Seite: in dem Browser, in dem du die Nummer gezogen hast, oder über den Link in einer Mail von uns.',
+      },
+    },
+    closing: {
+      title: 'Drinnen ist noch Platz.',
+      text: 'Hol dir die App und schau, was heute noch frei ist.',
+    },
+  },
+};
+
+const lastingFaqEn: Widen<typeof lastingFaqDe> = {
+  what: {
+    question: 'What is Kiepn?',
+    answer:
+      'An app for free spots in your city. Local businesses offer them at short notice and at a special price, for example cooking classes, yoga or culture. You grab a spot with a code and just go.',
+  },
+  cost: {
+    question: 'What does it cost me?',
+    answer:
+      'Nothing. There is no subscription and there are no fees. You only pay the reduced price of the offer.',
+  },
+  cancel: {
+    question: 'Can I cancel a spot?',
+    answer:
+      'Yes, for fixed dates until the cancellation deadline shortly before the start. Your spot is then free for someone else. If you repeatedly don’t show up without cancelling, you can’t get codes for a while.',
   },
 };
 
@@ -268,7 +393,7 @@ export const startEn: Widen<typeof startDe> = {
     faq: 'Questions',
     business: 'For businesses',
   },
-  legal: { imprint: 'Legal notice', privacy: 'Privacy' },
+  privacy: 'Privacy',
   join: 'Take a number',
   hero: {
     title: { before: 'Go on,', marked: 'join', after: 'the queue.' },
@@ -451,16 +576,8 @@ export const startEn: Widen<typeof startDe> = {
   faq: {
     title: 'Frequently asked questions',
     items: [
-      {
-        question: 'What is Kiepn?',
-        answer:
-          'An app for free spots in your city. Local businesses offer them at short notice and at a special price, for example cooking classes, yoga or culture. You grab a spot with a code and just go.',
-      },
-      {
-        question: 'What does it cost me?',
-        answer:
-          'Nothing. There is no subscription and there are no fees. You only pay the reduced price of the offer.',
-      },
+      lastingFaqEn.what,
+      lastingFaqEn.cost,
       {
         question: 'What do I get from the number?',
         answer:
@@ -476,11 +593,7 @@ export const startEn: Widen<typeof startDe> = {
         answer:
           'We start in Münster and Cologne. You live somewhere else? Join anyway, then we know where to go next.',
       },
-      {
-        question: 'Can I cancel a spot?',
-        answer:
-          'Yes, for fixed dates until the cancellation deadline shortly before the start. Your spot is then free for someone else. If you repeatedly don’t show up without cancelling, you can’t get codes for a while.',
-      },
+      lastingFaqEn.cancel,
       {
         question: 'What happens to my email address?',
         answer: `We use it for two emails: one to confirm it and one when we open. If you don’t confirm it, we delete everything after ${WAITLIST_CONFIRM_DAYS} days, otherwise three months after the launch at the latest. Others see your number, your figure, what it is holding and how many people you brought along. “Give up my spot” deletes everything right away.`,
@@ -490,5 +603,93 @@ export const startEn: Widen<typeof startDe> = {
   closing: {
     title: 'There is room behind you, too.',
     text: 'Waiting is better with company. Bring someone along.',
+  },
+  open: {
+    metaDescription:
+      'Cooking classes, yoga, pottery: Kiepn puts free spots in Münster and Cologne on your phone, at short notice and at a special price. Get the app and pick something.',
+    previewAlt:
+      'Kiepn: Colourful figures walk in and out of a yellow shop, the board reads “Offen” (open).',
+    getApp: 'Get the app',
+    hero: {
+      title: { before: 'Go on,', marked: 'come', after: 'in.' },
+      text: 'Kiepn is open: free spots in Münster and Cologne, at short notice and at a special price.',
+      get: 'Get the app and pick something.',
+      turn: {
+        before: (number: number) => `Number ${number},`,
+        middle: 'it’s your',
+        marked: 'turn',
+      },
+      thanks: 'Thanks for waiting!',
+      keep: 'We delete your data three months after the launch at the latest.',
+      erase: 'Delete now',
+      linkGone: 'This spot no longer exists.',
+    },
+    stores: {
+      ios: { name: 'App Store', open: 'Kiepn on the App Store' },
+      android: { name: 'Google Play', open: 'Kiepn on Google Play' },
+      only: {
+        ios: 'For now, the app is iPhone only.',
+        android: 'For now, the app is Android only.',
+      },
+    },
+    sign: {
+      title: 'Get the app here',
+      text: 'Scan with your phone camera',
+      code: 'QR code for the app',
+    },
+    shop: {
+      title: 'We are open',
+      text: 'Around the clock, on your phone.',
+      board: 'OPEN',
+    },
+    basket: {
+      label: 'Fill your basket',
+      hint: 'Throw something in!',
+      lines: {
+        kochen_essen: 'Yum, tasty!',
+        sport_bewegung: 'Let’s get moving!',
+        kreativ_workshops: 'I’ll make it myself!',
+        wellness_beauty: 'Time for a break!',
+        kultur_events: 'Curtain up!',
+        sonstiges: 'Something new!',
+      },
+      missed: ['So close!', 'Whoops!', 'Almost!'],
+      out: 'Fine, back it goes.',
+      full: 'Full! Now get the app.',
+      again: 'Again',
+    },
+    offers: {
+      title: 'Feeling spontaneous?',
+      text: (time: string) => `Real offers, as of ${time}. You get your spot in the app.`,
+      cities: 'City',
+      until: (day: string) => `until ${day}`,
+      original: 'instead of',
+      none: (city: string) => `Nothing is free in ${city} right now. Check back later.`,
+      more: (count: number, shown: string) =>
+        count === 1 ? 'And 1 more in the app.' : `And ${shown} more in the app.`,
+      many: 'And many more in the app.',
+    },
+    how: 'This is how you get a spot in the app. The offer is just an example.',
+    faq: {
+      ...lastingFaqEn,
+      app: {
+        question: 'Where do I get the app?',
+        both: 'On the App Store for iPhone and on Google Play for Android.',
+        scan: 'On a computer, scan the QR code at the top of this page with your phone camera.',
+      },
+      cities: {
+        question: 'Which cities have offers?',
+        answer: 'Münster and Cologne. The app shows you what is free right now.',
+      },
+      number: {
+        question: 'I had taken a number. What now?',
+        answer:
+          'Just get the app, there is nothing else to do. We delete your number and your email address three months after the launch at the latest. You can do it right away at the top of this page: in the browser you used to take the number, or with the link in an email from us.',
+      },
+    },
+    closing: {
+      title: 'There is still room inside.',
+      text: 'Get the app and see what is free today.',
+    },
   },
 };
