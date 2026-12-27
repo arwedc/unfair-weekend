@@ -6,6 +6,7 @@ import type { AdminActionState } from '@/lib/admin/action';
 import { readMailLimit } from '@/lib/admin/launch-mail';
 import { requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
+import { appStores } from '@/lib/launch/links';
 import { berlinLocalToUtc } from '@/lib/offers/berlin-time';
 import { createClient } from '@/lib/supabase/server';
 
@@ -39,6 +40,7 @@ export async function sendLaunchMailsAction(
   const m = t.adminArea.waitlist.mail;
   const limit = readMailLimit(String(formData.get('limit') ?? ''));
   if (limit === undefined) return { error: m.limitInvalid };
+  if (!appStores()) return { error: m.noStores };
   const { data, error } = await supabase.rpc(
     'send_launch_mails',
     limit === null ? {} : { p_limit: limit },

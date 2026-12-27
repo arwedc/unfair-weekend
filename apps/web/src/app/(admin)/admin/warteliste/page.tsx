@@ -28,6 +28,7 @@ import { getAdminSettings } from '@/lib/admin/queries';
 import { getWaitlistMetrics, listWaitlist, type WaitlistMetrics } from '@/lib/admin/waitlist';
 import { requireAdmin } from '@/lib/auth';
 import { getT } from '@/lib/i18n/locale';
+import { appStores } from '@/lib/launch/links';
 import { utcToBerlinInput } from '@/lib/offers/form';
 import {
   removeWaitlistEntryAction,
@@ -57,6 +58,7 @@ async function WaitlistAdmin({ searchParams }: { searchParams: Promise<SearchPar
     listWaitlist(search, page),
   ]);
   const value = settings.launch_at ? utcToBerlinInput(settings.launch_at) : '';
+  const stores = appStores();
   const wishes = OFFER_CATEGORIES.map((category) => ({
     category,
     count: metrics.by_category[category] ?? 0,
@@ -67,12 +69,13 @@ async function WaitlistAdmin({ searchParams }: { searchParams: Promise<SearchPar
   return (
     <div className="space-y-6">
       <FreshOnVisit>
-        <LaunchForm key={value} action={setLaunchAction} value={value} />
+        <LaunchForm key={value} action={setLaunchAction} value={value} stores={stores} />
       </FreshOnVisit>
       <FreshOnVisit>
         <LaunchMail
           emailsEnabled={settings.emails_enabled}
           launchAt={settings.launch_at}
+          hasStores={stores !== null}
           metrics={metrics}
           i18n={i18n}
         />
@@ -173,11 +176,13 @@ async function WaitlistAdmin({ searchParams }: { searchParams: Promise<SearchPar
 function LaunchMail({
   emailsEnabled,
   launchAt,
+  hasStores,
   metrics,
   i18n: { locale, t },
 }: {
   emailsEnabled: boolean;
   launchAt: string | null;
+  hasStores: boolean;
   metrics: WaitlistMetrics;
   i18n: I18n;
 }) {
@@ -186,6 +191,7 @@ function LaunchMail({
   const state = launchMailState({
     emailsEnabled,
     launchAt,
+    hasStores,
     confirmed: metrics.confirmed,
     missing,
     now: new Date(),
@@ -193,6 +199,7 @@ function LaunchMail({
   const hint = {
     off: m.off,
     noDate: m.noDate,
+    noStores: m.noStores,
     tooEarly: launchAt
       ? m.tooEarly(`${formatDate(launchAt, { withYear: true, locale })}, ${formatTime(launchAt)}`)
       : null,

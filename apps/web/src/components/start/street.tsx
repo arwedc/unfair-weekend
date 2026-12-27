@@ -20,6 +20,7 @@ import { useT } from '@/lib/i18n/context';
 import { cheer, fidget, prefersReducedMotion, startle, walkIn } from '@/lib/queue/moves';
 import { buildStreet, peopleBeyond, visibleItems, type StreetItem } from '@/lib/queue/street';
 import type { Place, Waitlist } from '@/lib/waitlist/types';
+import { placeAt } from './geometry';
 import { Person } from './person';
 
 type Target = 'front' | 'end' | 'own';
@@ -47,7 +48,6 @@ const GRID = 6;
 /** So weit merkt man es, wenn jemand vom Himmel fällt (in Pixeln). */
 const BUMP_REACH = 260;
 
-const position = (at: number) => `calc(var(--front) + var(--step) * ${at})`;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 const SCROLL_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
@@ -341,14 +341,14 @@ export function Street({
           </div>
           <div
             className="absolute bottom-(--ground) h-(--ph) w-(--step)"
-            style={{ right: position(street.length) }}
+            style={{ right: placeAt(street.length) }}
           >
             {spot}
           </div>
           {above ? (
             <div
               className="absolute bottom-[calc(var(--ground)+var(--ph)+0.625rem)] w-(--step)"
-              style={{ right: position(street.own ?? street.length) }}
+              style={{ right: placeAt(street.own ?? street.length) }}
             >
               {above}
             </div>
@@ -414,7 +414,7 @@ const Crowd = memo(function Crowd({ items }: { items: readonly StreetItem[] }) {
       <div
         key={`gap-${item.at}`}
         className="absolute bottom-(--ground) flex justify-center"
-        style={{ right: position(item.at), width: `calc(var(--step) * ${item.size})` }}
+        style={{ right: placeAt(item.at), width: `calc(var(--step) * ${item.size})` }}
       >
         <span className="flex flex-col items-center">
           <span className="rounded-lg bg-ink px-3 py-2 text-callout font-semibold text-text-inverse">
@@ -429,7 +429,7 @@ const Crowd = memo(function Crowd({ items }: { items: readonly StreetItem[] }) {
         data-person={item.at}
         data-number={item.waiter.number}
         className="absolute bottom-(--ground) w-(--step)"
-        style={{ right: position(item.at) }}
+        style={{ right: placeAt(item.at) }}
       >
         <Person
           figure={item.waiter.figure}

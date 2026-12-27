@@ -9,6 +9,9 @@ export function prefersReducedMotion(): boolean {
 
 const limb = (person: Element, name: string) => person.querySelector(`[data-limb="${name}"]`);
 const body = (person: Element) => person.querySelector('svg');
+/** Die Zeichnungen aller Leute im Element, ohne andere Bilder darin. */
+const bodies = (group: Element) =>
+  [...group.querySelectorAll('[data-limb="head"]')].flatMap((head) => head.closest('svg') ?? []);
 const turn = (degrees: number) => ({ transform: `rotate(${degrees}deg)` });
 
 /** Bewegt sich die Person schon? Dann nicht mittendrin von vorn anfangen. */
@@ -115,26 +118,47 @@ export function startle(person: Element, delay = 0): void {
   );
 }
 
-/** Rennt auf der Stelle. Die Rückgabe hält sie an. */
-export function sprint(person: Element): () => void {
-  const swing = (degrees: number) => [turn(degrees), turn(-degrees), turn(degrees)];
-  const steps = { duration: 340, iterations: Infinity, easing: 'ease-in-out' };
-  const running = [
-    limb(person, 'leg')?.animate(swing(36), steps),
-    limb(person, 'legBack')?.animate(swing(-36), steps),
-    limb(person, 'arm')?.animate(swing(-40), steps),
-    limb(person, 'armBack')?.animate(swing(40), steps),
-    body(person)?.animate(
-      [
-        { translate: '0 0', rotate: '6deg' },
-        { translate: '0 -3%', rotate: '6deg' },
-        { translate: '0 0', rotate: '6deg' },
-      ],
-      { duration: 170, iterations: Infinity },
+/**
+ * Gangarten: Ausschlag der Glieder und Neigung in Grad, `bob` hebt den Körper in Prozent, `stride`
+ * ist die Länge eines Schritts als Anteil der Körpergröße.
+ */
+const GAITS = {
+  walk: { leg: 16, arm: 0, armBack: 12, lean: 0, bob: 1.2, stride: 0.25 },
+  run: { leg: 36, arm: -40, armBack: 40, lean: 6, bob: 3, stride: 0.42 },
+} as const;
+
+/**
+ * Setzt Beine und Arme in Gang, `cycle` Millisekunden für zwei Schritte. In `group` gehen alle im
+ * Gleichschritt. Die Rückgabe hält sie an.
+ */
+function march(group: Element, gait: keyof typeof GAITS, cycle: number, delay = 0): () => void {
+  const { leg, arm, armBack, lean, bob } = GAITS[gait];
+  const timing = { duration: cycle, delay, iterations: Infinity };
+  const swing = (name: string, degrees: number) =>
+    [...group.querySelectorAll(`[data-limb="${name}"]`)].map((part) =>
+      part.animate([turn(degrees), turn(-degrees), turn(degrees)], {
+        ...timing,
+        easing: 'ease-in-out',
+      }),
+    );
+  const upright = { translate: '0 0', rotate: `${lean}deg` };
+  const moving = [
+    ...swing('leg', leg),
+    ...swing('legBack', -leg),
+    ...(arm ? swing('arm', arm) : []),
+    ...swing('armBack', armBack),
+    ...bodies(group).map((person) =>
+      person.animate([upright, { ...upright, translate: `0 -${bob}%` }, upright], {
+        ...timing,
+        duration: cycle / 2,
+      }),
     ),
   ];
-  return () => running.forEach((animation) => animation?.cancel());
+  return () => moving.forEach((animation) => animation.cancel());
 }
+
+/** Rennt auf der Stelle. Die Rückgabe hält sie an. */
+export const sprint = (person: Element) => march(person, 'run', 340);
 
 /** Stellt die Glieder von Hand, in Grad. Ohne Angaben hängen sie wieder normal. */
 export function pose(
@@ -145,6 +169,49 @@ export function pose(
     const angle = angles[part.dataset.limb as keyof typeof angles];
     part.style.transform = angle ? `rotate(${angle.toFixed(1)}deg)` : '';
   }
+}
+
+/**
+ * Geht oder rennt von `from` nach `to`, beides Pixel neben dem Platz der Person. Die Schritte passen
+ * zum Tempo, damit die Füße nicht rutschen. Danach bleibt sie bei `to`, bis man die Bewegung
+ * abbricht. Steht mehr als eine Person im Element, gehen alle zusammen.
+ */
+export function stroll(
+  person: HTMLElement,
+  from: number,
+  to: number,
+  { speed, delay = 0, gait = 'walk' }: { speed: number; delay?: number; gait?: keyof typeof GAITS },
+): { finished: Promise<unknown>; cancel: () => void } {
+  const height = bodies(person)[0]?.getBoundingClientRect().height ?? 0;
+  const pace = ((height * GAITS[gait].stride) / speed) * 1000;
+  const stand = march(person, gait, pace * 2, delay);
+  const way = person.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], {
+    duration: (Math.abs(to - from) / speed) * 1000,
+    delay,
+    fill: 'both',
+  });
+  return {
+    finished: way.finished.then(stand),
+    cancel() {
+      stand();
+      way.cancel();
+    },
+  };
+}
+
+/** Hüpft zweimal kurz: Hierher! */
+export function hop(group: Element): void {
+  if (prefersReducedMotion()) return;
+  group.animate(
+    [
+      { translate: '0 0' },
+      { translate: '0 -1.125rem', offset: 0.24 },
+      { translate: '0 0', offset: 0.5 },
+      { translate: '0 -0.625rem', offset: 0.72 },
+      { translate: '0 0' },
+    ],
+    { duration: 640, easing: 'ease-out' },
+  );
 }
 
 /** Kommt von links angelaufen und bleibt an ihrem Platz stehen. */

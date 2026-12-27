@@ -1,6 +1,6 @@
 # apps/web: Website für Nutzer, Partner und Admin (Next.js)
 
-Die Startseite erklärt Nutzern Kiepn und sammelt vor dem Start die Warteliste. Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
+Die Startseite erklärt Nutzern Kiepn, sammelt vor dem Start die Warteliste und führt danach in die App. Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
 
 ## Start
 
@@ -16,8 +16,9 @@ pnpm --filter @repo/web dev                    # http://localhost:3000
 | `NEXT_PUBLIC_SITE_URL`                 | Adresse der Website. Im Betrieb Pflicht und gleich dem Function-Secret `PAYMENTS_RETURN_ORIGINS`.                    |
 | `NEXT_PUBLIC_CONTACT_EMAIL`            | optional: Adresse für Fragen von Partnern. Ohne sie fehlen die Kontaktzeilen.                                        |
 | `NEXT_PUBLIC_OPERATOR`                 | Betreiber für Impressum, Datenschutz und Bedingungen, siehe `docs/RECHTSTEXTE.md`. Ohne ihn stehen dort Platzhalter. |
+| `APP_STORE_URL`, `PLAY_STORE_URL`      | Links zur App in den Stores. Ohne sie bleibt die Startseite auch nach dem Startdatum bei der Warteliste.             |
 
-Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu bauen.
+Next.js baut alle Werte mit `NEXT_PUBLIC_` beim `build` fest ein. Nach einer Änderung also neu bauen. Bei den Store-Links genügt ein Neustart.
 
 ## Befehle
 
@@ -35,8 +36,10 @@ Next.js baut diese Werte beim `build` fest ein. Nach einer Änderung also neu ba
 src/
   proxy.ts            frischt die Sitzung auf, schickt Nicht-Angemeldete zum Login und
                       Angemeldete von /partner in ihren Bereich
-  app/page.tsx        Startseite für Nutzer mit Warteliste (Teile in components/start)
+  app/page.tsx        Startseite für Nutzer: erst Warteliste, ab dem Start der geöffnete Laden
+                      (Teile in components/start und components/start/open)
   app/platz/[nummer]/ Einladung von jemandem aus der Schlange, sonst wie die Startseite
+  app/app/            schickt jedes Handy in seinen Store, dorthin führt der QR-Code
   app/partner/        Startseite für Unternehmen (Teile in components/home)
   app/(portal)/       Seiten für Partner
   app/(admin)/        Seiten für Admins
@@ -58,11 +61,14 @@ Die Website sieht aus wie die App: flache Figuren rund um den Kiepenkerl, kräft
 
 ## Startseite und Warteliste
 
-- **Ansehen mit voller Schlange:** `/?demo=240&tage=42` zeigt 240 erfundene Leute und 42 Tage bis zum Start, mit `#platz=demo` dahinter den Stempel aus der Mail zum Bestätigen. Das geht nur in der Entwicklung und speichert nichts.
+- **Ansehen mit voller Schlange:** `/?demo=240&tage=42` zeigt 240 erfundene Leute und 42 Tage bis zum Start, `tage=offen` noch kein Datum. Mit `#platz=demo` dahinter kommt der Stempel aus der Mail zum Bestätigen. Das geht nur in der Entwicklung und speichert nichts.
+- **Ansehen nach dem Start:** Mit `/?demo=240&tage=0` hat der Laden auf, mit `/?demo=240&start=10` geht er nach zehn Sekunden auf.
+- **Geöffnet** ist der Laden ab dem Startdatum, aber erst, wenn mindestens einer der beiden Store-Links eingetragen ist (`lib/launch/stores.ts`). Wer die Seite gerade offen hat, sieht ihn aufgehen, ohne neu zu laden.
+- **Angebotstafel:** die nächsten freien Angebote aus Münster und Köln, höchstens eine Minute alt. Gibt es keine oder antwortet die Datenbank nicht, fehlt der Abschnitt.
 - **Nur echte Zahlen:** Wartende, Partner und Startdatum kommen aus der Datenbank. Ohne Startdatum steht „BALD“ auf der Tafel. Gesetzt wird es unter Admin → Warteliste, dort gibt es auch die Liste als CSV und den Knopf für die Mail zum Start.
 - **Links aus den Mails** sehen so aus: `/#platz=<Schlüssel>`. Der Schlüssel steht hinter dem `#`, damit er in keinem Server-Log landet, und verschwindet nach dem Öffnen aus der Adresse. Bestätigt wird erst mit dem Stempel, denn Virenscanner rufen Links in Mails von selbst auf.
-- **Logik** ohne Oberfläche: `lib/queue` (Schlange, Countdown, Figuren und wie sie fallen und rennen) und `lib/waitlist` (Abfragen, eigener Platz).
-- **Vorschaubild** für geteilte Links: `app/opengraph-image.jpg`, ein Bildschirmfoto der Seite. Ändert sich das erste Bild deutlich, neu aufnehmen (1200 × 630).
+- **Logik** ohne Oberfläche: `lib/queue` (Schlange, Countdown, Figuren und wie sie fallen und rennen), `lib/waitlist` (Abfragen, eigener Platz) und `lib/launch` (Store-Links, QR-Code, Angebotstafel).
+- **Vorschaubild** für geteilte Links: `app/opengraph-image.jpg` und ab dem Start `app/opengraph-offen.jpg`, beides Bildschirmfotos der Seite. Ändert sich das erste Bild deutlich, neu aufnehmen (1200 × 630).
 
 ## Regeln
 

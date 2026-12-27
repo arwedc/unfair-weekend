@@ -15,15 +15,36 @@ function Limb({ name, children }: { name: keyof typeof PERSON.pivots; children: 
   );
 }
 
-/** Waren in der Kiepe: je mitgebrachter Person eine, nach sechs ist sie voll. */
-function Basket({ goods }: { goods: number }) {
+/** So viele Waren passen in die Kiepe. */
+export const BASKET_SIZE = PERSON.packed.length;
+
+/** Je mitgebrachter Person eine Ware, reihum durch die Kategorien. */
+const broughtGoods = (people: number): readonly OfferCategory[] =>
+  Array.from(
+    { length: Math.min(people, BASKET_SIZE) },
+    (_, index) => OFFER_CATEGORIES[index % OFFER_CATEGORIES.length] ?? 'sonstiges',
+  );
+
+/** Kiepe auf dem Rücken, die Waren schauen oben heraus. */
+function Basket({
+  goods,
+  dropping,
+}: {
+  goods: readonly (OfferCategory | null)[];
+  dropping: boolean;
+}) {
   return (
     <>
-      {PERSON.packed.slice(0, goods).map((transform, index) => (
-        <g key={transform} transform={transform}>
-          <Use part={OFFER_CATEGORIES[index % OFFER_CATEGORIES.length] ?? 'sonstiges'} />
-        </g>
-      ))}
+      {PERSON.packed.map((transform, index) => {
+        const good = goods[index];
+        return good ? (
+          <g key={transform} className={dropping ? 'motion-safe:animate-drop-in' : undefined}>
+            <g transform={transform}>
+              <Use part={good} />
+            </g>
+          </g>
+        ) : null;
+      })}
       <Use part="basket" />
     </>
   );
@@ -37,6 +58,10 @@ export function Person({
   figure,
   category = null,
   invited = 0,
+  packed,
+  dropping = false,
+  holding = false,
+  mirrored = false,
   className = '',
 }: {
   /** Aussehen als Code, siehe `lib/queue/look.ts`. */
@@ -45,6 +70,14 @@ export function Person({
   category?: OfferCategory | null;
   /** Trägt eine Kiepe mit so vielen Waren. */
   invited?: number;
+  /** Trägt eine Kiepe mit genau diesen Waren, auch eine leere. `null` lässt einen Platz frei. */
+  packed?: readonly (OfferCategory | null)[];
+  /** Neue Waren fallen von oben in die Kiepe. */
+  dropping?: boolean;
+  /** Streckt die Hand aus, um etwas festzuhalten. */
+  holding?: boolean;
+  /** Schaut nach links. */
+  mirrored?: boolean;
   className?: string;
 }) {
   const look = decodeLook(figure);
@@ -52,6 +85,34 @@ export function Person({
   const colors = Object.fromEntries(
     Object.entries(lookColors(look)).map(([slot, color]) => [`--q-${slot}`, color]),
   ) as CSSProperties;
+  const basket = packed ?? (invited > 0 ? broughtGoods(invited) : null);
+  const body = (
+    <>
+      <Limb name="armBack">
+        <Use part="armBack" />
+      </Limb>
+      {basket ? <Basket goods={basket} dropping={dropping} /> : null}
+      <Limb name="legBack">
+        <Use part={parts.legBack} />
+      </Limb>
+      <Limb name="leg">
+        <Use part={parts.leg} />
+      </Limb>
+      <Use part={parts.top} />
+      {basket ? <Use part="basketStrap" /> : null}
+      <Limb name="head">
+        <Use part={parts.head} />
+      </Limb>
+      <Limb name="arm">
+        {category ? (
+          <g transform={PERSON.held}>
+            <Use part={category} />
+          </g>
+        ) : null}
+        <Use part={category || holding ? 'armHolding' : parts.arm} />
+      </Limb>
+    </>
+  );
   return (
     <svg
       viewBox={`0 0 ${PERSON.width} ${PERSON.height}`}
@@ -60,33 +121,8 @@ export function Person({
       className={`block overflow-visible drop-shadow-ghost ${className}`}
       style={colors}
     >
-      <Limb name="armBack">
-        <Use part="armBack" />
-      </Limb>
-      {invited > 0 ? <Basket goods={invited} /> : null}
-      <Limb name="legBack">
-        <Use part={parts.legBack} />
-      </Limb>
-      <Limb name="leg">
-        <Use part={parts.leg} />
-      </Limb>
-      <Use part={parts.top} />
-      {invited > 0 ? <Use part="basketStrap" /> : null}
-      <Limb name="head">
-        <Use part={parts.head} />
-      </Limb>
-      <Limb name="arm">
-        {category ? (
-          <>
-            <g transform={PERSON.held}>
-              <Use part={category} />
-            </g>
-            <Use part="armHolding" />
-          </>
-        ) : (
-          <Use part={parts.arm} />
-        )}
-      </Limb>
+      {/* Innen gespiegelt, damit der Schatten auf derselben Seite bleibt */}
+      {mirrored ? <g transform={`translate(${PERSON.width} 0) scale(-1 1)`}>{body}</g> : body}
     </svg>
   );
 }

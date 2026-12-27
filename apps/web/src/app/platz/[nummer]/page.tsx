@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { StartView } from '@/components/start/start-view';
 import { getT } from '@/lib/i18n/locale';
+import { loadStart } from '@/lib/launch/start';
 import { readPlaceNumber } from '@/lib/waitlist/number';
-import { getWaiter, getWaitlist, requestTime } from '@/lib/waitlist/queries';
+import { getWaiter } from '@/lib/waitlist/queries';
 
 export const instant = false;
 
@@ -24,12 +25,16 @@ export async function generateMetadata({
   };
 }
 
-/** Einladung „Nr. 42 hält dir einen Platz frei“: die Startseite mit offenem Automaten. */
+/**
+ * Einladung „Nr. 42 hält dir einen Platz frei“: die Startseite mit offenem Automaten. Hat der Laden
+ * auf, steht niemand mehr an, dann geht es gleich hinein.
+ */
 export default async function InvitePage({ params }: PageProps<'/platz/[nummer]'>) {
   const number = readPlaceNumber((await params).nummer);
   if (!number) redirect('/');
-  const [waitlist, invitedBy] = await Promise.all([getWaitlist(), getWaiter(number)]);
+  const [start, invitedBy] = await Promise.all([loadStart(), getWaiter(number)]);
+  if (start.open) redirect('/');
   // Den Platz gibt es nicht mehr: Anstellen kann man sich trotzdem.
   if (!invitedBy) redirect('/#anstellen');
-  return <StartView waitlist={waitlist} serverNow={await requestTime()} invitedBy={invitedBy} />;
+  return <StartView start={start} invitedBy={invitedBy} />;
 }

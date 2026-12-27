@@ -5,6 +5,7 @@ const LAUNCH = '2027-02-06T09:00:00Z';
 const ready = {
   emailsEnabled: true,
   launchAt: LAUNCH,
+  hasStores: true,
   confirmed: 200,
   missing: 200,
   now: new Date(LAUNCH),
@@ -19,6 +20,7 @@ describe('launchMailState', () => {
   it('nennt zuerst, was grundsätzlich fehlt', () => {
     expect(launchMailState({ ...ready, emailsEnabled: false, launchAt: null })).toBe('off');
     expect(launchMailState({ ...ready, launchAt: null, confirmed: 0 })).toBe('noDate');
+    expect(launchMailState({ ...ready, hasStores: false, missing: 0 })).toBe('noStores');
   });
 
   it('unterscheidet „noch niemand bestätigt“ von „alle haben sie“', () => {

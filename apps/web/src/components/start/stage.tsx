@@ -13,6 +13,8 @@ import { useTraveller } from '@/lib/queue/use-traveller';
 import { JOIN_HREF } from '@/lib/waitlist/links';
 import { useWaitlist } from '@/lib/waitlist/store';
 import { FreeSpot } from './free-spot';
+import { STAGE, STAGE_STREET, STAGE_TEXT, STREET } from './geometry';
+import { MarkedTitle } from './marked-title';
 import { OwnPlace } from './own-place';
 import { Person } from './person';
 import { Shop } from './shop';
@@ -168,10 +170,10 @@ export function Stage({ serverNow }: { serverNow: number }) {
         onKeyDown={(event) => {
           if (event.key === 'Escape' && view !== 'front') close();
         }}
-        className="@container relative scroll-mt-16 overflow-hidden [--front:62cqw] [--ground:5rem] [--gutter:1rem] [--ph:8.25rem] [--pole:12.25rem] [--shop-h:26rem] [--shop-w:calc(100cqw-2rem)] [--step:2.85rem] [--tail:34cqw] sm:[--front:calc(var(--gutter)+var(--shop-w)-2.75rem)] sm:[--shop-h:31rem] sm:[--shop-w:33rem] lg:scroll-mt-[4.5rem] lg:[--ground:clamp(4.5rem,10.5svh,5.25rem)] lg:[--hero:min(clamp(3rem,9.2svh,4.5rem),calc(1.55rem+4vw))] lg:[--gutter:max(2rem,calc((100cqw-80rem)/2+2rem))] lg:[--ph:clamp(8rem,21svh,10.5rem)] lg:[--pole:0px] lg:[--shop-h:min(35rem,calc(100svh-4.5rem-var(--ground)-1.75rem))] lg:[--shop-w:min(35rem,42cqw)] lg:[--step:calc(var(--ph)/3)] lg:[--tail:calc(var(--gutter)+34rem)]"
+        className={STREET}
       >
-        <div className="lg:grid lg:min-h-[clamp(34rem,calc(100svh-4.5rem),54rem)]">
-          <div className="pointer-events-none relative z-10 flex flex-col px-(--gutter) pt-8 lg:pb-(--ground) lg:pt-[clamp(1rem,calc(24svh-8.6rem),3.5rem)] lg:[grid-area:1/1]">
+        <div className={STAGE}>
+          <div className={STAGE_TEXT}>
             <div
               className={`pointer-events-auto flex flex-col lg:w-[31rem] ${view === 'front' ? 'lg:w-[min(40rem,50cqw)]' : 'flex-1'}`}
             >
@@ -202,7 +204,7 @@ export function Stage({ serverNow }: { serverNow: number }) {
             // Am Handy ragen Automat und eigener Platz in die Straße, dahinter ist kein Platz für den
             // Laden. Bei kurzer Schlange stünde er genau dort.
             shopAway={view !== 'front'}
-            className={`h-[calc(var(--shop-h)+var(--ground)+2rem)] lg:mt-0 lg:h-auto lg:[grid-area:1/1] ${
+            className={`${STAGE_STREET} ${
               view === 'front' ? 'mt-8' : view === 'form' ? '-mt-60' : '-mt-52'
             }`}
             shop={
@@ -297,17 +299,12 @@ function Intro({ joinLink, left }: { joinLink: Ref<HTMLAnchorElement>; left: boo
             : null;
   return (
     <div className="motion-safe:animate-rise">
-      <h1 id="start" className="text-hero text-text-primary lg:text-[length:var(--hero)]">
-        <span className="block">{m.title.before}</span>
-        <span className="relative inline-block">
-          <span
-            aria-hidden
-            className="absolute -inset-x-[0.08em] bottom-[0.06em] h-[42%] -rotate-[1.5deg] rounded-[0.12em] bg-accent-solid"
-          />
-          <span className="relative">{m.title.marked}</span>
-        </span>{' '}
-        {m.title.after}
-      </h1>
+      <MarkedTitle
+        id="start"
+        first={m.title.before}
+        marked={m.title.marked}
+        after={` ${m.title.after}`}
+      />
       <p className="mt-5 text-pretty text-lead text-text-secondary lg:text-[1.0625rem] lg:[@media(min-height:50rem)]:text-lead">
         {m.text}
       </p>
