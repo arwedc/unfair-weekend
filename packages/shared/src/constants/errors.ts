@@ -81,6 +81,7 @@ export const RPC_ERROR_MESSAGES = {
   STANDORT_NICHT_GEFUNDEN: 'Diesen Standort gibt es nicht.',
   UNTERNEHMEN_NICHT_GEFUNDEN: 'Dieses Unternehmen gibt es nicht.',
   STATUS_UNGUELTIG: 'Diese Statusänderung ist nicht möglich.',
+  ZWEITER_FAKTOR_NOETIG: 'Bitte bestätige die Anmeldung mit dem Code aus deiner Authenticator-App.',
 
   // Warteliste
   ZU_VIELE_VERSUCHE:
@@ -89,6 +90,7 @@ export const RPC_ERROR_MESSAGES = {
     'An diese Adresse gingen heute schon drei Mails. Schau auch im Spam-Ordner oder versuche es morgen noch einmal.',
   WARTEPLATZ_NICHT_GEFUNDEN: 'Diesen Platz in der Schlange gibt es nicht mehr.',
   VERSAND_NICHT_MOEGLICH: 'Diese Mail lässt sich gerade nicht verschicken.',
+  BOT_SCHUTZ: 'Die Sicherheitsprüfung hat nicht geklappt. Bitte versuche es noch einmal.',
 
   // Allgemein
   UNGUELTIGE_EINGABE: 'Bitte prüfe deine Eingaben.',
@@ -167,6 +169,7 @@ export const RPC_ERROR_MESSAGES_EN = {
   STANDORT_NICHT_GEFUNDEN: "This venue doesn't exist.",
   UNTERNEHMEN_NICHT_GEFUNDEN: "This company doesn't exist.",
   STATUS_UNGUELTIG: 'This status change is not possible.',
+  ZWEITER_FAKTOR_NOETIG: 'Please confirm the sign-in with the code from your authenticator app.',
 
   // Waiting list
   ZU_VIELE_VERSUCHE:
@@ -175,6 +178,7 @@ export const RPC_ERROR_MESSAGES_EN = {
     'We have already sent three emails to this address today. Please check your spam folder or try again tomorrow.',
   WARTEPLATZ_NICHT_GEFUNDEN: 'This place in the queue no longer exists.',
   VERSAND_NICHT_MOEGLICH: 'This email cannot be sent right now.',
+  BOT_SCHUTZ: 'The security check failed. Please try again.',
 
   // General
   UNGUELTIGE_EINGABE: 'Please check your input.',

@@ -11,14 +11,13 @@
  *   3. finish_push_batch meldet zurück: verschickt, erneut versuchen oder
  *      endgültig fehlgeschlagen; ungültige Tokens (DeviceNotRegistered) werden gelöscht.
  *
- * Texte: Deutsch, Du-Form, Emojis sparsam. Uhrzeiten in Europe/Berlin.
- * (Die Edge-Function-Laufzeit ist Deno und kann @repo/shared nicht importieren,
- * deshalb die kleinen Formatierer hier.)
+ * Texte in der Sprache des Geräts: ../_shared/push/content.ts.
  *
  * Optional: Secret EXPO_ACCESS_TOKEN, falls „Enhanced Security for Push“ im Expo-Konto aktiv ist.
  * Deploy (ohne Docker): pnpm supabase functions deploy send-push --use-api --no-verify-jwt
  */
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
+import { pushContent, type PushContent, type PushRow } from '../_shared/push/content.ts';
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 /** Expo nimmt höchstens 100 Nachrichten pro Anfrage. */
@@ -37,24 +36,13 @@ const PERMANENT_ERRORS = new Set([
   'KEIN_GERAET',
 ]);
 
-type NotificationType = 'neues_angebot' | 'erinnerung' | 'angebot_abgesagt';
-
-interface OutboxRow {
+interface OutboxRow extends PushRow {
   outbox_id: number;
-  notification_type: NotificationType;
   recipient_id: string;
-  offer_id: string | null;
-  voucher_id: string | null;
-  payload: Record<string, unknown> | null;
   attempts: number;
   tokens: string[] | null;
-}
-
-interface PushContent {
-  title: string;
-  body: string;
-  /** Pfad in der App (Expo Router), z. B. /angebot/<id> */
-  url: string;
+  /** Sprache je Gerät, gleiche Reihenfolge wie tokens. */
+  locales: string[] | null;
 }
 
 interface ExpoMessage {
@@ -62,9 +50,12 @@ interface ExpoMessage {
   title: string;
   body: string;
   data: { url: string; outboxId: number };
-  sound: 'default';
-  priority: 'high';
-  channelId: 'default';
+  /** Fehlt bei neuen Angeboten: Die sollen nicht klingeln. */
+  sound?: 'default';
+  priority: 'high' | 'normal';
+  channelId: PushContent['channel'];
+  /** Unix-Zeit in Sekunden */
+  expiration?: number;
 }
 
 interface ExpoTicket {
@@ -78,79 +69,6 @@ interface Failure {
   id: number;
   error: string;
   retry: boolean;
-}
-
-// ---------------------------------------------------------------------------
-// Texte
-// ---------------------------------------------------------------------------
-
-const timeFormat = new Intl.DateTimeFormat('de-DE', {
-  timeZone: 'Europe/Berlin',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
-function text(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function berlinTime(value: unknown): string {
-  const date = new Date(text(value));
-  return Number.isNaN(date.getTime()) ? '' : timeFormat.format(date);
-}
-
-/** Wie formatDiscount aus @repo/shared: „−40 %“ mit echtem Minus und geschütztem Leerzeichen. */
-function discount(value: unknown): string {
-  const percent = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(percent) && percent > 0 ? `−${Math.round(percent)} %` : '';
-}
-
-/** Titel, Text und Ziel in der App. `null`, wenn Pflichtangaben fehlen. */
-export function buildContent(row: OutboxRow): PushContent | null {
-  const p = row.payload ?? {};
-  const title = text(p.offer_title);
-  const location = text(p.location_name);
-  if (!title) return null;
-
-  switch (row.notification_type) {
-    case 'neues_angebot': {
-      if (!row.offer_id) return null;
-      const deal = discount(p.discount_percent);
-      const byLocation = text(p.reason) === 'standort' && location !== '';
-      return {
-        title: byLocation ? `Neu bei ${location} ✨` : 'Neuer Deal für dich ✨',
-        body: [byLocation ? title : `${title}${location ? ` bei ${location}` : ''}`, deal]
-          .filter(Boolean)
-          .join(' · '),
-        url: `/angebot/${row.offer_id}`,
-      };
-    }
-    case 'erinnerung': {
-      if (!row.voucher_id) return null;
-      const time = berlinTime(p.starts_at);
-      const code = text(p.short_code);
-      const start = time ? `startet um ${time}` : 'startet bald';
-      return {
-        title: 'Gleich geht’s los ⏰',
-        body: `${title} ${start}${location ? ` bei ${location}` : ''}.${code ? ` Dein Code: ${code}` : ''}`,
-        url: `/code/${row.voucher_id}`,
-      };
-    }
-    case 'angebot_abgesagt': {
-      if (!row.voucher_id) return null;
-      // Begründung des Anbieters (optional), gekürzt, damit der Push lesbar bleibt
-      const reason = text(p.message).slice(0, 120);
-      const who = location || 'Der Anbieter';
-      return {
-        title: `Abgesagt: ${title}`,
-        body: `${who} hat abgesagt${reason ? `: „${reason}“` : ''}. Dein Code ist storniert, du musst nichts tun.`,
-        url: `/code/${row.voucher_id}`,
-      };
-    }
-    default:
-      return null;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -208,25 +126,33 @@ async function deliver(rows: OutboxRow[]): Promise<RoundResult> {
   const owners: number[] = [];
 
   for (const row of rows) {
-    const content = buildContent(row);
-    const tokens = (row.tokens ?? []).filter((token) => token.trim() !== '');
-    if (!content) {
-      result.failed.push({ id: row.outbox_id, error: 'PAYLOAD_UNVOLLSTAENDIG', retry: false });
-      continue;
-    }
-    if (tokens.length === 0) {
+    const devices = (row.tokens ?? [])
+      .map(
+        (token, index) => ({ token, locale: row.locales?.[index] === 'en' ? 'en' : 'de' }) as const,
+      )
+      .filter(({ token }) => token.trim() !== '');
+    if (devices.length === 0) {
       result.failed.push({ id: row.outbox_id, error: 'KEIN_GERAET', retry: false });
       continue;
     }
-    for (const token of tokens) {
+    for (const { token, locale } of devices) {
+      const content = pushContent(row, locale);
+      if (!content) {
+        result.failed.push({ id: row.outbox_id, error: 'PAYLOAD_UNVOLLSTAENDIG', retry: false });
+        break;
+      }
+      const quiet = content.channel === 'angebote';
       messages.push({
         to: token,
         title: content.title,
         body: content.body,
         data: { url: content.url, outboxId: row.outbox_id },
-        sound: 'default',
-        priority: 'high',
-        channelId: 'default',
+        ...(quiet ? {} : { sound: 'default' }),
+        priority: quiet ? 'normal' : 'high',
+        channelId: content.channel,
+        ...(content.validUntil
+          ? { expiration: Math.floor(content.validUntil.getTime() / 1000) }
+          : {}),
       });
       owners.push(row.outbox_id);
     }
