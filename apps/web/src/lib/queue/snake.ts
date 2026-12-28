@@ -6,7 +6,7 @@ import type { Point } from './stamp';
  * rennen alle dahinter weg. Nach einer halben Minute zählt die längste Schlange der Runde.
  *
  * Hier steht nur, wer wann wo ist, in Pixeln und Sekunden. Gezeichnet wird in `painter.ts`, gelenkt
- * in `use-snake.ts`. Längen und Tempo hängen an der Größe der Leute, so spielt es sich am Handy
+ * in `snake-game.ts`. Längen und Tempo hängen an der Größe der Leute, so spielt es sich am Handy
  * genauso wie am Computer.
  */
 

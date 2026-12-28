@@ -60,7 +60,7 @@ export interface Scoreboard {
   /** Leute in der Schlange. */
   people: number;
   seconds: number;
-  /** Bestes Ergebnis dieses Besuchs, 0 vor der ersten Runde. */
+  /** Längste Schlange dieses Besuchs. Sie zählt, auch wenn danach wieder alle weglaufen. */
   best: number;
 }
 
@@ -132,7 +132,7 @@ export function Shop({
         remaining === null && !score ? (
           <FlapWord
             word={m.soon}
-            className="mt-4 w-max rounded-xl bg-ink p-4 text-[clamp(2.75rem,14cqw,5rem)] text-text-inverse"
+            className="mt-4 w-max rounded-xl bg-ink p-4 text-[clamp(2.375rem,11.5cqw,5rem)] text-text-inverse"
           />
         ) : (
           <FlapBoard

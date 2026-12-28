@@ -59,7 +59,7 @@ export const startDe = {
     /** Steht ohne Datum auf der Fallblatt-Tafel. */
     soon: 'BALD',
     opensNow: 'Gleich geht’s los',
-    noDate: 'Das Datum hängt hier, sobald es feststeht.',
+    noDate: 'Das Datum folgt hier.',
     date: (day: string, time: string) => `${day} um ${time} Uhr`,
     /** Aufkleber am Laden, die Zahl steht groß darüber. */
     partners: (count: number): string =>
@@ -410,7 +410,7 @@ export const startEn: Widen<typeof startDe> = {
     opensSoon: 'We open',
     soon: 'SOON',
     opensNow: 'Almost there',
-    noDate: 'The date goes up here as soon as it is set.',
+    noDate: 'The date will go up here.',
     date: (day: string, time: string) => `${day} at ${time}`,
     partners: (count: number): string =>
       count === 1 ? 'business on board' : 'businesses on board',

@@ -74,7 +74,7 @@ export function ShopWindow({
     showWhole(canvas.current);
   };
   const onRound = useEffectEvent(({ people, seconds, longest }: Score) =>
-    onScore({ people, seconds, best: result.best > 0 ? Math.max(result.best, longest) : 0 }),
+    onScore({ people, seconds, best: Math.max(result.best, longest) }),
   );
   const onBumped = useEffectEvent((at: { x: number; y: number }) =>
     setProtest({ text: m.protest[Math.floor(Math.random() * m.protest.length)] ?? '', ...at }),
@@ -163,7 +163,7 @@ export function ShopWindow({
       {/* Knöpfe und Ergebnis stehen am Handy oben, denn unten links stehen die Ersten aus der echten
           Schlange davor. */}
       {phase === 'idle' && active && !away ? (
-        <div className="absolute inset-x-0 top-17 grid justify-items-center gap-1.5 sm:bottom-0 sm:top-7 sm:content-center">
+        <div className="absolute inset-x-0 top-17 grid justify-items-center gap-1.5 sm:bottom-0 sm:top-7 sm:content-center noscript:hidden">
           <Button
             ref={play}
             type="button"
@@ -207,7 +207,7 @@ export function ShopWindow({
                 {m.record}
               </span>
             ) : null}
-            <div className="mt-2 flex gap-2 whitespace-nowrap sm:mt-3">
+            <div className="mt-2 flex justify-center gap-2 whitespace-nowrap sm:mt-3">
               <Button type="button" size="sm" variant="secondary" onClick={() => start()}>
                 {m.again}
               </Button>

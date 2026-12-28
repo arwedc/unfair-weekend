@@ -67,7 +67,8 @@ Die Website sieht aus wie die App: flache Figuren rund um den Kiepenkerl, kräft
 - **Angebotstafel:** die nächsten freien Angebote aus Münster und Köln, höchstens eine Minute alt. Gibt es keine oder antwortet die Datenbank nicht, fehlt der Abschnitt.
 - **Nur echte Zahlen:** Wartende, Partner und Startdatum kommen aus der Datenbank. Ohne Startdatum steht „BALD“ auf der Tafel. Gesetzt wird es unter Admin → Warteliste, dort gibt es auch die Liste als CSV und den Knopf für die Mail zum Start.
 - **Links aus den Mails** sehen so aus: `/#platz=<Schlüssel>`. Der Schlüssel steht hinter dem `#`, damit er in keinem Server-Log landet, und verschwindet nach dem Öffnen aus der Adresse. Bestätigt wird erst mit dem Stempel, denn Virenscanner rufen Links in Mails von selbst auf.
-- **Logik** ohne Oberfläche: `lib/queue` (Schlange, Countdown, Figuren und wie sie fallen und rennen), `lib/waitlist` (Abfragen, eigener Platz) und `lib/launch` (Store-Links, QR-Code, Angebotstafel).
+- **Minispiel im Schaufenster:** „Schlange“ mit richtigen Leuten, eine Runde dauert 30 Sekunden. Die Regeln stehen in `lib/queue/snake.ts` (mit Tests), daneben Zeichnung (`painter.ts`), Steuerung (`steering.ts`) und Ablauf (`snake-game.ts`). Das Ergebnis wird nirgends gespeichert und bringt in der echten Schlange nichts.
+- **Logik** ohne Oberfläche: `lib/queue` (Schlange, Countdown, Figuren und wie sie springen und rennen), `lib/waitlist` (Abfragen, eigener Platz) und `lib/launch` (Store-Links, QR-Code, Angebotstafel).
 - **Vorschaubild** für geteilte Links: `app/opengraph-image.jpg` und ab dem Start `app/opengraph-offen.jpg`, beides Bildschirmfotos der Seite. Ändert sich das erste Bild deutlich, neu aufnehmen (1200 × 630).
 
 ## Regeln

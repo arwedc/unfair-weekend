@@ -197,7 +197,7 @@ function Invite({ number }: { number: number }) {
       }}
     >
       {copied ? <Link2 aria-hidden /> : <UserPlus aria-hidden />}
-      <span role="status">{copied ? m.copied : m.share}</span>
+      <span aria-live="polite">{copied ? m.copied : m.share}</span>
     </Button>
   );
 }
@@ -226,7 +226,7 @@ function Resend() {
         }}
       >
         {state === 'sent' ? <MailCheck aria-hidden /> : <Send aria-hidden />}
-        <span role="status">{state === 'sent' ? m.resent : m.resend}</span>
+        <span aria-live="polite">{state === 'sent' ? m.resent : m.resend}</span>
       </Button>
       {error || state === 'sent' ? (
         <p role={error ? 'alert' : undefined} className="basis-full text-footnote font-semibold">
