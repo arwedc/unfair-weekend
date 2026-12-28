@@ -217,6 +217,8 @@ export const FUNCTION_ERROR_MESSAGES = {
   // Zahlungen (stripe-* Functions). Daneben liefern sie die RPC-Codes von oben.
   STRIPE_NICHT_ERREICHBAR: 'Die Zahlung ist gerade nicht möglich. Bitte versuche es gleich erneut.',
   KEIN_STRIPE_KONTO: 'Für diesen Standort sind noch keine Auszahlungen eingerichtet.',
+  // Kundensupport (support-chat, support-draft)
+  KI_KEINE_ANTWORT: 'Der KI-Assistent konnte gerade nicht antworten. Bitte versuche es erneut.',
 } as const;
 
 export type FunctionErrorCode = keyof typeof FUNCTION_ERROR_MESSAGES;
@@ -226,6 +228,7 @@ export const FUNCTION_ERROR_MESSAGES_EN = {
   GEOCODING_NICHT_VERFUEGBAR: 'The map service is not available right now.',
   STRIPE_NICHT_ERREICHBAR: 'Payment is not possible right now. Please try again shortly.',
   KEIN_STRIPE_KONTO: 'Payouts have not been set up for this venue yet.',
+  KI_KEINE_ANTWORT: "The AI assistant couldn't answer just now. Please try again.",
 } as const satisfies Record<FunctionErrorCode, string>;
 
 /** Fallback für alles, was kein bekannter Code ist (Netzwerk, unerwartete DB-Fehler). */

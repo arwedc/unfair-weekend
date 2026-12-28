@@ -30,8 +30,12 @@ import {
   VOUCHER_CANCEL_REASON_LABELS,
   VOUCHER_STATUS_LABELS,
 } from '../constants/status';
-import type { SupportStatus } from '../constants/support';
-import { SUPPORT_STATUS_LABELS } from '../constants/support';
+import type { SupportButtonKind, SupportStatus, SupportTopic } from '../constants/support';
+import {
+  SUPPORT_BUTTON_LABELS,
+  SUPPORT_STATUS_LABELS,
+  SUPPORT_TOPIC_LABELS,
+} from '../constants/support';
 import type { WaitlistCity } from '../constants/waitlist';
 import { WAITLIST_CITY_LABELS } from '../constants/waitlist';
 import type { Locale } from './locale';
@@ -47,6 +51,8 @@ export interface EnumLabels {
   locationStatus: Record<LocationStatus, string>;
   reviewReportReason: Record<ReviewReportReason, string>;
   supportStatus: Record<SupportStatus, string>;
+  supportTopic: Record<SupportTopic, string>;
+  supportButton: Record<SupportButtonKind, string>;
   waitlistCity: Record<WaitlistCity, string>;
   bookingStatus: Record<BookingStatus, string>;
   bookingCancelReason: Record<BookingCancelReason, string>;
@@ -66,6 +72,8 @@ const de: EnumLabels = {
   locationStatus: LOCATION_STATUS_LABELS,
   reviewReportReason: REVIEW_REPORT_REASON_LABELS,
   supportStatus: SUPPORT_STATUS_LABELS,
+  supportTopic: SUPPORT_TOPIC_LABELS,
+  supportButton: SUPPORT_BUTTON_LABELS,
   waitlistCity: WAITLIST_CITY_LABELS,
   bookingStatus: BOOKING_STATUS_LABELS,
   bookingCancelReason: BOOKING_CANCEL_REASON_LABELS,
@@ -113,6 +121,30 @@ const en: EnumLabels = {
     wartet: 'Waiting',
     beantwortet: 'Answered',
     erledigt: 'Closed',
+  },
+  supportTopic: {
+    stornieren: 'Cancelling',
+    einloesen: 'Redeeming on site',
+    sperre: 'Block and no-show',
+    buchen: 'Getting a code',
+    bezahlen: 'Paying',
+    anbieter: 'Question for the business',
+    konto: 'Account and profile',
+    benachrichtigungen: 'Notifications',
+    bewertungen: 'Reviews',
+    beschwerde: 'Complaint or report',
+    datenschutz: 'Privacy',
+    technik: 'Technical problem',
+    sonstiges: 'Other',
+  },
+  supportButton: {
+    buchung: 'Open booking',
+    buchungen: 'My Bookings',
+    entdecken: 'Discover offers',
+    favoriten: 'Favourites',
+    profil: 'Profile',
+    einstellungen: 'Settings',
+    rechtliches: 'Legal',
   },
   waitlistCity: { muenster: 'Münster', koeln: 'Cologne', andere: 'Somewhere else' },
   bookingStatus: {

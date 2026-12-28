@@ -635,7 +635,7 @@ Die vollständige Liste mit Standardtexten steht in `packages/shared/src/constan
 | Warteliste         | `ZU_VIELE_VERSUCHE`, `ZU_VIELE_MAILS`, `WARTEPLATZ_NICHT_GEFUNDEN`, `VERSAND_NICHT_MOEGLICH`, `BOT_SCHUTZ`                                                                                                                                                                                                                                                                                       |
 | Kundensupport      | `KI_NICHT_VERFUEGBAR`, `KI_ZUSTIMMUNG_FEHLT`, `KI_LIMIT_ERREICHT`, `ANTWORT_LAEUFT`, `GESPRAECH_BEIM_TEAM`, `GESPRAECH_NICHT_GEFUNDEN`, `ZU_VIELE_NACHRICHTEN`                                                                                                                                                                                                                                   |
 | Allgemein          | `UNGUELTIGE_EINGABE`                                                                                                                                                                                                                                                                                                                                                                             |
-| nur Edge Functions | `ADRESSE_NICHT_GEFUNDEN`, `GEOCODING_NICHT_VERFUEGBAR` (`FUNCTION_ERROR_MESSAGES`)                                                                                                                                                                                                                                                                                                               |
+| nur Edge Functions | `ADRESSE_NICHT_GEFUNDEN`, `GEOCODING_NICHT_VERFUEGBAR`, `KI_KEINE_ANTWORT` (`FUNCTION_ERROR_MESSAGES`)                                                                                                                                                                                                                                                                                           |
 
 **Neuer Code:** gleichzeitig in der Migration (`private.raise_error('CODE', 'Text')`) und in `RPC_ERROR_MESSAGES` ergänzen. Fehlt er auf einer Seite, wird `pnpm test` rot.
 
@@ -699,6 +699,31 @@ Stellt jemanden auf die Warteliste, nachdem Cloudflare Turnstile geprüft hat, d
 - Beide haben `verify_jwt = false`. `send-email` prüft den Secret Key, `auth-email` die Signatur des Hooks (höchstens 5 Minuten alt).
 - Die Sprache kommt aus `user_metadata.locale` (`de` oder `en`). App und Website schreiben sie bei der Registrierung hinein. Bei der Warteliste steht sie am Eintrag.
 - Tests ohne Deno: `tooling/db/src/email.test.ts`.
+
+### `support-chat` und `support-draft`
+
+Der KI-Assistent im [Kundensupport](#kundensupport-ki-assistent-und-postfach), mit Claude bei AWS in der EU. Beide sind noch **nicht deployt**. Einrichtung, Wissen und Fehlersuche: [SUPPORT.md](SUPPORT.md).
+
+| Function        | Wer    | Body                                                                                 | Antwort                                                                                                      |
+| --------------- | ------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `support-chat`  | Nutzer | `{ message_id, text, locale }`: `message_id` vom Gerät, `text` mit max. 1000 Zeichen | `{ answer_id }`: die Antwort in `support_messages`. null = das Team übernimmt oder das Gespräch ist gelöscht |
+| `support-draft` | Admin  | `{ conversation_id }`                                                                | `{ summary, draft }`: wird nicht gespeichert. Was noch offen ist, steht im Entwurf in `[eckigen Klammern]`   |
+
+```ts
+import { FunctionRegion } from '@supabase/supabase-js';
+
+const { data, error } = await supabase.functions.invoke('support-chat', {
+  body: { message_id, text, locale },
+  region: FunctionRegion.EuCentral1, // damit auch die Function in der EU läuft
+});
+```
+
+- **Fehler** wie bei `geocode`: 409 mit den Codes aus `begin_support_turn` bzw. `begin_support_draft`, 502 `KI_KEINE_ANTWORT`, 503 `KI_NICHT_VERFUEGBAR` (kein Zugang zu AWS). Nach 502 oder einem Abbruch einfach mit derselben `message_id` wiederholen: Die Frage steht nur einmal da, und eine fertige Antwort kommt sofort zurück.
+- **Dauer:** meist wenige Sekunden, höchstens 40. Schließt jemand den Chat vorher, steht die Antwort beim nächsten Öffnen da.
+- **Knöpfe** unter einer Antwort liest `parseSupportButtons()` aus `@repo/shared`. Es gibt nur die aus `SUPPORT_BUTTON_LABELS`, wohin sie führen, legt die App fest.
+- **Secrets:** `BEDROCK_ACCESS_KEY_ID`, `BEDROCK_SECRET_ACCESS_KEY`. Optional `BEDROCK_REGION` und `BEDROCK_MODEL`. Führen sie aus der EU hinaus, antwortet die KI nicht.
+- **Deploy** (nur nach Bestätigung): `pnpm supabase functions deploy support-chat --use-api`, ebenso `support-draft`.
+- Tests ohne Deno und ohne AWS: `tooling/db/src/support.test.ts`.
 
 ### Zahlungen: `stripe-*` (Variante B, hinter dem Flag)
 
@@ -831,6 +856,8 @@ Voraussetzung: Root-`.env` ausgefüllt, `pnpm supabase login` und `pnpm supabase
 | `pnpm db:types`                                                           | Typen nach `packages/shared/src/types/database.types.ts`                                                                                    |
 | `pnpm db:seed`                                                            | Seed (idempotent, nur nach Absprache)                                                                                                       |
 | `pnpm db:demo`                                                            | Demo-Angebote mit neuen Terminen: Probelauf mit Rollback, mit `-- --apply` wirklich anlegen (nur nach Absprache). Zahlungen müssen aus sein |
+| `pnpm support:knowledge`                                                  | Wissen des KI-Assistenten für die Edge Functions erzeugen, nach jeder Änderung daran                                                        |
+| `pnpm support:eval`                                                       | typische Fragen an den KI-Assistenten stellen und prüfen (kostet Geld bei AWS, nur nach Absprache)                                          |
 | `pnpm supabase functions deploy <name> --use-api`                         | Edge Function deployen (nur nach Absprache)                                                                                                 |
 | `pnpm supabase migration list --remote`                                   | welche Migrationen im Projekt sind                                                                                                          |
 
@@ -859,6 +886,6 @@ Bestehende Migrationen nie ändern. Umbenennen oder Löschen nur nach Absprache.
 4. **Keinen** Seed einspielen. Ersten Admin per SQL setzen. Danach im Admin-Bereich unter „Sicherheit“ den zweiten Faktor einrichten und für alle zur Pflicht machen.
 5. Auth-Checkliste aus [Abschnitt 3](#auth-einstellungen-im-dashboard-checkliste) umsetzen (ein eigener E-Mail-Versand ist Pflicht, siehe [E-MAILS.md](E-MAILS.md)).
    Danach den Security-Advisor im Dashboard öffnen: Außer den bekannten Hinweisen zu `security definer` (Absicht, alles läuft über RPCs) und „RLS ohne Policy“ bei `events`, `geocode_cache`, `notification_outbox`, `review_reports`, allen Tabellen im Schema `private` (Absicht) darf nichts offen sein.
-6. Edge Functions `geocode`, `send-push`, `send-email`, `auth-email` und (für den Bot-Schutz der Warteliste) `join-waitlist` deployen, `pnpm db:push-secrets` mit den Live-Werten ausführen. Für mehr Last einen Geocoding-Anbieter mit Schlüssel einbauen.
+6. Edge Functions `geocode`, `send-push`, `send-email`, `auth-email`, (für den Bot-Schutz der Warteliste) `join-waitlist` und (für den KI-Assistenten, siehe [SUPPORT.md](SUPPORT.md)) `support-chat` und `support-draft` deployen, `pnpm db:push-secrets` mit den Live-Werten ausführen. Für mehr Last einen Geocoding-Anbieter mit Schlüssel einbauen.
 7. App und Website auf die neuen Werte umstellen (eigene `.env`/Build-Profile).
 8. Legacy-API-Keys (`anon`/`service_role`) deaktiviert lassen. Wir nutzen nur Publishable- und Secret-Keys.

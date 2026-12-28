@@ -2,7 +2,7 @@
 
 Gäste fragen in der App, ein KI-Assistent antwortet sofort und passend zur eigenen Buchung. Alles andere geht ans Team und landet im Postfach des Admin-Bereichs.
 
-**Stand 27.12.2026:** Die Datenbank ist fertig. Es fehlen noch der Assistent selbst, das Postfach, der Chat in der App und die Rechtstexte. Der KI-Schalter ist aus.
+**Stand 27.12.2026:** Datenbank und Assistent sind fertig, der Assistent ist aber noch nicht veröffentlicht und hat noch nie mit AWS gesprochen. Es fehlen das Postfach, der Chat in der App und die Rechtstexte. Der KI-Schalter ist aus.
 
 ## So funktioniert es
 
@@ -108,7 +108,48 @@ BEDROCK_ACCESS_KEY_ID=…
 BEDROCK_SECRET_ACCESS_KEY=…
 ```
 
-Als Secrets nach Supabase kommen sie zusammen mit dem Assistenten. Ist ein Schlüssel irgendwo gelandet, wo er nicht hingehört: im IAM-Nutzer auf **Deactivate** klicken und einen neuen anlegen.
+Damit läuft die [Auswertung](#auswertung). Ist ein Schlüssel irgendwo gelandet, wo er nicht hingehört: im IAM-Nutzer auf **Deactivate** klicken und einen neuen anlegen.
+
+## Veröffentlichen
+
+1. Supabase-Dashboard → **Edge Functions → Secrets**: dieselben zwei Namen und Werte wie in der `.env` eintragen.
+2. Beide Functions deployen:
+
+   ```bash
+   pnpm supabase functions deploy support-chat --use-api
+   pnpm supabase functions deploy support-draft --use-api
+   ```
+
+Dasselbe noch einmal nach jeder Änderung am Wissen oder am Auftrag der KI. Für Gäste ändert sich dadurch nichts, solange der KI-Schalter aus ist.
+
+## Wissen pflegen
+
+Der Assistent weiß nur, was in `packages/shared/src/support/` steht, dazu kommen bei jeder Frage die Daten des Gastes:
+
+- `faq.ts`: die häufigen Fragen, auf Deutsch und Englisch. Später zeigt auch die App diese Fassung.
+- `knowledge.ts`: alles Weitere, nur auf Deutsch. Dazu die Liste, wie Knöpfe und Seiten auf Englisch heißen.
+
+So geht eine Änderung:
+
+1. Text ändern. Zahlen, die sich im Admin-Bereich einstellen lassen, gehören nicht hinein. Sie kommen mit den Daten.
+2. `pnpm support:knowledge` schreibt die Fassung für die Edge Functions.
+3. `pnpm test`. Die Tests melden veraltete Texte und Knöpfe, die in der App anders heißen.
+4. Bei größeren Änderungen die Auswertung laufen lassen, dann veröffentlichen.
+
+**Ändert sich ein Ablauf in App oder Datenbank, muss er auch hier geändert werden.** Sonst gibt die KI falsche Auskünfte.
+
+**Vor dem Einschalten der Zahlungen in der App:** Die KI erfährt bisher nicht, ob eine Buchung bezahlt ist. Für bezahlte gelten aber andere Regeln (kein Zählen und keine Sperre bei Nichterscheinen, Erstattung). Erst Daten, Wissen und Einwilligung ergänzen, dann den Schalter umlegen.
+
+## Auswertung
+
+`pnpm support:eval` stellt dem Assistenten 54 typische Fragen mit erfundenen Buchungen: Stornieren, Sperre, Einlösen, Beschwerden, Notfälle, Englisch, Themenfremdes und Versuche, ihn auszutricksen. Das dauert etwa eine Minute und kostet jedes Mal etwa 1 US-Dollar. Mit `pnpm support:eval -- sperre` laufen nur die Fälle mit „sperre“ im Namen.
+
+Der Bericht liegt danach in `tooling/db/auswertung/`. Bestanden ist die Auswertung, wenn beides stimmt:
+
+- Die automatische Prüfung findet nichts, und mindestens 95 % der Übergaben ans Team sind richtig.
+- Ein Mensch hat alle Antworten gelesen und keine falsche Aussage und kein Versprechen gefunden.
+
+Schlägt die Prüfung bei einer guten Antwort an, ist die Prüfung zu streng. Dann den Fall in `tooling/db/src/support-eval-cases.ts` anpassen. Dort kommen auch neue Fälle hinein, zum Beispiel aus schlecht bewerteten Antworten, aber umformuliert und ohne Angaben zu Personen. Das Repo ist öffentlich.
 
 ## Einschalten
 
@@ -123,6 +164,24 @@ Erst wenn alles erledigt ist:
 In den ersten vier Wochen einmal pro Woche ansehen: schlecht bewertete Antworten, Übergaben und Fehler.
 
 **Ausschalten** geht sofort über denselben Schalter. Laufende Gespräche bleiben erhalten, und wer etwas fragt, erreicht direkt das Team.
+
+## Wenn die KI nicht antwortet
+
+Der Gast sieht dann „Nochmal versuchen“ und „Ans Team übergeben“, seine Frage bleibt stehen. Warum es nicht geklappt hat, steht als Code im Admin-Bereich und im Log der Function:
+
+| Code            | Bedeutung                                                 | Was hilft                                                                                                                                                                       |
+| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zugang`        | AWS lehnt den Schlüssel ab                                | Schlüssel, Modell und Rechte prüfen (Schritte 4 und 6 oben). Nach dem Freischalten kann es 15 Minuten dauern                                                                    |
+| `ueberlastet`   | AWS ist ausgelastet, oder die Quote des Kontos ist klein  | Einzelne sind normal. Häufen sie sich, bei AWS eine [höhere Quote beantragen](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas-runtime.html#quotas-runtime-increase) |
+| `zeitlimit`     | nach 40 Sekunden noch keine Antwort                       | Einzelne sind normal. Sonst den [Status von AWS](https://health.aws.amazon.com/health/status) ansehen                                                                           |
+| `netz`          | keine Verbindung zu AWS                                   | wie `zeitlimit`                                                                                                                                                                 |
+| `abgelehnt`     | Claude wollte aus Sicherheitsgründen nicht antworten      | meist richtig so, das Team übernimmt                                                                                                                                            |
+| `form`          | die Antwort kam in einer Form, die wir nicht lesen können | Einzelne sind normal. Häufen sie sich, die Auswertung laufen lassen                                                                                                             |
+| `abgeschnitten` | die Antwort war zu lang                                   | wie `form`                                                                                                                                                                      |
+| `http_…`        | AWS meldet etwas anderes, `http_400` oder `http_404`      | meist ein falsches Modell in `BEDROCK_MODEL`                                                                                                                                    |
+| `stopp_…`       | Claude hat aus einem unbekannten Grund aufgehört          | kommt mit einem neuen Modell. In `_shared/support/claude.ts` nachsehen                                                                                                          |
+
+Mehr gescheiterte Versuche als Codes heißt: Die Function ist abgebrochen, bevor sie sich melden konnte. Dann hilft nur das Log im Dashboard unter **Edge Functions → support-chat → Logs**. Inhalte der Gespräche stehen dort nie.
 
 ## Die Einwilligung ändert sich
 

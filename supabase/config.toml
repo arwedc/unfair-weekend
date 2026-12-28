@@ -467,3 +467,12 @@ verify_jwt = false
 [functions.auth-email]
 # Send Email Hook von Supabase Auth: kein JWT, die Function prüft die Signatur.
 verify_jwt = false
+
+# Kundensupport (docs/SUPPORT.md)
+[functions.support-chat]
+# Nutzer-JWT; Zustimmung, Grenzen und Gespräch prüft begin_support_turn als dieser Nutzer.
+verify_jwt = true
+
+[functions.support-draft]
+# Admin-JWT; Rechte und Zustimmung des Gastes prüft begin_support_draft.
+verify_jwt = true

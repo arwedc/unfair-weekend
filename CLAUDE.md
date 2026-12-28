@@ -46,6 +46,8 @@ docs/                SPEC.md, BACKEND.md, RECHTSTEXTE.md, design-referenz/
 | `pnpm db:types`                                   | Typen aus dem Dev-Projekt nach `packages/shared/src/types/database.types.ts`                            |
 | `pnpm db:test:race`                               | echtes Wettrennen: 10 parallele Anfragen auf den letzten Platz (temporäre Daten, danach aufgeräumt)     |
 | `pnpm db:seed`                                    | Seed einspielen: Testkonten + `supabase/seed.sql`, idempotent (**nur nach ausdrücklicher Bestätigung**) |
+| `pnpm support:knowledge`                          | Wissen des KI-Assistenten für die Edge Functions erzeugen ([docs/SUPPORT.md](docs/SUPPORT.md))          |
+| `pnpm support:eval`                               | KI-Assistenten mit typischen Fragen prüfen, kostet Geld (**nur nach ausdrücklicher Bestätigung**)       |
 | `pnpm supabase functions deploy <name> --use-api` | Edge Function deployen, ohne Docker (**nur nach ausdrücklicher Bestätigung**)                           |
 
 Paket-Befehle gezielt: `pnpm --filter @repo/shared test`.
@@ -134,6 +136,7 @@ Wir entwickeln beide direkt gegen **ein gemeinsames Dev-Projekt in der Cloud**. 
 - `supabase db push` ins **Dev-Projekt** nach erfolgreichem `pnpm db:check` ohne Rückfrage (feste Regel oben). Ins **Live-Projekt** nur mit Bens ausdrücklichem OK.
 - Vor dem Einspielen von Seeds, vor Edge-Function-Deploys und vor allem anderen, was Daten im Dev-Projekt dauerhaft ändert: **ausdrücklich nachfragen**.
 - Nach Schemaänderungen: Typen neu generieren, `docs/BACKEND.md` und die Fehlercodes in `packages/shared` aktualisieren, neue SQL-Tests in `supabase/tests/` ergänzen.
+- Ändert sich für Gäste eine Regel, ein Ablauf oder der Name eines Knopfes: auch das Wissen des KI-Assistenten in `packages/shared/src/support/` anpassen und `pnpm support:knowledge` ausführen. Sonst gibt er falsche Auskünfte.
 - Vor dem Bauen eines Features in App oder Website: `docs/BACKEND.md` lesen. Was dort fehlt, ist eine Backend-Änderung (eigener PR), kein Workaround im Client.
 - Vor dem Commit: `pnpm check`. Bei DB-Änderungen zusätzlich `pnpm db:check` bzw. `pnpm db:test`.
 - Zur Supabase-, Expo- und Next.js-API die aktuelle offizielle Doku prüfen, nicht aus dem Gedächtnis arbeiten.
