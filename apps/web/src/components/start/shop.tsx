@@ -3,9 +3,8 @@
 import type { ReactNode } from 'react';
 import { formatDate, formatTime } from '@repo/shared/utils';
 import { useT } from '@/lib/i18n/context';
-import { splitRemaining } from '@/lib/queue/countdown';
 import { useClock } from '@/lib/queue/use-clock';
-import { Countdown, FlapWord } from './countdown';
+import { countdownGroups, FlapBoard, FlapWord } from './countdown';
 
 /** Das goldene Haus mit seinem Schild, der Tafel und dem Aufkleber der Partner. */
 export function ShopHouse({
@@ -28,7 +27,7 @@ export function ShopHouse({
 }) {
   const { t } = useT();
   return (
-    <div className={`relative ${className}`}>
+    <div data-house className={`relative ${className}`}>
       {/* Schatten aus Papier hinter dem ganzen Haus */}
       <span
         aria-hidden
@@ -56,17 +55,33 @@ export function ShopHouse({
   );
 }
 
-/** Der Laden, vor dem alle warten: oben der Countdown bis zum Start, darunter das Schaufenster. */
+/** Was die Tafel zeigt, solange im Schaufenster gespielt wird. */
+export interface Scoreboard {
+  /** Leute in der Schlange. */
+  people: number;
+  seconds: number;
+  /** Bestes Ergebnis dieses Besuchs, 0 vor der ersten Runde. */
+  best: number;
+}
+
+const twoDigits = (value: number) => String(Math.min(99, value)).padStart(2, '0');
+
+/**
+ * Der Laden, vor dem alle warten: oben der Countdown bis zum Start, darunter das Schaufenster.
+ * Während dort gespielt wird, klappt die Tafel auf den Spielstand um.
+ */
 export function Shop({
   launchAt,
   partners,
   serverNow,
+  score,
   className = '',
   children,
 }: {
   launchAt: string | null;
   partners: number | null;
   serverNow: number;
+  score: Scoreboard | null;
   className?: string;
   /** Das Schaufenster, füllt den Rest der Höhe. */
   children: ReactNode;
@@ -75,14 +90,37 @@ export function Shop({
   const m = t.start.shop;
   const now = useClock(serverNow);
   const remaining = launchAt ? new Date(launchAt).getTime() - now : null;
+  const countdown = countdownGroups(remaining ?? 0, t.start.units);
+  /** Gleich viele Blätter wie beim Countdown, damit die Tafel dabei nicht springt. */
+  const groups = score
+    ? [
+        {
+          chars: twoDigits(score.people).padStart(countdown[0]?.chars.length ?? 2),
+          label: t.start.game.count,
+        },
+        { chars: twoDigits(score.best), label: t.start.game.best },
+        { chars: '  ', label: '' },
+        { chars: twoDigits(score.seconds), label: t.start.units.seconds },
+      ]
+    : countdown;
 
   return (
     <ShopHouse
       className={className}
       partners={partners}
-      title={remaining === null ? m.opensSoon : remaining > 0 ? m.opensIn : m.opensNow}
+      title={
+        score
+          ? t.start.game.title
+          : remaining === null
+            ? m.opensSoon
+            : remaining > 0
+              ? m.opensIn
+              : m.opensNow
+      }
       text={
-        launchAt ? (
+        score ? (
+          t.start.game.rule
+        ) : launchAt ? (
           <time dateTime={launchAt}>
             {m.date(formatDate(launchAt, { withYear: true, locale }), formatTime(launchAt))}
           </time>
@@ -91,16 +129,16 @@ export function Shop({
         )
       }
       board={
-        remaining === null ? (
+        remaining === null && !score ? (
           <FlapWord
             word={m.soon}
             className="mt-4 w-max rounded-xl bg-ink p-4 text-[clamp(2.75rem,14cqw,5rem)] text-text-inverse"
           />
         ) : (
-          <Countdown
-            remaining={remaining}
+          <FlapBoard
+            groups={groups}
             className={`mt-4 w-max rounded-xl bg-ink px-4 pb-3 pt-4 text-text-inverse ${
-              splitRemaining(remaining).days > 99
+              (groups[0]?.chars.length ?? 2) > 2
                 ? 'text-[clamp(1.625rem,8cqw,2.875rem)]'
                 : 'text-[clamp(1.75rem,8.8cqw,3.25rem)]'
             }`}

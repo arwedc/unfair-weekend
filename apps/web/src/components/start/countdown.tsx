@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { splitRemaining, type Remaining } from '@/lib/queue/countdown';
-import { useT } from '@/lib/i18n/context';
 
 /** Eine Ziffer auf der Anzeigetafel. */
 export function Flap({ char }: { char: string }) {
@@ -30,6 +29,12 @@ export function Flap({ char }: { char: string }) {
   );
 }
 
+/** Zahl auf der Tafel mit ihrer Beschriftung. Ein Leerzeichen lässt das Blatt leer. */
+export interface FlapGroup {
+  chars: string;
+  label: string;
+}
+
 const UNITS = [
   'days',
   'hours',
@@ -37,34 +42,40 @@ const UNITS = [
   'seconds',
 ] as const satisfies readonly (keyof Remaining)[];
 
-/** Restzeit als Fallblatt-Anzeige: Tage, Stunden, Minuten, Sekunden. */
-export function Countdown({
-  remaining,
+/** Restzeit in Millisekunden als Tage, Stunden, Minuten und Sekunden für die Tafel. */
+export const countdownGroups = (
+  remaining: number,
+  labels: Record<keyof Remaining, string>,
+): readonly FlapGroup[] => {
+  const parts = splitRemaining(remaining);
+  return UNITS.map((unit) => ({
+    chars: String(parts[unit]).padStart(2, '0'),
+    label: labels[unit],
+  }));
+};
+
+/** Mehrere Zahlen als Fallblatt-Anzeige. Ändert sich eine, klappt nur ihr Blatt um. */
+export function FlapBoard({
+  groups,
   className = '',
 }: {
-  /** Millisekunden bis zum Start. */
-  remaining: number;
+  groups: readonly FlapGroup[];
   className?: string;
 }) {
-  const { t } = useT();
-  const parts = splitRemaining(remaining);
   return (
     <span
       aria-hidden
       className={`flex items-start gap-[0.34em] font-display font-black ${className}`}
     >
-      {UNITS.map((unit) => (
-        <span key={unit} className="block">
+      {groups.map(({ chars, label }, place) => (
+        <span key={place} className="block">
           <span className="flex gap-[0.07em] leading-none">
-            {String(parts[unit])
-              .padStart(2, '0')
-              .split('')
-              .map((char, index) => (
-                <Flap key={index} char={char} />
-              ))}
+            {chars.split('').map((char, index) => (
+              <Flap key={index} char={char} />
+            ))}
           </span>
-          <span className="mt-[0.5em] block text-center font-sans text-[max(0.3em,0.6875rem)] font-medium leading-none tracking-normal text-sand-300">
-            {t.start.units[unit]}
+          <span className="mt-[0.5em] block min-h-[1em] text-center font-sans text-[max(0.3em,0.6875rem)] font-medium leading-none tracking-normal text-sand-300">
+            {label}
           </span>
         </span>
       ))}

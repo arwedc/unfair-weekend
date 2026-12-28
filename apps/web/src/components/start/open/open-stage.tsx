@@ -23,7 +23,7 @@ import { Welcome } from './welcome';
  * Zusätzliche Maße: `--door` ist der Abstand der Wand hinter der Tür vom rechten Rand. Am Handy steht
  * die Schlange beim Öffnen vor der Tür statt vor dem Schaufenster.
  */
-const OPEN_STREET = `${STREET} [--shop-h:29rem] [--door:calc(var(--gutter)+var(--shop-w)*0.935-5rem)] xl:[--door:calc(var(--gutter)+var(--shop-w)*0.935-7rem)] max-sm:[--front:calc(var(--door)+0.75rem)]`;
+const OPEN_STREET = `${STREET} [--door:calc(var(--gutter)+var(--shop-w)*0.935-5rem)] xl:[--door:calc(var(--gutter)+var(--shop-w)*0.935-7rem)] max-sm:[--front:calc(var(--door)+0.75rem)]`;
 
 /** Halten das Schild, solange noch niemand in der Schlange stand. */
 const stranger = (seed: number): Waiter => ({

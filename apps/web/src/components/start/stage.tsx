@@ -1,10 +1,10 @@
 'use client';
 
 import { ArrowRight, Shuffle } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { buttonClass } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
-import { nextLook, randomLook, type LookPart } from '@/lib/queue/look';
+import { randomLook } from '@/lib/queue/look';
 import { cheer, prefersReducedMotion } from '@/lib/queue/moves';
 import { steadyRandom } from '@/lib/queue/random';
 import type { Mark } from '@/lib/queue/stamp';
@@ -17,7 +17,7 @@ import { STAGE, STAGE_STREET, STAGE_TEXT, STREET } from './geometry';
 import { MarkedTitle } from './marked-title';
 import { OwnPlace } from './own-place';
 import { Person } from './person';
-import { Shop } from './shop';
+import { Shop, type Scoreboard } from './shop';
 import { ShopWindow } from './shop-window';
 import { SpeechBubble } from './speech-bubble';
 import { StampTicket } from './stamp-ticket';
@@ -30,22 +30,18 @@ import { TicketMachine } from './ticket-machine';
  */
 type View = 'front' | 'form' | 'place' | 'stamp';
 
-/** Bis hier reichen Kopf und Oberteil, wenn man die Figur antippt (Anteil der Höhe). */
-const HEAD_ENDS = 0.27;
-const TOP_ENDS = 0.56;
 /** So lange schimpft jemand, bevor die Figur ans Ende rennt. */
 const PROTEST_MS = 1000;
 
 /**
  * Erstes Bild der Startseite: die Straße mit dem Laden und der echten Schlange. Beim Anstellen
- * fährt die Kamera an allen vorbei bis zum freien Platz am Ende. Man kann auch die Figur aus dem
- * Schaufenster nehmen und auf die Straße setzen, dann rennt sie selbst dorthin.
+ * fährt die Kamera an allen vorbei bis zum freien Platz am Ende. Wer vorher im Schaufenster gespielt
+ * hat, sieht die Figur von dort herausspringen und selbst dorthin rennen.
  */
 export function Stage({ serverNow }: { serverNow: number }) {
   const { t } = useT();
   const m = t.start;
-  const { waitlist, known, place, settled, invitedBy, mailLink, change, closeMailLink } =
-    useWaitlist();
+  const { waitlist, known, place, settled, invitedBy, mailLink, closeMailLink } = useWaitlist();
   const { status } = waitlist;
   const stage = useRef<HTMLElement>(null);
   const street = useRef<StreetHandle>(null);
@@ -56,11 +52,11 @@ export function Stage({ serverNow }: { serverNow: number }) {
   const [look, setLook] = useState(() =>
     randomLook(undefined, steadyRandom(status.nextNumber * 7919)),
   );
-  /** Selbst angezogen: Dann soll sie am freien Platz niemand aus Versehen neu würfeln. */
-  const [dressed, setDressed] = useState(false);
   /** Die Figur ist auf dem Weg vom Schaufenster zum freien Platz. */
   const [away, setAway] = useState(false);
   const [protest, setProtest] = useState<{ text: string; x: number; y: number } | null>(null);
+  /** Im Schaufenster läuft eine Runde, dann hält die Straße davor still. */
+  const [playing, setPlaying] = useState(false);
   /** Eben gezogen oder gestempelt: Der eigene Platz sagt, dass das alles war. */
   const [fresh, setFresh] = useState(false);
   /** Hier hat man selbst gestempelt. */
@@ -89,27 +85,19 @@ export function Stage({ serverNow }: { serverNow: number }) {
     setLeft(true);
     close();
   };
-  const dress = (part: LookPart) => {
-    const next = nextLook(figure, part);
-    setDressed(true);
-    if (place) change({ figure: next });
-    else setLook(next);
-  };
   /** Erst muss die neue Person in der Schlange stehen, dann jubeln alle. */
   const celebrate = () => {
     setFresh(true);
     setTimeout(() => street.current?.wave(), 350);
   };
 
-  // --- Die Figur selbst in die Schlange setzen -------------------------------
+  // --- Nach dem Spiel aus dem Schaufenster in die Schlange --------------------
   const start = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(start.current), []);
-  const { handle, run, cancel } = useTraveller({
+  const { leap, run, cancel } = useTraveller({
     layer,
     spot,
-    movable: view === 'front' && !place,
     cameraLeft: () => street.current?.cameraLeft() ?? 0,
-    onLeave: () => setAway(true),
     onBack: () => {
       clearTimeout(start.current);
       setProtest(null);
@@ -118,9 +106,9 @@ export function Stage({ serverNow }: { serverNow: number }) {
     onLanded: (x) => {
       const free = spot.current?.getBoundingClientRect();
       const inLine = !free || x > free.right;
-      const neighbour = inLine && !prefersReducedMotion() ? street.current?.bump(x) : null;
+      const neighbour = inLine ? street.current?.bump(x) : null;
       if (neighbour) {
-        const texts = m.figure.protest;
+        const texts = m.game.protest;
         setProtest({
           text: texts[Math.floor(Math.random() * texts.length)] ?? '',
           x: neighbour.left + neighbour.width / 2,
@@ -142,8 +130,15 @@ export function Stage({ serverNow }: { serverNow: number }) {
         if (spot.current) cheer(spot.current);
       }, 60);
     },
-    onTap: (height) => dress(height < HEAD_ENDS ? 'head' : height < TOP_ENDS ? 'top' : 'legs'),
   });
+  const joinFromWindow = (from: DOMRect) => {
+    if (prefersReducedMotion()) {
+      window.location.hash = JOIN_HREF;
+      return;
+    }
+    setAway(true);
+    leap(from);
+  };
 
   const shown = useRef<View>('front');
   const joinLink = useRef<HTMLAnchorElement>(null);
@@ -204,26 +199,25 @@ export function Stage({ serverNow }: { serverNow: number }) {
             // Am Handy ragen Automat und eigener Platz in die Straße, dahinter ist kein Platz für den
             // Laden. Bei kurzer Schlange stünde er genau dort.
             shopAway={view !== 'front'}
+            still={playing}
             className={`${STAGE_STREET} ${
               view === 'front' ? 'mt-8' : view === 'form' ? '-mt-60' : '-mt-52'
             }`}
             shop={
-              <Shop
+              <PlayShop
                 launchAt={status.launchAt}
                 partners={known ? status.partners : null}
                 serverNow={serverNow}
+                figure={figure}
+                own={place !== null}
+                away={away || view === 'form'}
+                active={view === 'front'}
+                onPlaying={setPlaying}
+                onJoin={joinFromWindow}
                 className={`!absolute bottom-(--ground) right-(--gutter) h-(--shop-h) w-(--shop-w) transition-[opacity,visibility] duration-500 @container ${
                   view === 'front' ? '' : 'max-lg:invisible max-lg:opacity-0'
                 }`}
-              >
-                <ShopWindow
-                  figure={figure}
-                  own={place !== null}
-                  away={away || view === 'form'}
-                  handle={handle}
-                  onDress={dress}
-                />
-              </Shop>
+              />
             }
             spot={
               <div ref={spot} className="relative">
@@ -244,7 +238,7 @@ export function Stage({ serverNow }: { serverNow: number }) {
                 >
                   {place ? m.street.you : m.street.yourSpot}
                 </SpotLink>
-              ) : dressed || away ? null : (
+              ) : away ? null : (
                 <SpotButton
                   onClick={() => {
                     setLook(randomLook(look));
@@ -259,7 +253,7 @@ export function Stage({ serverNow }: { serverNow: number }) {
           />
         </div>
       </section>
-      {/* Hier hängt die Figur, solange man sie in der Hand hat, und von hier rennt sie los. */}
+      {/* Hier springt die Figur aus dem Schaufenster und rennt in die Schlange. */}
       <div
         ref={layer}
         aria-hidden
@@ -272,12 +266,45 @@ export function Stage({ serverNow }: { serverNow: number }) {
       {protest ? (
         <SpeechBubble
           className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[calc(100%+1.25rem)] -rotate-3 whitespace-nowrap bg-block-coral text-title3 [--bubble:var(--color-block-coral)] motion-safe:animate-pop"
-          style={{ left: protest.x, top: protest.y }}
+          style={{ left: `max(6.5rem, ${protest.x}px)`, top: protest.y }}
         >
           {protest.text}
         </SpeechBubble>
       ) : null}
     </>
+  );
+}
+
+/** Laden und Schaufenster. Der Spielstand bleibt hier, damit sich die Straße nicht mitbewegt. */
+function PlayShop({
+  launchAt,
+  partners,
+  serverNow,
+  className,
+  onPlaying,
+  ...pane
+}: Omit<ComponentProps<typeof Shop>, 'score' | 'children'> &
+  Omit<ComponentProps<typeof ShopWindow>, 'onScore'> & {
+    /** Eine Runde beginnt oder ist vorbei. */
+    onPlaying: (playing: boolean) => void;
+  }) {
+  const [score, setScore] = useState<Scoreboard | null>(null);
+  return (
+    <Shop
+      launchAt={launchAt}
+      partners={partners}
+      serverNow={serverNow}
+      score={score}
+      className={className}
+    >
+      <ShopWindow
+        {...pane}
+        onScore={(next) => {
+          setScore(next);
+          onPlaying(next !== null);
+        }}
+      />
+    </Shop>
   );
 }
 

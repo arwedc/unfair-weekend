@@ -68,6 +68,7 @@ export function Street({
   spot,
   above,
   shopAway = false,
+  still = false,
   className = '',
 }: {
   ref?: Ref<StreetHandle>;
@@ -80,6 +81,11 @@ export function Street({
   above?: ReactNode;
   /** Der Laden ist am Handy gerade ausgeblendet, dann führt auch kein Knopf dorthin. */
   shopAway?: boolean;
+  /**
+   * Im Schaufenster wird gespielt. Dann bewegt sich hier nichts, wischen lenkt überall die Figur, und
+   * am Handy machen die Leute das Fenster frei.
+   */
+  still?: boolean;
   className?: string;
 }) {
   const { t } = useT();
@@ -261,7 +267,7 @@ export function Street({
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const pointer = {
     onPointerDown(event: PointerEvent<HTMLDivElement>) {
-      if ((event.target as Element).closest('button, a, input')) return;
+      if (still || (event.target as Element).closest('button, a, input')) return;
       release();
       if (event.pointerType !== 'mouse' || event.button !== 0) return;
       drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft, moved: false };
@@ -286,7 +292,7 @@ export function Street({
       drag.current = null;
     },
     onPointerOver(event: PointerEvent<HTMLDivElement>) {
-      if (event.pointerType !== 'mouse' || drag.current?.moved) return;
+      if (still || event.pointerType !== 'mouse' || drag.current?.moved) return;
       const person = (event.target as Element).closest('[data-person]');
       if (person) cheer(person);
     },
@@ -299,7 +305,7 @@ export function Street({
   );
 
   return (
-    <div className={`relative ${className}`}>
+    <div data-steer className={`relative ${className}`}>
       <div
         ref={scroller}
         dir="rtl"
@@ -311,7 +317,9 @@ export function Street({
         onKeyDown={(event: KeyboardEvent) => {
           if (SCROLL_KEYS.includes(event.key)) release();
         }}
-        className="absolute inset-0 cursor-grab select-none overflow-x-auto overflow-y-hidden overscroll-x-contain -outline-offset-4 [scrollbar-width:none] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+        className={`absolute inset-0 select-none overflow-x-auto overflow-y-hidden overscroll-x-contain -outline-offset-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          still ? 'touch-none' : 'cursor-grab active:cursor-grabbing'
+        }`}
         {...pointer}
       >
         <div
@@ -336,26 +344,36 @@ export function Street({
             aria-hidden
             className="invisible absolute bottom-0 right-(--front) ml-(--tail) h-0 w-(--step)"
           />
-          <div ref={crowd} aria-hidden>
-            <Crowd items={people} />
-          </div>
           <div
-            className="absolute bottom-(--ground) h-(--ph) w-(--step)"
-            style={{ right: placeAt(street.length) }}
+            className={`transition-[opacity,visibility] duration-300 ${
+              still ? 'max-sm:invisible max-sm:opacity-0' : ''
+            }`}
           >
-            {spot}
-          </div>
-          {above ? (
-            <div
-              className="absolute bottom-[calc(var(--ground)+var(--ph)+0.625rem)] w-(--step)"
-              style={{ right: placeAt(street.own ?? street.length) }}
-            >
-              {above}
+            <div ref={crowd} aria-hidden>
+              <Crowd items={people} />
             </div>
-          ) : null}
+            <div
+              className="absolute bottom-(--ground) h-(--ph) w-(--step)"
+              style={{ right: placeAt(street.length) }}
+            >
+              {spot}
+            </div>
+            {above ? (
+              <div
+                className="absolute bottom-[calc(var(--ground)+var(--ph)+0.625rem)] w-(--step)"
+                style={{ right: placeAt(street.own ?? street.length) }}
+              >
+                {above}
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-between gap-3 px-(--gutter)">
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-between gap-3 px-(--gutter) ${
+          still ? 'invisible' : ''
+        }`}
+      >
         {view.beyond > 0 ? (
           <PavementButton onClick={() => ride('end')} label={m.toEnd}>
             <ArrowLeft aria-hidden />

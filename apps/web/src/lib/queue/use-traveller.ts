@@ -1,46 +1,39 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, type PointerEvent, type RefObject } from 'react';
-import { bounce, pose, prefersReducedMotion, sprint } from './moves';
-import { dangle, fall, resting, type Body } from './ragdoll';
-import type { Point } from './stamp';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { bounce, pose, sprint } from './moves';
+import { fall, resting, type Body } from './ragdoll';
 
-/** Hier hält man die Figur: am Kragen, als Anteil ihrer Breite und Höhe. */
-export const COLLAR = { x: 0.5, y: 0.27 };
-/** So viele Pixel darf ein Tippen verrutschen, ohne als Ziehen zu gelten. */
-const TAP_TOLERANCE = 7;
+/** Um diesen Punkt dreht sich die Figur in der Luft: am Kragen, als Anteil ihrer Breite und Höhe. */
+const COLLAR = { x: 0.5, y: 0.27 };
 /** Pixel in der Sekunde. */
 const RUN_SPEED = 560;
-
+/** Schwung beim Sprung aus dem Schaufenster, nach links zur Schlange und nach oben. */
+const LEAP = { vx: -190, vy: -820, angle: -0.35 };
+/** So schnell wächst sie dabei auf die Größe der anderen. */
+const GROWTH = 5;
 /** So viel größer ist sie beim Rennen, denn sie läuft vor den anderen vorbei. */
 const CLOSER = 0.14;
-
-/** Schaufenster, trägt `data-cabin`. */
-const cabinOf = (element: Element) => element.closest('[data-cabin]')?.getBoundingClientRect();
 
 const toDegrees = (radians: number) => (radians * 180) / Math.PI;
 
 interface Journey {
-  phase: 'held' | 'back' | 'falling' | 'landed' | 'running';
+  phase: 'leaping' | 'landed' | 'running';
   body: Body;
-  hand: Point;
-  /** Ihr Platz im Schaufenster, dort ist sie größer als auf der Straße. */
-  home: Point & { scale: number };
   scale: number;
   width: number;
   height: number;
   /** Wie weit sie vor den anderen läuft, 0 bis 1. */
   front: number;
-  /** Uhrzeit beim Greifen und beim letzten Bild. */
+  /** Uhrzeit beim Absprung und beim letzten Bild. */
   since: number;
   last: number;
   stopRunning?: () => void;
 }
 
 /**
- * Die eigene Figur auf dem Weg vom Schaufenster in die Schlange. Man nimmt sie in die Hand, sie
- * zappelt am Kragen. Losgelassen fällt sie auf die Straße, und von dort rennt sie zum freien Platz.
- * Dicht an ihrem alten Platz losgelassen stellt sie sich wieder ins Schaufenster.
+ * Die eigene Figur auf dem Weg vom Schaufenster in die echte Schlange: Sie springt heraus, landet auf
+ * der Straße und rennt von dort zum freien Platz.
  *
  * `layer` ist eine feste Ebene über der Seite mit einer `Person` darin. React zeichnet dabei nichts
  * neu, die Lage kommt mit jedem Bild direkt an das Element.
@@ -48,37 +41,27 @@ interface Journey {
 export function useTraveller({
   layer,
   spot,
-  movable,
   cameraLeft,
-  onLeave,
   onBack,
   onLanded,
   onArrived,
-  onTap,
 }: {
   layer: RefObject<HTMLElement | null>;
   /** Der freie Platz. Seine Unterkante ist der Boden, seine Höhe die Größe der Leute. */
   spot: RefObject<HTMLElement | null>;
-  /** Lässt sie sich gerade mitnehmen? Sonst kann man sie nur antippen. */
-  movable: boolean;
   /** So viele Pixel fährt die Kamera noch, bis der freie Platz an seiner Stelle ist. */
   cameraLeft: () => number;
-  /** Hängt in der Hand. */
-  onLeave: () => void;
-  /** Steht wieder im Schaufenster. */
+  /** Abgebrochen, sie steht wieder im Schaufenster. */
   onBack: () => void;
   /** Auf der Straße gelandet, `x` ist die Stelle im Fenster des Browsers. */
   onLanded: (x: number) => void;
   onArrived: () => void;
-  /** Nur angetippt, `height` ist die Stelle von oben (0) bis unten (1). */
-  onTap: (height: number) => void;
 }) {
   const journey = useRef<Journey | null>(null);
   const frame = useRef(0);
-  const press = useRef<Point | null>(null);
-  const events = useRef({ movable, cameraLeft, onLeave, onBack, onLanded, onArrived, onTap });
+  const events = useRef({ cameraLeft, onBack, onLanded, onArrived });
   useEffect(() => {
-    events.current = { movable, cameraLeft, onLeave, onBack, onLanded, onArrived, onTap };
+    events.current = { cameraLeft, onBack, onLanded, onArrived };
   });
 
   /** Räumt die Ebene auf. Danach steht die Figur wieder da, wo React sie zeichnet. */
@@ -99,43 +82,23 @@ export function useTraveller({
       const goal = spot.current?.getBoundingClientRect();
       if (!trip || !element || !goal) return;
       const seconds = (now - trip.last) / 1000;
-      const age = (now - trip.since) / 1000;
       trip.last = now;
       const standing = goal.bottom - (1 - COLLAR.y) * trip.height;
-      const turned = toDegrees(trip.body.angle);
 
-      if (trip.phase === 'held' || trip.phase === 'back') {
-        const target = trip.phase === 'held' ? trip.hand : trip.home;
-        const scale = trip.phase === 'held' ? 1 : trip.home.scale;
-        trip.body = dangle(trip.body, target, seconds);
-        trip.scale += (scale - trip.scale) * Math.min(1, seconds * 14);
-        // Zappelt erst heftig und gibt dann langsam auf.
-        const kick = 26 * Math.exp(-age / 2.2) + 6;
-        pose(element, {
-          head: -turned * 0.35 + 4 * Math.sin(age * 5),
-          arm: -turned * 0.7 - 28 + kick * Math.sin(age * 9),
-          armBack: -turned * 0.7 + 24 - kick * Math.sin(age * 10),
-          leg: -turned * 0.5 + kick * Math.sin(age * 11),
-          legBack: -turned * 0.5 - kick * Math.sin(age * 11.6),
-        });
-        const { x, y, vx, vy } = trip.body;
-        if (
-          trip.phase === 'back' &&
-          Math.hypot(x - target.x, y - target.y) < 2 &&
-          Math.hypot(vx, vy) < 60
-        ) {
-          stop();
-          events.current.onBack();
-          return;
-        }
-      } else if (trip.phase === 'falling') {
+      if (trip.phase === 'leaping') {
         trip.body = fall(trip.body, seconds);
-        trip.scale += (1 - trip.scale) * Math.min(1, seconds * 14);
+        trip.scale += (1 - trip.scale) * Math.min(1, seconds * GROWTH);
         const edge = trip.width;
         trip.body.x = Math.min(window.innerWidth - edge, Math.max(edge, trip.body.x));
-        const wave = 22 * Math.sin(age * 24);
-        pose(element, { arm: -120 + wave, armBack: -140 - wave, leg: -16, legBack: 18 });
-        if (trip.body.y >= standing) {
+        const wave = 22 * Math.sin(((now - trip.since) / 1000) * 24);
+        pose(element, {
+          arm: -120 + wave,
+          armBack: -140 - wave,
+          leg: -16,
+          legBack: 18,
+          head: -toDegrees(trip.body.angle) * 0.35,
+        });
+        if (trip.body.vy > 0 && trip.body.y >= standing) {
           trip.phase = 'landed';
           trip.body = resting({ x: trip.body.x, y: standing });
           trip.scale = 1;
@@ -176,24 +139,22 @@ export function useTraveller({
     [layer, spot, stop],
   );
 
-  const grab = useCallback(
-    (from: DOMRect, hand: Point) => {
+  /** Springt aus dem Schaufenster. `from` ist die Stelle, an der sie dort gerade steht. */
+  const leap = useCallback(
+    (from: DOMRect) => {
       const element = layer.current;
       const height = spot.current?.getBoundingClientRect().height;
       if (!element || !height) return;
       stop();
-      const home = {
+      const now = performance.now();
+      const collar = {
         x: from.left + COLLAR.x * from.width,
         y: from.top + COLLAR.y * from.height,
-        scale: from.height / height,
       };
-      const now = performance.now();
       journey.current = {
-        phase: 'held',
-        body: resting(home),
-        hand,
-        home,
-        scale: home.scale,
+        phase: 'leaping',
+        body: { ...resting(collar), ...LEAP },
+        scale: from.height / height,
         height,
         width: (from.width / from.height) * height,
         front: 0,
@@ -201,28 +162,12 @@ export function useTraveller({
         last: now,
       };
       element.style.height = `${height}px`;
-      element.dataset.facing = 'right';
+      element.dataset.facing = 'left';
       tick(now);
       element.style.visibility = 'visible';
-      events.current.onLeave();
     },
     [layer, spot, stop, tick],
   );
-
-  const letGo = useCallback((cabin: DOMRect | undefined) => {
-    const trip = journey.current;
-    if (trip?.phase !== 'held') return;
-    const { x, y } = trip.hand;
-    // Am Handy steht die Schlange vor dem Schaufenster, deshalb zählt nur die Stelle, wo sie stand.
-    const inside =
-      cabin &&
-      x > trip.home.x - trip.width * 0.6 &&
-      x < cabin.right &&
-      y > cabin.top &&
-      y < cabin.bottom + 24;
-    trip.phase = inside ? 'back' : 'falling';
-    if (!inside && prefersReducedMotion()) trip.body.y = window.innerHeight;
-  }, []);
 
   /** Bricht ab, falls sie unterwegs ist. */
   const cancel = useCallback(() => {
@@ -235,56 +180,9 @@ export function useTraveller({
   const run = useCallback(() => {
     const trip = journey.current;
     if (trip?.phase !== 'landed' || !layer.current) return;
-    if (prefersReducedMotion()) {
-      stop();
-      events.current.onArrived();
-      return;
-    }
     trip.phase = 'running';
     trip.stopRunning = sprint(layer.current);
-  }, [layer, stop]);
+  }, [layer]);
 
-  /** Für das Element mit der Figur im Schaufenster. */
-  const handle = useMemo(
-    () => ({
-      onPointerDown(event: PointerEvent<HTMLElement>) {
-        // Sonst zieht man die ganze Straße mit.
-        event.stopPropagation();
-        if (event.button !== 0 || journey.current) return;
-        press.current = { x: event.clientX, y: event.clientY };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      },
-      onPointerMove(event: PointerEvent<HTMLElement>) {
-        const start = press.current;
-        if (!start) return;
-        const hand = { x: event.clientX, y: event.clientY };
-        if (journey.current) journey.current.hand = hand;
-        else if (
-          events.current.movable &&
-          Math.hypot(hand.x - start.x, hand.y - start.y) > TAP_TOLERANCE
-        ) {
-          grab(event.currentTarget.getBoundingClientRect(), hand);
-        }
-      },
-      onPointerUp(event: PointerEvent<HTMLElement>) {
-        if (!press.current) return;
-        press.current = null;
-        if (journey.current) {
-          letGo(cabinOf(event.currentTarget));
-        } else {
-          const { top, height } = event.currentTarget.getBoundingClientRect();
-          events.current.onTap((event.clientY - top) / height);
-        }
-      },
-      onPointerCancel(event: PointerEvent<HTMLElement>) {
-        press.current = null;
-        letGo(cabinOf(event.currentTarget));
-      },
-    }),
-    [grab, letGo],
-  );
-
-  return { handle, run, cancel };
+  return { leap, run, cancel };
 }
-
-export type TravellerHandle = ReturnType<typeof useTraveller>['handle'];
