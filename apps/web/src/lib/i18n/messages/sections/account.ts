@@ -46,6 +46,44 @@ export const accountDe = {
     doneAppText:
       'Dein neues Passwort gilt ab sofort. Melde dich damit in der App an. Diese Website ist nur für Partner.',
     toLogin: 'Zurück zum Login',
+    factorHint: 'Dein Zugang hat einen zweiten Faktor, deshalb brauchen wir auch diesen Code.',
+  },
+  /** Zweiter Faktor für Admins: Code aus einer Authenticator-App. */
+  factor: {
+    title: 'Zweiter Faktor',
+    /** Steht in der Authenticator-App über dem Code. */
+    issuer: 'Kiepn Admin',
+    code: 'Code aus der Authenticator-App',
+    codeFormat: 'Bitte gib die sechs Ziffern aus deiner Authenticator-App ein.',
+    codeWrong: 'Der Code stimmt nicht oder ist abgelaufen. Nimm den, der gerade angezeigt wird.',
+    codeTitle: 'Noch ein Code',
+    codeIntro:
+      'Dein Passwort stimmt. Öffne jetzt deine Authenticator-App und gib den Code ein, der dort für Kiepn steht.',
+    confirm: 'Anmelden',
+    checking: 'Wird geprüft …',
+    lost: 'Handy verloren? Nimm dein zweites Gerät. Hast du keins, kann ein anderes Mitglied im Team deinen Zugang zurücksetzen. Wie das geht, steht in docs/BACKEND.md.',
+    requiredTitle: 'Zweiten Faktor einrichten',
+    requiredIntro:
+      'Der Admin-Bereich ist für alle mit einem zweiten Faktor geschützt. Richte ihn einmal ein, dann fragen wir nach dem Passwort noch nach einem Code von deinem Handy.',
+    name: 'Name des Geräts',
+    nameDefault: 'Mein Handy',
+    nameHint: 'Damit du es später wiedererkennst, z. B. Diensthandy.',
+    nameMissing: 'Bitte gib dem Gerät einen kurzen Namen.',
+    nameTaken: 'Diesen Namen hast du schon vergeben. Nimm bitte einen anderen.',
+    start: 'Weiter zum QR-Code',
+    steps: [
+      'Öffne auf dem Handy eine Authenticator-App. Auf dem iPhone geht auch die App „Passwörter“.',
+      'Füge dort einen neuen Eintrag hinzu und scanne diesen QR-Code.',
+      'Gib unten den Code ein, den die App jetzt anzeigt.',
+    ],
+    qrAlt: 'QR-Code zum Einrichten der Authenticator-App',
+    noCamera: 'Scannen geht nicht? Dann tipp diesen Schlüssel in die App ein:',
+    openApp: 'In der Authenticator-App öffnen',
+    finish: 'Code prüfen und einschalten',
+    doneTitle: 'Eingerichtet',
+    doneText:
+      'Ab der nächsten Anmeldung fragen wir zusätzlich nach dem Code von diesem Gerät. Überall sonst bist du jetzt abgemeldet.',
+    another: 'Weiteres Gerät einrichten',
   },
   password: {
     title: 'Passwort ändern',
@@ -122,6 +160,42 @@ export const accountEn: Widen<typeof accountDe> = {
     doneAppText:
       'Your new password is active. Use it to log in to the app. This website is for partners only.',
     toLogin: 'Back to log in',
+    factorHint: 'Your account has a second factor, so we need this code too.',
+  },
+  factor: {
+    title: 'Second factor',
+    issuer: 'Kiepn Admin',
+    code: 'Code from your authenticator app',
+    codeFormat: 'Please enter the six digits from your authenticator app.',
+    codeWrong: 'The code is wrong or has expired. Use the one shown right now.',
+    codeTitle: 'One more code',
+    codeIntro:
+      'Your password is correct. Now open your authenticator app and enter the code it shows for Kiepn.',
+    confirm: 'Log in',
+    checking: 'Checking …',
+    lost: 'Lost your phone? Use your second device. If you have none, another team member can reset your access. docs/BACKEND.md explains how.',
+    requiredTitle: 'Set up a second factor',
+    requiredIntro:
+      'The admin area is protected with a second factor for everyone. Set it up once, and after your password we will also ask for a code from your phone.',
+    name: 'Device name',
+    nameDefault: 'My phone',
+    nameHint: 'So you recognise it later, e.g. work phone.',
+    nameMissing: 'Please give the device a short name.',
+    nameTaken: 'You already used this name. Please choose another one.',
+    start: 'Continue to the QR code',
+    steps: [
+      'Open an authenticator app on your phone. On an iPhone, the Passwords app works too.',
+      'Add a new entry there and scan this QR code.',
+      'Enter the code the app shows now.',
+    ],
+    qrAlt: 'QR code for setting up the authenticator app',
+    noCamera: "Can't scan it? Type this key into the app instead:",
+    openApp: 'Open in the authenticator app',
+    finish: 'Check code and turn on',
+    doneTitle: 'All set',
+    doneText:
+      'From your next login on, we will also ask for the code from this device. You are now logged out everywhere else.',
+    another: 'Set up another device',
   },
   password: {
     title: 'Change password',
