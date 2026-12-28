@@ -92,6 +92,17 @@ export const RPC_ERROR_MESSAGES = {
   VERSAND_NICHT_MOEGLICH: 'Diese Mail lässt sich gerade nicht verschicken.',
   BOT_SCHUTZ: 'Die Sicherheitsprüfung hat nicht geklappt. Bitte versuche es noch einmal.',
 
+  // Support-Chat
+  KI_NICHT_VERFUEGBAR: 'Der KI-Assistent ist gerade nicht erreichbar. Schreib gern dem Team.',
+  KI_ZUSTIMMUNG_FEHLT: 'Bitte stimme zuerst zu, dass dir der KI-Assistent antwortet.',
+  KI_LIMIT_ERREICHT:
+    'Mehr Antworten vom KI-Assistenten gibt es heute nicht. Das Team hilft dir weiter.',
+  ANTWORT_LAEUFT: 'Die Antwort ist gleich da.',
+  GESPRAECH_BEIM_TEAM: 'Dein Gespräch liegt schon beim Team. Schreib einfach dort weiter.',
+  GESPRAECH_NICHT_GEFUNDEN: 'Dieses Gespräch gibt es nicht mehr.',
+  ZU_VIELE_NACHRICHTEN:
+    'Du hast heute schon sehr viel geschrieben. Bitte warte auf unsere Antwort.',
+
   // Allgemein
   UNGUELTIGE_EINGABE: 'Bitte prüfe deine Eingaben.',
 } as const;
@@ -179,6 +190,16 @@ export const RPC_ERROR_MESSAGES_EN = {
   WARTEPLATZ_NICHT_GEFUNDEN: 'This place in the queue no longer exists.',
   VERSAND_NICHT_MOEGLICH: 'This email cannot be sent right now.',
   BOT_SCHUTZ: 'The security check failed. Please try again.',
+
+  // Support chat
+  KI_NICHT_VERFUEGBAR:
+    'The AI assistant is not available right now. Feel free to write to the team.',
+  KI_ZUSTIMMUNG_FEHLT: 'Please agree to getting answers from the AI assistant first.',
+  KI_LIMIT_ERREICHT: 'The AI assistant has no more answers for you today. The team will help you.',
+  ANTWORT_LAEUFT: 'The answer is on its way.',
+  GESPRAECH_BEIM_TEAM: 'Your conversation is already with the team. Just keep writing there.',
+  GESPRAECH_NICHT_GEFUNDEN: 'This conversation no longer exists.',
+  ZU_VIELE_NACHRICHTEN: "You've already written a lot today. Please wait for our reply.",
 
   // General
   UNGUELTIGE_EINGABE: 'Please check your input.',

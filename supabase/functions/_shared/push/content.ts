@@ -34,6 +34,8 @@ interface OfferLine {
 const HOUR = 60 * 60 * 1000;
 /** Nachrichten über neue Angebote sind nach einem halben Tag nicht mehr neu. */
 const NEWS_LIFETIME = 12 * HOUR;
+/** Eine Antwort vom Team bleibt auch dann wichtig, wenn das Handy länger aus war. */
+const REPLY_LIFETIME = 7 * 24 * HOUR;
 
 function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -151,6 +153,19 @@ export function pushContent(
       title: `${count} ${en ? 'new offers' : 'neue Angebote'} ${where} ✨`,
       body: listOffers(lines, count, locale),
       url: byLocation ? `/standort/${locationId}` : '/abschnitt/neu',
+    };
+  }
+
+  // Ohne den Text der Antwort: Er stünde sonst auf dem Sperrbildschirm
+  if (row.notification_type === 'support_antwort') {
+    return {
+      title: en ? 'Reply to your question' : 'Antwort auf deine Frage',
+      body: en
+        ? 'Our team has written to you. Tap to read it.'
+        : 'Unser Team hat dir geschrieben. Tippe hier, um es zu lesen.',
+      url: '/hilfe/chat',
+      channel: 'default',
+      validUntil: new Date(now.getTime() + REPLY_LIFETIME),
     };
   }
 
