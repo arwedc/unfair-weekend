@@ -42,12 +42,18 @@ export const profileDe = {
     language: 'Sprache',
     languageTitle: 'Sprache wählen',
     notifications: 'Benachrichtigungen',
+    pushBookings: 'Meine Buchungen',
+    pushBookingsHint: 'Erinnerungen, Absagen und Codes, die bald ablaufen.',
+    pushOffers: 'Neue Angebote',
+    pushOffersHint:
+      'Wir schreiben dir, wenn es bei deinen Lieblingsorten oder zu deinen Interessen etwas Neues gibt. Mit dem Einschalten stimmst du zu, ausschalten kannst du es jederzeit.',
     location: 'Standortzugriff',
     locationOn: 'An: Angebote in deiner Nähe',
     locationAsk: 'Aus. Tippen, um ihn zu erlauben',
     locationDenied: 'Aus. Änderbar in den Handy-Einstellungen',
     privacy: 'Datenschutz',
     version: (v: string) => `Version ${v}`,
+    versionUpdated: (v: string, date: string) => `Version ${v}, zuletzt erneuert am ${date}`,
     deleteAccount: 'Konto löschen',
   },
   membership: {
@@ -115,7 +121,7 @@ export const profileDe = {
       },
       {
         q: 'Wie erfahre ich von neuen Angeboten?',
-        a: 'Wähl im Profil aus, was dich interessiert, und schalte unter Einstellungen die Benachrichtigungen ein.',
+        a: 'Wähl im Profil aus, was dich interessiert, und schalte unter Einstellungen „Neue Angebote“ ein.',
       },
       {
         q: 'Wie lösche ich mein Konto?',
@@ -180,12 +186,18 @@ export const profileEn: Widen<typeof profileDe> = {
     language: 'Language',
     languageTitle: 'Choose language',
     notifications: 'Notifications',
+    pushBookings: 'My bookings',
+    pushBookingsHint: 'Reminders, cancellations and codes that are about to expire.',
+    pushOffers: 'New offers',
+    pushOffersHint:
+      'We write to you when there is something new at your favourite venues or matching your interests. By switching this on you agree, and you can switch it off at any time.',
     location: 'Location access',
     locationOn: 'On: offers near you',
     locationAsk: 'Off. Tap to allow it',
     locationDenied: 'Off. Change it in your phone settings',
     privacy: 'Privacy policy',
     version: (v) => `Version ${v}`,
+    versionUpdated: (v, date) => `Version ${v}, last refreshed on ${date}`,
     deleteAccount: 'Delete account',
   },
   membership: {
@@ -253,7 +265,7 @@ export const profileEn: Widen<typeof profileDe> = {
       },
       {
         q: 'How do I hear about new offers?',
-        a: 'Pick what you are into in your profile and turn on notifications under settings.',
+        a: 'Pick what you are into in your profile and switch on “New offers” under settings.',
       },
       {
         q: 'How do I delete my account?',

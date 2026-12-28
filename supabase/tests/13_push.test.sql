@@ -1,13 +1,12 @@
--- Push: Outbox für neue Angebote, Worker-RPCs (claim/finish), Cron-Job
+-- Push: Worker-RPCs (claim/finish), Cron-Job
 select no_plan();
 
 -- ---------------------------------------------------------------------------
 -- Aufbau
---   fan_ort:   Lieblingsort, Gerät
---   fan_kat:   Lieblingskategorie kreativ_workshops, Gerät
---   fan_beide: Lieblingsort UND Kategorie, Gerät
---   ohne:      Lieblingsort, kein Gerät
---   fremd:     Gerät, keine Favoriten
+--   fan_ort, fan_kat: Gerät auf Deutsch
+--   fan_beide:        Gerät auf Englisch
+--   ohne:             kein Gerät
+--   fremd:            Gerät, bekommt die Einträge, die niemand mehr braucht
 -- ---------------------------------------------------------------------------
 select tests.set_id('loc', tests.create_location('approved'));
 select tests.set_id('loc_pending', tests.create_location('pending'));
@@ -17,19 +16,11 @@ select tests.set_id('fan_beide', tests.create_nutzer('TEST Push Beide'));
 select tests.set_id('ohne', tests.create_nutzer('TEST Push Ohne'));
 select tests.set_id('fremd', tests.create_nutzer('TEST Push Fremd'));
 
-insert into public.favorite_locations (user_id, location_id) values
-  (tests.id('fan_ort'), tests.id('loc')),
-  (tests.id('fan_beide'), tests.id('loc')),
-  (tests.id('ohne'), tests.id('loc')),
-  (tests.id('fan_ort'), tests.id('loc_pending'));
-insert into public.favorite_categories (user_id, category) values
-  (tests.id('fan_kat'), 'kreativ_workshops'),
-  (tests.id('fan_beide'), 'kreativ_workshops');
-insert into public.push_tokens (user_id, token, platform) values
-  (tests.id('fan_ort'), 'ExponentPushToken[test-ort]', 'ios'),
-  (tests.id('fan_kat'), 'ExponentPushToken[test-kat]', 'ios'),
-  (tests.id('fan_beide'), 'ExponentPushToken[test-beide]', 'android'),
-  (tests.id('fremd'), 'ExponentPushToken[test-fremd]', 'ios');
+insert into public.push_tokens (user_id, token, platform, locale, offers_consent_at) values
+  (tests.id('fan_ort'), 'ExponentPushToken[test-ort]', 'ios', 'de', now()),
+  (tests.id('fan_kat'), 'ExponentPushToken[test-kat]', 'ios', 'de', now()),
+  (tests.id('fan_beide'), 'ExponentPushToken[test-beide]', 'android', 'en', now()),
+  (tests.id('fremd'), 'ExponentPushToken[test-fremd]', 'ios', 'de', now());
 
 -- Schon vorhandene fällige Einträge beiseiteschieben (nur in dieser Transaktion)
 update public.notification_outbox set next_attempt_at = now() + interval '1 day'
@@ -57,73 +48,25 @@ returns uuid language sql as $$
 $$;
 
 -- ---------------------------------------------------------------------------
--- Trigger: neues Angebot
+-- Drei Nachrichten „neues Angebot“, wie private.announce_new_offers() sie anlegt
+-- (wer wann eine bekommt, prüft 31_push_angebote)
 -- ---------------------------------------------------------------------------
 select tests.set_id('offer', pg_temp.new_offer(tests.id('loc'), 'TEST Push Keramik'));
+select tests.set_id('offer_pending', pg_temp.new_offer(tests.id('loc_pending'), 'TEST Push Wartet'));
+select tests.set_id('offer_abgesagt', pg_temp.new_offer(tests.id('loc'), 'TEST Push Abgesagt', 'abgesagt'));
 
-select is(
-  (select count(*)::int from test_outbox where offer_id = tests.id('offer') and type = 'neues_angebot'),
-  3,
-  'Neues Angebot: Einträge für Ort-Fan, Kategorie-Fan und Beides-Fan'
-);
-select is(
-  (select count(*)::int from test_outbox where offer_id = tests.id('offer') and who = 'fan_beide'),
-  1,
-  'Wer Ort und Kategorie mag, bekommt nur einen Eintrag'
-);
-select is(
-  (select payload ->> 'reason' from test_outbox where offer_id = tests.id('offer') and who = 'fan_beide'),
-  'standort',
-  'Grund: der Lieblingsort hat Vorrang'
-);
-select is(
-  (select payload ->> 'reason' from test_outbox where offer_id = tests.id('offer') and who = 'fan_kat'),
-  'kategorie',
-  'Grund beim Kategorie-Fan: kategorie'
-);
-select is(
-  (select (payload ->> 'discount_percent')::int from test_outbox where offer_id = tests.id('offer') and who = 'fan_ort'),
-  40,
-  'Rabatt wie in list_offers (4000 → 2400 = 40 %)'
-);
-select is(
-  (select payload ->> 'offer_title' from test_outbox where offer_id = tests.id('offer') and who = 'fan_ort'),
-  'TEST Push Keramik',
-  'Payload enthält den Titel'
-);
-select is(
-  (select count(*)::int from test_outbox where offer_id = tests.id('offer') and who in ('ohne', 'fremd')),
-  0,
-  'Ohne Gerät oder ohne Favorit kein Eintrag'
-);
-select ok(
-  (select bool_and(voucher_id is null) from test_outbox where offer_id = tests.id('offer')),
-  'Einträge „neues Angebot“ haben keinen Code'
-);
+insert into public.notification_outbox (type, recipient_user_id, offer_id)
+select 'neues_angebot', tests.id(k), tests.id('offer') from unnest(array['fan_ort', 'fan_kat', 'fan_beide']) k;
 
 select throws_ok(
   format(
     $sql$insert into public.notification_outbox (type, recipient_user_id, offer_id)
-         values ('neues_angebot', %L, %L)$sql$,
+         values ('neue_angebote', %L, %L)$sql$,
     tests.id('fan_kat'), tests.id('offer')
   ),
   '23505',
   null,
-  'Pro Nutzer und Angebot höchstens ein Push „neues Angebot“'
-);
-
-select tests.set_id('offer_pending', pg_temp.new_offer(tests.id('loc_pending'), 'TEST Push Wartet'));
-select is(
-  (select count(*)::int from test_outbox where offer_id = tests.id('offer_pending')),
-  0,
-  'Standort nicht freigeschaltet: kein Push'
-);
-
-select tests.set_id('offer_abgesagt', pg_temp.new_offer(tests.id('loc'), 'TEST Push Abgesagt', 'abgesagt'));
-select is(
-  (select count(*)::int from test_outbox where offer_id = tests.id('offer_abgesagt')),
-  0,
-  'Angebot nicht aktiv: kein Push'
+  'Pro Nutzer und Angebot höchstens eine Nachricht, egal ob vom Ort oder aus den Interessen'
 );
 
 -- ---------------------------------------------------------------------------
@@ -170,6 +113,11 @@ select is(
   (select tokens from claimed where recipient_id = tests.id('fan_beide')),
   array['ExponentPushToken[test-beide]'],
   'Abgeholte Einträge bringen die Push-Tokens mit'
+);
+select is(
+  (select array_agg(locales order by tokens) from claimed where recipient_id in (tests.id('fan_beide'), tests.id('fan_ort'))),
+  array[array['en'], array['de']],
+  'Zu jedem Gerät kommt die Sprache mit'
 );
 select ok(
   (select bool_and(status = 'processing' and attempts = 1 and next_attempt_at > now())

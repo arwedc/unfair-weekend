@@ -1,21 +1,23 @@
-/** React-Anbindung für Push: Einrichtung im Root-Layout und der Schalter im Profil. */
+/** React-Anbindung für Push: Einrichtung im Root-Layout und die Schalter in den Einstellungen. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 
+import type { CityId } from '@/features/offers/cities';
 import { useLocale } from '@/lib/i18n/context';
 
 import {
   configureNotificationHandler,
-  ensureAndroidChannel,
+  ensureAndroidChannels,
+  getPushChoices,
   getPushPermission,
-  isPushOptedOut,
   pushAvailability,
   registerDevice,
-  setPushEnabled,
+  setPushChoice,
+  setPushCity,
 } from './push';
-import { pushRowState, pushTargetFromData } from './push-logic';
+import { pushSettings, pushTargetFromData, type PushKind } from './push-logic';
 
 /** Schon geöffnete Benachrichtigungen, damit ein Tap nicht zweimal navigiert. */
 const handled = new Set<string>();
@@ -31,13 +33,18 @@ function openFromResponse(response: Notifications.NotificationResponse | null): 
 
 /**
  * Einmal im Root-Layout, nachdem der Stack steht:
- * Anzeige-Regeln, Android-Kanal, Tap auf eine Benachrichtigung öffnet Angebot oder Code,
- * und nach dem Anmelden wird das Gerät beim Server registriert (falls erlaubt).
+ * Anzeige-Regeln, Android-Kanäle, Tap auf eine Benachrichtigung öffnet die passende Seite,
+ * und nach dem Anmelden wird das Gerät beim Server registriert (falls erlaubt). Wechselt jemand
+ * Sprache oder Stadt, erfährt der Server das auch.
  */
-export function usePushSetup(userId: string | null): void {
+export function usePushSetup(userId: string | null, cityId: CityId): void {
+  const locale = useLocale();
+  useEffect(() => {
+    void ensureAndroidChannels().catch(() => undefined);
+  }, [locale]);
+
   useEffect(() => {
     configureNotificationHandler();
-    void ensureAndroidChannel().catch(() => undefined);
 
     // App wurde durch einen Tap gestartet
     openFromResponse(Notifications.getLastNotificationResponse());
@@ -47,37 +54,38 @@ export function usePushSetup(userId: string | null): void {
   }, []);
 
   useEffect(() => {
-    if (!userId) return;
-    void registerDevice().catch(() => false);
-  }, [userId]);
+    setPushCity(cityId);
+    if (userId) void registerDevice();
+  }, [userId, cityId, locale]);
 }
 
 const pushStatusKey = ['push-status'] as const;
 
-/** Stand für die Profilzeile. Lädt neu, wenn die App wieder in den Vordergrund kommt. */
-export function usePushStatus() {
+/** Stand für die Einstellungen. */
+export function usePushSettings() {
   const locale = useLocale();
   return useQuery({
     queryKey: pushStatusKey,
     queryFn: async () => {
       const availability = pushAvailability();
-      if (availability !== 'ok') {
-        return { availability, permission: 'undetermined' as const, optedOut: false };
-      }
-      const [permission, optedOut] = await Promise.all([getPushPermission(), isPushOptedOut()]);
-      return { availability, permission, optedOut };
+      const [permission, choices] = await Promise.all([
+        availability === 'ok' ? getPushPermission() : ('undetermined' as const),
+        getPushChoices(),
+      ]);
+      return { availability, permission, choices };
     },
     // Erst hier entsteht der Text, damit er mit der Sprache wechselt.
-    select: ({ availability, permission, optedOut }) =>
-      pushRowState(availability, permission, optedOut, locale),
+    select: ({ availability, permission, choices }) =>
+      pushSettings(availability, permission, choices, locale),
     staleTime: 0,
   });
 }
 
-export function useSetPushEnabled() {
+export function useSetPushChoice() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: setPushEnabled,
+    mutationFn: ({ kind, enabled }: { kind: PushKind; enabled: boolean }) =>
+      setPushChoice(kind, enabled),
     onSettled: () => queryClient.invalidateQueries({ queryKey: pushStatusKey }),
   });
 }

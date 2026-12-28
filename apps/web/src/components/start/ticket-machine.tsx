@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { emailSchema, joinWaitlistSchema, WAITLIST_CITIES, type WaitlistCity } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
+import { Captcha } from '@/components/captcha/captcha';
 import { inputClass } from '@/components/ui';
+import { CAPTCHA_FIELD, TURNSTILE_SITE_KEY } from '@/lib/captcha';
 import { useT } from '@/lib/i18n/context';
 import { useWaitlist } from '@/lib/waitlist/store';
 import { PaperNumber, TORN, tornOff } from './paper';
@@ -39,6 +41,8 @@ export function TicketMachine({
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [printing, setPrinting] = useState(false);
+  /** Zählt mit, damit die Sicherheitsprüfung nach jedem Versuch neu läuft. Sie gilt nur einmal. */
+  const [tries, setTries] = useState(0);
   const form = useRef<HTMLFormElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const missing = !city ? 'city' : emailSchema.safeParse(email.trim()).success ? null : 'email';
@@ -70,8 +74,14 @@ export function TicketMachine({
       return;
     }
     setErrors({});
+    const captcha = String(new FormData(event.currentTarget).get(CAPTCHA_FIELD) ?? '');
+    if (TURNSTILE_SITE_KEY && !captcha) {
+      setMessage(t.account.errors.captcha);
+      return;
+    }
     setPrinting(true);
-    const result = await join(parsed.data);
+    const result = await join({ ...parsed.data, captcha });
+    setTries((count) => count + 1);
     if (result.status === 'joined') {
       // Die Bühne zeigt jetzt den eigenen Platz, der Automat ist schon weg.
       onJoined();
@@ -157,6 +167,9 @@ export function TicketMachine({
           }}
           className={`${inputClass} border-transparent hover:border-transparent focus:border-ink focus:outline-ink/25 aria-invalid:border-ink`}
         />
+        <div className="mt-3 empty:hidden">
+          <Captcha answer={tries} />
+        </div>
       </div>
       <div className="relative z-20 min-h-40 flex-1">
         {/* Die Stange, auf der der Automat steht */}

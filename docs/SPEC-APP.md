@@ -22,7 +22,7 @@ Nutzer in Münster entdecken kurzfristige, vergünstigte Angebote lokaler Untern
 | Schrift       | Inter über `@expo-google-fonts/inter` (Schnitte 400–800, Namen aus `nativeFontFamily`)                                                                                                                   |
 | Weitere       | `expo-image`, `react-native-reanimated`, `expo-haptics`, `lucide-react-native`, `react-native-qrcode-svg`, `expo-notifications`, `expo-apple-authentication`, Google-Login nach Supabase-Doku            |
 | Karte         | Kacheln von OpenFreeMap (`tiles.openfreemap.org`), Stil „Positron“, Stil-URL über `EXPO_PUBLIC_MAP_STYLE_URL` änderbar. Attribution immer sichtbar: „OpenFreeMap © OpenMapTiles Data from OpenStreetMap“ |
-| Builds        | Expo Go zum Entwickeln. EAS-Profile `development` und `preview` sind angelegt, Development Builds folgen für Push (siehe Annahmen)                                                                       |
+| Builds        | Expo Go zum Entwickeln. EAS-Profile und Update-Kanäle `development`, `preview` und `production` sind angelegt. Ablauf in [apps/mobile/VEROEFFENTLICHEN.md](../apps/mobile/VEROEFFENTLICHEN.md)           |
 
 **Secrets:** In die App kommen nur `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Datei `apps/mobile/.env`, nie committen). Der Secret Key gehört nie in die App.
 
@@ -88,9 +88,9 @@ Alle Regeln laufen serverseitig (SPEC.md). Die App zeigt sie verständlich an un
 - Berechtigung erst zu einem sinnvollen Zeitpunkt abfragen, z. B. direkt nach dem ersten geholten Code, nicht beim App-Start.
 - Token nach dem Login über `register_push_token` speichern, mehrere Geräte pro Nutzer sind möglich. Beim Abmelden `unregister_push_token`.
 - Versand über die Edge Function (siehe Abschnitt 3). Status in der Outbox pflegen, ungültige Tokens löschen.
-- Arten: neues Angebot eines Favoriten, Erinnerung vor Start (Zeitpunkt aus `reminder_hours_before`, Standard 2 Std.), Absage.
+- Arten: Erinnerung am Vorabend und vor dem Start (Zeitpunkt aus `reminder_hours_before`, Standard 2 Std.), Code läuft ab, Absage. Dazu neue Angebote gemerkter Orte und passend zu den Interessen, gebündelt und nur mit Einwilligung.
 - Ein Tipp auf einen Push öffnet den passenden Screen (Deep Link auf Angebot bzw. Code, Schema `unfairweekend://`).
-- **Umsetzung:** Die App fragt nach dem ersten geholten Code einmal nach der Erlaubnis. Im Profil gibt es einen Schalter „Push-Nachrichten“. Ausschalten meldet das Gerät beim Server ab und merkt sich die Wahl auf dem Gerät. Wurde die Erlaubnis im System verweigert, führt die Zeile in die Handy-Einstellungen. Ein Tap öffnet `data.url` aus dem Push (`/angebot/<id>` oder `/code/<id>`).
+- **Umsetzung:** Die App fragt nach dem ersten geholten Code einmal nach der Erlaubnis. Unter Profil → Einstellungen gibt es zwei Schalter: „Meine Buchungen“ und „Neue Angebote“. Der zweite ist aus, bis jemand zustimmt (Werbung braucht eine Einwilligung). Die Wahl liegt je Gerät beim Server. Wurde die Erlaubnis im System verweigert, führt die Zeile in die Handy-Einstellungen. Ein Tap öffnet `data.url` aus dem Push (`/angebot/<id>`, `/standort/<id>`, `/code/<id>` oder `/abschnitt/neu`).
 
 ## 8. Design
 
@@ -155,7 +155,7 @@ Getroffen, wo nichts festgelegt war. Wer etwas anders will, ändert es hier und 
 10. **„Neu dabei“** sind die zuletzt veröffentlichten Angebote. Das Veröffentlichungsdatum kommt aus `list_offer_created_at`, weil `list_offers` es nicht liefert und bestehende RPCs unverändert bleiben.
 11. **Ort fest auf Münster.** Die Ortszeile oben ist eine Überschrift, kein Auswahlmenü. Es gibt nur Münster.
 12. **Schriftgröße begrenzt.** Dynamische Schriftgrößen des Systems werden bis Faktor 1,6 übernommen (Badges bis 1,3), damit Karten nicht zerbrechen.
-13. **Push-Schalter liegt auf dem Gerät.** Das Backend hat keine Push-Einstellung pro Nutzer. „Aus“ heißt deshalb: Das Gerät meldet seinen Token beim Server ab und merkt sich die Wahl lokal. Auf anderen Geräten desselben Kontos bleibt Push an. Eine Einstellung pro Konto (z. B. nur Erinnerungen) wäre eine neue Spalte samt RPC.
+13. **Push-Schalter gelten je Gerät.** Der Server speichert zu jedem Gerät, ob es Nachrichten zu eigenen Buchungen und zu neuen Angeboten bekommt, dazu Sprache und Stadt (`register_push_token`). Auf anderen Geräten desselben Kontos bleibt die Wahl, wie sie ist.
 14. **Push nur mit EAS-Projekt.** Ohne `extra.eas.projectId` (kommt mit `eas init`) gibt es keinen Expo-Push-Token. Bis dahin meldet sich die App nicht an und erklärt im Profil, warum. In Expo Go gilt dasselbe.
 15. **Login-Methoden per Schalter.** E-Mail-Code, Apple und Google erscheinen nur, wenn `EXPO_PUBLIC_AUTH_EMAIL_OTP`, `…_APPLE` bzw. `…_GOOGLE` in `apps/mobile/.env` auf `1` stehen. Standard ist aus, weil SMTP und die Provider noch nicht eingerichtet sind und Testerinnen sonst nur Fehlermeldungen sähen. In Entwicklungs-Builds gibt es immer den Test-Login für die Seed-Konten.
 16. **Karte für Screenreader.** Die Pins in der Web-Karte kann VoiceOver/TalkBack nicht einzeln vorlesen. Der Feed zeigt dieselben Angebote mit denselben Filtern und ist voll beschriftet. Mit der nativen MapLibre-Bibliothek (Annahme 2) lassen sich Pins später einzeln beschriften.

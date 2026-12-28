@@ -13,6 +13,7 @@ import { Share, StyleSheet, View } from 'react-native';
 
 import { Figure } from '@/components/figures';
 import { Button, ListGroup, ListRow, SectionHeader, Text } from '@/components/ui';
+import { env } from '@/lib/env';
 import { useT } from '@/lib/i18n/context';
 import { arcCorners, blocks, space } from '@/theme';
 
@@ -88,7 +89,7 @@ export function InviteCard() {
         <Button
           label={m.button}
           icon={Share2}
-          onPress={() => void Share.share({ message: t.common.profile.inviteMessage })}
+          onPress={() => void Share.share({ message: t.common.profile.inviteMessage(env.webUrl) })}
           style={styles.inviteButton}
         />
       </View>

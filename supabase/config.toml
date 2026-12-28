@@ -309,8 +309,8 @@ max_enrolled_factors = 10
 
 # Control MFA via App Authenticator (TOTP)
 [auth.mfa.totp]
-enroll_enabled = false
-verify_enabled = false
+enroll_enabled = true
+verify_enabled = true
 
 # Configure MFA via Phone Messaging
 [auth.mfa.phone]
@@ -458,6 +458,10 @@ verify_jwt = false
 
 [functions.send-email]
 # Aufruf nur durch pg_cron mit dem Secret Key im apikey-Header (withSupabase auth 'secret').
+verify_jwt = false
+
+[functions.join-waitlist]
+# Aufruf aus dem Browser ohne Anmeldung. Die Function prüft Publishable Key und Turnstile selbst.
 verify_jwt = false
 
 [functions.auth-email]

@@ -125,8 +125,23 @@ const privacy = (f: LegalFacts): LegalText => ({
       title: 'Favourites and push notifications',
       blocks: [
         'If you save offers, venues or categories as favourites, we store that with your account.',
-        'If you allow push notifications, we store an identifier for your device. We use it to remind you of bookings and to tell you when something is cancelled or when there is news from your favourites. Notifications travel through the Expo service to Apple or Google.',
-        'The basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it at any time in the app under Profile → Settings, and we then delete the identifier.',
+        'If you allow push notifications, we store an identifier for your device, the language of the app and the city you have chosen in the app. Notifications travel through the Expo service to Apple or Google.',
+        'There are two kinds, which you switch on and off separately:',
+        {
+          facts: [
+            {
+              label: 'My bookings',
+              value:
+                'We remind you of bookings and expiring codes and tell you when something is cancelled.',
+            },
+            {
+              label: 'New offers',
+              value:
+                'We write to you when there is something new at your favourite venues or matching your interests. This is advertising and only comes if you expressly allow it. We store the time of your consent as proof.',
+            },
+          ],
+        },
+        'The basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it at any time in the app under Profile → Settings. If both kinds are off, we delete the identifier.',
       ],
     },
     {
@@ -190,7 +205,7 @@ const privacy = (f: LegalFacts): LegalText => ({
       id: 'bots',
       title: 'Protection against bots',
       blocks: [
-        'When you sign in or sign up, the Turnstile service (Cloudflare, Inc., USA) checks whether a human is filling in the form. It evaluates technical details such as IP address, browser and device.',
+        'When you sign in, sign up or join the waiting list, the Turnstile service (Cloudflare, Inc., USA) checks whether a human is filling in the form. It evaluates technical details such as IP address, browser and device.',
         'The basis is our legitimate interest in protecting accounts against automated attacks (Art. 6(1)(f) GDPR).',
       ],
     },
