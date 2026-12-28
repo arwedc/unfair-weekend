@@ -15,6 +15,7 @@ import { overviewDe, overviewEn } from './sections/overview';
 import { shellDe, shellEn } from './sections/shell';
 import { homeDe, homeEn } from './sections/home';
 import { legalDe, legalEn } from './sections/legal';
+import { offerPageDe, offerPageEn } from './sections/offer-page';
 
 /**
  * Texte der Website. Deutsch ist die Vorlage, Englisch muss dieselbe Form haben
@@ -37,6 +38,7 @@ const de = {
   overview: overviewDe,
   home: homeDe,
   legal: legalDe,
+  offerPage: offerPageDe,
 };
 
 export type Messages = typeof de;
@@ -58,6 +60,7 @@ const en: Messages = {
   overview: overviewEn,
   home: homeEn,
   legal: legalEn,
+  offerPage: offerPageEn,
 };
 
 const MESSAGES: Record<Locale, Messages> = { de, en };
