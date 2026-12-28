@@ -37,7 +37,22 @@ export const commonDe = {
     checkout: 'Bezahlen',
     name: 'Dein Name',
   },
-  pushChannel: 'Angebote und Codes',
+  pushChannels: { bookings: 'Meine Buchungen', offers: 'Neue Angebote' },
+  /** Einwilligung in Nachrichten über neue Angebote. Eine Änderung hier ist eine neue Fassung. */
+  offersPrompt: {
+    title: 'Bescheid bekommen?',
+    text: 'Sollen wir dir schreiben, wenn es bei deinen Lieblingsorten oder zu deinen Interessen etwas Neues gibt? Ausschalten kannst du das jederzeit in den Einstellungen.',
+    yes: 'Ja, gern',
+    no: 'Nein, danke',
+  },
+  update: {
+    title: 'Zeit für die neue Version',
+    text: 'Diese Version der App ist zu alt und funktioniert nicht mehr richtig. Lade dir die neue, dann geht es weiter.',
+    textStore:
+      'Diese Version der App ist zu alt und funktioniert nicht mehr richtig. Lade dir die neue im App Store oder bei Google Play, dann geht es weiter.',
+    button: 'Jetzt aktualisieren',
+    codes: 'Meine Codes ansehen',
+  },
   auth: {
     invalidCredentials: 'E-Mail oder Passwort stimmt nicht.',
     emailNotConfirmed:
@@ -216,8 +231,8 @@ export const commonDe = {
     help: 'Hilfe & Infos',
     invite: 'Freunde einladen',
     inviteHint: 'Teil die App mit deiner Crew',
-    inviteMessage:
-      'Schau dir Kiepn an: spontane Deals in deiner Stadt, ohne Bezahlen in der App. 🎉',
+    inviteMessage: (url: string | null) =>
+      `Schau dir Kiepn an: spontane Deals in deiner Stadt, ohne Bezahlen in der App. 🎉${url ? `\n${url}` : ''}`,
     version: (v: string) => `Version ${v}`,
   },
   legal: {
@@ -270,7 +285,21 @@ export const commonEn: Widen<typeof commonDe> = {
     code: 'Your code',
     name: 'Your name',
   },
-  pushChannel: 'Offers and codes',
+  pushChannels: { bookings: 'My bookings', offers: 'New offers' },
+  offersPrompt: {
+    title: 'Want to hear about it?',
+    text: 'Shall we write to you when there is something new at your favourite venues or matching your interests? You can turn this off in the settings at any time.',
+    yes: 'Yes, please',
+    no: 'No, thanks',
+  },
+  update: {
+    title: 'Time for the new version',
+    text: 'This version of the app is too old and no longer works properly. Get the new one and you can carry on.',
+    textStore:
+      'This version of the app is too old and no longer works properly. Get the new one from the App Store or Google Play and you can carry on.',
+    button: 'Update now',
+    codes: 'Show my codes',
+  },
   auth: {
     invalidCredentials: 'Email or password is incorrect.',
     emailNotConfirmed:
@@ -441,7 +470,8 @@ export const commonEn: Widen<typeof commonDe> = {
     help: 'Help & info',
     invite: 'Invite friends',
     inviteHint: 'Share the app with your crew',
-    inviteMessage: 'Check out Kiepn: spontaneous deals in your city, no payment in the app. 🎉',
+    inviteMessage: (url) =>
+      `Check out Kiepn: spontaneous deals in your city, no payment in the app. 🎉${url ? `\n${url}` : ''}`,
     version: (v) => `Version ${v}`,
   },
   legal: {
