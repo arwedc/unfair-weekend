@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { useAuth } from '@/features/auth/auth-context';
+import { askForOffersAfterFavorite } from '@/features/push/push';
 import { haptics } from '@/lib/haptics';
 
 import { useFavoriteLocationIds, useToggleFavoriteLocation } from './queries';
@@ -19,7 +20,14 @@ export function useSavedPlace(locationId: string): { saved: boolean; toggle: () 
       return;
     }
     haptics.tap();
-    mutation.mutate({ item: locationId, favorite: !saved });
+    mutation.mutate(
+      { item: locationId, favorite: !saved },
+      {
+        onSuccess: () => {
+          if (!saved) void askForOffersAfterFavorite();
+        },
+      },
+    );
   };
 
   return { saved, toggle };

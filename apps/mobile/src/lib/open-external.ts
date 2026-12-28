@@ -35,6 +35,11 @@ export async function openInMaps(target: {
   await tryOpen(`https://www.openstreetmap.org/search?query=${query}`);
 }
 
+/** Im Browser des Handys. Nötig für Links, die von dort in eine andere App führen, z. B. in den Store. */
+export async function openInBrowser(url: string): Promise<void> {
+  await tryOpen(url);
+}
+
 export async function callPhone(phone: string): Promise<void> {
   await tryOpen(`tel:${phone.replace(/[^\d+]/g, '')}`);
 }

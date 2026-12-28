@@ -17,6 +17,7 @@ import { withOwnPlace } from '@/lib/queue/street';
 import { replaceHash } from '@/lib/queue/use-hash';
 import { isUuid } from '@/lib/uuid';
 import { demoPlace } from './demo';
+import { requestPlace } from './join';
 import { JOIN_HREF, readMailKey } from './links';
 import type { MailLink, Place, Waiter, Waitlist } from './types';
 
@@ -46,7 +47,13 @@ interface WaitlistStore {
   invitedBy: Waiter | null;
   /** Was ein Link aus einer Mail ergeben hat. */
   mailLink: MailLink | null;
-  join: (input: { email: string; city: WaitlistCity; figure: string }) => Promise<JoinResult>;
+  join: (input: {
+    email: string;
+    city: WaitlistCity;
+    figure: string;
+    /** Ergebnis der Sicherheitsprüfung, leer ohne Bot-Schutz. */
+    captcha: string;
+  }) => Promise<JoinResult>;
   change: (patch: { figure?: string; categories?: readonly OfferCategory[] }) => void;
   /** Gibt den Platz auf und löscht alles dazu. `false`, wenn es nicht geklappt hat. */
   leave: () => Promise<boolean>;
@@ -229,7 +236,7 @@ export function WaitlistProvider({
   }, []);
 
   const join = useCallback<WaitlistStore['join']>(
-    async ({ email, city, figure }) => {
+    async ({ email, city, figure, captcha }) => {
       const seat = (
         token: string,
         number: number,
@@ -257,17 +264,14 @@ export function WaitlistProvider({
         return seat('demo', nextNumber, people, email);
       }
       try {
-        const { data, error } = await (
-          await database()
-        )
-          .rpc('join_waitlist', {
-            p_email: email,
-            p_city: city,
-            p_figure: figure,
-            p_locale: locale,
-            ...(invitedBy ? { p_invited_by: invitedBy.number } : {}),
-          })
-          .single();
+        const { data, error } = await requestPlace(await database(), {
+          email,
+          city,
+          figure,
+          locale,
+          captcha,
+          invitedBy: invitedBy?.number ?? null,
+        });
         if (error) {
           return {
             status: 'failed',

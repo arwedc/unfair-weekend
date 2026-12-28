@@ -11,24 +11,26 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Wohin ein Tap auf die Benachrichtigung führt. Passt zu `data.url` aus der Edge Function send-push. */
 export type PushTarget =
-  | { pathname: '/angebot/[id]'; params: { id: string } }
-  | { pathname: '/code/[id]'; params: { id: string } };
+  | { pathname: '/angebot/[id]' | '/standort/[id]' | '/code/[id]'; params: { id: string } }
+  | { pathname: '/abschnitt/[key]'; params: { key: 'neu' } };
 
 /**
- * Liest das Ziel aus `data.url` („/angebot/<uuid>“ oder „/code/<uuid>“).
- * Alles andere wird ignoriert, damit ein Push die App nicht auf beliebige Seiten schickt.
+ * Liest das Ziel aus `data.url`: „/angebot/<uuid>“, „/standort/<uuid>“, „/code/<uuid>“ oder
+ * „/abschnitt/neu“. Alles andere wird ignoriert, damit ein Push die App nicht auf beliebige
+ * Seiten schickt.
  */
 export function pushTargetFromData(data: unknown): PushTarget | null {
   if (typeof data !== 'object' || data === null) return null;
   const url = (data as { url?: unknown }).url;
   if (typeof url !== 'string') return null;
-  const match = /^\/(angebot|code)\/([^/?#]+)$/.exec(url.trim());
-  const kind = match?.[1];
+  if (url.trim() === '/abschnitt/neu') {
+    return { pathname: '/abschnitt/[key]', params: { key: 'neu' } };
+  }
+  const match = /^\/(angebot|standort|code)\/([^/?#]+)$/.exec(url.trim());
+  const kind = match?.[1] as 'angebot' | 'standort' | 'code' | undefined;
   const id = match?.[2];
   if (!kind || !id || !UUID.test(id)) return null;
-  return kind === 'angebot'
-    ? { pathname: '/angebot/[id]', params: { id } }
-    : { pathname: '/code/[id]', params: { id } };
+  return { pathname: `/${kind}/[id]`, params: { id } };
 }
 
 /** Plattform für `register_push_token`. Web bekommt in der App keine Pushes. */
@@ -51,52 +53,42 @@ export type PushAvailability =
 
 export type PushPermission = 'granted' | 'denied' | 'undetermined';
 
-export interface PushRowState {
-  /** Schalter steht auf „an“. */
-  enabled: boolean;
-  /** Was ein Tap auf die Zeile tut. */
-  action: 'toggle' | 'settings' | 'none';
-  detail: string;
-}
+/**
+ * Zwei Schalter. Über neue Angebote zu schreiben ist Werbung und braucht eine eigene
+ * Einwilligung, deshalb ist das am Anfang aus.
+ */
+export type PushKind = 'bookings' | 'offers';
+export type PushChoices = Record<PushKind, boolean>;
 
-/** Zustand der Zeile „Benachrichtigungen“ im Profil. */
-export function pushRowState(
+export type PushSettings =
+  /** Geht (noch) nicht, `detail` sagt warum. Bei `settings` hilft ein Tipp in die Handy-Einstellungen. */
+  { action: 'settings' | 'none'; detail: string } | { action: 'toggle'; choices: PushChoices };
+
+/** Stand der Benachrichtigungen in den Einstellungen. */
+export function pushSettings(
   availability: PushAvailability,
   permission: PushPermission,
-  optedOut: boolean,
+  choices: PushChoices,
   locale: Locale = DEFAULT_LOCALE,
-): PushRowState {
+): PushSettings {
   const m = getMessages(locale).logic.push;
   switch (availability) {
     case 'expo-go':
-      return { enabled: false, action: 'none', detail: m.expoGo };
+      return { action: 'none', detail: m.expoGo };
     case 'simulator':
-      return { enabled: false, action: 'none', detail: m.simulator };
+      return { action: 'none', detail: m.simulator };
     case 'no-project':
-      return { enabled: false, action: 'none', detail: m.noProject };
+      return { action: 'none', detail: m.noProject };
     case 'web':
-      return { enabled: false, action: 'none', detail: m.web };
+      return { action: 'none', detail: m.web };
     case 'ok':
       break;
   }
-
-  if (permission === 'denied') {
-    return {
-      enabled: false,
-      action: 'settings',
-      detail: m.denied,
-    };
-  }
-  if (permission === 'granted' && !optedOut) {
-    return {
-      enabled: true,
-      action: 'toggle',
-      detail: m.on,
-    };
-  }
+  if (permission === 'denied') return { action: 'settings', detail: m.denied };
+  // Solange das Handy nicht gefragt hat, kommt nichts an. Dann stehen beide auf „aus“.
+  const allowed = permission === 'granted';
   return {
-    enabled: false,
     action: 'toggle',
-    detail: m.off,
+    choices: { bookings: allowed && choices.bookings, offers: allowed && choices.offers },
   };
 }

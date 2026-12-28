@@ -55,6 +55,7 @@ import { useBookingMode } from '@/features/payments/queries';
 import { useLocationRating } from '@/features/reviews/queries';
 import { formatRating, reviewCountLabel } from '@/features/reviews/review-logic';
 import { useActiveVoucherForOffer } from '@/features/vouchers/queries';
+import { env } from '@/lib/env';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
 import { getMessages, type Messages } from '@/lib/i18n/messages';
@@ -81,7 +82,9 @@ function unavailableReason(offer: OfferDetail, m: Messages['screens']['venue']):
 
 async function shareOffer(offer: OfferDetail, locale: Locale): Promise<void> {
   const m = getMessages(locale).screens.venue;
-  const url = Linking.createURL(`/angebot/${offer.id}`);
+  const path = `/angebot/${offer.id}`;
+  // Der Link der Website zeigt in WhatsApp ein Bild und funktioniert auch ohne die App.
+  const url = env.webUrl ? `${env.webUrl}${path}` : Linking.createURL(path);
   const price = m.sharePrice(
     formatPrice(offer.deal_price_cents, { locale }),
     formatPrice(offer.original_price_cents, { locale }),
