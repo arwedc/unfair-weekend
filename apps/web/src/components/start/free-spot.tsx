@@ -1,13 +1,20 @@
 import { PERSON } from '@/components/figures/people.generated';
 
 /** Umriss für den freien Platz am Ende der Schlange, gestrichelt wie die freien Fächer im Laden. */
-export function FreeSpot({ className = '' }: { className?: string }) {
+export function FreeSpot({
+  line = 'stroke-sand-300',
+  className = '',
+}: {
+  /** Farbe der Linie, passend zum Hintergrund. */
+  line?: string;
+  className?: string;
+}) {
   return (
     <svg
       viewBox={`0 0 ${PERSON.width} ${PERSON.height}`}
       aria-hidden
       focusable="false"
-      className={`block overflow-visible fill-surface-default stroke-sand-300 ${className}`}
+      className={`block overflow-visible fill-surface-default ${line} ${className}`}
       strokeWidth="6"
       strokeDasharray="13 11"
       strokeLinecap="round"

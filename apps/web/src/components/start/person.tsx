@@ -5,11 +5,20 @@ import { decodeLook, lookColors, lookParts } from '@/lib/queue/look';
 
 const Use = ({ part }: { part: string }) => <use href={`#q-${part}`} />;
 
+type LimbName = keyof typeof PERSON.pivots;
+
 /** Beweglicher Teil: dreht sich um sein Gelenk, siehe `lib/queue/moves.ts`. */
-function Limb({ name, children }: { name: keyof typeof PERSON.pivots; children: ReactNode }) {
+function Limb({ name, turn, children }: { name: LimbName; turn?: number; children: ReactNode }) {
   const [x, y] = PERSON.pivots[name];
   return (
-    <g data-limb={name} style={{ transformBox: 'view-box', transformOrigin: `${x}px ${y}px` }}>
+    <g
+      data-limb={name}
+      style={{
+        transformBox: 'view-box',
+        transformOrigin: `${x}px ${y}px`,
+        transform: turn ? `rotate(${turn}deg)` : undefined,
+      }}
+    >
       {children}
     </g>
   );
@@ -61,6 +70,9 @@ export function Person({
   packed,
   dropping = false,
   holding = false,
+  tool = null,
+  apron = false,
+  stance = {},
   mirrored = false,
   className = '',
 }: {
@@ -76,6 +88,12 @@ export function Person({
   dropping?: boolean;
   /** Streckt die Hand aus, um etwas festzuhalten. */
   holding?: boolean;
+  /** Hält statt einer Ware das Handy mit dem Code oder einen Kochlöffel. */
+  tool?: 'phone' | 'spoon' | null;
+  /** Kochschürze über dem Oberteil. */
+  apron?: boolean;
+  /** Drehung der Glieder in Grad beim ersten Bild. Danach stellt sie `pose` aus `moves.ts`. */
+  stance?: Partial<Record<LimbName, number>>;
   /** Schaut nach links. */
   mirrored?: boolean;
   className?: string;
@@ -86,30 +104,32 @@ export function Person({
     Object.entries(lookColors(look)).map(([slot, color]) => [`--q-${slot}`, color]),
   ) as CSSProperties;
   const basket = packed ?? (invited > 0 ? broughtGoods(invited) : null);
+  const held = category ?? tool;
   const body = (
     <>
-      <Limb name="armBack">
+      <Limb name="armBack" turn={stance.armBack}>
         <Use part="armBack" />
       </Limb>
       {basket ? <Basket goods={basket} dropping={dropping} /> : null}
-      <Limb name="legBack">
+      <Limb name="legBack" turn={stance.legBack}>
         <Use part={parts.legBack} />
       </Limb>
-      <Limb name="leg">
+      <Limb name="leg" turn={stance.leg}>
         <Use part={parts.leg} />
       </Limb>
       <Use part={parts.top} />
+      {apron ? <Use part="apron" /> : null}
       {basket ? <Use part="basketStrap" /> : null}
-      <Limb name="head">
+      <Limb name="head" turn={stance.head}>
         <Use part={parts.head} />
       </Limb>
-      <Limb name="arm">
-        {category ? (
+      <Limb name="arm" turn={stance.arm}>
+        {held ? (
           <g transform={PERSON.held}>
-            <Use part={category} />
+            <Use part={held} />
           </g>
         ) : null}
-        <Use part={category || holding ? 'armHolding' : parts.arm} />
+        <Use part={held || holding ? 'armHolding' : parts.arm} />
       </Limb>
     </>
   );
