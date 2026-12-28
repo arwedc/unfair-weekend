@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { formatDay, formatTime, isFewSeatsLeft, seatsLabel } from '@repo/shared/utils';
 import { CategoryTile } from '@/components/offers/category';
@@ -162,7 +163,7 @@ function Row({
   const day = offer ? formatDay(offer.at, now, locale) : '';
   const time = offer ? formatTime(offer.at) : '     ';
   return (
-    <li className="grid min-h-36 grid-cols-[5.75rem_minmax(0,1fr)] content-start items-start gap-x-4 py-4 md:min-h-24 md:grid-cols-[8.5rem_3.25rem_minmax(0,1fr)_auto_11.5rem] md:content-center md:items-center md:gap-x-6">
+    <li className="relative grid min-h-36 grid-cols-[5.75rem_minmax(0,1fr)] content-start items-start gap-x-4 py-4 md:min-h-24 md:grid-cols-[8.5rem_3.25rem_minmax(0,1fr)_auto_11.5rem] md:content-center md:items-center md:gap-x-6">
       <div className="max-md:row-span-2">
         <p className="h-5 truncate text-footnote font-medium text-sand-300">
           {offer ? (offer.until ? m.until(day) : day) : null}
@@ -191,7 +192,14 @@ function Row({
           </span>
           <div key={`titel-${offer.id}`} className="min-w-0 motion-safe:animate-flip-in">
             <p className="line-clamp-2 text-headline md:line-clamp-1 md:text-title3">
-              {offer.title}
+              {/* Der Link deckt die ganze Zeile ab. */}
+              <Link
+                href={`/angebot/${offer.id}`}
+                prefetch={false}
+                className="outline-none after:absolute after:inset-0 after:rounded-lg hover:underline focus-visible:after:outline-2 focus-visible:after:outline-accent-solid"
+              >
+                {offer.title}
+              </Link>
             </p>
             <p className="truncate text-callout text-sand-300">{offer.venue}</p>
           </div>

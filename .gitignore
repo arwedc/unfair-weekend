@@ -9,6 +9,7 @@ node_modules/
 # Build- und Tool-Ausgaben
 dist/
 coverage/
+tooling/db/auswertung/
 *.tsbuildinfo
 .turbo/
 .next/

@@ -21,7 +21,7 @@ Beim Anmelden, Registrieren, „Passwort vergessen“, „Passwort ändern“ un
    - Region: **Rest of World**. Das lässt sich später nicht ändern.
    - Pre-clearance: nein
 
-   Danach zeigt Cloudflare einen **Site Key** (öffentlich) und einen **Secret Key** (geheim, gehört nur in Schritt 4).
+   Danach zeigt Cloudflare einen **Site Key** (öffentlich) und einen **Secret Key** (geheim, gehört nur in Schritt 4 und in das Secret für die Warteliste).
 
 2. **Website.** Beim Hoster `NEXT_PUBLIC_TURNSTILE_SITE_KEY` auf den Site Key setzen und neu bauen. Die Prüfung läuft jetzt mit, hat aber noch keine Folgen. Einmal anmelden: Es muss klappen wie vorher.
 3. **App.** `EXPO_PUBLIC_CAPTCHA=1` und `EXPO_PUBLIC_WEB_URL=https://deine-domain.de` setzen und eine neue Version bauen. Am einfachsten ist das schon in der ersten Version für die Stores. Kommt es später dazu, erst warten, bis die meisten die neue Version haben.
@@ -29,6 +29,20 @@ Beim Anmelden, Registrieren, „Passwort vergessen“, „Passwort ändern“ un
 5. **Durchspielen.** Website: anmelden, registrieren, „Passwort vergessen“, „Passwort ändern“, „Konto löschen“ (nur bis zum Code). App: anmelden, registrieren, „Passwort vergessen“.
 
 **Klappt etwas nicht:** den Schalter aus Schritt 4 wieder ausschalten. Anmelden geht dann sofort wieder, ohne Prüfung.
+
+### Warteliste
+
+Das Formular der Warteliste schickt an jede eingetippte Adresse eine Mail. Ohne Schutz könnte ein Skript damit fremde Postfächer füllen. Hier prüft nicht Supabase, sondern unsere eigene Function `join-waitlist`. Sie hat einen **eigenen Schalter**, den aus Schritt 4 braucht sie nicht. Der Schutz der Warteliste kann also schon an sein, bevor die App fertig ist.
+
+1. Schritt 1 und 2 von oben erledigen (Widget und Site Key auf der Website).
+2. Den **Secret Key** als Secret für die Functions hinterlegen: Supabase-Dashboard → **Edge Functions → Secrets**, Name `TURNSTILE_SECRET_KEY`.
+3. Function einspielen: `pnpm supabase functions deploy join-waitlist --use-api --no-verify-jwt`.
+4. Auf der Website einmal anstellen. Es muss klappen wie vorher.
+5. Im Admin-Bereich unter **Einstellungen** „Bot-Schutz der Warteliste“ einschalten. Erst jetzt lehnt die Datenbank alles ab, was an der Prüfung vorbeigeht.
+
+**Klappt etwas nicht:** den Schalter wieder ausschalten und `NEXT_PUBLIC_TURNSTILE_SITE_KEY` auf der Website leeren. Dann läuft das Anstellen wie vorher, ohne Prüfung.
+
+**Reihenfolge beachten:** Mit Site Key auf der Website läuft das Anstellen über die Function. Fehlt sie noch, kann sich niemand anstellen. Schritt 2 und 3 also vor dem neuen Build der Website erledigen, wenn die Warteliste schon online ist.
 
 ### Im Dev-Projekt
 
@@ -39,6 +53,8 @@ Dort bleibt der Schalter in Supabase **aus**. Sonst kommt niemand mehr rein, der
 | `1x00000000000000000000AA` | besteht immer      |
 | `2x00000000000000000000AB` | scheitert immer    |
 | `3x00000000000000000000FF` | zeigt das Kästchen |
+
+Zum Testschlüssel „besteht immer“ gehört als `TURNSTILE_SECRET_KEY` der Test-Secret `1x0000000000000000000000000000000AA`, zu „scheitert immer“ `2x0000000000000000000000000000000AA`.
 
 ## Absturzberichte (Sentry)
 

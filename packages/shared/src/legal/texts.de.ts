@@ -129,8 +129,23 @@ const privacy = (f: LegalFacts): LegalText => ({
       title: 'Favoriten und Push-Nachrichten',
       blocks: [
         'Speicherst du Angebote, Orte oder Kategorien als Favoriten, merken wir uns das zu deinem Konto.',
-        'Erlaubst du Push-Nachrichten, speichern wir eine Kennung deines Geräts. Wir erinnern dich damit an Termine und sagen dir Bescheid, wenn ein Termin ausfällt oder es bei deinen Favoriten etwas Neues gibt. Die Nachrichten laufen über den Dienst Expo zu Apple oder Google.',
-        'Grundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie in der App unter Profil → Einstellungen jederzeit zurücknehmen, dann löschen wir die Kennung.',
+        'Erlaubst du Push-Nachrichten, speichern wir eine Kennung deines Geräts, die Sprache der App und die Stadt, die du in der App gewählt hast. Die Nachrichten laufen über den Dienst Expo zu Apple oder Google.',
+        'Es gibt zwei Arten, die du getrennt ein- und ausschaltest:',
+        {
+          facts: [
+            {
+              label: 'Meine Buchungen',
+              value:
+                'Wir erinnern dich an Termine und ablaufende Codes und sagen dir Bescheid, wenn ein Termin ausfällt.',
+            },
+            {
+              label: 'Neue Angebote',
+              value:
+                'Wir schreiben dir, wenn es bei deinen Lieblingsorten oder zu deinen Interessen etwas Neues gibt. Das ist Werbung und kommt nur, wenn du es eigens erlaubst. Den Zeitpunkt speichern wir als Nachweis.',
+            },
+          ],
+        },
+        'Grundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Du kannst sie in der App unter Profil → Einstellungen jederzeit zurücknehmen. Sind beide Arten aus, löschen wir die Kennung.',
       ],
     },
     {
@@ -194,7 +209,7 @@ const privacy = (f: LegalFacts): LegalText => ({
       id: 'bots',
       title: 'Schutz vor Bots',
       blocks: [
-        'Beim Anmelden und Registrieren prüft der Dienst Turnstile (Cloudflare, Inc., USA), ob ein Mensch das Formular ausfüllt. Er wertet dafür technische Angaben aus, zum Beispiel IP-Adresse, Browser und Gerät.',
+        'Beim Anmelden, beim Registrieren und auf der Warteliste prüft der Dienst Turnstile (Cloudflare, Inc., USA), ob ein Mensch das Formular ausfüllt. Er wertet dafür technische Angaben aus, zum Beispiel IP-Adresse, Browser und Gerät.',
         'Grundlage ist unser berechtigtes Interesse, Konten vor automatischen Angriffen zu schützen (Art. 6 Abs. 1 Buchst. f DSGVO).',
       ],
     },

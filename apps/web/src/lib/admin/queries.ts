@@ -259,6 +259,22 @@ async function listBlockReasons(userIds: string[]): Promise<Map<string, string>>
   return new Map(data.map((profile) => [profile.id, profile.admin_block_reason ?? '']));
 }
 
+/** Eigene Geräte für den zweiten Faktor, das älteste zuerst. */
+export async function getSecondFactorDevices(): Promise<
+  { id: string; name: string; createdAt: string }[]
+> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.mfa.listFactors();
+  if (error) fail('Geräte für den zweiten Faktor', error);
+  return data.totp
+    .map((factor) => ({
+      id: factor.id,
+      name: factor.friendly_name ?? '–',
+      createdAt: factor.created_at,
+    }))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
 export async function getAdminSettings(): Promise<Tables<'settings'>> {
   const supabase = await createClient();
   const { data, error } = await supabase.from('settings').select('*').single();

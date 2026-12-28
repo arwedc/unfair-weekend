@@ -72,6 +72,14 @@ export function notificationContent(row: OutboxEmail, siteUrl: string): EmailCon
         ],
         link: { label: 'Meldung ansehen', url: `${siteUrl}/admin/bewertungen` },
       };
+    // Ohne Namen und Inhalt: Eine Mail steht für alle, die gerade warten
+    case 'support_anfrage':
+      return {
+        subject: 'Im Postfach wartet jemand auf dich',
+        title: 'Ein Gast braucht Hilfe',
+        text: ['Im Postfach liegt mindestens ein Gespräch, das auf eine Antwort wartet.'],
+        link: { label: 'Postfach öffnen', url: `${siteUrl}/admin/support` },
+      };
     case 'test':
       return {
         subject: 'Probe-Mail von Kiepn',
@@ -229,6 +237,22 @@ export function notificationContent(row: OutboxEmail, siteUrl: string): EmailCon
             ? 'Codes you already have are still valid.'
             : 'Codes, die du schon hast, gelten weiter.',
           objection,
+        ],
+      };
+    }
+
+    case 'support_antwort': {
+      const answer = str(p.answer);
+      if (!answer) return null;
+      return {
+        subject: en ? 'Reply to your question' : 'Antwort auf deine Frage',
+        title: en ? 'We have replied to you' : 'Wir haben dir geantwortet',
+        text: [...hello, en ? 'Our team writes:' : 'unser Team schreibt dir:'],
+        quote: answer,
+        after: [
+          en
+            ? 'Any more questions? Write to us in the app under “Help”. You will find the whole conversation there.'
+            : 'Noch eine Frage? Schreib uns in der App unter „Hilfe“. Dort steht auch das ganze Gespräch.',
         ],
       };
     }

@@ -27,6 +27,7 @@ Das Repo ist ein pnpm-Monorepo: `apps/mobile` (Expo, Ben), `apps/web` (Next.js, 
 - **Fehler** aus RPCs über den Code in `error.message` behandeln (z. B. `AUSGEBUCHT`), nie über freie Texte.
 - **Secrets** nur in `.env`-Dateien, nie committen, nie in Chats oder Cloud-Tasks kopieren. Das Repo ist öffentlich. Der Secret Key gehört nie in App-Code oder `NEXT_PUBLIC_`-/`EXPO_PUBLIC_`-Variablen.
 - **Gemeinsame Bereiche** (`packages/`, `tooling/`, Root-Konfiguration, `docs/`, `.github/`) nur in eigenen, kleinen PRs ändern, nie nebenbei in einem Feature-PR.
+- **KI-Assistent:** Ändert sich für Gäste eine Regel, ein Ablauf oder der Name eines Knopfes, auch `packages/shared/src/support/` anpassen und `pnpm support:knowledge` ausführen. `pnpm support:eval` kostet Geld, nur nach Absprache.
 - **Eigene Testdaten** mit Präfix anlegen („TEST Ben …“). Seed-Daten nicht verändern.
 
 ## Vor jedem Commit

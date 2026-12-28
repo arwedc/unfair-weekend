@@ -49,6 +49,10 @@ EXPO_PUBLIC_AUTH_GOOGLE=1      # erst nach Google-Provider in Supabase
 
 Danach Expo neu starten (`Strg+C`, dann `pnpm.cmd start`).
 
+## Veröffentlichen und aktualisieren
+
+Testversionen, Stores, Updates ohne Store und Mindestversion: [VEROEFFENTLICHEN.md](VEROEFFENTLICHEN.md).
+
 ## Monorepo-Regeln aus der Expo-Doku
 
 - Metro konfiguriert sich in Monorepos automatisch (`expo/metro-config`). Keine manuellen `watchFolders`/`nodeModulesPaths` eintragen.

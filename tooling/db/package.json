@@ -15,13 +15,16 @@
     "db:seed": "tsx src/seed.ts",
     "db:demo": "tsx src/demo.ts",
     "db:push-secrets": "tsx src/push-secrets.ts",
-    "pay:e2e": "tsx src/payments-e2e.ts"
+    "pay:e2e": "tsx src/payments-e2e.ts",
+    "support:knowledge": "tsx src/support-knowledge.ts",
+    "support:eval": "tsx src/support-eval.ts"
   },
   "dependencies": {
     "pg": "catalog:",
     "@repo/shared": "workspace:*"
   },
   "devDependencies": {
+    "@anthropic-ai/bedrock-sdk": "^1.4.2",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "eslint": "catalog:",

@@ -2,17 +2,19 @@
  * Einstellungen (aus dem Profil): Sprache, Benachrichtigungen, Standortzugriff, Datenschutz,
  * Hinweis zu den Handy-Einstellungen, Abmelden, Konto löschen und ganz unten die Version.
  */
+import { formatDate } from '@repo/shared';
 import { LOCALE_NAMES, LOCALES } from '@repo/shared/i18n';
-import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import {
   Bell,
   Check,
   Languages,
   LogOut,
+  Megaphone,
   Navigation,
   ShieldCheck,
   Trash2,
+  type LucideIcon,
 } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, Switch, View } from 'react-native';
@@ -28,10 +30,12 @@ import {
   Text,
   type SheetRef,
 } from '@/components/ui';
+import { appVersion, lastUpdateAt } from '@/features/app-version/app-version';
 import { deleteAccount, signOut } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/auth-context';
 import { useLocationRow } from '@/features/profile/use-location-permission';
-import { usePushStatus, useSetPushEnabled } from '@/features/push/use-push';
+import type { PushKind } from '@/features/push/push-logic';
+import { usePushSettings, useSetPushChoice } from '@/features/push/use-push';
 import { errorMessage } from '@/lib/api-error';
 import { haptics } from '@/lib/haptics';
 import { useT } from '@/lib/i18n/context';
@@ -60,12 +64,15 @@ function SettingSwitch({
   );
 }
 
-/** Push an/aus. Erklärt, warum es (noch) nicht geht, statt still nichts zu tun. */
-function PushRow() {
-  const { data: state, refetch } = usePushStatus();
-  const toggle = useSetPushEnabled();
+/**
+ * Benachrichtigungen: ein Schalter für eigene Buchungen, einer für neue Angebote (mit Einwilligung).
+ * Erklärt, warum es (noch) nicht geht, statt still nichts zu tun.
+ */
+function PushRows() {
+  const { data: state, refetch } = usePushSettings();
+  const { mutate, isPending, error } = useSetPushChoice();
   const { t } = useT();
-  const title = t.profile.settings.notifications;
+  const s = t.profile.settings;
 
   useEffect(() => {
     // Nach der Rückkehr aus den Handy-Einstellungen den Stand neu lesen.
@@ -76,29 +83,50 @@ function PushRow() {
   }, [refetch]);
 
   if (!state) return <Skeleton height={56} />;
-  return (
-    <ListRow
-      icon={Bell}
-      title={title}
-      detail={state.detail}
-      onPress={
-        state.action === 'settings'
-          ? () => void Linking.openSettings()
-          : state.action === 'toggle' && !toggle.isPending
-            ? () => toggle.mutate(!state.enabled)
-            : undefined
-      }
-      trailing={
-        state.action === 'toggle' ? (
+  if (state.action !== 'toggle') {
+    return (
+      <ListRow
+        icon={Bell}
+        title={s.notifications}
+        detail={state.detail}
+        onPress={state.action === 'settings' ? () => void Linking.openSettings() : undefined}
+      />
+    );
+  }
+
+  const row = (kind: PushKind, icon: LucideIcon, title: string, detail: string) => {
+    const change = (enabled: boolean) => mutate({ kind, enabled });
+    return (
+      <ListRow
+        icon={icon}
+        title={title}
+        detail={detail}
+        onPress={isPending ? undefined : () => change(!state.choices[kind])}
+        trailing={
           <SettingSwitch
-            value={state.enabled}
-            disabled={toggle.isPending}
-            onChange={(value) => toggle.mutate(value)}
+            value={state.choices[kind]}
+            disabled={isPending}
+            onChange={change}
             label={title}
           />
-        ) : undefined
-      }
-    />
+        }
+      />
+    );
+  };
+  return (
+    <>
+      {row('bookings', Bell, s.pushBookings, s.pushBookingsHint)}
+      {row('offers', Megaphone, s.pushOffers, s.pushOffersHint)}
+      {error ? (
+        <Text
+          variant="callout"
+          accessibilityLiveRegion="polite"
+          style={{ color: colors.status.error.text }}
+        >
+          {errorMessage(error)}
+        </Text>
+      ) : null}
+    </>
   );
 }
 
@@ -131,7 +159,8 @@ export function SettingsScreen() {
   const deleteSheet = useRef<SheetRef>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const version = Constants.expoConfig?.version;
+  const version = appVersion();
+  const updatedAt = lastUpdateAt();
   const signedIn = userId !== null;
   // Standort- und Admin-Konten löschen sich nicht in der App (KONTO_NICHT_LOESCHBAR).
   const canDelete = account?.role === 'nutzer';
@@ -164,7 +193,7 @@ export function SettingsScreen() {
             detail={LOCALE_NAMES[locale]}
             onPress={() => languageSheet.current?.present()}
           />
-          {signedIn ? <PushRow /> : null}
+          {signedIn ? <PushRows /> : null}
           <LocationRow />
           <ListRow
             icon={ShieldCheck}
@@ -208,7 +237,12 @@ export function SettingsScreen() {
         <LogoMark size={28} color={colors.border.strong} />
         {version ? (
           <Text variant="footnote" color="tertiary">
-            {s.version(version)}
+            {updatedAt
+              ? s.versionUpdated(
+                  version,
+                  formatDate(updatedAt, { locale, withWeekday: false, withYear: true }),
+                )
+              : s.version(version)}
           </Text>
         ) : null}
       </View>

@@ -992,26 +992,38 @@ export type Database = {
       };
       push_tokens: {
         Row: {
+          bookings: boolean;
+          city: string | null;
           created_at: string;
           id: number;
           last_seen_at: string;
+          locale: string;
+          offers_consent_at: string | null;
           platform: Database['public']['Enums']['push_platform'];
           token: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          bookings?: boolean;
+          city?: string | null;
           created_at?: string;
           id?: never;
           last_seen_at?: string;
+          locale?: string;
+          offers_consent_at?: string | null;
           platform: Database['public']['Enums']['push_platform'];
           token: string;
           user_id: string;
         };
         Update: {
+          bookings?: boolean;
+          city?: string | null;
           created_at?: string;
           id?: never;
           last_seen_at?: string;
+          locale?: string;
+          offers_consent_at?: string | null;
           platform?: Database['public']['Enums']['push_platform'];
           token?: string;
           user_id?: string;
@@ -1149,11 +1161,13 @@ export type Database = {
           launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
+          min_app_version: string | null;
           min_discount_percent: number;
           no_show_limit: number;
           reminder_hours_before: number;
           updated_at: string;
           updated_by: string | null;
+          waitlist_captcha: boolean;
         };
         ComputedFields: never;
         Insert: {
@@ -1164,11 +1178,13 @@ export type Database = {
           launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
+          min_app_version?: string | null;
           min_discount_percent?: number;
           no_show_limit?: number;
           reminder_hours_before?: number;
           updated_at?: string;
           updated_by?: string | null;
+          waitlist_captcha?: boolean;
         };
         Update: {
           block_days?: number;
@@ -1178,11 +1194,13 @@ export type Database = {
           launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
+          min_app_version?: string | null;
           min_discount_percent?: number;
           no_show_limit?: number;
           reminder_hours_before?: number;
           updated_at?: string;
           updated_by?: string | null;
+          waitlist_captcha?: boolean;
         };
         Relationships: [];
       };
@@ -1273,6 +1291,112 @@ export type Database = {
           type?: string;
         };
         Relationships: [];
+      };
+      support_conversations: {
+        Row: {
+          ai_allowed: boolean;
+          created_at: string;
+          guest_read_at: string | null;
+          handed_over_at: string | null;
+          id: string;
+          last_activity_at: string;
+          locale: string;
+          status: Database['public']['Enums']['support_status'];
+          user_id: string;
+          waiting_since: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          ai_allowed?: boolean;
+          created_at?: string;
+          guest_read_at?: string | null;
+          handed_over_at?: string | null;
+          id?: string;
+          last_activity_at?: string;
+          locale?: string;
+          status?: Database['public']['Enums']['support_status'];
+          user_id: string;
+          waiting_since?: string | null;
+        };
+        Update: {
+          ai_allowed?: boolean;
+          created_at?: string;
+          guest_read_at?: string | null;
+          handed_over_at?: string | null;
+          id?: string;
+          last_activity_at?: string;
+          locale?: string;
+          status?: Database['public']['Enums']['support_status'];
+          user_id?: string;
+          waiting_since?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'support_conversations_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      support_messages: {
+        Row: {
+          author: Database['public']['Enums']['support_author'];
+          body: string;
+          buttons: NonNullable<Json>;
+          conversation_id: string;
+          created_at: string;
+          helpful: boolean | null;
+          id: string;
+          needs_human: boolean;
+          reply_to: string | null;
+          team_user_id: string | null;
+          topic: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          author: Database['public']['Enums']['support_author'];
+          body: string;
+          buttons?: NonNullable<Json>;
+          conversation_id: string;
+          created_at?: string;
+          helpful?: boolean | null;
+          id?: string;
+          needs_human?: boolean;
+          reply_to?: string | null;
+          team_user_id?: string | null;
+          topic?: string | null;
+        };
+        Update: {
+          author?: Database['public']['Enums']['support_author'];
+          body?: string;
+          buttons?: NonNullable<Json>;
+          conversation_id?: string;
+          created_at?: string;
+          helpful?: boolean | null;
+          id?: string;
+          needs_human?: boolean;
+          reply_to?: string | null;
+          team_user_id?: string | null;
+          topic?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'support_messages_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'support_conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'support_messages_reply_to_fkey';
+            columns: ['reply_to'];
+            isOneToOne: true;
+            referencedRelation: 'support_messages';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       vouchers: {
         Row: {
@@ -1406,6 +1530,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_support_ai: { Args: { p_version: string }; Returns: undefined };
       approve_location: {
         Args: { p_location_id: string; p_merge_into_company_id?: string };
         Returns: {
@@ -1471,6 +1596,26 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      begin_support_draft: {
+        Args: { p_conversation_id: string };
+        Returns: {
+          call_id: number;
+          context: Json;
+          history: Json;
+          locale: string;
+        }[];
+      };
+      begin_support_turn: {
+        Args: { p_body: string; p_locale?: string; p_message_id: string };
+        Returns: {
+          answer_id: string;
+          booking_ids: Json;
+          call_id: number;
+          context: Json;
+          conversation_id: string;
+          history: Json;
+        }[];
+      };
       block_user: {
         Args: { p_days: number; p_reason: string; p_user_id: string };
         Returns: string;
@@ -1525,6 +1670,7 @@ export type Database = {
         Args: { p_limit?: number };
         Returns: {
           attempts: number;
+          locales: string[];
           notification_type: Database['public']['Enums']['notification_type'];
           offer_id: string;
           outbox_id: number;
@@ -1546,6 +1692,8 @@ export type Database = {
           token: string;
         }[];
       };
+      close_my_support_conversation: { Args: Record<PropertyKey, never>; Returns: undefined };
+      close_support: { Args: { p_conversation_id: string }; Returns: undefined };
       confirm_paid_booking: {
         Args: {
           p_amount_received: number;
@@ -1663,6 +1811,7 @@ export type Database = {
         }[];
       };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      delete_my_support_history: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_offer_template: { Args: { p_template_id: string }; Returns: undefined };
       dismiss_review_reports: { Args: { p_review_id: string }; Returns: number };
       finish_email_batch: { Args: { p_failed?: Json; p_sent_ids?: number[] }; Returns: Json };
@@ -1681,7 +1830,27 @@ export type Database = {
         Args: { p_failed?: Json; p_invalid_tokens?: string[]; p_sent_ids?: number[] };
         Returns: Json;
       };
+      finish_support_call: {
+        Args: {
+          p_body?: string;
+          p_buttons?: Json;
+          p_call_id: number;
+          p_error?: string;
+          p_needs_human?: boolean;
+          p_outcome: string;
+          p_topic?: string;
+          p_usage?: Json;
+        };
+        Returns: string;
+      };
       finish_webhook_event: { Args: { p_error?: string; p_event_id: string }; Returns: undefined };
+      get_admin_access: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          access: string;
+          mfa_required: boolean;
+        }[];
+      };
       get_admin_metrics: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       get_admin_payment_metrics: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       get_email_status: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1907,11 +2076,13 @@ export type Database = {
           launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
+          min_app_version: string | null;
           min_discount_percent: number;
           no_show_limit: number;
           reminder_hours_before: number;
           updated_at: string;
           updated_by: string | null;
+          waitlist_captcha: boolean;
         };
         SetofOptions: {
           from: '*';
@@ -1920,6 +2091,17 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      get_support_conversation: { Args: { p_conversation_id: string }; Returns: Json };
+      get_support_state: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          ai_answers_left: number;
+          ai_available: boolean;
+          consent_version: string;
+          unread: boolean;
+        }[];
+      };
+      get_support_status: { Args: Record<PropertyKey, never>; Returns: Json };
       get_waitlist_entry: {
         Args: { p_token: string };
         Returns: {
@@ -1961,6 +2143,23 @@ export type Database = {
           p_email: string;
           p_figure: string;
           p_invited_by?: number;
+          p_locale?: string;
+        };
+        Returns: {
+          ahead: number;
+          already_waiting: boolean;
+          mail_sent: boolean;
+          number: number;
+          token: string;
+        }[];
+      };
+      join_waitlist_checked: {
+        Args: {
+          p_city: Database['public']['Enums']['waitlist_city'];
+          p_email: string;
+          p_figure: string;
+          p_invited_by?: number;
+          p_ip?: string;
           p_locale?: string;
         };
         Returns: {
@@ -2110,6 +2309,27 @@ export type Database = {
           review_id: string;
         }[];
       };
+      list_support_conversations: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_status?: Database['public']['Enums']['support_status'];
+        };
+        Returns: {
+          conversation_id: string;
+          guest_name: string;
+          handed_over: boolean;
+          last_activity_at: string;
+          last_author: Database['public']['Enums']['support_author'];
+          last_body: string;
+          locale: string;
+          message_count: number;
+          not_helpful_count: number;
+          status: Database['public']['Enums']['support_status'];
+          total_count: number;
+          waiting_since: string;
+        }[];
+      };
       list_users: {
         Args: { p_limit?: number; p_offset?: number; p_only_blocked?: boolean; p_search?: string };
         Returns: {
@@ -2156,7 +2376,12 @@ export type Database = {
           status: Database['public']['Enums']['voucher_status'];
         }[];
       };
+      mark_support_read: { Args: { p_message_id: string }; Returns: undefined };
       open_waitlist_entry: { Args: { p_mail_token: string }; Returns: string };
+      rate_support_answer: {
+        Args: { p_helpful: boolean; p_message_id: string };
+        Returns: undefined;
+      };
       record_dispute: {
         Args: {
           p_amount_cents: number;
@@ -2222,7 +2447,14 @@ export type Database = {
         Returns: Json;
       };
       register_push_token: {
-        Args: { p_platform: Database['public']['Enums']['push_platform']; p_token: string };
+        Args: {
+          p_bookings?: boolean;
+          p_city?: string;
+          p_locale?: string;
+          p_offers?: boolean;
+          p_platform: Database['public']['Enums']['push_platform'];
+          p_token: string;
+        };
         Returns: undefined;
       };
       register_stripe_account: {
@@ -2251,6 +2483,15 @@ export type Database = {
       reject_location: { Args: { p_location_id: string; p_reason?: string }; Returns: Json };
       remove_offer: { Args: { p_offer_id: string; p_reason?: string }; Returns: Json };
       remove_waitlist_entry: { Args: { p_number: number }; Returns: undefined };
+      reply_support: {
+        Args: {
+          p_body: string;
+          p_conversation_id: string;
+          p_last_message_id?: string;
+          p_message_id?: string;
+        };
+        Returns: Database['public']['Enums']['support_status'];
+      };
       report_review: {
         Args: {
           p_comment?: string;
@@ -2260,11 +2501,18 @@ export type Database = {
         Returns: undefined;
       };
       resend_waitlist_confirmation: { Args: { p_token: string }; Returns: boolean };
+      revoke_support_ai: { Args: Record<PropertyKey, never>; Returns: undefined };
       send_launch_mails: { Args: { p_limit?: number }; Returns: number };
+      send_support_message: {
+        Args: { p_body?: string; p_locale?: string; p_message_id?: string };
+        Returns: string;
+      };
       send_test_email: { Args: Record<PropertyKey, never>; Returns: number };
       send_waitlist_test_mails: { Args: Record<PropertyKey, never>; Returns: undefined };
+      set_admin_mfa_required: { Args: { p_required: boolean }; Returns: boolean };
       set_emails_enabled: { Args: { p_enabled: boolean }; Returns: boolean };
       set_launch_at: { Args: { p_launch_at?: string }; Returns: string };
+      set_min_app_version: { Args: { p_version?: string }; Returns: string };
       set_review_hidden: {
         Args: { p_hidden: boolean; p_reason?: string; p_review_id: string };
         Returns: {
@@ -2273,6 +2521,11 @@ export type Database = {
           id: string;
         }[];
       };
+      set_support_ai: {
+        Args: { p_enabled: boolean; p_max_per_user?: number; p_max_total?: number };
+        Returns: boolean;
+      };
+      set_waitlist_captcha: { Args: { p_enabled: boolean }; Returns: boolean };
       start_paid_booking: {
         Args: { p_offer_id: string; p_seats?: number };
         Returns: {
@@ -2532,11 +2785,13 @@ export type Database = {
           launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
+          min_app_version: string | null;
           min_discount_percent: number;
           no_show_limit: number;
           reminder_hours_before: number;
           updated_at: string;
           updated_by: string | null;
+          waitlist_captcha: boolean;
         };
         SetofOptions: {
           from: '*';
@@ -2579,12 +2834,21 @@ export type Database = {
         | 'konto_gesperrt'
         | 'test'
         | 'warteliste_bestaetigung'
-        | 'warteliste_start';
+        | 'warteliste_start'
+        | 'support_anfrage'
+        | 'support_antwort';
       event_type:
         'angebot_angesehen' | 'code_geholt' | 'code_storniert' | 'code_eingeloest' | 'no_show';
       location_status: 'pending' | 'approved' | 'rejected';
       notification_status: 'pending' | 'processing' | 'sent' | 'failed';
-      notification_type: 'angebot_abgesagt' | 'erinnerung' | 'neues_angebot';
+      notification_type:
+        | 'angebot_abgesagt'
+        | 'erinnerung'
+        | 'neues_angebot'
+        | 'erinnerung_vortag'
+        | 'code_laeuft_ab'
+        | 'neue_angebote'
+        | 'support_antwort';
       offer_category:
         | 'kochen_essen'
         | 'sport_bewegung'
@@ -2599,6 +2863,8 @@ export type Database = {
       push_platform: 'ios' | 'android' | 'web';
       refund_status: 'offen' | 'angefragt' | 'erstattet' | 'fehlgeschlagen';
       review_report_reason: 'beleidigung' | 'falsch' | 'spam' | 'persoenliche_daten' | 'sonstiges';
+      support_author: 'gast' | 'ki' | 'team';
+      support_status: 'offen' | 'wartet' | 'beantwortet' | 'erledigt';
       transfer_status: 'ueberwiesen' | 'zurueckholen' | 'zurueckgeholt' | 'fehlgeschlagen';
       voucher_cancel_reason: 'nutzer' | 'angebot_abgesagt' | 'angebot_entfernt' | 'konto_geloescht';
       voucher_status: 'aktiv' | 'storniert' | 'eingeloest' | 'no_show' | 'abgelaufen';
@@ -2745,6 +3011,8 @@ export const Constants = {
         'test',
         'warteliste_bestaetigung',
         'warteliste_start',
+        'support_anfrage',
+        'support_antwort',
       ],
       event_type: [
         'angebot_angesehen',
@@ -2755,7 +3023,15 @@ export const Constants = {
       ],
       location_status: ['pending', 'approved', 'rejected'],
       notification_status: ['pending', 'processing', 'sent', 'failed'],
-      notification_type: ['angebot_abgesagt', 'erinnerung', 'neues_angebot'],
+      notification_type: [
+        'angebot_abgesagt',
+        'erinnerung',
+        'neues_angebot',
+        'erinnerung_vortag',
+        'code_laeuft_ab',
+        'neue_angebote',
+        'support_antwort',
+      ],
       offer_category: [
         'kochen_essen',
         'sport_bewegung',
@@ -2771,6 +3047,8 @@ export const Constants = {
       push_platform: ['ios', 'android', 'web'],
       refund_status: ['offen', 'angefragt', 'erstattet', 'fehlgeschlagen'],
       review_report_reason: ['beleidigung', 'falsch', 'spam', 'persoenliche_daten', 'sonstiges'],
+      support_author: ['gast', 'ki', 'team'],
+      support_status: ['offen', 'wartet', 'beantwortet', 'erledigt'],
       transfer_status: ['ueberwiesen', 'zurueckholen', 'zurueckgeholt', 'fehlgeschlagen'],
       voucher_cancel_reason: ['nutzer', 'angebot_abgesagt', 'angebot_entfernt', 'konto_geloescht'],
       voucher_status: ['aktiv', 'storniert', 'eingeloest', 'no_show', 'abgelaufen'],

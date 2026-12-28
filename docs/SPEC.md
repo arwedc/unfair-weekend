@@ -333,3 +333,9 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 46. **E-Mails** gibt es nur, wenn sie zum Betrieb gehören: Entscheidungen über Standorte, Angebote, Bewertungen und Konten sowie Absagen. Keine Werbung. Ohne Versanddienst bleibt der Schalter aus und es wird nichts gesammelt.
 47. **Gründe:** Wer von einer Entscheidung betroffen ist, bekommt die Begründung. Gäste sehen bei einer Absage nur, was der Standort geschrieben hat, nicht die Begründung des Admins an den Partner.
 48. **Sperren durch den Admin** brauchen eine Begründung und ein Ende (höchstens zehn Jahre). Schon geholte Codes bleiben gültig, damit der Partner nicht vor leeren Plätzen steht.
+
+**Ergänzt für den Kundensupport** (mit Ben abgestimmt am 27.12.2026)
+
+49. **KI-Assistent** nur für angemeldete Gäste in der App. Er liest Regeln und eigene Buchungen, ändert nichts und verspricht nichts. Beschwerden, Datenschutz, strittige Sperren und Sicherheit gehen immer ans Team. Partner und Besucher der Website haben ihn nicht.
+50. **Ohne Zustimmung keine KI.** Der Weg zum Team steht gleichwertig daneben und bleibt offen, wenn die KI aus ist oder ihre Tagesgrenze erreicht hat. Nach der Übergabe antwortet nur noch ein Mensch, die KI liefert ihm höchstens einen Entwurf.
+51. **Ort der Verarbeitung:** AWS in der EU mit Claude Opus 5.5. Direkt bei Anthropic lässt sich die Verarbeitung nicht auf die EU beschränken. Einrichtung und Aufbewahrung: [SUPPORT.md](SUPPORT.md).
