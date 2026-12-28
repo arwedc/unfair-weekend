@@ -992,26 +992,38 @@ export type Database = {
       };
       push_tokens: {
         Row: {
+          bookings: boolean;
+          city: string | null;
           created_at: string;
           id: number;
           last_seen_at: string;
+          locale: string;
+          offers_consent_at: string | null;
           platform: Database['public']['Enums']['push_platform'];
           token: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          bookings?: boolean;
+          city?: string | null;
           created_at?: string;
           id?: never;
           last_seen_at?: string;
+          locale?: string;
+          offers_consent_at?: string | null;
           platform: Database['public']['Enums']['push_platform'];
           token: string;
           user_id: string;
         };
         Update: {
+          bookings?: boolean;
+          city?: string | null;
           created_at?: string;
           id?: never;
           last_seen_at?: string;
+          locale?: string;
+          offers_consent_at?: string | null;
           platform?: Database['public']['Enums']['push_platform'];
           token?: string;
           user_id?: string;
@@ -1149,11 +1161,13 @@ export type Database = {
           launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
+          min_app_version: string | null;
           min_discount_percent: number;
           no_show_limit: number;
           reminder_hours_before: number;
           updated_at: string;
           updated_by: string | null;
+          waitlist_captcha: boolean;
         };
         ComputedFields: never;
         Insert: {
@@ -1164,11 +1178,13 @@ export type Database = {
           launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
+          min_app_version?: string | null;
           min_discount_percent?: number;
           no_show_limit?: number;
           reminder_hours_before?: number;
           updated_at?: string;
           updated_by?: string | null;
+          waitlist_captcha?: boolean;
         };
         Update: {
           block_days?: number;
@@ -1178,11 +1194,13 @@ export type Database = {
           launch_at?: string | null;
           max_active_vouchers?: number;
           max_claims_per_day?: number;
+          min_app_version?: string | null;
           min_discount_percent?: number;
           no_show_limit?: number;
           reminder_hours_before?: number;
           updated_at?: string;
           updated_by?: string | null;
+          waitlist_captcha?: boolean;
         };
         Relationships: [];
       };
@@ -1525,6 +1543,7 @@ export type Database = {
         Args: { p_limit?: number };
         Returns: {
           attempts: number;
+          locales: string[];
           notification_type: Database['public']['Enums']['notification_type'];
           offer_id: string;
           outbox_id: number;
@@ -1682,6 +1701,13 @@ export type Database = {
         Returns: Json;
       };
       finish_webhook_event: { Args: { p_error?: string; p_event_id: string }; Returns: undefined };
+      get_admin_access: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          access: string;
+          mfa_required: boolean;
+        }[];
+      };
       get_admin_metrics: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       get_admin_payment_metrics: { Args: { p_from?: string; p_to?: string }; Returns: Json };
       get_email_status: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1907,11 +1933,13 @@ export type Database = {
           launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
+          min_app_version: string | null;
           min_discount_percent: number;
           no_show_limit: number;
           reminder_hours_before: number;
           updated_at: string;
           updated_by: string | null;
+          waitlist_captcha: boolean;
         };
         SetofOptions: {
           from: '*';
@@ -1961,6 +1989,23 @@ export type Database = {
           p_email: string;
           p_figure: string;
           p_invited_by?: number;
+          p_locale?: string;
+        };
+        Returns: {
+          ahead: number;
+          already_waiting: boolean;
+          mail_sent: boolean;
+          number: number;
+          token: string;
+        }[];
+      };
+      join_waitlist_checked: {
+        Args: {
+          p_city: Database['public']['Enums']['waitlist_city'];
+          p_email: string;
+          p_figure: string;
+          p_invited_by?: number;
+          p_ip?: string;
           p_locale?: string;
         };
         Returns: {
@@ -2222,7 +2267,14 @@ export type Database = {
         Returns: Json;
       };
       register_push_token: {
-        Args: { p_platform: Database['public']['Enums']['push_platform']; p_token: string };
+        Args: {
+          p_bookings?: boolean;
+          p_city?: string;
+          p_locale?: string;
+          p_offers?: boolean;
+          p_platform: Database['public']['Enums']['push_platform'];
+          p_token: string;
+        };
         Returns: undefined;
       };
       register_stripe_account: {
@@ -2263,8 +2315,10 @@ export type Database = {
       send_launch_mails: { Args: { p_limit?: number }; Returns: number };
       send_test_email: { Args: Record<PropertyKey, never>; Returns: number };
       send_waitlist_test_mails: { Args: Record<PropertyKey, never>; Returns: undefined };
+      set_admin_mfa_required: { Args: { p_required: boolean }; Returns: boolean };
       set_emails_enabled: { Args: { p_enabled: boolean }; Returns: boolean };
       set_launch_at: { Args: { p_launch_at?: string }; Returns: string };
+      set_min_app_version: { Args: { p_version?: string }; Returns: string };
       set_review_hidden: {
         Args: { p_hidden: boolean; p_reason?: string; p_review_id: string };
         Returns: {
@@ -2273,6 +2327,7 @@ export type Database = {
           id: string;
         }[];
       };
+      set_waitlist_captcha: { Args: { p_enabled: boolean }; Returns: boolean };
       start_paid_booking: {
         Args: { p_offer_id: string; p_seats?: number };
         Returns: {
@@ -2532,11 +2587,13 @@ export type Database = {
           launch_at: string | null;
           max_active_vouchers: number;
           max_claims_per_day: number;
+          min_app_version: string | null;
           min_discount_percent: number;
           no_show_limit: number;
           reminder_hours_before: number;
           updated_at: string;
           updated_by: string | null;
+          waitlist_captcha: boolean;
         };
         SetofOptions: {
           from: '*';
@@ -2584,7 +2641,13 @@ export type Database = {
         'angebot_angesehen' | 'code_geholt' | 'code_storniert' | 'code_eingeloest' | 'no_show';
       location_status: 'pending' | 'approved' | 'rejected';
       notification_status: 'pending' | 'processing' | 'sent' | 'failed';
-      notification_type: 'angebot_abgesagt' | 'erinnerung' | 'neues_angebot';
+      notification_type:
+        | 'angebot_abgesagt'
+        | 'erinnerung'
+        | 'neues_angebot'
+        | 'erinnerung_vortag'
+        | 'code_laeuft_ab'
+        | 'neue_angebote';
       offer_category:
         | 'kochen_essen'
         | 'sport_bewegung'
@@ -2755,7 +2818,14 @@ export const Constants = {
       ],
       location_status: ['pending', 'approved', 'rejected'],
       notification_status: ['pending', 'processing', 'sent', 'failed'],
-      notification_type: ['angebot_abgesagt', 'erinnerung', 'neues_angebot'],
+      notification_type: [
+        'angebot_abgesagt',
+        'erinnerung',
+        'neues_angebot',
+        'erinnerung_vortag',
+        'code_laeuft_ab',
+        'neue_angebote',
+      ],
       offer_category: [
         'kochen_essen',
         'sport_bewegung',
