@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { emailSchema, parseRpcError } from '@repo/shared';
 import { loginError } from '@/lib/account/password';
+import { secondFactorUrl } from '@/lib/account/second-factor';
 import { captchaOptions } from '@/lib/captcha';
 import { loginDestination, type AccountRouting } from '@/lib/account-home';
 import { getT } from '@/lib/i18n/locale';
@@ -44,6 +45,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: unreachable ? t.account.errors.failed : t.common.login.noLocation, email };
   }
 
+  // Admins mit zweitem Faktor: gleich zum Code, danach geht es dorthin, wo sie hinwollten.
+  if (account?.role === 'admin') {
+    const { data: admin } = await supabase.rpc('get_admin_access').maybeSingle();
+    if (admin && admin.access !== 'offen') redirect(secondFactorUrl(destination));
+  }
   redirect(destination);
 }
 

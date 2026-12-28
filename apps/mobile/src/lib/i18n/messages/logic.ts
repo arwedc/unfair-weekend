@@ -82,8 +82,6 @@ export const logicDe = {
     noProject: 'In dieser Testversion noch nicht eingerichtet.',
     web: 'Im Browser nicht verfügbar.',
     denied: 'In den Handy-Einstellungen ausgeschaltet. Tipp hier, um sie zu öffnen.',
-    on: 'Neue Angebote deiner Favoriten, Erinnerungen vor dem Start und Absagen.',
-    off: 'Wir melden uns nur, wenn es um deine Codes und Favoriten geht.',
   },
   blocked: (until: string | null) =>
     `Du kannst${until ? ` bis zum ${until}` : ''} keine Codes holen, weil du mehrfach nicht erschienen bist. Danach geht es wieder.`,
@@ -168,8 +166,6 @@ export const logicEn: Widen<typeof logicDe> = {
     noProject: 'Not set up in this test version yet.',
     web: 'Not available in the browser.',
     denied: 'Turned off in your phone settings. Tap here to open them.',
-    on: 'New offers from your favourites, reminders before the start and cancellations.',
-    off: 'We only get in touch about your codes and favourites.',
   },
   blocked: (until) =>
     `You can’t get codes${until ? ` until ${until}` : ''} because you didn’t show up several times. After that it works again.`,

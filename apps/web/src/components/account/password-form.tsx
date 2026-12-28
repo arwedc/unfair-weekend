@@ -9,8 +9,16 @@ import { Button, Card, Field, Notice } from '@/components/ui';
 import { useT } from '@/lib/i18n/context';
 import { submitWithoutReset } from '@/lib/submit-form';
 import { useFormAction } from '@/lib/use-form-action';
+import { FactorCodeField } from './factor-code-field';
 
-export function PasswordForm({ email }: { email: string }) {
+export function PasswordForm({
+  email,
+  withCode = false,
+}: {
+  email: string;
+  /** Hat das Konto einen zweiten Faktor? Dann gehört dessen Code dazu. */
+  withCode?: boolean;
+}) {
   const { t } = useT();
   const m = t.account.password;
   const [state, action, pending] = useFormAction(
@@ -79,6 +87,8 @@ export function PasswordForm({ email }: { email: string }) {
             aria-describedby={state.errors.password ? 'password-error' : 'password-hint'}
           />
         </Field>
+
+        {withCode ? <FactorCodeField error={state.errors.code} /> : null}
 
         {state.saved ? (
           <Notice tone="success">{m.saved}</Notice>

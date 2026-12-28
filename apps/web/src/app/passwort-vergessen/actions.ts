@@ -2,6 +2,7 @@
 
 import { emailSchema, newPasswordSchema, otpVerifySchema } from '@repo/shared';
 import { translateValidationMessage } from '@repo/shared/i18n';
+import { missingDeviceIds } from '@/lib/account/devices';
 import {
   authFailure,
   cleanEmailCode,
@@ -9,6 +10,7 @@ import {
   newPasswordError,
   revealsAccount,
 } from '@/lib/account/password';
+import { checkFactorCode, cleanFactorCode } from '@/lib/account/second-factor';
 import { accountHome, type AccountRouting } from '@/lib/account-home';
 import { captchaOptions } from '@/lib/captcha';
 import { getT } from '@/lib/i18n/locale';
@@ -24,6 +26,8 @@ export interface ResetState {
   errors?: { email?: string; code?: string; password?: string };
   formError?: string;
   notice?: string;
+  /** Das Konto hat einen zweiten Faktor. Beim Schritt `password` steht dessen Code in `code`. */
+  factor?: boolean;
   /** Wohin es nach dem Ändern geht. `null` bei Nutzerkonten, die nur die App verwenden. */
   home?: string | null;
 }
@@ -92,7 +96,7 @@ async function savePassword(prev: ResetState, formData: FormData): Promise<Reset
     const issue = parsedPassword.error.issues[0]?.message ?? '';
     errors.password = translateValidationMessage(issue, locale);
   }
-  if (errors.code || errors.password) return { step, email, errors };
+  if (errors.code || errors.password) return { step, email, errors, factor: prev.factor };
 
   const supabase = await createClient();
   if (step === 'code') {
@@ -100,11 +104,27 @@ async function savePassword(prev: ResetState, formData: FormData): Promise<Reset
     const { error } = await supabase.auth.verifyOtp({ ...parsedCode.data, type: 'recovery' });
     if (error?.code === 'otp_expired') return { step, email, errors: { code: m.codeWrong } };
     if (error) return { step, email, formError: authFailure(error, t) };
+    // Mit zweitem Faktor fehlt noch dessen Code. Ohne ihn lehnt Supabase das neue Passwort ab.
+    const devices = await missingDeviceIds(supabase);
+    if (devices?.length) return { step: 'password', email, factor: true };
   } else {
     // Der Schritt kommt vom Browser und ist damit nur eine Behauptung. Es zählt die Sitzung.
     const { data } = await supabase.auth.getClaims();
     if (!isFreshEmailSession(data?.claims.amr, Date.now())) {
       return { step: 'email', email, formError: m.expired };
+    }
+    const devices = await missingDeviceIds(supabase);
+    if (!devices) return { ...prev, errors: {}, formError: t.account.errors.failed };
+    if (devices.length > 0) {
+      const again = { step, email, factor: true } as const;
+      const code = cleanFactorCode(formData.get('code'));
+      if (!code) return { ...again, errors: { code: t.account.factor.codeFormat } };
+      const check = await checkFactorCode(supabase.auth.mfa, devices, code);
+      if (check === 'wrong') return { ...again, errors: { code: t.account.factor.codeWrong } };
+      if (check !== 'ok') {
+        const text = check === 'tooMany' ? t.account.errors.tooMany : t.account.errors.failed;
+        return { ...again, formError: text };
+      }
     }
   }
 
