@@ -15,12 +15,12 @@ catalog:
   globals: ^17.15.1
   pg: ^8.23.1
   prettier: ~3.10.3
-  supabase: ^3.7.0
+  supabase: ^3.8.0
   tsx: ^4.23.16
   # TypeScript 7 wird von typescript-eslint noch nicht unterstützt;
   # 6.0 entspricht auch dem Expo-SDK-58-Template.
   typescript: ~6.0.3
-  typescript-eslint: ^8.77.0
+  typescript-eslint: ^8.79.0
   vitest: ^5.1.2
   zod: ^4.6.7
 
