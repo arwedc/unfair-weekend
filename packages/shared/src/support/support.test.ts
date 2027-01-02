@@ -29,13 +29,15 @@ describe('Wissen des KI-Assistenten', () => {
   });
 
   it('nennt keine Zahl, die sich im Admin-Bereich ändern lässt', () => {
-    // Erlaubt ist nur, was fest in den Funktionen der Datenbank oder in den Bedingungen steht.
+    // Erlaubt ist nur, was fest in den Funktionen der Datenbank, in den Bedingungen oder bei Mistral steht.
     const fixed = [
       'ab einer Stunde vor Beginn',
       '48 Stunden nach dem Ende',
       'Höchstzahl in 24 Stunden',
       '1 bis 5 Sterne',
       'mindestens 16',
+      'Mistral Small 4',
+      'Mistral bewahrt Fragen und Antworten 30 Tage auf',
     ];
     for (const text of GERMAN) {
       const rest = fixed.reduce((left, phrase) => left.replaceAll(phrase, ''), text);

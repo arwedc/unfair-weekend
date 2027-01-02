@@ -4,8 +4,8 @@
  *
  * Reine Funktionen ohne Deno, damit Tests und Auswertung sie laden können (tooling/db/src/support*.ts).
  */
-import type { ClaudeRequest } from './claude.ts';
 import { BUTTONS, KNOWLEDGE, TOPICS } from './knowledge.generated.ts';
+import type { ModelRequest } from './model.ts';
 
 export type SupportLocale = 'de' | 'en';
 
@@ -251,11 +251,11 @@ Antworte genau so, ohne etwas davor oder danach:
 <entwurf>…</entwurf>`;
 
 /** Frage eines Gastes, Antwort liest `parseAnswer`. */
-export function chatRequest(input: SupportInput): ClaudeRequest {
+export function chatRequest(input: SupportInput): ModelRequest {
   return { system: [KNOWLEDGE_BLOCK, CHAT_TASK], prompt: conversation(input), maxTokens: 2000 };
 }
 
 /** Entwurf für das Team, Antwort liest `parseDraft`. */
-export function draftRequest(input: SupportInput): ClaudeRequest {
+export function draftRequest(input: SupportInput): ModelRequest {
   return { system: [KNOWLEDGE_BLOCK, DRAFT_TASK], prompt: conversation(input), maxTokens: 3000 };
 }

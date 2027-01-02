@@ -24,7 +24,6 @@
     "@repo/shared": "workspace:*"
   },
   "devDependencies": {
-    "@anthropic-ai/bedrock-sdk": "^1.4.2",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "eslint": "catalog:",

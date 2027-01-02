@@ -702,7 +702,7 @@ Stellt jemanden auf die Warteliste, nachdem Cloudflare Turnstile geprüft hat, d
 
 ### `support-chat` und `support-draft`
 
-Der KI-Assistent im [Kundensupport](#kundensupport-ki-assistent-und-postfach), mit Claude bei AWS in der EU. Beide sind noch **nicht deployt**. Einrichtung, Wissen und Fehlersuche: [SUPPORT.md](SUPPORT.md).
+Der KI-Assistent im [Kundensupport](#kundensupport-ki-assistent-und-postfach), mit Mistral Small 4 über die europäische Adresse von Mistral. Beide sind noch **nicht deployt**. Einrichtung, Wissen und Fehlersuche: [SUPPORT.md](SUPPORT.md).
 
 | Function        | Wer    | Body                                                                                 | Antwort                                                                                                      |
 | --------------- | ------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -718,12 +718,12 @@ const { data, error } = await supabase.functions.invoke('support-chat', {
 });
 ```
 
-- **Fehler** wie bei `geocode`: 409 mit den Codes aus `begin_support_turn` bzw. `begin_support_draft`, 502 `KI_KEINE_ANTWORT`, 503 `KI_NICHT_VERFUEGBAR` (kein Zugang zu AWS). Nach 502 oder einem Abbruch einfach mit derselben `message_id` wiederholen: Die Frage steht nur einmal da, und eine fertige Antwort kommt sofort zurück.
+- **Fehler** wie bei `geocode`: 409 mit den Codes aus `begin_support_turn` bzw. `begin_support_draft`, 502 `KI_KEINE_ANTWORT`, 503 `KI_NICHT_VERFUEGBAR` (kein Zugang zu Mistral). Nach 502 oder einem Abbruch einfach mit derselben `message_id` wiederholen: Die Frage steht nur einmal da, und eine fertige Antwort kommt sofort zurück.
 - **Dauer:** meist wenige Sekunden, höchstens 40. Schließt jemand den Chat vorher, steht die Antwort beim nächsten Öffnen da.
 - **Knöpfe** unter einer Antwort liest `parseSupportButtons()` aus `@repo/shared`. Es gibt nur die aus `SUPPORT_BUTTON_LABELS`, wohin sie führen, legt die App fest.
-- **Secrets:** `BEDROCK_ACCESS_KEY_ID`, `BEDROCK_SECRET_ACCESS_KEY`. Optional `BEDROCK_REGION` und `BEDROCK_MODEL`. Führen sie aus der EU hinaus, antwortet die KI nicht.
+- **Secret:** `MISTRAL_API_KEY`. Optional `MISTRAL_MODEL`. Die Adresse `api.eu.mistral.ai` steht fest im Code (`_shared/support/model.ts`), denn nur dort rechnet Mistral sicher in Europa.
 - **Deploy** (nur nach Bestätigung): `pnpm supabase functions deploy support-chat --use-api`, ebenso `support-draft`.
-- Tests ohne Deno und ohne AWS: `tooling/db/src/support.test.ts`.
+- Tests ohne Deno und ohne Netz: `tooling/db/src/support.test.ts`.
 
 ### Zahlungen: `stripe-*` (Variante B, hinter dem Flag)
 
@@ -857,7 +857,7 @@ Voraussetzung: Root-`.env` ausgefüllt, `pnpm supabase login` und `pnpm supabase
 | `pnpm db:seed`                                                            | Seed (idempotent, nur nach Absprache)                                                                                                       |
 | `pnpm db:demo`                                                            | Demo-Angebote mit neuen Terminen: Probelauf mit Rollback, mit `-- --apply` wirklich anlegen (nur nach Absprache). Zahlungen müssen aus sein |
 | `pnpm support:knowledge`                                                  | Wissen des KI-Assistenten für die Edge Functions erzeugen, nach jeder Änderung daran                                                        |
-| `pnpm support:eval`                                                       | typische Fragen an den KI-Assistenten stellen und prüfen (kostet Geld bei AWS, nur nach Absprache)                                          |
+| `pnpm support:eval`                                                       | typische Fragen an den KI-Assistenten stellen und prüfen (kostet Geld bei Mistral, nur nach Absprache)                                      |
 | `pnpm supabase functions deploy <name> --use-api`                         | Edge Function deployen (nur nach Absprache)                                                                                                 |
 | `pnpm supabase migration list --remote`                                   | welche Migrationen im Projekt sind                                                                                                          |
 

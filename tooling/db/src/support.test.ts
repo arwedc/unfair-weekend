@@ -1,4 +1,4 @@
-/** Tests des KI-Assistenten aus supabase/functions/_shared/support (ohne Deno, ohne Netz, ohne AWS). */
+/** Tests des KI-Assistenten aus supabase/functions/_shared/support (ohne Deno, ohne Netz). */
 import { readFile } from 'node:fs/promises';
 import { SUPPORT_BUTTON_LABELS, SUPPORT_TOPIC_LABELS } from '@repo/shared';
 import { SUPPORT_TERMS } from '@repo/shared/support';
@@ -10,14 +10,10 @@ import {
   plainText,
 } from '../../../supabase/functions/_shared/support/answer.ts';
 import {
-  askClaude,
-  claudeConfig,
-  type ClaudeClient,
-} from '../../../supabase/functions/_shared/support/claude.ts';
-import {
   BUTTONS,
   TOPICS,
 } from '../../../supabase/functions/_shared/support/knowledge.generated.ts';
+import { askModel, modelConfig } from '../../../supabase/functions/_shared/support/model.ts';
 import {
   chatRequest,
   describeContext,
@@ -274,107 +270,117 @@ describe('Antwort lesen', () => {
   });
 });
 
-describe('Zugang zu AWS', () => {
-  const config = (extra: Record<string, string> = {}) => {
-    const env: Record<string, string> = {
-      BEDROCK_ACCESS_KEY_ID: 'AKIATEST',
-      BEDROCK_SECRET_ACCESS_KEY: 'geheim',
-      ...extra,
-    };
-    return claudeConfig((name) => env[name]);
-  };
-
-  it('nimmt ohne weitere Angaben Frankfurt und das EU-Profil', () => {
-    expect(config()).toMatchObject({
-      region: 'eu-central-1',
-      model: 'eu.anthropic.claude-opus-5-5',
+describe('Zugang zur KI', () => {
+  it('nimmt ohne weitere Angaben eine feste Fassung von Mistral Small 4', () => {
+    const env: Record<string, string> = { MISTRAL_API_KEY: ' geheim ' };
+    expect(modelConfig((name) => env[name])).toEqual({
+      apiKey: 'geheim',
+      model: 'mistral-small-2603',
     });
   });
 
-  it('antwortet lieber gar nicht als außerhalb der EU', () => {
+  it('ohne Schlüssel gilt die KI als nicht verfügbar', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    // London und Zürich heißen „eu-“, gehören aber nicht zur EU
-    for (const region of ['us-east-1', 'eu-west-2', 'eu-central-2']) {
-      expect(config({ BEDROCK_REGION: region })).toBeNull();
-    }
-    for (const model of ['global.anthropic.claude-opus-5-5', 'anthropic.claude-opus-5-5']) {
-      expect(config({ BEDROCK_MODEL: model })).toBeNull();
-    }
-    expect(config({ BEDROCK_SECRET_ACCESS_KEY: ' ' })).toBeNull();
-    expect(log.mock.calls.flat().join()).not.toContain('AKIATEST');
+    expect(modelConfig(() => ' ')).toBeNull();
+    expect(log).toHaveBeenCalledOnce();
     log.mockRestore();
   });
 });
 
-describe('Claude fragen', () => {
+describe('Die KI fragen', () => {
+  const config = { apiKey: 'geheim', model: 'modell' };
   const request = { system: ['Wissen', 'Aufgabe'], prompt: 'Frage', maxTokens: 100 };
-  type Reply = Awaited<ReturnType<ClaudeClient['messages']['create']>>;
-  const reply = (extra: Partial<Reply> = {}): Reply => ({
-    content: [{ type: 'thinking' }, { type: 'text', text: 'Hal' }, { type: 'text', text: 'lo' }],
-    stop_reason: 'end_turn',
-    usage: {
-      input_tokens: 10,
-      output_tokens: 5,
-      cache_read_input_tokens: null,
-      cache_creation_input_tokens: 4000,
-    },
-    ...extra,
-  });
-  const ask = (create: ClaudeClient['messages']['create'], timeoutMs?: number) =>
-    askClaude({ messages: { create } }, 'eu.modell', request, timeoutMs);
-  const fails = (error: unknown) => ask(() => Promise.reject(error as Error));
-
-  it('liefert den Text ohne Gedanken und den Verbrauch', async () => {
-    expect(await ask(() => Promise.resolve(reply()))).toEqual({
-      ok: true,
-      text: 'Hallo',
+  const reply = (finish_reason = 'stop', content: unknown = 'Hallo') =>
+    Response.json({
+      choices: [{ finish_reason, message: { role: 'assistant', content } }],
       usage: {
-        model: 'eu.modell',
-        input_tokens: 10,
-        output_tokens: 5,
-        cache_read_tokens: 0,
-        cache_write_tokens: 4000,
+        prompt_tokens: 4010,
+        completion_tokens: 5,
+        prompt_tokens_details: { cached_tokens: 3968 },
       },
     });
+  /** Beantwortet die Versuche der Reihe nach, der letzte Eintrag gilt für alle weiteren. */
+  const ask = async (...steps: (() => Response | Promise<Response>)[]) => {
+    const send = vi.fn<typeof fetch>(async () => (steps.length > 1 ? steps.shift()! : steps[0]!)());
+    const result = await askModel(config, request, { send, pausesMs: [0, 0] });
+    return { result, send, error: result.ok ? null : result.error };
+  };
+
+  it('fragt nur die europäische Adresse und folgt keiner Weiterleitung', async () => {
+    const { send } = await ask(reply);
+    const [url, init] = send.mock.calls[0]!;
+    expect(url).toBe('https://api.eu.mistral.ai/v1/chat/completions');
+    expect(init).toMatchObject({ redirect: 'error', headers: { authorization: 'Bearer geheim' } });
+    expect(JSON.parse(init!.body as string)).toMatchObject({
+      model: 'modell',
+      max_tokens: 100,
+      messages: [
+        { role: 'system', content: 'Wissen\n\nAufgabe' },
+        { role: 'user', content: 'Frage' },
+      ],
+    });
   });
 
-  it('unterscheidet Ablehnung, Abbruch und Unbekanntes und zählt den Verbrauch trotzdem', async () => {
-    const stopped = (stop_reason: string) => ask(() => Promise.resolve(reply({ stop_reason })));
-    expect(await stopped('refusal')).toMatchObject({
-      outcome: 'abgelehnt',
-      error: 'abgelehnt',
-      usage: { input_tokens: 10 },
-    });
-    expect(await stopped('max_tokens')).toMatchObject({
-      outcome: 'fehler',
+  it('liefert den Text ohne Gedanken und den Verbrauch', async () => {
+    const usage = {
+      model: 'modell',
+      input_tokens: 42,
+      output_tokens: 5,
+      cache_read_tokens: 3968,
+      cache_write_tokens: 0,
+    };
+    expect((await ask(reply)).result).toEqual({ ok: true, text: 'Hallo', usage });
+    const parts = [
+      { type: 'thinking', thinking: [{ type: 'text', text: 'Hm' }] },
+      { type: 'text', text: 'Hallo' },
+    ];
+    expect((await ask(() => reply('stop', parts))).result).toMatchObject({ text: 'Hallo' });
+  });
+
+  it('erkennt abgebrochene Antworten und zählt den Verbrauch trotzdem', async () => {
+    expect((await ask(() => reply('length'))).result).toMatchObject({
+      ok: false,
       error: 'abgeschnitten',
+      usage: { output_tokens: 5 },
     });
-    expect(await stopped('tool_use')).toMatchObject({ outcome: 'fehler', error: 'stopp_tool_use' });
+    expect((await ask(() => reply('error'))).error).toBe('stopp_error');
   });
 
-  it('macht aus Fehlern Codes ohne Inhalte', async () => {
-    const codes = await Promise.all(
-      [
-        Object.assign(new Error('Kann ich noch stornieren?'), { status: 400 }),
-        Object.assign(new Error('arn:aws:iam::1:user/x'), { status: 403 }),
-        Object.assign(new Error('zu viel'), { status: 429 }),
-        new TypeError('fetch failed'),
-        null,
-      ].map(async (error) => {
-        const result = await fails(error);
-        return result.ok ? null : result.error;
-      }),
-    );
-    expect(codes).toEqual(['http_400', 'zugang', 'ueberlastet', 'netz', 'netz']);
+  it('macht aus Fehlern Codes ohne Inhalte und wiederholt nur, was sich von selbst löst', async () => {
+    const http = (status: number, body: unknown = { message: 'Kann ich noch stornieren?' }) =>
+      ask(() => Response.json(body, { status }));
+    const attempts = [
+      await http(400, { code: '1500', message: 'Invalid model: Kann ich noch stornieren?' }),
+      await http(401),
+      await http(402),
+      await http(422, { code: 'Kann ich noch stornieren?' }),
+      await http(429),
+      await http(500),
+      await ask(() => Promise.reject(new TypeError('fetch failed'))),
+    ];
+    expect(attempts.map(({ error, send }) => [error, send.mock.calls.length])).toEqual([
+      ['http_400_1500', 1],
+      ['zugang', 1],
+      ['guthaben', 1],
+      ['http_422', 1],
+      ['ueberlastet', 3],
+      ['http_500', 3],
+      ['netz', 3],
+    ]);
+    const recovered = await ask(() => Response.json({}, { status: 503 }), reply);
+    expect(recovered.result).toMatchObject({ ok: true, text: 'Hallo' });
   });
 
   it('gibt nach dem Zeitlimit auf und bricht den Aufruf ab', async () => {
-    let signal: AbortSignal | undefined;
-    const result = await ask((_body, options) => {
-      signal = options.signal;
-      return new Promise(() => undefined);
-    }, 10);
-    expect(result).toMatchObject({ ok: false, outcome: 'fehler', error: 'zeitlimit' });
+    let signal: AbortSignal | null | undefined;
+    const send: typeof fetch = (_url, init) => {
+      signal = init?.signal;
+      return new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(signal!.reason as Error));
+      });
+    };
+    const result = await askModel(config, request, { send, timeoutMs: 10 });
+    expect(result).toMatchObject({ ok: false, error: 'zeitlimit' });
     expect(signal?.aborted).toBe(true);
   });
 });

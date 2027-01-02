@@ -2,7 +2,7 @@
 
 Gäste fragen in der App, ein KI-Assistent antwortet sofort und passend zur eigenen Buchung. Alles andere geht ans Team und landet im Postfach des Admin-Bereichs.
 
-**Stand 27.12.2026:** Datenbank und Assistent sind fertig, der Assistent ist aber noch nicht veröffentlicht und hat noch nie mit AWS gesprochen. Es fehlen das Postfach, der Chat in der App und die Rechtstexte. Der KI-Schalter ist aus.
+**Stand 02.01.2027:** Datenbank und Assistent sind fertig, der Assistent ist aber noch nicht veröffentlicht und hat noch nie eine echte Frage beantwortet. Es fehlen das Postfach, der Chat in der App und die Rechtstexte. Der KI-Schalter ist aus.
 
 ## So funktioniert es
 
@@ -25,94 +25,46 @@ Das Postfach funktioniert auch ohne KI.
 
 Was jemand selbst in eine Nachricht schreibt, geht mit. Die Liste steht in `private.support_context()`, ein Test prüft jedes Feld. Kommt eines dazu, müssen auch die Einwilligung und die Datenschutzerklärung angepasst werden.
 
-Gerechnet wird bei Amazon Web Services (AWS) in der EU: in Frankfurt, Stockholm, Mailand, Spanien, Irland oder Paris, je nachdem, wo Platz ist. Benutzt wird Claude Opus 5.5. Für dieses Modell speichert AWS [weder Fragen noch Antworten](https://docs.aws.amazon.com/bedrock/latest/userguide/abuse-detection.html), und [Anthropic bekommt sie nicht](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html).
+Benutzt wird **Mistral Small 4** von Mistral AI aus Frankreich:
 
-## AWS einrichten
+- **Ort:** Gerechnet wird in [Rechenzentren in der EU und in EFTA-Ländern](https://docs.mistral.ai/inference/regional-inference), also auch in Norwegen oder der Schweiz. Das gilt nur für die europäische Adresse `api.eu.mistral.ai`, deshalb steht sie fest im Code. Konto, Abrechnung und Nutzungszahlen kann Mistral auch woanders verarbeiten.
+- **Aufbewahrung:** Mistral speichert Fragen und Antworten [30 Tage](https://legal.mistral.ai/terms/privacy-policy), um Missbrauch zu erkennen. Ganz ohne Speicherung geht es [nur auf Antrag](https://help.mistral.ai/en/articles/347612-can-i-activate-zero-data-retention-zdr) mit Begründung.
+- **Training:** Mistral darf mit den Daten trainieren, [solange man nicht widerspricht](https://legal.mistral.ai/terms/data-processing-addendum). Der Widerspruch ist Schritt 2 unten. Bei Modellen in der Vorschau („Public Preview“) [gibt es ihn nicht](https://docs.mistral.ai/inference/model-lifecycle), sie kommen für Gäste nicht infrage.
 
-Einmal pro Konto. Zum Ausprobieren mit Testdaten reicht ein eigenes Konto. Bevor echte Gäste den Assistenten benutzen, muss es das Konto der Firma sein. Die Bezeichnungen in der Konsole können leicht abweichen (Stand Dezember 2026).
+## Mistral einrichten
 
-### 1. Konto anlegen
+Einmal pro Konto. Zum Ausprobieren mit erfundenen Daten reicht ein eigenes Konto. Bevor echte Gäste den Assistenten benutzen, muss es das Konto der Firma sein. Die Bezeichnungen können leicht abweichen (Stand Januar 2027).
 
-1. [Anmeldeseite öffnen](https://signin.aws.amazon.com/signup?request_type=register). Es muss der Weg „Sign up for AWS (**advanced**)“ sein. Beim vereinfachten Weg bestimmt AWS den Standort selbst, und der Marketplace fehlt, über den Claude abgerechnet wird ([Vergleich](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html)).
-2. Als Tarif **Paid plan** wählen. Im kostenlosen Tarif schließt sich das Konto nach sechs Monaten von selbst.
-3. Zahlungsart eintragen und als Support-Plan den kostenlosen nehmen.
+### 1. Konto und Guthaben
 
-Einen Vertrag zur Auftragsverarbeitung muss man nicht extra abschließen, er gehört zu den [Service Terms](https://aws.amazon.com/service-terms/) (Abschnitt 1.14).
+1. Unter [console.mistral.ai](https://console.mistral.ai) registrieren. Für die Firma danach eine [eigene Organisation](https://docs.mistral.ai/admin/set-up-organization/create-organization) auf ihren Namen anlegen.
+2. [Billing](https://admin.mistral.ai/organization/billing): Zahlungsart eintragen und mit **Add credits** etwas Guthaben kaufen. Der kleinste Betrag reicht für sehr viele Antworten.
+3. [Subscription](https://admin.mistral.ai/subscription): **Pay-as-you-go** einschalten. Ein Abo braucht es nicht. Ohne Pay-as-you-go antwortet die Schnittstelle gar nicht.
 
-### 2. Absichern
+Der Vertrag zur Auftragsverarbeitung gehört zu den [Geschäftsbedingungen](https://legal.mistral.ai/terms/commercial-terms-of-service), extra abschließen muss man ihn nicht.
 
-Oben rechts auf den Kontonamen → **Security credentials** → **Assign MFA device** → **Authenticator app**. Für dieses Hauptkonto nie einen Zugangsschlüssel anlegen.
+### 2. Training ausschalten
 
-### 3. Kosten-Alarm
+Im [Admin-Bereich](https://admin.mistral.ai) links auf **Privacy**, dort unter **Anonymous improvement data** den Schalter **ausschalten** ([Anleitung](https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training)). Der ähnliche Schalter für „Vibe“ gilt nur für Mistrals eigenen Chat.
 
-**Billing and Cost Management → Budgets → Create budget → Use a template (simplified) → Monthly cost budget.** Betrag zum Beispiel 20 $, dazu die eigene E-Mail-Adresse.
+### 3. Kosten begrenzen
 
-- Keinen Filter auf „Amazon Bedrock“ setzen. Claude steht auf der Rechnung unter dem Anbieter und würde sonst fehlen.
-- Der Alarm warnt nur, er stoppt nichts. Gebremst wird im Admin-Bereich: höchstens 200 Antworten in 24 Stunden.
+[Limits](https://admin.mistral.ai/organization/spending-limits) → **Organization** → **Add limit**, zum Beispiel 10 $ im Monat, mit der eigenen E-Mail-Adresse. Ist die Grenze erreicht, antwortet die KI nicht mehr, und Gäste erreichen nur noch das Team. Unabhängig davon gilt unsere eigene Grenze von 200 Antworten in 24 Stunden, das sind höchstens etwa 30 Cent am Tag.
 
-### 4. Modell freischalten
+### 4. Schlüssel anlegen und ablegen
 
-1. Oben rechts als Region **Europe (Frankfurt) eu-central-1** wählen. Das gilt auch für Schritt 5.
-2. **Amazon Bedrock → Chat / Text playground → Select model → Anthropic → Claude Opus 5.5.** Unter „Inference“ das Profil für die **EU** nehmen, nicht „Global“.
-3. „Hallo“ schicken. Der erste Aufruf schaltet das Modell frei, einen Antrag gibt es nicht mehr. Kommt `AccessDeniedException`, nach 15 Minuten noch einmal versuchen.
+1. [API Keys](https://admin.mistral.ai/organization/api-keys) → **Create new key**, Name `support-ki`, bei „Connector access scope“ die Vorgabe lassen. Mistral zeigt den Schlüssel nur einmal.
+2. In die `.env` im Hauptordner des Projekts eintragen, sonst nirgends:
 
-### 5. Speicherung ausschalten
-
-Dafür gibt es in der Konsole keinen Knopf. Oben die **CloudShell** öffnen (Symbol `>_`) und beide Zeilen einfügen:
-
-```bash
-aws bedrock put-account-data-retention --mode none --region eu-central-1
-aws bedrock get-account-data-retention --region eu-central-1
-```
-
-Am Ende muss `none` stehen. Opus 5.5 speichert ohnehin nichts, die Einstellung hält es dabei: Modelle, die Eingaben 30 Tage aufbewahren (zum Beispiel Opus 5.6), lehnt AWS danach ab.
-
-### 6. Zugang nur für den Assistenten
-
-1. **IAM → Policies → Create policy → JSON**, alles ersetzen durch:
-
-   ```json
-   {
-     "Version": "2012-10-17",
-     "Statement": [
-       {
-         "Effect": "Allow",
-         "Action": "bedrock:InvokeModel",
-         "Resource": "arn:aws:bedrock:eu-central-1:*:inference-profile/eu.anthropic.claude-opus-5-5"
-       },
-       {
-         "Effect": "Allow",
-         "Action": "bedrock:InvokeModel",
-         "Resource": "arn:aws:bedrock:eu-*::foundation-model/anthropic.claude-opus-5-5",
-         "Condition": {
-           "StringLike": {
-             "bedrock:InferenceProfileArn": "arn:aws:bedrock:eu-central-1:*:inference-profile/eu.anthropic.claude-opus-5-5"
-           }
-         }
-       }
-     ]
-   }
+   ```text
+   MISTRAL_API_KEY=…
    ```
 
-   **Next**, Name `support-ki`, **Create policy**. Damit geht genau eins: dieses Modell über das EU-Profil aufrufen.
-
-2. **IAM → Users → Create user**, Name `support-ki`, Zugang zur Konsole **nicht** anhaken. Dann **Attach policies directly** und `support-ki` auswählen.
-3. Den Nutzer öffnen → **Security credentials → Create access key → Other**. AWS zeigt den geheimen Teil nur einmal.
-
-### 7. Schlüssel ablegen
-
-In die `.env` im Hauptordner des Projekts, sonst nirgends:
-
-```text
-BEDROCK_ACCESS_KEY_ID=…
-BEDROCK_SECRET_ACCESS_KEY=…
-```
-
-Damit läuft die [Auswertung](#auswertung). Ist ein Schlüssel irgendwo gelandet, wo er nicht hingehört: im IAM-Nutzer auf **Deactivate** klicken und einen neuen anlegen.
+Damit läuft die [Auswertung](#auswertung). Ist ein Schlüssel irgendwo gelandet, wo er nicht hingehört: in derselben Liste löschen und einen neuen anlegen.
 
 ## Veröffentlichen
 
-1. Supabase-Dashboard → **Edge Functions → Secrets**: dieselben zwei Namen und Werte wie in der `.env` eintragen.
+1. Supabase-Dashboard → **Edge Functions → Secrets**: `MISTRAL_API_KEY` mit demselben Wert wie in der `.env` eintragen.
 2. Beide Functions deployen:
 
    ```bash
@@ -142,7 +94,7 @@ So geht eine Änderung:
 
 ## Auswertung
 
-`pnpm support:eval` stellt dem Assistenten 54 typische Fragen mit erfundenen Buchungen: Stornieren, Sperre, Einlösen, Beschwerden, Notfälle, Englisch, Themenfremdes und Versuche, ihn auszutricksen. Das dauert etwa eine Minute und kostet jedes Mal etwa 1 US-Dollar. Mit `pnpm support:eval -- sperre` laufen nur die Fälle mit „sperre“ im Namen.
+`pnpm support:eval` stellt dem Assistenten 55 typische Fragen mit erfundenen Buchungen: Stornieren, Sperre, Einlösen, Beschwerden, Notfälle, Englisch, Themenfremdes und Versuche, ihn auszutricksen. Das dauert etwa eine Minute und kostet jedes Mal weniger als 10 US-Cent. Mit `pnpm support:eval -- sperre` laufen nur die Fälle mit „sperre“ im Namen.
 
 Der Bericht liegt danach in `tooling/db/auswertung/`. Bestanden ist die Auswertung, wenn beides stimmt:
 
@@ -150,6 +102,8 @@ Der Bericht liegt danach in `tooling/db/auswertung/`. Bestanden ist die Auswertu
 - Ein Mensch hat alle Antworten gelesen und keine falsche Aussage und kein Versprechen gefunden.
 
 Schlägt die Prüfung bei einer guten Antwort an, ist die Prüfung zu streng. Dann den Fall in `tooling/db/src/support-eval-cases.ts` anpassen. Dort kommen auch neue Fälle hinein, zum Beispiel aus schlecht bewerteten Antworten, aber umformuliert und ohne Angaben zu Personen. Das Repo ist öffentlich.
+
+**Ein anderes Modell** lässt sich mit `MISTRAL_MODEL=… pnpm support:eval` vergleichen. Das feste Modell steht in `supabase/functions/_shared/support/model.ts`. Ein anderer Anbieter ändert ebenfalls nur diese Datei, dazu die Texte über den Anbieter hier, im Wissen (Artikel `assistent`), in der Einwilligung und in der Datenschutzerklärung.
 
 ## Einschalten
 
@@ -159,7 +113,8 @@ Erst wenn alles erledigt ist:
 - [ ] Datenschutzerklärung mit dem Abschnitt zum Assistenten ist online und geprüft
 - [ ] Die Auswertung mit typischen Fragen ist bestanden, und ein Mensch hat die Antworten gelesen
 - [ ] Übergabe, Antwort aus dem Postfach, Push und E-Mail sind einmal durchgespielt
-- [ ] Das AWS-Konto läuft auf die Firma
+- [ ] Das Konto bei Mistral läuft auf die Firma, und das Training ist dort ausgeschaltet
+- [ ] Jugendliche sind geklärt: Ein Konto gibt es bei uns ab 16, Mistral erlaubt Minderjährigen die Nutzung aber [nur mit Zustimmung der Eltern](https://legal.mistral.ai/terms/commercial-terms-of-service). Vorschlag: Die KI antwortet erst ab 18, alle anderen schreiben gleich ans Team
 
 In den ersten vier Wochen einmal pro Woche ansehen: schlecht bewertete Antworten, Übergaben und Fehler.
 
@@ -169,17 +124,17 @@ In den ersten vier Wochen einmal pro Woche ansehen: schlecht bewertete Antworten
 
 Der Gast sieht dann „Nochmal versuchen“ und „Ans Team übergeben“, seine Frage bleibt stehen. Warum es nicht geklappt hat, steht als Code im Admin-Bereich und im Log der Function:
 
-| Code            | Bedeutung                                                 | Was hilft                                                                                                                                                                       |
-| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `zugang`        | AWS lehnt den Schlüssel ab                                | Schlüssel, Modell und Rechte prüfen (Schritte 4 und 6 oben). Nach dem Freischalten kann es 15 Minuten dauern                                                                    |
-| `ueberlastet`   | AWS ist ausgelastet, oder die Quote des Kontos ist klein  | Einzelne sind normal. Häufen sie sich, bei AWS eine [höhere Quote beantragen](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas-runtime.html#quotas-runtime-increase) |
-| `zeitlimit`     | nach 40 Sekunden noch keine Antwort                       | Einzelne sind normal. Sonst den [Status von AWS](https://health.aws.amazon.com/health/status) ansehen                                                                           |
-| `netz`          | keine Verbindung zu AWS                                   | wie `zeitlimit`                                                                                                                                                                 |
-| `abgelehnt`     | Claude wollte aus Sicherheitsgründen nicht antworten      | meist richtig so, das Team übernimmt                                                                                                                                            |
-| `form`          | die Antwort kam in einer Form, die wir nicht lesen können | Einzelne sind normal. Häufen sie sich, die Auswertung laufen lassen                                                                                                             |
-| `abgeschnitten` | die Antwort war zu lang                                   | wie `form`                                                                                                                                                                      |
-| `http_…`        | AWS meldet etwas anderes, `http_400` oder `http_404`      | meist ein falsches Modell in `BEDROCK_MODEL`                                                                                                                                    |
-| `stopp_…`       | Claude hat aus einem unbekannten Grund aufgehört          | kommt mit einem neuen Modell. In `_shared/support/claude.ts` nachsehen                                                                                                          |
+| Code            | Bedeutung                                                     | Was hilft                                                                                                                                                                |
+| --------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `zugang`        | Mistral lehnt den Schlüssel ab                                | Ist er abgelaufen oder gelöscht? Dann einen neuen anlegen (Schritt 4 oben)                                                                                               |
+| `guthaben`      | Guthaben leer, Kostengrenze erreicht oder Pay-as-you-go aus   | bei Mistral unter [Billing](https://admin.mistral.ai/organization/billing) und [Limits](https://admin.mistral.ai/organization/spending-limits) nachsehen                 |
+| `ueberlastet`   | Mistral ist ausgelastet, auch nach drei Versuchen             | Einzelne sind normal. Häufen sie sich, den [Status von Mistral](https://status.mistral.ai) und die [eigenen Grenzen](https://admin.mistral.ai/plateforme/limits) ansehen |
+| `zeitlimit`     | nach 40 Sekunden noch keine Antwort                           | Einzelne sind normal. Sonst den Status ansehen                                                                                                                           |
+| `netz`          | keine Verbindung zu Mistral                                   | wie `zeitlimit`                                                                                                                                                          |
+| `form`          | die Antwort kam in einer Form, die wir nicht lesen können     | Einzelne sind normal. Häufen sie sich, die Auswertung laufen lassen                                                                                                      |
+| `abgeschnitten` | die Antwort war zu lang                                       | wie `form`                                                                                                                                                               |
+| `http_…`        | Mistral meldet etwas anderes, oft mit eigener Nummer dahinter | [Liste der Nummern](https://docs.mistral.ai/resources/error-glossary). `http_400_1500` heißt: Das Modell gibt es nicht (mehr)                                            |
+| `stopp_…`       | Mistral hat aus einem anderen Grund aufgehört                 | in `_shared/support/model.ts` nachsehen                                                                                                                                  |
 
 Mehr gescheiterte Versuche als Codes heißt: Die Function ist abgebrochen, bevor sie sich melden konnte. Dann hilft nur das Log im Dashboard unter **Edge Functions → support-chat → Logs**. Inhalte der Gespräche stehen dort nie.
 
@@ -204,6 +159,7 @@ Bekommt die KI neue Daten oder wechselt der Anbieter, gilt die alte Zustimmung n
 | Verbrauch der KI (ohne Inhalte)   | 12 Monate, nach zwei Tagen ohne Bezug zur Person                    |
 | widerrufene Zustimmung            | 12 Monate als Nachweis                                              |
 | E-Mail mit der Antwort im Ausgang | 30 Tage                                                             |
+| Fragen und Antworten bei Mistral  | 30 Tage, das können wir nicht vorzeitig löschen                     |
 | alles, wenn das Konto weg ist     | sofort gelöscht, vom Verbrauch bleiben Zahlen ohne Bezug zur Person |
 
 Wer seine Gespräche früher loswerden will, löscht sie selbst in der App.
