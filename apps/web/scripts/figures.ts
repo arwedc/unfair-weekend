@@ -222,13 +222,19 @@ function horizonSvg(): string {
   );
 }
 
+interface Sheet {
+  width: number;
+  height: number;
+  shapes: readonly (Shape & { ghost: boolean })[];
+}
+
 /** Zeichnungen der App, die nur die Website nutzt und die deshalb nicht in `FIGURES` stehen. */
 const towers = (await import(
   pathToFileURL(join(source, '../scripts/figures/towers.mjs')).href
-)) as Record<
-  'lamberti' | 'koelnerDom' | 'skyline',
-  () => { width: number; height: number; shapes: readonly (Shape & { ghost: boolean })[] }
->;
+)) as Record<'lamberti' | 'koelnerDom' | 'skyline', () => Sheet>;
+const evening = (await import(
+  pathToFileURL(join(source, '../scripts/figures/evening.mjs')).href
+)) as Record<'haeuser' | 'moebel' | 'vorne' | 'decke' | 'katze' | 'katzeSchlaeft', () => Sheet>;
 
 /** Einzelne Pfade: In einem gemeinsamen würden sich gegenläufige Flächen auslöschen. */
 const outlines = (shapes: readonly { d: string; ghost: boolean }[]) =>
@@ -251,6 +257,53 @@ function towerSvg(name: 'lamberti' | 'koelnerDom'): string {
     [-width / 2, -height, name === 'lamberti' ? width + 76 : width, height],
     `${ghost([9, -11], outlines(shapes))}${fills(shapes)}`,
   );
+}
+
+/** Ein Teil der Abendszene: das Bild und sein Platz auf der Leinwand (links, oben, Breite, Höhe). */
+interface Piece {
+  file: string;
+  at: readonly number[];
+  content: string;
+}
+
+/**
+ * Die Abendszene in Lagen, damit dazwischen Leute laufen und der Himmel dunkel werden kann. Der
+ * Schatten der Häuser fällt auf den Himmel, deshalb gibt es ihn für den Tag und für die Nacht.
+ */
+function eveningPieces(): Record<string, Piece> {
+  const houses = evening.haeuser();
+  const furniture = evening.moebel();
+  const canvas = [0, -houses.height, houses.width, houses.height];
+  /** Nur so groß wie nötig, denn diese Teile bewegen sich. */
+  const cropped = (file: string, { shapes }: Sheet): Piece => {
+    const frames = shapes.map(({ d }) => extent(d));
+    const left = Math.floor(Math.min(...frames.map(([value]) => value)));
+    const top = Math.floor(Math.min(...frames.map(([, value]) => value)));
+    const right = Math.ceil(Math.max(...frames.map(([, , value]) => value)));
+    const bottom = Math.ceil(Math.max(...frames.map(([, , , value]) => value)));
+    return { file, at: [left, top, right - left, bottom - top], content: fills(shapes) };
+  };
+  const shadow = outlines(houses.shapes);
+  return {
+    shade: { file: 'abendSchatten', at: canvas, content: ghost([9, -11], shadow) },
+    shadeNight: {
+      file: 'abendSchattenNacht',
+      at: canvas,
+      content: ghost([9, -11], shadow).replace(figureGhost.color, color('ink')),
+    },
+    houses: {
+      file: 'abend',
+      at: canvas,
+      content:
+        fills(houses.shapes) +
+        ghost([9, -11], outlines(furniture.shapes)) +
+        fills(furniture.shapes),
+    },
+    front: cropped('abendVorne', evening.vorne()),
+    blanket: cropped('abendDecke', evening.decke()),
+    cat: cropped('abendKatze', evening.katze()),
+    catAsleep: cropped('abendKatzeSchlaeft', evening.katzeSchlaeft()),
+  };
 }
 
 /** Die Kiepe mit einer Ware je Kategorie, wie „Deine Kiepe“ im Profil der App (`Basket.tsx`). */
@@ -289,6 +342,8 @@ files.set('silhouette', skylineSvg());
 files.set('lamberti', towerSvg('lamberti'));
 files.set('koelnerDom', towerSvg('koelnerDom'));
 files.set('kiepeVoll', basketSvg());
+const pieces = Object.entries(eveningPieces());
+for (const [, { file, at, content }] of pieces) files.set(file, svg(at, content));
 for (const good of Object.values(GOODS)) files.set(good.name, goodSvg(good));
 
 rmSync(join(target, 'svg'), { recursive: true, force: true });
@@ -342,6 +397,14 @@ export const TOWERS = { muenster: lambertiSvg, koeln: koelnerDomSvg } as const s
 
 /** Die Kiepe mit allen sechs Waren. */
 export const BASKET: StaticImageData = kiepeVollSvg;
+
+/** Die Abendszene in Lagen, jede mit ihrem Platz auf der Leinwand: links, oben, Breite, Höhe. */
+export const EVENING = {
+  ${pieces.map(([name, { file, at }]) => `${name}: { image: ${file}Svg, at: [${at.join(', ')}] },`).join('\n  ')}
+} as const satisfies Record<
+  string,
+  { image: StaticImageData; at: readonly [number, number, number, number] }
+>;
 
 /** Ware aus der Kiepe je Kategorie. */
 export const GOODS: Record<OfferCategory, StaticImageData> = {

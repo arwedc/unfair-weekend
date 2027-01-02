@@ -173,36 +173,45 @@ export const startDe = {
     /** Steht im Kreis auf dem Abdruck. */
     mark: 'BESTÄTIGT',
   },
+  /** Ein Abend zum Anfassen: Man zieht die eigene Figur von der Couch zum freien Platz. */
   how: {
-    title: 'Probier’s gleich hier aus.',
-    text: 'So holst du dir später in der App einen Platz. Das Angebot ist nur ein Beispiel.',
-    steps: [
+    title: 'Zieh dich von der Couch.',
+    text: 'Bald geht das so: Um 17:42 Uhr hast du noch nichts vor, um 19 Uhr stehst du im Kochkurs. Dazwischen liegen ein Tipp in der App und ein Code an der Tür.',
+    /** Die Uhrzeiten dazu stehen in `lib/evening/moments.ts`. */
+    moments: [
       {
-        title: 'Angebot finden',
-        text: 'Lokale Unternehmen stellen freie Plätze kurzfristig und günstiger ein. Du stöberst nach Lust und Zeit.',
+        title: 'Nichts vor',
+        text: 'Kiepn zeigt dir, was heute noch frei ist. Zum Beispiel ein Platz im Pasta-Kurs, 39 statt 65 Euro.',
       },
       {
-        title: 'Code holen',
-        text: 'Ein Tipp, und dein Platz ist sicher. Kiepn kostet dich nichts, du zahlst nur den Sonderpreis.',
+        title: 'Platz geholt',
+        text: 'Ein Tipp, und du hast deinen Code. Der kostet nichts, du zahlst nur den Sonderpreis.',
       },
-      {
-        title: 'Vor Ort zeigen',
-        text: 'Handy hinhalten, scannen lassen, reingehen. Doch keine Zeit? Dann gibst du den Platz wieder frei.',
-      },
+      { title: 'Code gezeigt', text: 'Handy hinhalten, scannen lassen, reingehen.' },
+      { title: 'Mittendrin', text: 'Und die Couch? Hat jetzt die Katze.' },
     ],
-    sample: {
-      title: 'Pasta-Abend für Einsteiger',
-      when: 'heute, 19:00',
-      venue: 'Beispiel-Kochschule',
-      holder: 'Dein Platz',
+    offer: {
+      title: 'Pasta-Abend',
+      when: 'Heute, 19:00 · noch 1 Platz',
+      get: 'Code holen',
+      code: 'Dein Code',
     },
-    get: 'Code holen',
-    scanner: 'Handy der Kochschule',
-    drag: 'Zieh dein Ticket nach oben',
-    show: 'Ticket vorzeigen',
-    done: 'Eingelöst!',
-    doneText: 'Viel Spaß beim Kochen.',
-    again: 'Noch mal',
+    venue: 'Beispiel-Kochschule',
+    /** Sprechblasen in der Szene. */
+    says: {
+      couch: 'Zieh mich hier raus!',
+      pulling: 'Nur noch eine Folge …',
+      slipped: 'Fast! Zieh weiter.',
+      free: 'Noch 1 Platz!',
+      scan: 'Piep!',
+      cooking: 'Mmh, lecker!',
+    },
+    end: {
+      title: 'Das war’s schon.',
+      text: 'Eben noch Couch, jetzt Pasta.',
+      again: 'Noch mal',
+    },
+    example: 'Kurs und Preis sind nur ein Beispiel.',
   },
   race: {
     title: 'Münster oder Köln: Wer ist zuerst oben?',
@@ -338,7 +347,7 @@ export const startDe = {
       many: 'Und viele weitere in der App.',
     },
     /** Statt `how.text`. */
-    how: 'So holst du dir in der App einen Platz. Das Angebot ist nur ein Beispiel.',
+    how: 'Um 17:42 Uhr hast du noch nichts vor, um 19 Uhr stehst du im Kochkurs. Dazwischen liegen ein Tipp in der App und ein Code an der Tür.',
     faq: {
       ...lastingFaqDe,
       app: {
@@ -514,35 +523,41 @@ export const startEn: Widen<typeof startDe> = {
     mark: 'CONFIRMED',
   },
   how: {
-    title: 'Try it right here.',
-    text: 'This is how you will get a spot in the app. The offer is just an example.',
-    steps: [
+    title: 'Drag yourself off the sofa.',
+    text: 'Soon it will go like this: at 17:42 you have nothing planned, at 19:00 you’re in a cooking class. In between: one tap in the app and one code at the door.',
+    moments: [
       {
-        title: 'Find an offer',
-        text: 'Local businesses offer free spots at short notice and for less. Browse whatever suits your mood and time.',
+        title: 'Nothing planned',
+        text: 'Kiepn shows you what’s still free today. For example a spot in a pasta class, 39 instead of 65 euros.',
       },
       {
-        title: 'Get a code',
-        text: 'One tap and your spot is safe. Kiepn costs you nothing, you only pay the special price.',
+        title: 'Spot secured',
+        text: 'One tap and you have your code. It costs nothing, you only pay the special price.',
       },
-      {
-        title: 'Show it on site',
-        text: 'Hold out your phone, get scanned, walk in. No time after all? Then you give the spot back.',
-      },
+      { title: 'Code shown', text: 'Hold out your phone, get scanned, walk in.' },
+      { title: 'Right in it', text: 'And the sofa? The cat has it now.' },
     ],
-    sample: {
-      title: 'Pasta night for beginners',
-      when: 'today, 19:00',
-      venue: 'Example cooking school',
-      holder: 'Your spot',
+    offer: {
+      title: 'Pasta night',
+      when: 'Today, 19:00 · 1 spot left',
+      get: 'Get code',
+      code: 'Your code',
     },
-    get: 'Get code',
-    scanner: 'The cooking school’s phone',
-    drag: 'Drag your ticket up',
-    show: 'Show ticket',
-    done: 'Redeemed!',
-    doneText: 'Enjoy the cooking.',
-    again: 'Again',
+    venue: 'Example cooking school',
+    says: {
+      couch: 'Drag me out of here!',
+      pulling: 'Just one more episode …',
+      slipped: 'Nearly! Keep pulling.',
+      free: '1 spot left!',
+      scan: 'Beep!',
+      cooking: 'Mmm, delicious!',
+    },
+    end: {
+      title: 'That was it.',
+      text: 'Sofa just now, pasta already.',
+      again: 'Again',
+    },
+    example: 'The class and price are just an example.',
   },
   race: {
     title: 'Münster or Cologne: who gets to the top first?',
@@ -669,7 +684,7 @@ export const startEn: Widen<typeof startDe> = {
         count === 1 ? 'And 1 more in the app.' : `And ${shown} more in the app.`,
       many: 'And many more in the app.',
     },
-    how: 'This is how you get a spot in the app. The offer is just an example.',
+    how: 'At 17:42 you have nothing planned, at 19:00 you’re in a cooking class. In between: one tap in the app and one code at the door.',
     faq: {
       ...lastingFaqEn,
       app: {

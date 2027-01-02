@@ -8,6 +8,7 @@ import { openFaq } from '@/lib/launch/texts';
 import { publicSiteUrl } from '@/lib/site-url';
 import { WaitlistProvider } from '@/lib/waitlist/store';
 import type { Waiter } from '@/lib/waitlist/types';
+import { Evening } from './evening/evening';
 import { Offers } from './open/offers';
 import { OpenStage } from './open/open-stage';
 import { OpeningBell } from './open/opening-bell';
@@ -16,7 +17,6 @@ import { PeopleSprite } from './people-sprite';
 import { Race } from './race';
 import { Stage } from './stage';
 import { StructuredData } from './structured-data';
-import { TryIt } from './try-it';
 
 /**
  * Die ganze Startseite für Nutzer. Vor dem Start steht dort die Warteliste, danach der geöffnete
@@ -60,7 +60,7 @@ export async function StartView({
                 <Offers stores={app} now={now} />
               </Suspense>
             ) : null}
-            <TryIt text={app ? t.start.open.how : t.start.how.text} />
+            <Evening text={app ? t.start.open.how : t.start.how.text} stores={app} />
             {app ? null : <Race />}
             <Categories i18n={i18n} texts={t.start} />
             <BusinessBand t={t} />
