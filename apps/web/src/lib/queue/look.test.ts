@@ -30,6 +30,23 @@ describe('Aussehen in der Schlange', () => {
     }
   });
 
+  it('hat zu jedem Kopf und jeder Stimmung ein Gesicht, mit Bart ein eigenes', () => {
+    for (let head = 0; head < 9; head++) {
+      const look = { ...decodeLook('0000000'), head };
+      for (const mood of ['open', 'happy'] as const) {
+        const { face } = lookParts(look, mood);
+        expect(PARTS).toHaveProperty(face);
+        expect(face.startsWith('beard'), `Kopf ${head}`).toBe(head === 5);
+      }
+    }
+  });
+
+  it('ändert mit freien Händen nur die Haltung, nicht das Gesicht', () => {
+    for (const code of ['4031502', '1012011', '3111302']) {
+      expect(lookParts(decodeLook(handsFree(code))).face).toBe(lookParts(decodeLook(code)).face);
+    }
+  });
+
   it('ändert mit freien Händen nur die Haltung', () => {
     expect(decodeLook(handsFree('4031502'))).toEqual({ ...decodeLook('4031502'), pose: 0 });
   });

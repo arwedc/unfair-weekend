@@ -25,9 +25,13 @@ interface QueueDrawings {
     packed: readonly string[];
   };
   HEADS: readonly (readonly Shape[])[];
+  /** Je Stimmung, für Köpfe mit Bart eigens. */
+  FACES: Record<string, readonly Shape[]>;
+  FACES_BEARD: Record<string, readonly Shape[]>;
   TOPS: readonly (readonly Shape[])[];
   LEGS: readonly { front: readonly Shape[]; back: readonly Shape[] }[];
   ARM_BACK: readonly Shape[];
+  ARM_WAVING: readonly Shape[];
   ARMS: readonly (readonly Shape[])[];
   ARM_HOLDING: readonly Shape[];
   BASKET: { back: readonly Shape[]; strap: readonly Shape[] };
@@ -36,6 +40,8 @@ interface QueueDrawings {
 /** Was sie in den Szenen anziehen oder in der Hand halten, aus `evening.mjs` und `rooms.mjs`. */
 type EveningDrawings = Record<'schuerze' | 'loeffel' | 'handy', () => readonly Shape[]>;
 type RoomDrawings = Record<'glas' | 'gitarre', () => readonly Shape[]>;
+
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** Die Leute sind auf der Seite halb so groß wie gezeichnet, eine Nachkommastelle reicht. */
 const coarse = (d: string) =>
@@ -64,8 +70,12 @@ export async function peopleFiles({
 
   const numbered = (name: string, list: readonly (readonly Shape[])[]) =>
     list.map((shapes, index) => [`${name}${index}`, shapes] as const);
+  const named = (name: string, parts: Record<string, readonly Shape[]>) =>
+    Object.entries(parts).map(([key, shapes]) => [`${name}${capital(key)}`, shapes] as const);
   const parts: readonly (readonly [name: string, shapes: readonly Shape[]])[] = [
     ...numbered('head', queue.HEADS),
+    ...named('face', queue.FACES),
+    ...named('beardFace', queue.FACES_BEARD),
     ...numbered('top', queue.TOPS),
     ...numbered(
       'leg',
@@ -78,6 +88,7 @@ export async function peopleFiles({
     ...numbered('arm', queue.ARMS),
     ['armHolding', queue.ARM_HOLDING],
     ['armBack', queue.ARM_BACK],
+    ['armWaving', queue.ARM_WAVING],
     ['basket', queue.BASKET.back],
     ['basketStrap', queue.BASKET.strap],
     ['apron', evening.schuerze()],

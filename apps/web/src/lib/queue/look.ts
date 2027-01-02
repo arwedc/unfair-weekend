@@ -9,12 +9,13 @@ import { PALETTE, type SLOTS } from '@/components/figures/people.generated';
  */
 type Color = keyof typeof PALETTE;
 
+/** Hauttöne als [Fläche, Schatten, Wangen]. */
 const SKINS = [
-  ['skinLight', 'skinLightDeep'],
-  ['skinTan', 'skinTanDeep'],
-  ['skinBrown', 'skinBrownDeep'],
-  ['skinDark', 'skinDarkDeep'],
-] as const satisfies readonly (readonly [Color, Color])[];
+  ['skinLight', 'skinLightDeep', 'skinLightBlush'],
+  ['skinTan', 'skinTanDeep', 'skinTanBlush'],
+  ['skinBrown', 'skinBrownDeep', 'skinBrownBlush'],
+  ['skinDark', 'skinDarkDeep', 'skinDarkBlush'],
+] as const satisfies readonly (readonly [Color, Color, Color])[];
 
 const HAIR_COLORS = [
   'ink',
@@ -64,6 +65,8 @@ export type Look = Record<keyof typeof DIGITS, number>;
 const KEYS = Object.keys(DIGITS) as (keyof Look)[];
 /** Oberteil mit nackten Beinen: das Kleid. */
 const DRESS = 2;
+/** Kopf mit Bart, darin sitzt der Mund. */
+const BEARD = 5;
 
 export function decodeLook(code: string): Look {
   return Object.fromEntries(
@@ -108,13 +111,23 @@ export const handsFree = (code: string): string => `0${code.slice(1)}`;
 
 type PartName = `${'head' | 'top' | 'leg' | 'legBack' | 'arm'}${number}`;
 
+/** Gesichtsausdruck: schaut freundlich oder lacht mit geschlossenen Augen. */
+export type Mood = 'open' | 'happy';
+type FacePart = `${'face' | 'beardFace'}${Capitalize<Mood>}`;
+
+/** Jede zweite Person lacht. Hängt nur am Aussehen, damit dieselbe Person überall gleich schaut. */
+const usualMood = (look: Look): Mood =>
+  (look.head + look.skin + look.outfit) % 2 === 0 ? 'happy' : 'open';
+
 /** Welche Teile aus `people-parts.generated.ts` zusammengehören. */
 export function lookParts(
   look: Look,
-): Record<'head' | 'top' | 'leg' | 'legBack' | 'arm', PartName> {
+  mood: Mood = usualMood(look),
+): Record<'head' | 'top' | 'leg' | 'legBack' | 'arm', PartName> & { face: FacePart } {
   const legs = look.top === DRESS ? 1 : 0;
   return {
     head: `head${look.head}`,
+    face: `${look.head === BEARD ? 'beardFace' : 'face'}${mood === 'happy' ? 'Happy' : 'Open'}`,
     top: `top${look.top}`,
     leg: `leg${legs}`,
     legBack: `legBack${legs}`,
@@ -127,12 +140,13 @@ const pick = <Item>(list: readonly Item[], index: number): Item =>
 
 /** Farben einer Person. Die Zeichnungen lesen sie als CSS-Variablen `--q-…`. */
 export function lookColors(look: Look): Record<(typeof SLOTS)[number], string> {
-  const [skin, skinDeep] = pick(SKINS, look.skin);
+  const [skin, skinDeep, skinBlush] = pick(SKINS, look.skin);
   const { top, accent } = pick<Outfit>(OUTFITS, look.outfit);
   const [leg, legDeep, shoe] = pick(LEGS, look.legs);
   return {
     skin: PALETTE[skin],
     skinDeep: PALETTE[skinDeep],
+    skinBlush: PALETTE[skinBlush],
     hair: PALETTE[pick(HAIR_COLORS, look.hair)],
     accent: PALETTE[accent[0]],
     accentDeep: PALETTE[accent[1]],

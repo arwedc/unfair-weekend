@@ -56,7 +56,7 @@ Die Website sieht aus wie die App: flache Figuren rund um den Kiepenkerl, kräft
 
 - **Farben:** Gold steht für Flächen, Auswahl und Preise, Tinte (`bg-ink`) für Text und Aktionen, Sand für ruhige Flächen. Links und Akzente im Text nehmen `text-text-link`. Auf farbigen Flächen (`bg-accent-solid`, `bg-block-…`) steht nur Tinte. Die Werte stehen in `src/app/globals.css`.
 - **Bogen:** An großen Flächen und Fotos ist genau eine Ecke groß und rund (`rounded-tr-arc-…`).
-- **Figuren:** `Figure`, `Kiepenkerl` und `Drawing` aus `src/components/figures`. Sie sind reine Deko, die Aussage steht immer im Text daneben. Gezeichnet wird nur in der App, `pnpm figures` macht daraus die SVGs.
+- **Figuren:** `Figure`, `Kiepenkerl` und `Drawing` aus `src/components/figures`. Sie sind reine Deko, die Aussage steht immer im Text daneben. Gezeichnet wird nur in der App, `pnpm figures` macht daraus die SVGs. Auf der Website haben sie ein Gesicht, in der App noch nicht.
 - **Ticket mit Kerben** nur für echte Angebote und Codes.
 
 ## Startseite und Warteliste

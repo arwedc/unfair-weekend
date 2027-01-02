@@ -6,13 +6,14 @@
  * Statt fester Farben stehen hier Platzhalter (`SLOTS`), die Website setzt sie je Person ein. Alles
  * andere sind Namen aus `figure-palette.ts`.
  */
-import { bar, circle, createPad, limb, place, shape, toPoints } from './parts.mjs';
+import { bar, circle, createPad, face, limb, place, shape, toPoints } from './parts.mjs';
 import { weave } from './hero.mjs';
 
 /** Farben, die von Person zu Person wechseln. `accent` ist für Hut, Tuch und Tasche. */
 export const SLOTS = [
   'skin',
   'skinDeep',
+  'skinBlush',
   'hair',
   'accent',
   'accentDeep',
@@ -48,7 +49,7 @@ export const PERSON = {
   ].map(([x, y, turn]) => `translate(${x} ${y}) rotate(${turn}) scale(.56) translate(-36 -96)`),
 };
 
-const SKIN = ['skin', 'skinDeep'];
+const SKIN = ['skin', 'skinDeep', 'skinBlush'];
 const HEAD = { x: 60, y: 48, scale: 0.86 };
 
 function part(draw) {
@@ -71,6 +72,7 @@ const head = (hair, rotate = 0) =>
       hairColor: 'hair',
       accent: 'accent',
       accentDeep: 'accentDeep',
+      mood: null,
     });
   });
 
@@ -86,6 +88,18 @@ export const HEADS = [
   'hijab',
   'headband',
 ].map((hair) => head(hair));
+
+/** Gesichter zum Kopf, einzeln, damit dieselbe Person schauen oder lachen kann (`EYES`). */
+const faces = (beard) =>
+  Object.fromEntries(
+    ['open', 'happy'].map((mood) => [
+      mood,
+      face(mood, 'skinBlush', { beard }).map(([d, fill]) => ({ d: place(d, HEAD), fill })),
+    ]),
+  );
+export const FACES = faces(false);
+/** Mit Bart sitzt der Mund darin. */
+export const FACES_BEARD = faces(true);
 
 // ---------------------------------------------------------------------------
 // Oberteile
@@ -171,6 +185,13 @@ export const LEGS = [
 export const ARM_BACK = part((pad) => {
   pad.hand('fist', 76, 184, 172, SKIN, { scale: 0.86 });
   pad.add(limb('68 104, 78 144, 76 180', [11, 9.5, 7.5], { bend: 20, start: 'round' }), 'topDeep');
+});
+
+/** Hinterer Arm, hoch erhoben mit offener Hand. Zum Winken dreht er sich um die Schulter. */
+export const ARM_WAVING = part((pad) => {
+  pad.hand('wave', 104, 42, 10, SKIN, { scale: 0.92 });
+  pad.add(limb('100 60, 104 40', [7, 6.4]), 'skin');
+  pad.add(limb('66 104, 96 108, 102 56', [11, 9.8, 7.8], { bend: 22, start: 'round' }), 'topDeep');
 });
 
 const arm = (points, draw) =>

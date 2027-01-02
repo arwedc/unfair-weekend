@@ -120,7 +120,7 @@ export function kabel() {
   pad.neck([156, 150], [160, 110], 12, skin);
   add(shape('128 144, 154 134 c, 180 142, 200 166, 200 276 c, 110 276 c, 112 168'), 'coral');
   detail(shape('168 137 c, 180 142, 200 166, 200 276 c, 172 276 c, 166 196'), 'coralDeep');
-  pad.head(164, 88, { scale: 1.24, rotate: 8, skin, hair: 'beard' });
+  pad.head(164, 88, { scale: 1.24, rotate: 8, skin, hair: 'beard', mouth: 'flat' });
 
   // Naher Arm mit Stecker
   add(limb('62 140, 66 110', [12, 12], { start: 'round' }), 'gold');
@@ -173,7 +173,7 @@ export function pause() {
   );
   add(limb('148 146, 128 188', [16, 13], { start: 'round' }), 'blueDeep');
   pad.neck([162, 132], [160, 104], 11.4, skin);
-  pad.head(162, 82, { scale: 1.1, rotate: -24, skin, hair: 'short' });
+  pad.head(162, 82, { scale: 1.1, rotate: -24, skin, hair: 'short', mood: 'calm' });
   // Hut rutscht ins Gesicht
   const hat = (d) => place(d, { x: 172, y: 74, rotate: 34, scale: 1.02 });
   add(hat(shape('-24 -8 c, -22 -34, -6 -44, 10 -38, 22 -40, 26 -8 c')), 'gold');
@@ -217,7 +217,14 @@ export function jubel() {
   );
   detail(shape('198 139 c, 212 144, 228 168, 222 218, 232 276 c, 204 276 c, 200 208'), 'goldDeep');
   pad.neck([186, 148], [190, 110], 11.6, skin);
-  pad.head(194, 86, { scale: 1.14, rotate: -14, skin, hair: 'headband', accent: 'coral' });
+  pad.head(194, 86, {
+    scale: 1.14,
+    rotate: -14,
+    skin,
+    hair: 'headband',
+    accent: 'coral',
+    mood: 'happy',
+  });
 
   // Naher Arm
   pad.hand('wave', 88, 66, -18, skin, { scale: 1.15, flip: true });
@@ -249,7 +256,14 @@ export function herz() {
   pad.neck([136, 118], [140, 84], 12, skin);
   add(shape('108 114, 134 104 c, 160 112, 180 134, 180 260 c, 90 260 c, 92 136'), 'ink');
   add(limb('172 134, 226 160, 206 214', [18, 15, 11.5], { bend: 28 }), 'inkMid');
-  pad.head(142, 60, { scale: 1.22, rotate: 12, skin, hair: 'bun', hairColor: 'hairBrown' });
+  pad.head(142, 60, {
+    scale: 1.22,
+    rotate: 12,
+    skin,
+    hair: 'bun',
+    hairColor: 'hairBrown',
+    mood: 'happy',
+  });
 
   const heart =
     'M0 74C-26 54 -88 18 -88 -30C-88 -62 -64 -80 -42 -80C-22 -80 -8 -68 0 -52C8 -68 22 -80 42 -80C64 -80 88 -62 88 -30C88 18 26 54 0 74Z';
@@ -310,7 +324,14 @@ export function crew() {
   pad.neck([176, 142], [178, 102], 12.4, middle);
   add(shape('146 136, 174 126 c, 202 134, 222 160, 222 270 c, 130 270 c, 130 160'), 'coral');
   detail(shape('188 129 c, 202 134, 222 160, 222 270 c, 192 270 c, 186 192'), 'coralDeep');
-  pad.head(182, 80, { scale: 1.22, rotate: 4, skin: middle, hair: 'long', hairColor: 'hairBrown' });
+  pad.head(182, 80, {
+    scale: 1.22,
+    rotate: 4,
+    skin: middle,
+    hair: 'long',
+    hairColor: 'hairBrown',
+    mood: 'happy',
+  });
   add(limb('206 152, 252 142, 286 168', [17, 14, 11], { bend: 26, start: 'round' }), 'coralDeep');
   pad.hand('flat', 286, 168, 128, middle, { scale: 1.14 });
   add(limb('146 154, 104 142, 68 170', [18, 15, 11.5], { bend: 26, start: 'round' }), 'coralLight');

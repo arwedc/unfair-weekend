@@ -5,6 +5,8 @@
  * SVG-Dateien und die Liste `figures.generated.ts` mit den Maßen. Beides wird committet, damit die
  * Website ohne die App baut. Läuft deshalb nur von Hand, wenn sich eine Figur geändert hat.
  *
+ * Auf der Website haben die Figuren ein Gesicht, in der App noch nicht.
+ *
  * Mit `--from <ordner>` kommt die Quelle aus einem anderen `apps/mobile/src`.
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -47,9 +49,10 @@ async function load(path: string): Promise<Record<string, unknown>> {
   }
 }
 
-const { FIGURES } = (await load('features/figures/figures.generated.ts')) as {
-  FIGURES: Record<string, FigureData>;
+const { composeFigures } = (await load('../scripts/figures/compose.mjs')) as {
+  composeFigures: (options: { faces: boolean }) => Record<string, FigureData>;
 };
+const FIGURES = composeFigures({ faces: true });
 const { figureColors, figureGhost } = (await load('theme/figure-palette.ts')) as {
   figureColors: Record<string, string>;
   figureGhost: { color: string; opacity: number };

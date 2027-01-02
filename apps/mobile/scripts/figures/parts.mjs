@@ -1,15 +1,15 @@
 /**
  * Baukasten der Figuren: Farben (Namen aus `src/theme/figure-palette.ts`), Hände, Schuhe,
- * Köpfe und Frisuren. Alle Köpfe schauen nach rechts und haben bewusst kein Gesicht.
+ * Köpfe, Frisuren und Gesichter. Alle Köpfe schauen nach rechts.
  */
-import { circle, limb, place, shape } from './geometry.mjs';
+import { circle, lerpPoint, limb, place, shape } from './geometry.mjs';
 
-/** Hauttöne als [Fläche, Schatten]. */
+/** Hauttöne als [Fläche, Schatten, Wangen]. */
 export const SKIN = {
-  light: ['skinLight', 'skinLightDeep'],
-  tan: ['skinTan', 'skinTanDeep'],
-  brown: ['skinBrown', 'skinBrownDeep'],
-  dark: ['skinDark', 'skinDarkDeep'],
+  light: ['skinLight', 'skinLightDeep', 'skinLightBlush'],
+  tan: ['skinTan', 'skinTanDeep', 'skinTanBlush'],
+  brown: ['skinBrown', 'skinBrownDeep', 'skinBrownBlush'],
+  dark: ['skinDark', 'skinDarkDeep', 'skinDarkBlush'],
 };
 
 /** Hände: Ursprung am Handgelenk, Finger zeigen nach oben. */
@@ -139,16 +139,62 @@ const HEAD = shape('-22 -14, -5 -30, 16 -22, 21 -2, 16 18, 2 28, -13 18');
 const EAR = circle(-17, 2, 6, 8, -8);
 const EAR_INNER = circle(-16.4, 2.5, 2.8, 4.2, -8);
 
+/** Dünner Bogen mit runden Enden von `from` nach `to`, `over` zieht ihn in seine Richtung. */
+function arc(from, over, to, width) {
+  const points = [0, 0.18, 0.34, 0.5, 0.66, 0.82, 1].map((t) =>
+    lerpPoint(lerpPoint(from, over, t), lerpPoint(over, to, t), t),
+  );
+  return limb(
+    points,
+    points.map(() => width / 2),
+    { bend: 0, start: 'round', end: 'round' },
+  );
+}
+
+/** Augen je Stimmung: `open` schaut, `happy` lacht, `calm` hat sie geschlossen. */
+const EYES = {
+  open: [circle(2.5, -2, 2.1, 2.9), circle(13.5, -2.5, 1.9, 2.8)],
+  happy: [
+    arc([-1, -1.5], [2.5, -6], [6, -1.5], 2.3),
+    arc([10.5, -2], [13.5, -6], [16.5, -2.3], 2.3),
+  ],
+  calm: [
+    arc([-1, -3], [2.5, 1.5], [6, -3], 2.3),
+    arc([10.5, -3.3], [13.5, 0.9], [16.5, -3.6], 2.3),
+  ],
+};
+const CHEEKS = [circle(-4, 9.5, 4), circle(16.5, 8.5, 3.2)];
+/** `flat` ist ratlos, für schlechte Nachrichten. */
+const MOUTHS = {
+  smile: arc([2, 11.5], [8.5, 18], [14.5, 11], 2.2),
+  flat: arc([4, 13.6], [8.5, 12.2], [13, 12.6], 2.2),
+};
+
+/**
+ * Flächen eines Gesichts um den Kopfmittelpunkt. Mit `beard` sitzt der Mund tiefer und hell im Bart,
+ * die Wangen rücken darüber. Mit `mouth: null` fehlt er, zum Beispiel hinter einer Trompete.
+ */
+export function face(mood, blush, { beard = false, mouth = 'smile' } = {}) {
+  const shapes = [
+    ...CHEEKS.map((d) => [beard ? place(d, { y: -2.4 }) : d, blush]),
+    ...EYES[mood].map((d) => [d, 'ink']),
+  ];
+  if (mouth && beard) shapes.push([place(MOUTHS[mouth], { y: 6.5 }), 'cream']);
+  else if (mouth) shapes.push([MOUTHS[mouth], 'ink']);
+  return shapes;
+}
+
 /**
  * Zeichenblock: sammelt Flächen von hinten nach vorn.
- * `ghost: false` lässt eine Fläche beim versetzten Schatten weg (kleine Details).
+ * `ghost: false` lässt eine Fläche beim versetzten Schatten weg (kleine Details). `face` sind die
+ * Gesichter: Die Website zeigt sie, die App noch nicht (`compose.mjs`).
  */
 export function createPad() {
   const shapes = [];
   let part = 'body';
 
-  const add = (d, fill, { ghost = true } = {}) => {
-    shapes.push({ d, fill, ghost, part });
+  const add = (d, fill, { ghost = true, face: isFace = false } = {}) => {
+    shapes.push({ d, fill, ghost, part, ...(isFace ? { face: true } : {}) });
   };
 
   return {
@@ -182,6 +228,9 @@ export function createPad() {
         accent = 'coral',
         accentDeep = 'coralDeep',
         ear = true,
+        /** Stimmung des Gesichts (`EYES`), `null` lässt es weg. */
+        mood = 'open',
+        mouth = 'smile',
       } = {},
     ) => {
       const at = (d) => place(d, { x, y, scale, rotate, flip });
@@ -194,6 +243,10 @@ export function createPad() {
         add(at(EAR_INNER), skin[1], { ghost: false });
       }
       HAIR[hair].front?.forEach(([d, fill]) => add(at(d), color(fill)));
+      if (!mood) return;
+      for (const [d, fill] of face(mood, skin[2], { beard: hair === 'beard', mouth })) {
+        add(at(d), fill, { ghost: false, face: true });
+      }
     },
   };
 }
