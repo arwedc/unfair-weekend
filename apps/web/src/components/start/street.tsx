@@ -68,6 +68,7 @@ export function Street({
   spot,
   above,
   shopAway = false,
+  crowdAway = false,
   className = '',
 }: {
   ref?: Ref<StreetHandle>;
@@ -80,6 +81,8 @@ export function Street({
   above?: ReactNode;
   /** Der Laden ist am Handy gerade ausgeblendet, dann führt auch kein Knopf dorthin. */
   shopAway?: boolean;
+  /** Im Laden ist die Bühne. Alle treten ein Stück zurück, am Handy stünden sie sonst davor. */
+  crowdAway?: boolean;
   className?: string;
 }) {
   const { t } = useT();
@@ -336,23 +339,29 @@ export function Street({
             aria-hidden
             className="invisible absolute bottom-0 right-(--front) ml-(--tail) h-0 w-(--step)"
           />
-          <div ref={crowd} aria-hidden>
-            <Crowd items={people} />
-          </div>
           <div
-            className="absolute bottom-(--ground) h-(--ph) w-(--step)"
-            style={{ right: placeAt(street.length) }}
+            className={`pointer-events-none absolute inset-0 transition-[opacity,visibility,translate] duration-500 *:pointer-events-auto ${
+              crowdAway ? 'max-sm:invisible max-sm:opacity-0 sm:-translate-x-12' : ''
+            }`}
           >
-            {spot}
-          </div>
-          {above ? (
-            <div
-              className="absolute bottom-[calc(var(--ground)+var(--ph)+0.625rem)] w-(--step)"
-              style={{ right: placeAt(street.own ?? street.length) }}
-            >
-              {above}
+            <div ref={crowd} aria-hidden>
+              <Crowd items={people} />
             </div>
-          ) : null}
+            <div
+              className="absolute bottom-(--ground) h-(--ph) w-(--step)"
+              style={{ right: placeAt(street.length) }}
+            >
+              {spot}
+            </div>
+            {above ? (
+              <div
+                className="absolute bottom-[calc(var(--ground)+var(--ph)+0.625rem)] w-(--step)"
+                style={{ right: placeAt(street.own ?? street.length) }}
+              >
+                {above}
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-between gap-3 px-(--gutter)">

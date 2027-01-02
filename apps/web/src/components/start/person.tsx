@@ -24,6 +24,9 @@ function Limb({ name, turn, children }: { name: LimbName; turn?: number; childre
   );
 }
 
+/** Die Hand, die etwas hält. Darum lässt sich das Gehaltene drehen. */
+const GRIP = '88px 134px';
+
 /** So viele Waren passen in die Kiepe. */
 export const BASKET_SIZE = PERSON.packed.length;
 
@@ -72,6 +75,7 @@ export function Person({
   holding = false,
   tool = null,
   apron = false,
+  guitar = false,
   stance = {},
   mirrored = false,
   className = '',
@@ -88,10 +92,12 @@ export function Person({
   dropping?: boolean;
   /** Streckt die Hand aus, um etwas festzuhalten. */
   holding?: boolean;
-  /** Hält statt einer Ware das Handy mit dem Code oder einen Kochlöffel. */
-  tool?: 'phone' | 'spoon' | null;
-  /** Kochschürze über dem Oberteil. */
+  /** Hält statt einer Ware das Handy mit dem Code, einen Kochlöffel oder ein Glas. */
+  tool?: 'phone' | 'spoon' | 'glass' | null;
+  /** Schürze über dem Oberteil. */
   apron?: boolean;
+  /** Gitarre vor dem Bauch. */
+  guitar?: boolean;
   /** Drehung der Glieder in Grad beim ersten Bild. Danach stellt sie `pose` aus `moves.ts`. */
   stance?: Partial<Record<LimbName, number>>;
   /** Schaut nach links. */
@@ -119,14 +125,17 @@ export function Person({
       </Limb>
       <Use part={parts.top} />
       {apron ? <Use part="apron" /> : null}
+      {guitar ? <Use part="guitar" /> : null}
       {basket ? <Use part="basketStrap" /> : null}
       <Limb name="head" turn={stance.head}>
         <Use part={parts.head} />
       </Limb>
       <Limb name="arm" turn={stance.arm}>
         {held ? (
-          <g transform={PERSON.held}>
-            <Use part={held} />
+          <g data-held style={{ transformBox: 'view-box', transformOrigin: GRIP }}>
+            <g transform={PERSON.held}>
+              <Use part={held} />
+            </g>
           </g>
         ) : null}
         <Use part={held || holding ? 'armHolding' : parts.arm} />

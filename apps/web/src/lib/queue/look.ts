@@ -103,37 +103,8 @@ export function randomLook(previous?: string, random: () => number = Math.random
   return encodeLook({ pose: 0, top: 0, head: 0, skin: 0, hair: 0, outfit: 0, legs: 0 });
 }
 
-/** Was man an der eigenen Figur einzeln wechseln kann, von oben nach unten. */
-export const LOOK_PARTS = ['head', 'hair', 'skin', 'top', 'legs'] as const;
-export type LookPart = (typeof LOOK_PARTS)[number];
-
-/** Das Oberteil wechselt Schnitt, Farbe und Haltung zugleich, so sieht jeder Griff anders aus. */
-const TURNS: Record<LookPart, readonly (keyof Look)[]> = {
-  head: ['head'],
-  hair: ['hair'],
-  skin: ['skin'],
-  top: ['top', 'outfit', 'pose'],
-  legs: ['legs'],
-};
-
-/** Nächste Variante eines Teils, der Rest bleibt. Es geht reihum, jede kommt einmal dran. */
-export function nextLook(code: string, part: LookPart): string {
-  const look = decodeLook(code);
-  const pairs = part === 'top' || part === 'legs';
-  do {
-    for (const key of TURNS[part]) look[key] = (look[key] + 1) % DIGITS[key];
-  } while (pairs && isDull(look));
-  return encodeLook(look);
-}
-
-/** Unter dem Kopftuch sieht man keine Haare. */
-export const HEADSCARF = 7;
-
-/** Was eine Person anhat, damit die Knöpfe zum Umziehen passen. */
-export function lookWears(code: string): { headscarf: boolean; dress: boolean } {
-  const { head, top } = decodeLook(code);
-  return { headscarf: head === HEADSCARF, dress: top === DRESS };
-}
+/** Dieselbe Person mit leeren Händen: ohne Beutel, Handy oder Kaffee. */
+export const handsFree = (code: string): string => `0${code.slice(1)}`;
 
 type PartName = `${'head' | 'top' | 'leg' | 'legBack' | 'arm'}${number}`;
 

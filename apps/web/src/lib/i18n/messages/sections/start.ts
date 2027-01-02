@@ -59,21 +59,59 @@ export const startDe = {
     /** Steht ohne Datum auf der Fallblatt-Tafel. */
     soon: 'BALD',
     opensNow: 'Gleich geht’s los',
-    noDate: 'Das Datum hängt hier, sobald es feststeht.',
+    noDate: 'Das Datum folgt hier.',
     date: (day: string, time: string) => `${day} um ${time} Uhr`,
     /** Aufkleber am Laden, die Zahl steht groß darüber. */
     partners: (count: number): string =>
       count === 1 ? 'Unternehmen macht mit' : 'Unternehmen machen mit',
   },
-  /** Schaufenster: die eigene Figur zum Umziehen und Mitnehmen. */
-  figure: {
-    label: 'Deine Figur',
-    /** Das ruft die Figur, solange man noch keinen Platz hat und wenn man schon einen hat. */
-    hint: 'Zieh mich um und dann in die Schlange!',
-    hintOwn: 'Zieh mich um!',
-    parts: { head: 'Kopf', hair: 'Haare', skin: 'Haut', top: 'Oberteil', legs: 'Hose' },
-    shoes: 'Schuhe',
-    change: (part: string) => `${part} wechseln`,
+  /** Die Ladentür: Man klingelt, und die eigene Figur steht mitten in so einem Abend. */
+  visit: {
+    /** Das fragt die Figur vor dem Klingelschild. */
+    ask: 'Wo klingeln wir?',
+    /** Vorgelesen an jeder Klingel. */
+    ring: (name: string) => `Bei ${name} klingeln`,
+    enter: 'Hereinspaziert!',
+    /** `bell` steht auf dem Klingelschild, `call` ruft jemand drinnen, `course` ist das Beispiel. */
+    rooms: {
+      pottery: {
+        bell: 'Töpfern',
+        call: 'Ups.',
+        title: 'Schief, aber von dir.',
+        course: 'Töpfern an der Scheibe',
+      },
+      bouldering: {
+        bell: 'Bouldern',
+        call: 'Hab dich!',
+        title: 'Nur noch ein Griff!',
+        course: 'Bouldern für Neue',
+      },
+      tapas: {
+        bell: 'Tapas',
+        call: 'Prost!',
+        title: 'Allein gekommen, zu fünft geblieben.',
+        course: 'Tapas-Abend',
+      },
+      concert: {
+        bell: 'Konzert',
+        call: 'Zugabe!',
+        title: 'Letzter Platz, erste Reihe.',
+        course: 'Konzert im Club',
+      },
+      paddling: {
+        bell: 'Paddeln',
+        call: 'Platsch!',
+        title: 'Kurz weg, mitten in der Stadt.',
+        course: 'Kanutour',
+      },
+    },
+    when: (time: string) => `heute ${time}`,
+    /** Nur für Screenreader vor dem durchgestrichenen Preis. */
+    before: 'Originalpreis',
+    /** Kurse und Preise sind ausgedacht, das muss danebenstehen. */
+    example: 'Beispiel · noch 1 Platz',
+    join: 'Da will ich hin',
+    back: 'Woanders klingeln',
     /** Ruft jemand in der Schlange, wenn man sich vordrängelt. */
     protest: ['Hinten anstellen!', 'Nicht drängeln!', 'Hinten ist noch Platz!'],
   },
@@ -108,46 +146,35 @@ export const startDe = {
       'Diese Adresse steht schon in der Schlange. Wir haben dir die Mail zum Bestätigen noch mal geschickt. Über den Link darin kommst du zu deinem Platz.',
     back: 'Zurück',
   },
+  /** Der eigene Platz. Kurz halten: Hier soll sofort klar sein, dass man fertig ist. */
   place: {
     /** Überschrift direkt nach dem Ziehen und nach dem Stempeln, sonst `title`. */
     done: 'Das war’s schon!',
-    doneText: (number: number) => `Nummer ${number} gehört dir, mehr musst du nicht tun.`,
     title: (number: number) => `Nummer ${number} gehört dir.`,
-    ahead: (count: number) =>
-      count === 0
+    /** Wie viele vor und hinter einem stehen. */
+    between: (ahead: number, behind: number): string =>
+      ahead === 0
         ? 'Du stehst ganz vorn.'
-        : count === 1
-          ? '1 Person steht vor dir.'
-          : `${count.toLocaleString('de-DE')} Leute stehen vor dir.`,
-    behind: (count: number) =>
-      count === 0 ? 'Hinter dir ist noch Platz.' : `${count.toLocaleString('de-DE')} hinter dir.`,
-    mail: 'Zum Start bekommst du eine Mail von uns.',
+        : `${ahead.toLocaleString('de-DE')} vor dir, ${behind.toLocaleString('de-DE')} hinter dir.`,
+    mail: 'Zum Start bekommst du eine Mail.',
     /** Der Versand ist noch aus, die Mail zum Bestätigen kommt später. */
-    mailLater: 'Deine Adresse bestätigst du später mit einer Mail von uns.',
+    mailLater: 'Später kommt noch eine Mail zum Bestätigen.',
     /** Die Mail zum Bestätigen ist unterwegs. Die Adresse steht fett zwischen den beiden Teilen. */
-    waiting: 'Fast fertig: Schau in dein Postfach.',
-    waitingText: {
-      before: 'An ',
-      after: (number: number) =>
-        ` haben wir dir eine Mail geschickt. Bestätige darin deine Adresse, dann gehört Nummer ${number} dir.`,
-    },
-    waitingHint: `Nichts da? Schau auch im Spam-Ordner. Nach ${WAITLIST_CONFIRM_DAYS} Tagen ohne Bestätigung wird dein Platz wieder frei.`,
+    waiting: 'Fast fertig!',
+    waitingText: { before: 'Klick nur noch auf den Link in der Mail an ', after: '.' },
     resend: 'Noch mal schicken',
     resent: 'Ist unterwegs.',
+    /** Erst, wenn sie noch einmal verschickt ist. */
+    spam: 'Schau auch im Spam-Ordner nach.',
     resendLater: 'Gerade verschicken wir keine Mails. Versuch es später noch einmal.',
     finish: 'Alles klar',
     share: 'Wen mitbringen',
     copied: 'Link kopiert',
     copy: 'Link kopieren',
     shareText: 'Ich stehe bei Hereinspaziert schon in der Schlange. Stell dich zu mir:',
-    basketHint:
-      'Für jede Person, die über deinen Link kommt, trägt deine Figur etwas in der Kiepe.',
     basketCount: (count: number) =>
       count === 1 ? 'Schon 1 Person mitgebracht.' : `Schon ${count} Leute mitgebracht.`,
-    wishes: 'Freiwillig: Worauf hast du Lust?',
-    wishesHint: 'Was du zuletzt antippst, trägt deine Figur in der Hand.',
-    leaveHint: 'Doch nicht dabei?',
-    leaveHintWaiting: 'Adresse falsch oder doch nicht dabei?',
+    wishes: 'Worauf hast du Lust?',
     leave: 'Platz aufgeben',
     leaveSure: 'Deine Nummer und deine E-Mail-Adresse werden gelöscht.',
     leaveYes: 'Ja, löschen',
@@ -160,10 +187,10 @@ export const startDe = {
     title: 'Fehlt nur noch der Stempel.',
     /** Die Adresse steht fett zwischen den beiden Teilen. */
     text: {
-      before: 'Drück ihn auf deinen Zettel. Damit bestätigst du, dass ',
+      before: 'Damit bestätigst du ',
       /** Falls die Adresse fehlt. */
-      address: 'die E-Mail-Adresse',
-      after: ' dir gehört.',
+      address: 'deine E-Mail-Adresse',
+      after: '.',
     },
     drag: 'Zieh mich auf den Zettel!',
     press: 'Adresse bestätigen',
@@ -421,18 +448,52 @@ export const startEn: Widen<typeof startDe> = {
     opensSoon: 'We open',
     soon: 'SOON',
     opensNow: 'Almost there',
-    noDate: 'The date goes up here as soon as it is set.',
+    noDate: 'The date will go up here.',
     date: (day: string, time: string) => `${day} at ${time}`,
     partners: (count: number): string =>
       count === 1 ? 'business on board' : 'businesses on board',
   },
-  figure: {
-    label: 'Your figure',
-    hint: 'Dress me up, then drag me into the queue!',
-    hintOwn: 'Dress me up!',
-    parts: { head: 'Head', hair: 'Hair', skin: 'Skin', top: 'Top', legs: 'Trousers' },
-    shoes: 'Shoes',
-    change: (part: string) => `Change: ${part}`,
+  visit: {
+    ask: 'Which bell shall we ring?',
+    ring: (name: string) => `Ring the bell for ${name}`,
+    enter: 'Come on in!',
+    rooms: {
+      pottery: {
+        bell: 'Pottery',
+        call: 'Oops.',
+        title: 'Wonky, but all yours.',
+        course: 'Pottery on the wheel',
+      },
+      bouldering: {
+        bell: 'Bouldering',
+        call: 'Got you!',
+        title: 'Just one more hold!',
+        course: 'Bouldering for beginners',
+      },
+      tapas: {
+        bell: 'Tapas',
+        call: 'Cheers!',
+        title: 'Came alone, stayed as five.',
+        course: 'Tapas night',
+      },
+      concert: {
+        bell: 'Concert',
+        call: 'Encore!',
+        title: 'Last spot, front row.',
+        course: 'Club concert',
+      },
+      paddling: {
+        bell: 'Paddling',
+        call: 'Splash!',
+        title: 'A quick getaway, right in the city.',
+        course: 'Canoe tour',
+      },
+    },
+    when: (time: string) => `today ${time}`,
+    before: 'Original price',
+    example: 'Example · 1 spot left',
+    join: 'I want to go',
+    back: 'Ring another bell',
     protest: ['Back of the queue!', 'No pushing in!', 'There is room at the back!'],
   },
   street: {
@@ -465,42 +526,27 @@ export const startEn: Widen<typeof startDe> = {
   },
   place: {
     done: "That's it!",
-    doneText: (number: number) => `Number ${number} is yours, there is nothing else to do.`,
     title: (number: number) => `Number ${number} is yours.`,
-    ahead: (count: number) =>
-      count === 0
+    between: (ahead: number, behind: number): string =>
+      ahead === 0
         ? 'You are first in line.'
-        : count === 1
-          ? '1 person is ahead of you.'
-          : `${count.toLocaleString('en-GB')} people are ahead of you.`,
-    behind: (count: number) =>
-      count === 0
-        ? 'There is still room behind you.'
-        : `${count.toLocaleString('en-GB')} behind you.`,
-    mail: 'You will get an email from us when we open.',
-    mailLater: 'You will confirm your address later with an email from us.',
-    waiting: 'Almost done: check your inbox.',
-    waitingText: {
-      before: 'We have sent an email to ',
-      after: (number: number) => `. Confirm your address in it and number ${number} is yours.`,
-    },
-    waitingHint: `Nothing there? Check your spam folder too. After ${WAITLIST_CONFIRM_DAYS} days without confirmation your spot goes back.`,
+        : `${ahead.toLocaleString('en-GB')} ahead of you, ${behind.toLocaleString('en-GB')} behind you.`,
+    mail: 'You will get an email when we open.',
+    mailLater: 'An email to confirm your address will follow later.',
+    waiting: 'Almost done!',
+    waitingText: { before: 'Just click the link in the email to ', after: '.' },
     resend: 'Send it again',
     resent: 'On its way.',
+    spam: 'Check your spam folder too.',
     resendLater: 'We are not sending emails right now. Please try again later.',
     finish: 'All right',
     share: 'Bring someone',
     copied: 'Link copied',
     copy: 'Copy link',
     shareText: 'I am already in the queue at Hereinspaziert. Come and join me:',
-    basketHint:
-      'For everyone who joins with your link, your figure carries something in its basket.',
     basketCount: (count: number) =>
       count === 1 ? '1 person brought along so far.' : `${count} people brought along so far.`,
-    wishes: 'Optional: what are you up for?',
-    wishesHint: 'Your figure carries whatever you tapped last.',
-    leaveHint: 'Changed your mind?',
-    leaveHintWaiting: 'Wrong address or changed your mind?',
+    wishes: 'What are you up for?',
     leave: 'Give up my spot',
     leaveSure: 'Your number and your email address will be deleted.',
     leaveYes: 'Yes, delete',
@@ -511,9 +557,9 @@ export const startEn: Widen<typeof startDe> = {
   stamp: {
     title: 'All it needs is a stamp.',
     text: {
-      before: 'Press it onto your ticket. This confirms that ',
-      address: 'the email address',
-      after: ' is yours.',
+      before: 'This confirms ',
+      address: 'your email address',
+      after: '.',
     },
     drag: 'Drag me onto the ticket!',
     press: 'Confirm address',

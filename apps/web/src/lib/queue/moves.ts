@@ -158,7 +158,7 @@ function march(group: Element, gait: keyof typeof GAITS, cycle: number, delay = 
 }
 
 /** Rennt auf der Stelle. Die Rückgabe hält sie an. */
-export const sprint = (person: Element) => march(person, 'run', 340);
+export const sprint = (person: Element) => march(person, 'run', 520);
 
 /** Stellt die Glieder von Hand, in Grad. Ohne Angaben hängen sie wieder normal. */
 export function pose(

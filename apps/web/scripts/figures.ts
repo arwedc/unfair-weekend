@@ -93,6 +93,7 @@ const GOODS: Record<OfferCategory, { name: string; tilt: number }> = {
   sonstiges: { name: 'wareSonstiges', tilt: 38 },
 };
 
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 const round = (value: number) => Math.round(value * 100) / 100;
 const path = (d: string) => d.replace(/\d+\.\d{3,}/g, (value) => String(round(Number(value))));
 
@@ -113,8 +114,12 @@ const fills = (shapes: readonly Shape[]) =>
   shapes.map(({ d, fill }) => `<path fill="${color(fill)}" d="${path(d)}"/>`).join('');
 
 /** Versetzter Schatten. Deckkraft auf der Gruppe, damit Überlappungen nicht dunkler werden. */
-const ghost = ([dx = 0, dy = 0]: readonly number[], content: string) =>
-  `<g fill="${figureGhost.color}" opacity="${figureGhost.opacity}" transform="translate(${dx} ${dy})">${content}</g>`;
+const ghost = (
+  [dx = 0, dy = 0]: readonly number[],
+  content: string,
+  fill: string = figureGhost.color,
+) =>
+  `<g fill="${fill}" opacity="${figureGhost.opacity}" transform="translate(${dx} ${dy})">${content}</g>`;
 
 function svg([x = 0, y = 0, width = 0, height = 0]: readonly number[], content: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}" width="${width}" height="${height}">${content}</svg>\n`;
@@ -236,6 +241,10 @@ const evening = (await import(
   pathToFileURL(join(source, '../scripts/figures/evening.mjs')).href
 )) as Record<'haeuser' | 'moebel' | 'vorne' | 'decke' | 'katze' | 'katzeSchlaeft', () => Sheet>;
 
+const rooms = (await import(pathToFileURL(join(source, '../scripts/figures/rooms.mjs')).href)) as {
+  RAEUME: Record<string, () => Record<string, Pick<Sheet, 'shapes'> & { shadow?: 'warm' | 'ink' }>>;
+};
+
 /** Einzelne Pfade: In einem gemeinsamen würden sich gegenläufige Flächen auslöschen. */
 const outlines = (shapes: readonly { d: string; ghost: boolean }[]) =>
   shapes
@@ -266,6 +275,25 @@ interface Piece {
   content: string;
 }
 
+/** Schatten vor hellen Wänden und im Dunkeln. */
+const SHADOWS = { warm: figureGhost.color, ink: color('ink') };
+
+/** Ein Teil, nur so groß wie nötig, auf Wunsch mit versetztem Schatten. */
+function cropped(
+  file: string,
+  { shapes }: Pick<Sheet, 'shapes'>,
+  shadow?: keyof typeof SHADOWS,
+): Piece {
+  const [dx, dy] = [9, -11];
+  const frames = shapes.map(({ d }) => extent(d));
+  const left = Math.floor(Math.min(...frames.map(([value]) => value)));
+  const top = Math.floor(Math.min(...frames.map(([, value]) => value))) + (shadow ? dy : 0);
+  const right = Math.ceil(Math.max(...frames.map(([, , value]) => value))) + (shadow ? dx : 0);
+  const bottom = Math.ceil(Math.max(...frames.map(([, , , value]) => value)));
+  const back = shadow ? ghost([dx, dy], outlines(shapes), SHADOWS[shadow]) : '';
+  return { file, at: [left, top, right - left, bottom - top], content: back + fills(shapes) };
+}
+
 /**
  * Die Abendszene in Lagen, damit dazwischen Leute laufen und der Himmel dunkel werden kann. Der
  * Schatten der Häuser fällt auf den Himmel, deshalb gibt es ihn für den Tag und für die Nacht.
@@ -274,22 +302,13 @@ function eveningPieces(): Record<string, Piece> {
   const houses = evening.haeuser();
   const furniture = evening.moebel();
   const canvas = [0, -houses.height, houses.width, houses.height];
-  /** Nur so groß wie nötig, denn diese Teile bewegen sich. */
-  const cropped = (file: string, { shapes }: Sheet): Piece => {
-    const frames = shapes.map(({ d }) => extent(d));
-    const left = Math.floor(Math.min(...frames.map(([value]) => value)));
-    const top = Math.floor(Math.min(...frames.map(([, value]) => value)));
-    const right = Math.ceil(Math.max(...frames.map(([, , value]) => value)));
-    const bottom = Math.ceil(Math.max(...frames.map(([, , , value]) => value)));
-    return { file, at: [left, top, right - left, bottom - top], content: fills(shapes) };
-  };
   const shadow = outlines(houses.shapes);
   return {
     shade: { file: 'abendSchatten', at: canvas, content: ghost([9, -11], shadow) },
     shadeNight: {
       file: 'abendSchattenNacht',
       at: canvas,
-      content: ghost([9, -11], shadow).replace(figureGhost.color, color('ink')),
+      content: ghost([9, -11], shadow, color('ink')),
     },
     houses: {
       file: 'abend',
@@ -304,6 +323,21 @@ function eveningPieces(): Record<string, Piece> {
     cat: cropped('abendKatze', evening.katze()),
     catAsleep: cropped('abendKatzeSchlaeft', evening.katzeSchlaeft()),
   };
+}
+
+/** Die Räume hinter der Ladentür. Was sich bewegt oder vor den Leuten steht, ist ein eigenes Teil. */
+function roomPieces(): Record<string, Record<string, Piece>> {
+  return Object.fromEntries(
+    Object.entries(rooms.RAEUME).map(([room, draw]) => [
+      room,
+      Object.fromEntries(
+        Object.entries(draw()).map(([part, { shapes, shadow }]) => [
+          part,
+          cropped(`raum${capital(room)}${capital(part)}`, { shapes }, shadow),
+        ]),
+      ),
+    ]),
+  );
 }
 
 /** Die Kiepe mit einer Ware je Kategorie, wie „Deine Kiepe“ im Profil der App (`Basket.tsx`). */
@@ -344,6 +378,10 @@ files.set('koelnerDom', towerSvg('koelnerDom'));
 files.set('kiepeVoll', basketSvg());
 const pieces = Object.entries(eveningPieces());
 for (const [, { file, at, content }] of pieces) files.set(file, svg(at, content));
+const scenes = Object.entries(roomPieces());
+for (const [, parts] of scenes) {
+  for (const { file, at, content } of Object.values(parts)) files.set(file, svg(at, content));
+}
 for (const good of Object.values(GOODS)) files.set(good.name, goodSvg(good));
 
 rmSync(join(target, 'svg'), { recursive: true, force: true });
@@ -355,6 +393,8 @@ const entries = NAMES.map((name) => {
   const extra = plane ? `, plane: '${path(plane)}'` : '';
   return `export const ${name}: FigureData = { image: ${name}Svg, size: [${width}, ${height}], bounds: [${bounds.join(', ')}]${extra} };`;
 });
+const pieceEntry = ([name, { file, at }]: [string, Piece]) =>
+  `${name}: { image: ${file}Svg, at: [${at.join(', ')}] },`;
 const listFile = join(target, 'figures.generated.ts');
 /** Schreibt eine erzeugte Datei so, wie Prettier sie im Repo erwartet. */
 const write = async (file: string, content: string) =>
@@ -398,13 +438,21 @@ export const TOWERS = { muenster: lambertiSvg, koeln: koelnerDomSvg } as const s
 /** Die Kiepe mit allen sechs Waren. */
 export const BASKET: StaticImageData = kiepeVollSvg;
 
-/** Die Abendszene in Lagen, jede mit ihrem Platz auf der Leinwand: links, oben, Breite, Höhe. */
+/** Ein Teil einer Szene mit seinem Platz auf der Leinwand: links, oben, Breite, Höhe. */
+export interface ScenePiece {
+  image: StaticImageData;
+  at: readonly [number, number, number, number];
+}
+
+/** Die Abendszene in Lagen. */
 export const EVENING = {
-  ${pieces.map(([name, { file, at }]) => `${name}: { image: ${file}Svg, at: [${at.join(', ')}] },`).join('\n  ')}
-} as const satisfies Record<
-  string,
-  { image: StaticImageData; at: readonly [number, number, number, number] }
->;
+  ${pieces.map(pieceEntry).join('\n  ')}
+} as const satisfies Record<string, ScenePiece>;
+
+/** Die Räume hinter der Ladentür, jeder in Lagen. */
+export const ROOMS = {
+  ${scenes.map(([room, parts]) => `${room}: { ${Object.entries(parts).map(pieceEntry).join(' ')} },`).join('\n  ')}
+} as const satisfies Record<string, Record<string, ScenePiece>>;
 
 /** Ware aus der Kiepe je Kategorie. */
 export const GOODS: Record<OfferCategory, StaticImageData> = {

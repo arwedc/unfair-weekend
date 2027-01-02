@@ -39,6 +39,20 @@ import abendVorneSvg from './svg/abendVorne.svg';
 import abendDeckeSvg from './svg/abendDecke.svg';
 import abendKatzeSvg from './svg/abendKatze.svg';
 import abendKatzeSchlaeftSvg from './svg/abendKatzeSchlaeft.svg';
+import raumPotteryBackSvg from './svg/raumPotteryBack.svg';
+import raumBoulderingBackSvg from './svg/raumBoulderingBack.svg';
+import raumBoulderingMatSvg from './svg/raumBoulderingMat.svg';
+import raumTapasBackSvg from './svg/raumTapasBack.svg';
+import raumTapasTableSvg from './svg/raumTapasTable.svg';
+import raumConcertBackSvg from './svg/raumConcertBack.svg';
+import raumConcertCrowdSvg from './svg/raumConcertCrowd.svg';
+import raumPaddlingSkylineSvg from './svg/raumPaddlingSkyline.svg';
+import raumPaddlingBankSvg from './svg/raumPaddlingBank.svg';
+import raumPaddlingCanoeSvg from './svg/raumPaddlingCanoe.svg';
+import raumPaddlingWavesSvg from './svg/raumPaddlingWaves.svg';
+import raumPaddlingRipplesSvg from './svg/raumPaddlingRipples.svg';
+import raumPaddlingDuckSvg from './svg/raumPaddlingDuck.svg';
+import raumPaddlingPaddleSvg from './svg/raumPaddlingPaddle.svg';
 import wareKochenSvg from './svg/wareKochen.svg';
 import wareSportSvg from './svg/wareSport.svg';
 import wareKreativSvg from './svg/wareKreativ.svg';
@@ -172,7 +186,13 @@ export const TOWERS = { muenster: lambertiSvg, koeln: koelnerDomSvg } as const s
 /** Die Kiepe mit allen sechs Waren. */
 export const BASKET: StaticImageData = kiepeVollSvg;
 
-/** Die Abendszene in Lagen, jede mit ihrem Platz auf der Leinwand: links, oben, Breite, Höhe. */
+/** Ein Teil einer Szene mit seinem Platz auf der Leinwand: links, oben, Breite, Höhe. */
+export interface ScenePiece {
+  image: StaticImageData;
+  at: readonly [number, number, number, number];
+}
+
+/** Die Abendszene in Lagen. */
 export const EVENING = {
   shade: { image: abendSchattenSvg, at: [0, -470, 1216, 470] },
   shadeNight: { image: abendSchattenNachtSvg, at: [0, -470, 1216, 470] },
@@ -181,10 +201,33 @@ export const EVENING = {
   blanket: { image: abendDeckeSvg, at: [128, -96, 104, 74] },
   cat: { image: abendKatzeSvg, at: [168, -156, 80, 89] },
   catAsleep: { image: abendKatzeSchlaeftSvg, at: [104, -96, 80, 45] },
-} as const satisfies Record<
-  string,
-  { image: StaticImageData; at: readonly [number, number, number, number] }
->;
+} as const satisfies Record<string, ScenePiece>;
+
+/** Die Räume hinter der Ladentür, jeder in Lagen. */
+export const ROOMS = {
+  pottery: { back: { image: raumPotteryBackSvg, at: [-140, -438, 849, 438] } },
+  bouldering: {
+    back: { image: raumBoulderingBackSvg, at: [-140, -431, 849, 431] },
+    mat: { image: raumBoulderingMatSvg, at: [190, -54, 244, 32] },
+  },
+  tapas: {
+    back: { image: raumTapasBackSvg, at: [-140, -393, 865, 393] },
+    table: { image: raumTapasTableSvg, at: [-24, -176, 608, 162] },
+  },
+  concert: {
+    back: { image: raumConcertBackSvg, at: [-140, -355, 855, 355] },
+    crowd: { image: raumConcertCrowdSvg, at: [-52, -98, 290, 98] },
+  },
+  paddling: {
+    skyline: { image: raumPaddlingSkylineSvg, at: [24, -166, 1324, 170] },
+    bank: { image: raumPaddlingBankSvg, at: [0, -121, 849, 121] },
+    canoe: { image: raumPaddlingCanoeSvg, at: [57, -134, 534, 106] },
+    waves: { image: raumPaddlingWavesSvg, at: [-236, -63, 1056, 63] },
+    ripples: { image: raumPaddlingRipplesSvg, at: [-236, -27, 1056, 27] },
+    duck: { image: raumPaddlingDuckSvg, at: [-4, 26, 69, 69] },
+    paddle: { image: raumPaddlingPaddleSvg, at: [-18, -103, 36, 226] },
+  },
+} as const satisfies Record<string, Record<string, ScenePiece>>;
 
 /** Ware aus der Kiepe je Kategorie. */
 export const GOODS: Record<OfferCategory, StaticImageData> = {

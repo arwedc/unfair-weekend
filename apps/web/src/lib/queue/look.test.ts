@@ -1,16 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PARTS } from '@/components/figures/people-parts.generated';
 import { PALETTE, SLOTS } from '@/components/figures/people.generated';
-import {
-  decodeLook,
-  encodeLook,
-  HEADSCARF,
-  LOOK_PARTS,
-  lookColors,
-  lookParts,
-  nextLook,
-  randomLook,
-} from './look';
+import { decodeLook, encodeLook, handsFree, lookColors, lookParts, randomLook } from './look';
 
 // Die Zeichnungen sind nur für den Server, der Test läuft außerhalb von Next.js.
 vi.mock('server-only', () => ({}));
@@ -39,6 +30,10 @@ describe('Aussehen in der Schlange', () => {
     }
   });
 
+  it('ändert mit freien Händen nur die Haltung', () => {
+    expect(decodeLook(handsFree('4031502'))).toEqual({ ...decodeLook('4031502'), pose: 0 });
+  });
+
   it('zufällige Personen passen zur Datenbank und wechseln beim Würfeln sichtbar', () => {
     const random = seeded(7);
     let previous = randomLook(undefined, random);
@@ -49,47 +44,6 @@ describe('Aussehen in der Schlange', () => {
       expect(decodeLook(next).outfit).not.toBe(decodeLook(previous).outfit);
       previous = next;
     }
-  });
-
-  it('wechselt beim Umziehen nur das eine Teil und kommt reihum wieder an', () => {
-    const start = encodeLook({ pose: 1, top: 0, head: 3, skin: 1, hair: 2, outfit: 3, legs: 1 });
-    const mayChange = {
-      head: 'head',
-      hair: 'hair',
-      skin: 'skin',
-      top: 'top outfit pose',
-      legs: 'legs',
-    };
-    for (const part of LOOK_PARTS) {
-      const seen = new Set<string>();
-      let code = start;
-      do {
-        const before = decodeLook(code);
-        code = nextLook(code, part);
-        const after = decodeLook(code);
-        for (const key of Object.keys(before) as (keyof typeof before)[]) {
-          if (!mayChange[part].includes(key))
-            expect(after[key], `${part}: ${key}`).toBe(before[key]);
-        }
-        expect(seen.has(code), `${part}: ${code} doppelt`).toBe(false);
-        seen.add(code);
-      } while (code !== start);
-      expect(seen.size).toBeGreaterThanOrEqual(part === 'legs' ? 3 : 4);
-    }
-  });
-
-  it('bleibt auch bei einer eintönigen Person nicht hängen', () => {
-    const dull = encodeLook({ pose: 0, top: 0, head: 0, skin: 0, hair: 0, outfit: 6, legs: 0 });
-    for (const part of LOOK_PARTS) expect(nextLook(dull, part)).not.toBe(dull);
-  });
-
-  it('nur unter dem Kopftuch sieht man keine Haare', () => {
-    const bald = Object.entries(PARTS)
-      .filter(
-        ([name, shapes]) => /^head\d$/.test(name) && !shapes.some(([fill]) => fill === 'hair'),
-      )
-      .map(([name]) => name);
-    expect(bald).toEqual([`head${HEADSCARF}`]);
   });
 
   it('kennt alle Farben der Zeichnungen', () => {
