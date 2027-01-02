@@ -5,7 +5,7 @@
  * Function-Secrets:
  *   EMAIL_PROVIDER   brevo oder resend
  *   EMAIL_API_KEY    Schlüssel des Dienstes
- *   EMAIL_FROM       Kiepn <hallo@…>, Domain muss beim Dienst bestätigt sein
+ *   EMAIL_FROM       Hereinspaziert <hallo@…>, Domain muss beim Dienst bestätigt sein
  *   EMAIL_REPLY_TO   optional: Postfach für Antworten (Widersprüche landen hier)
  *   EMAIL_OPERATOR   optional: Pflichtangaben für die Fußzeile
  *   EMAIL_ONLY_TO    optional: Nur diese Adressen oder @domains anschreiben, mit
@@ -47,7 +47,7 @@ export function readConfig(env: Env): EmailConfig {
   return {
     provider,
     apiKey: required('EMAIL_API_KEY'),
-    from: { name: from[1]?.trim() || 'Kiepn', email: from[2] },
+    from: { name: from[1]?.trim() || 'Hereinspaziert', email: from[2] },
     replyTo: env('EMAIL_REPLY_TO')?.trim() || null,
     onlyTo: (env('EMAIL_ONLY_TO') ?? '')
       .split(',')

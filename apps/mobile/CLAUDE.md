@@ -70,7 +70,7 @@ scripts/figures/    Zeichnungen der Figuren als Code, build.mjs macht daraus fig
 Leitbild: Der Kiepenkerl trägt Erlebnisse durch die Stadt. Flache, gesichtslose Figuren mit versetztem Schatten, große Farbflächen, kräftige Schrift, viel Weiß.
 
 - **Farbrollen:** Gold = Fläche, Auswahl, Preis. Tinte (`ink`) = Text und Aktionen, auch die Haupt-Buttons. Koralle (`colors.spark`) = läuft gerade, knapp, Herz. Sand (`soft`) = ruhige Flächen. Auf Gold steht nie weißer Text.
-- **Bogen:** An Flächen und Fotos ist genau eine Ecke groß und rund, wie die Kiepe im Logo. Immer über `arcCorners(…)`, eine pro Element.
+- **Bogen:** An Flächen und Fotos ist genau eine Ecke groß und rund, wie das h im Logo. Immer über `arcCorners(…)`, eine pro Element.
 - **Geteiltes Schild:** links Gold mit dem Preis, rechts Tinte mit Rabatt oder Aktion (`PriceTag`, `BuyBar`). Preise nirgends anders gestalten.
 - **Figuren** gehören zu Momenten: Start, leer, Fehler, Erfolg, Stufen, Kategorien. Einstellungen und Rechtliches bleiben reine Typografie. Zustände bauen immer auf `EmptyState` bzw. `LoadError` auf.
 - **Waren aus der Kiepe** (Brot, Schläger, Pinsel …) stehen für die Kategorien und sind überall dieselben: Nadeln der Karte, Suchvorschläge, „Deine Kiepe“.

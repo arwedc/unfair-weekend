@@ -9,7 +9,7 @@ import { getT } from '@/lib/i18n/locale';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  const title = { absolute: `Kiepn · ${t.home.metaTitle}` };
+  const title = { absolute: `Hereinspaziert · ${t.home.metaTitle}` };
   const description = t.home.metaDescription;
   return {
     title,
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Startseite für Unternehmen: erklärt, was Kiepn ist und wie man mitmacht. Wer schon
+ * Startseite für Unternehmen: erklärt, was Hereinspaziert ist und wie man mitmacht. Wer schon
  * angemeldet ist, landet durch `proxy.ts` direkt in seinem Bereich.
  */
 export default async function HomePage() {

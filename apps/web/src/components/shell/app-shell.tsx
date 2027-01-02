@@ -33,7 +33,7 @@ export async function AppShell({ area, children }: { area: ShellArea; children: 
       </a>
 
       <header className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-border-subtle bg-surface-default px-4 py-6 lg:flex print:hidden">
-        <div className="flex items-center justify-between gap-2 pl-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 pl-2">
           <LogoLink href={AREA_HOME[area]} label={homeLabel} />
           {area === 'admin' ? areaBadge : null}
         </div>

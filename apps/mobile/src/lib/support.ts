@@ -11,7 +11,7 @@ export const SUPPORT_EMAIL = env.contactEmail;
 /** Version und Gerät. Steht sichtbar am Ende der E-Mail, damit wir Probleme nachstellen können. */
 function deviceInfo(): string {
   const system = [Device.osName, Device.osVersion].filter(Boolean).join(' ');
-  return [`Kiepn ${Constants.expoConfig?.version ?? ''}`.trim(), Device.modelName, system]
+  return [`Hereinspaziert ${Constants.expoConfig?.version ?? ''}`.trim(), Device.modelName, system]
     .filter(Boolean)
     .join(' · ');
 }

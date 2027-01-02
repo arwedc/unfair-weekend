@@ -19,12 +19,17 @@ export function StructuredData({
     '@graph': [
       ...(site
         ? [
-            { '@type': 'Organization', '@id': `${site}/#kiepn`, name: 'Kiepn', url: site },
+            {
+              '@type': 'Organization',
+              '@id': `${site}/#hereinspaziert`,
+              name: 'Hereinspaziert',
+              url: site,
+            },
             {
               '@type': 'WebSite',
-              name: 'Kiepn',
+              name: 'Hereinspaziert',
               url: site,
-              publisher: { '@id': `${site}/#kiepn` },
+              publisher: { '@id': `${site}/#hereinspaziert` },
             },
           ]
         : []),
@@ -40,7 +45,7 @@ export function StructuredData({
         ? [
             {
               '@type': 'MobileApplication',
-              name: 'Kiepn',
+              name: 'Hereinspaziert',
               applicationCategory: 'LifestyleApplication',
               operatingSystem: [app.ios && 'iOS', app.android && 'Android']
                 .filter(Boolean)

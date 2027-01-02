@@ -3,8 +3,8 @@ import { getMessages } from '@/lib/i18n/messages';
 import { onlyOneStore, openFaq } from './texts';
 
 const t = getMessages('de');
-const ios = 'https://apps.apple.com/de/app/kiepn/id1';
-const android = 'https://play.google.com/store/apps/details?id=kiepn';
+const ios = 'https://apps.apple.com/de/app/hereinspaziert/id1';
+const android = 'https://play.google.com/store/apps/details?id=hereinspaziert';
 
 describe('onlyOneStore', () => {
   it('weist darauf hin, solange es die App erst in einem Store gibt', () => {

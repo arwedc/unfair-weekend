@@ -14,7 +14,7 @@ import { useFieldErrors } from '@/lib/use-field-errors';
 import { useFormAction } from '@/lib/use-form-action';
 
 /**
- * Eine Bewertung dem Kiepn-Team melden. Danach steht hier statt des Knopfs, dass die Meldung
+ * Eine Bewertung dem Hereinspaziert-Team melden. Danach steht hier statt des Knopfs, dass die Meldung
  * angekommen ist und später, dass sie geprüft wurde.
  */
 export function ReportReview({

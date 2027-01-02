@@ -13,7 +13,9 @@ export async function generateMetadata({
 }: PageProps<'/platz/[nummer]'>): Promise<Metadata> {
   const [{ nummer }, { t }] = await Promise.all([params, getT()]);
   const number = readPlaceNumber(nummer);
-  const title = { absolute: number ? `${t.start.ticket.invited(number)} · Kiepn` : 'Kiepn' };
+  const title = {
+    absolute: number ? `${t.start.ticket.invited(number)} · Hereinspaziert` : 'Hereinspaziert',
+  };
   const description = t.start.metaDescription;
   return {
     title,

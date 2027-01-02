@@ -38,7 +38,7 @@ const FIRST = stanceOf(LYING);
 /**
  * So geht’s: ein Abend zum Anfassen. Links liegt die eigene Figur auf der Couch, rechts ist im
  * Kochkurs noch ein Platz frei. Man zieht sie hinüber, und auf dem Weg passiert alles, was man bei
- * Kiepn tun muss. Ohne Ziehen geht es über „Code holen“ und die Uhrzeiten.
+ * Hereinspaziert tun muss. Ohne Ziehen geht es über „Code holen“ und die Uhrzeiten.
  */
 export function Evening({
   text,

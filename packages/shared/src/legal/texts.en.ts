@@ -22,14 +22,14 @@ const imprint = (f: LegalFacts): LegalText => ({
             ...(f.vatId ? [{ label: 'VAT ID', value: f.vatId }] : []),
           ],
         },
-        'This legal notice covers the Kiepn app and this website.',
+        'This legal notice covers the Hereinspaziert app and this website.',
       ],
     },
     {
       id: 'kontakt',
       title: 'Contact for users and authorities',
       blocks: [
-        `Write to us at ${f.email}. This is also the single point of contact under Articles 11 and 12 of the Digital Services Act (DSA), both for everyone who uses Kiepn and for authorities. A human reads your message. We answer in German and English.`,
+        `Write to us at ${f.email}. This is also the single point of contact under Articles 11 and 12 of the Digital Services Act (DSA), both for everyone who uses Hereinspaziert and for authorities. A human reads your message. We answer in German and English.`,
       ],
     },
     {
@@ -67,7 +67,7 @@ const imprint = (f: LegalFacts): LegalText => ({
 const privacy = (f: LegalFacts): LegalText => ({
   title: 'Privacy policy',
   intro:
-    'This page explains which data we process when you use the Kiepn app or our website, what we need it for and what you can decide.',
+    'This page explains which data we process when you use the Hereinspaziert app or our website, what we need it for and what you can decide.',
   sections: [
     {
       id: 'kurz',
@@ -172,7 +172,7 @@ const privacy = (f: LegalFacts): LegalText => ({
       title: 'Statistics',
       blocks: [
         'We count how often offers are viewed and how often codes are claimed, cancelled and redeemed. Partners only see totals. If you are signed in, we link a view to your account so that it is not counted twice. We delete this link after 90 days, and only the number remains.',
-        'The basis is our legitimate interest in improving Kiepn and showing partners what their offers achieve (Art. 6(1)(f) GDPR).',
+        'The basis is our legitimate interest in improving Hereinspaziert and showing partners what their offers achieve (Art. 6(1)(f) GDPR).',
       ],
     },
     {
@@ -311,7 +311,7 @@ const privacy = (f: LegalFacts): LegalText => ({
       id: 'aenderungen',
       title: 'Changes',
       blocks: [
-        'If something changes at Kiepn, we update this text. We announce important changes in advance in the app or by email.',
+        'If something changes at Hereinspaziert, we update this text. We announce important changes in advance in the app or by email.',
       ],
     },
   ],
@@ -334,14 +334,14 @@ const ranking = [
 const terms = (f: LegalFacts): LegalText => ({
   title: 'Terms of use',
   intro:
-    'These rules apply when you use the Kiepn app. For businesses, the [partner terms](partnerbedingungen) apply.',
+    'These rules apply when you use the Hereinspaziert app. For businesses, the [partner terms](partnerbedingungen) apply.',
   sections: [
     {
       id: 'worum',
       title: 'What this is about',
       blocks: [
-        'Kiepn shows short-notice, discounted offers from businesses in your city, our partners. You get a code in the app, go there and pay the reduced price on site. The app and the codes are free of charge.',
-        `Kiepn is run by ${f.name}. You will find all details in the [legal notice](impressum).`,
+        'Hereinspaziert shows short-notice, discounted offers from businesses in your city, our partners. You get a code in the app, go there and pay the reduced price on site. The app and the codes are free of charge.',
+        `Hereinspaziert is run by ${f.name}. You will find all details in the [legal notice](impressum).`,
       ],
     },
     {
@@ -406,7 +406,7 @@ const terms = (f: LegalFacts): LegalText => ({
           'insults, hate, threats, deliberate falsehoods and advertising in reviews',
           'publishing other people’s data',
           'selling codes or getting them in bulk with software',
-          'disrupting or bypassing the technology behind Kiepn',
+          'disrupting or bypassing the technology behind Hereinspaziert',
         ],
       ],
     },
@@ -429,7 +429,7 @@ const terms = (f: LegalFacts): LegalText => ({
       id: 'verfuegbarkeit',
       title: 'If something does not work',
       blocks: [
-        'We do our best but cannot promise that Kiepn is always available. We may change or discontinue features. Codes you already have remain valid.',
+        'We do our best but cannot promise that Hereinspaziert is always available. We may change or discontinue features. Codes you already have remain valid.',
       ],
     },
     {
@@ -437,7 +437,7 @@ const terms = (f: LegalFacts): LegalText => ({
       title: 'Liability',
       blocks: [
         'We are liable without limit for intent and gross negligence, for injury to life, body or health and under the German Product Liability Act.',
-        'In cases of slight negligence, we are only liable if we breach a duty that you must be able to rely on when using Kiepn, and only for damage that is typically to be expected.',
+        'In cases of slight negligence, we are only liable if we breach a duty that you must be able to rely on when using Hereinspaziert, and only for damage that is typically to be expected.',
       ],
     },
     {
@@ -460,7 +460,7 @@ const terms = (f: LegalFacts): LegalText => ({
 
 const partnerTerms = (f: LegalFacts): LegalText => ({
   title: 'Partner terms',
-  intro: `These terms apply between ${f.name} (“we”) and businesses that publish offers on Kiepn (“partner” or “you”). For guests, the [terms of use](nutzungsbedingungen) apply.`,
+  intro: `These terms apply between ${f.name} (“we”) and businesses that publish offers on Hereinspaziert (“partner” or “you”). For guests, the [terms of use](nutzungsbedingungen) apply.`,
   sections: [
     {
       id: 'geltung',
@@ -519,7 +519,7 @@ const partnerTerms = (f: LegalFacts): LegalText => ({
       id: 'inhalte',
       title: 'Texts, pictures and logo',
       blocks: [
-        'What you upload remains yours. You allow us to show it in the app, on the website and in our advertising for Kiepn, and to resize or crop it for this purpose. We do not pay for this, and the permission ends with the contract.',
+        'What you upload remains yours. You allow us to show it in the app, on the website and in our advertising for Hereinspaziert, and to resize or crop it for this purpose. We do not pay for this, and the permission ends with the contract.',
         'Only upload what you are allowed to use. If people are recognisable, you need their consent.',
       ],
     },
@@ -544,7 +544,7 @@ const partnerTerms = (f: LegalFacts): LegalText => ({
       blocks: [
         'In the portal you see your offers, the guest lists (first name, first letter of the last name, seats, code and status), your reviews and totals such as views and redeemed codes. You do not get guests’ email addresses.',
         'You only use guest lists for the event in question. You destroy printouts and copies afterwards. You are responsible for whatever you do with data yourself.',
-        'We see the same data and use it to run and improve Kiepn. We only pass it on to service providers who work for us. You no longer have access to the data after the contract ends. Tell us beforehand if you need anything.',
+        'We see the same data and use it to run and improve Hereinspaziert. We only pass it on to service providers who work for us. You no longer have access to the data after the contract ends. Tell us beforehand if you need anything.',
       ],
     },
     {
@@ -597,7 +597,7 @@ const partnerTerms = (f: LegalFacts): LegalText => ({
       id: 'aenderungen',
       title: 'Changes to these terms',
       blocks: [
-        'We send you changes by email at least 15 days in advance, earlier for major changes. If you do not agree, you can end the contract before then. If you continue to use Kiepn afterwards, the new terms apply.',
+        'We send you changes by email at least 15 days in advance, earlier for major changes. If you do not agree, you can end the contract before then. If you continue to use Hereinspaziert afterwards, the new terms apply.',
       ],
     },
     {

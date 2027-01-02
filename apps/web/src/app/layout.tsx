@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     // Für das Vorschaubild geteilter Links. Ohne eingetragene Adresse gilt der Standard von Next.
     ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-    title: { default: t.common.appTitle, template: '%s · Kiepn' },
+    title: { default: t.common.appTitle, template: '%s · Hereinspaziert' },
     description: t.common.appDescription,
   };
 }

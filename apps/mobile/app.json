@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kiepn",
+    "name": "Hereinspaziert",
     "slug": "unfair-weekend",
     "version": "0.1.0",
     "runtimeVersion": { "policy": "appVersion" },
@@ -10,6 +10,10 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFFFFF",
     "ios": {
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-dark.png"
+      },
       "supportsTablet": false,
       "bundleIdentifier": "de.unfairweekend.app",
       "usesAppleSignIn": true,

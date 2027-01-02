@@ -76,7 +76,7 @@ export default {
           row.email,
           renderEmail(content, row.locale, config.footer),
           {
-            idempotencyKey: `kiepn-outbox-${row.outbox_id}`,
+            idempotencyKey: `hereinspaziert-outbox-${row.outbox_id}`,
           },
         );
         if (result.ok) {

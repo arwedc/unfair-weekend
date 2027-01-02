@@ -88,7 +88,7 @@ export const profileDe = {
     close: 'Antwort ausblenden',
     items: [
       {
-        q: 'Was ist Kiepn?',
+        q: 'Was ist Hereinspaziert?',
         a: 'Lokale Anbieter stellen hier kurzfristig Plätze zum Sonderpreis ein, zum Beispiel Kochkurse, Yoga oder Kultur. Du sicherst dir einen Platz per Code und gehst einfach hin.',
       },
       {
@@ -138,7 +138,7 @@ export const profileDe = {
     intro:
       'Frag uns, was du wissen willst, oder sag uns, was besser laufen könnte. Auch wenn dir ein Angebot oder eine Bewertung komisch vorkommt.',
     write: 'E-Mail schreiben',
-    subject: 'Frage zur Kiepn-App',
+    subject: 'Frage zur Hereinspaziert-App',
     noMailApp: (address: string) =>
       `Auf diesem Gerät ist keine Mail-App eingerichtet. Schreib uns an ${address}.`,
     address: 'Unsere Adresse',
@@ -232,7 +232,7 @@ export const profileEn: Widen<typeof profileDe> = {
     close: 'Hide answer',
     items: [
       {
-        q: 'What is Kiepn?',
+        q: 'What is Hereinspaziert?',
         a: 'Local businesses offer last-minute spots at a special price, for example cooking classes, yoga or culture. You grab a spot with a code and just go.',
       },
       {
@@ -282,7 +282,7 @@ export const profileEn: Widen<typeof profileDe> = {
     intro:
       "Ask us anything or tell us what could work better. Also if an offer or a review doesn't seem right.",
     write: 'Write an email',
-    subject: 'Question about the Kiepn app',
+    subject: 'Question about the Hereinspaziert app',
     noMailApp: (address) =>
       `There is no mail app set up on this device. Write to us at ${address}.`,
     address: 'Our address',

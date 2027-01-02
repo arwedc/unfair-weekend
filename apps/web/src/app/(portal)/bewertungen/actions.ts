@@ -13,7 +13,7 @@ export interface ReportState {
   formError?: string;
 }
 
-/** Meldet eine Bewertung dem Kiepn-Team (`report_review`). Zweimal melden ist kein Fehler. */
+/** Meldet eine Bewertung dem Hereinspaziert-Team (`report_review`). Zweimal melden ist kein Fehler. */
 export async function reportReviewAction(
   _prev: ReportState,
   formData: FormData,

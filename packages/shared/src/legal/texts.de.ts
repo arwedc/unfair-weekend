@@ -26,14 +26,14 @@ const imprint = (f: LegalFacts): LegalText => ({
             ...(f.vatId ? [{ label: 'Umsatzsteuer-ID', value: f.vatId }] : []),
           ],
         },
-        'Das Impressum gilt für die Kiepn-App und für diese Website.',
+        'Das Impressum gilt für die Hereinspaziert-App und für diese Website.',
       ],
     },
     {
       id: 'kontakt',
       title: 'Kontakt für Nutzer und Behörden',
       blocks: [
-        `Schreib uns an ${f.email}. Das ist auch die zentrale Kontaktstelle nach Artikel 11 und 12 des Gesetzes über digitale Dienste (DSA), für alle, die Kiepn nutzen, genauso wie für Behörden. Deine Nachricht liest ein Mensch. Wir antworten auf Deutsch und Englisch.`,
+        `Schreib uns an ${f.email}. Das ist auch die zentrale Kontaktstelle nach Artikel 11 und 12 des Gesetzes über digitale Dienste (DSA), für alle, die Hereinspaziert nutzen, genauso wie für Behörden. Deine Nachricht liest ein Mensch. Wir antworten auf Deutsch und Englisch.`,
       ],
     },
     {
@@ -71,7 +71,7 @@ const imprint = (f: LegalFacts): LegalText => ({
 const privacy = (f: LegalFacts): LegalText => ({
   title: 'Datenschutzerklärung',
   intro:
-    'Hier steht, welche Daten wir verarbeiten, wenn du die Kiepn-App oder unsere Website nutzt, wofür wir sie brauchen und was du bestimmen kannst.',
+    'Hier steht, welche Daten wir verarbeiten, wenn du die Hereinspaziert-App oder unsere Website nutzt, wofür wir sie brauchen und was du bestimmen kannst.',
   sections: [
     {
       id: 'kurz',
@@ -176,7 +176,7 @@ const privacy = (f: LegalFacts): LegalText => ({
       title: 'Statistik',
       blocks: [
         'Wir zählen, wie oft Angebote angesehen und Codes geholt, storniert und eingelöst werden. Partner sehen davon nur Summen. Bist du angemeldet, merken wir uns bei einem Aufruf dein Konto, damit er nicht doppelt zählt. Nach 90 Tagen löschen wir diese Verbindung, dann bleibt nur die Zahl.',
-        'Grundlage ist unser berechtigtes Interesse, Kiepn zu verbessern und Partnern zu zeigen, was ihre Angebote bringen (Art. 6 Abs. 1 Buchst. f DSGVO).',
+        'Grundlage ist unser berechtigtes Interesse, Hereinspaziert zu verbessern und Partnern zu zeigen, was ihre Angebote bringen (Art. 6 Abs. 1 Buchst. f DSGVO).',
       ],
     },
     {
@@ -315,7 +315,7 @@ const privacy = (f: LegalFacts): LegalText => ({
       id: 'aenderungen',
       title: 'Änderungen',
       blocks: [
-        'Ändert sich etwas an Kiepn, passen wir diesen Text an. Wichtige Änderungen kündigen wir dir vorher in der App oder per E-Mail an.',
+        'Ändert sich etwas an Hereinspaziert, passen wir diesen Text an. Wichtige Änderungen kündigen wir dir vorher in der App oder per E-Mail an.',
       ],
     },
   ],
@@ -339,13 +339,13 @@ const ranking = [
 const terms = (f: LegalFacts): LegalText => ({
   title: 'Nutzungsbedingungen',
   intro:
-    'Diese Regeln gelten, wenn du die Kiepn-App nutzt. Für Betriebe gelten die [Partnerbedingungen](partnerbedingungen).',
+    'Diese Regeln gelten, wenn du die Hereinspaziert-App nutzt. Für Betriebe gelten die [Partnerbedingungen](partnerbedingungen).',
   sections: [
     {
       id: 'worum',
       title: 'Worum es geht',
       blocks: [
-        'Kiepn zeigt kurzfristige, vergünstigte Angebote von Betrieben in deiner Stadt, unseren Partnern. Du holst dir in der App einen Code, gehst hin und bezahlst vor Ort den vergünstigten Preis. Für die App und die Codes bezahlst du nichts.',
+        'Hereinspaziert zeigt kurzfristige, vergünstigte Angebote von Betrieben in deiner Stadt, unseren Partnern. Du holst dir in der App einen Code, gehst hin und bezahlst vor Ort den vergünstigten Preis. Für die App und die Codes bezahlst du nichts.',
         `Betreiber ist ${f.name}. Alle Angaben stehen im [Impressum](impressum).`,
       ],
     },
@@ -411,7 +411,7 @@ const terms = (f: LegalFacts): LegalText => ({
           'Beleidigungen, Hass, Drohungen, bewusst Falsches und Werbung in Bewertungen',
           'Daten anderer Menschen veröffentlichen',
           'Codes verkaufen oder mit Programmen massenhaft holen',
-          'die Technik von Kiepn stören oder umgehen',
+          'die Technik von Hereinspaziert stören oder umgehen',
         ],
       ],
     },
@@ -434,7 +434,7 @@ const terms = (f: LegalFacts): LegalText => ({
       id: 'verfuegbarkeit',
       title: 'Wenn etwas nicht läuft',
       blocks: [
-        'Wir geben uns Mühe, können aber nicht versprechen, dass Kiepn immer erreichbar ist. Wir können Funktionen ändern oder einstellen. Codes, die du schon hast, bleiben gültig.',
+        'Wir geben uns Mühe, können aber nicht versprechen, dass Hereinspaziert immer erreichbar ist. Wir können Funktionen ändern oder einstellen. Codes, die du schon hast, bleiben gültig.',
       ],
     },
     {
@@ -442,7 +442,7 @@ const terms = (f: LegalFacts): LegalText => ({
       title: 'Haftung',
       blocks: [
         'Wir haften ohne Grenze bei Vorsatz und grober Fahrlässigkeit, bei Schäden an Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz.',
-        'Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine Pflicht verletzen, auf die du dich bei Kiepn verlassen können musst, und nur für Schäden, mit denen man dabei typischerweise rechnet.',
+        'Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine Pflicht verletzen, auf die du dich bei Hereinspaziert verlassen können musst, und nur für Schäden, mit denen man dabei typischerweise rechnet.',
       ],
     },
     {
@@ -465,7 +465,7 @@ const terms = (f: LegalFacts): LegalText => ({
 
 const partnerTerms = (f: LegalFacts): LegalText => ({
   title: 'Partnerbedingungen',
-  intro: `Diese Bedingungen gelten zwischen ${f.name} („wir“) und Betrieben, die auf Kiepn Angebote einstellen („Partner“ oder „du“). Für Gäste gelten die [Nutzungsbedingungen](nutzungsbedingungen).`,
+  intro: `Diese Bedingungen gelten zwischen ${f.name} („wir“) und Betrieben, die auf Hereinspaziert Angebote einstellen („Partner“ oder „du“). Für Gäste gelten die [Nutzungsbedingungen](nutzungsbedingungen).`,
   sections: [
     {
       id: 'geltung',
@@ -524,7 +524,7 @@ const partnerTerms = (f: LegalFacts): LegalText => ({
       id: 'inhalte',
       title: 'Texte, Bilder und Logo',
       blocks: [
-        'Was du hochlädst, gehört weiter dir. Du erlaubst uns, es in der App, auf der Website und in unserer Werbung für Kiepn zu zeigen und dafür zu verkleinern oder zuzuschneiden. Dafür zahlen wir nichts, und die Erlaubnis endet mit dem Vertrag.',
+        'Was du hochlädst, gehört weiter dir. Du erlaubst uns, es in der App, auf der Website und in unserer Werbung für Hereinspaziert zu zeigen und dafür zu verkleinern oder zuzuschneiden. Dafür zahlen wir nichts, und die Erlaubnis endet mit dem Vertrag.',
         'Lade nur hoch, was du verwenden darfst. Sind Menschen zu erkennen, brauchst du ihr Einverständnis.',
       ],
     },
@@ -549,7 +549,7 @@ const partnerTerms = (f: LegalFacts): LegalText => ({
       blocks: [
         'Du siehst im Portal deine Angebote, die Gästelisten (Vorname, erster Buchstabe des Nachnamens, Plätze, Code und Stand), deine Bewertungen und Summen wie Aufrufe und eingelöste Codes. E-Mail-Adressen von Gästen bekommst du nicht.',
         'Gästelisten nutzt du nur für den jeweiligen Termin. Ausdrucke und Kopien vernichtest du danach. Für das, was du selbst mit Daten machst, bist du verantwortlich.',
-        'Wir sehen dieselben Daten und nutzen sie, um Kiepn zu betreiben und zu verbessern. Weiter geben wir sie nur an Dienstleister, die für uns arbeiten. Nach dem Ende des Vertrags kommst du nicht mehr an die Daten. Sag vorher Bescheid, wenn du etwas brauchst.',
+        'Wir sehen dieselben Daten und nutzen sie, um Hereinspaziert zu betreiben und zu verbessern. Weiter geben wir sie nur an Dienstleister, die für uns arbeiten. Nach dem Ende des Vertrags kommst du nicht mehr an die Daten. Sag vorher Bescheid, wenn du etwas brauchst.',
       ],
     },
     {
@@ -602,7 +602,7 @@ const partnerTerms = (f: LegalFacts): LegalText => ({
       id: 'aenderungen',
       title: 'Änderungen dieser Bedingungen',
       blocks: [
-        'Änderungen schicken wir dir mindestens 15 Tage vorher per E-Mail, bei größeren Umstellungen früher. Bist du nicht einverstanden, kannst du bis dahin kündigen. Nutzt du Kiepn danach weiter, gelten die neuen Bedingungen.',
+        'Änderungen schicken wir dir mindestens 15 Tage vorher per E-Mail, bei größeren Umstellungen früher. Bist du nicht einverstanden, kannst du bis dahin kündigen. Nutzt du Hereinspaziert danach weiter, gelten die neuen Bedingungen.',
       ],
     },
     {

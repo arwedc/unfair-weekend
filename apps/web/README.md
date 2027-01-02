@@ -1,6 +1,6 @@
 # apps/web: Website für Nutzer, Partner und Admin (Next.js)
 
-Die Startseite erklärt Nutzern Kiepn, sammelt vor dem Start die Warteliste und führt danach in die App. Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
+Die Startseite erklärt Nutzern Hereinspaziert, sammelt vor dem Start die Warteliste und führt danach in die App. Partner legen hier Angebote an, lösen Codes ein und pflegen ihr Profil. Admins prüfen neue Standorte und Zahlungen. Nutzer buchen nur in der App.
 
 ## Start
 

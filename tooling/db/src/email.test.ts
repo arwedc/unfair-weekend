@@ -20,7 +20,7 @@ const FOOTER = { siteUrl: SITE, operator: 'Muster UG, Musterweg 1, Münster' };
 const ENV: Record<string, string> = {
   EMAIL_PROVIDER: 'brevo',
   EMAIL_API_KEY: 'geheim',
-  EMAIL_FROM: 'Kiepn <hallo@example.com>',
+  EMAIL_FROM: 'Hereinspaziert <hallo@example.com>',
   SITE_URL: 'https://example.com/',
 };
 const config = (extra: Record<string, string> = {}) =>
@@ -267,9 +267,9 @@ describe('Versanddienst', () => {
   it('fehlende Einstellungen nennen nur den Namen', () => {
     expect(() => config({ EMAIL_API_KEY: ' ' })).toThrow('SECRET_FEHLT: EMAIL_API_KEY');
     expect(() => config({ EMAIL_PROVIDER: 'x' })).toThrow('SECRET_UNGUELTIG: EMAIL_PROVIDER');
-    expect(() => config({ EMAIL_FROM: 'Kiepn' })).toThrow('SECRET_UNGUELTIG: EMAIL_FROM');
-    expect(config().from).toEqual({ name: 'Kiepn', email: 'hallo@example.com' });
-    expect(config({ EMAIL_FROM: 'hallo@example.com' }).from.name).toBe('Kiepn');
+    expect(() => config({ EMAIL_FROM: 'Hereinspaziert' })).toThrow('SECRET_UNGUELTIG: EMAIL_FROM');
+    expect(config().from).toEqual({ name: 'Hereinspaziert', email: 'hallo@example.com' });
+    expect(config({ EMAIL_FROM: 'hallo@example.com' }).from.name).toBe('Hereinspaziert');
     expect(config().footer.siteUrl).toBe(SITE);
   });
 
@@ -283,7 +283,7 @@ describe('Versanddienst', () => {
     expect(calls[0]?.url).toBe('https://api.brevo.com/v3/smtp/email');
     expect(calls[0]?.headers.get('api-key')).toBe('geheim');
     expect(calls[0]?.body).toEqual({
-      sender: { name: 'Kiepn', email: 'hallo@example.com' },
+      sender: { name: 'Hereinspaziert', email: 'hallo@example.com' },
       to: [{ email: 'a@b.de' }],
       replyTo: { email: 'post@example.com' },
       subject: 'S',
@@ -300,7 +300,10 @@ describe('Versanddienst', () => {
     });
     expect(calls[0]?.headers.get('authorization')).toBe('Bearer geheim');
     expect(calls[0]?.headers.get('idempotency-key')).toBe('k1');
-    expect(calls[0]?.body).toMatchObject({ from: 'Kiepn <hallo@example.com>', to: ['a@b.de'] });
+    expect(calls[0]?.body).toMatchObject({
+      from: 'Hereinspaziert <hallo@example.com>',
+      to: ['a@b.de'],
+    });
   });
 
   it('Fehler: aufhören bei Limit oder falschem Schlüssel, sonst nur diese Mail', async () => {

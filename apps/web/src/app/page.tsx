@@ -20,7 +20,7 @@ async function load(searchParams: PageProps<'/'>['searchParams']) {
 
 export async function generateMetadata({ searchParams }: PageProps<'/'>): Promise<Metadata> {
   const [{ open }, { t }] = await Promise.all([load(searchParams), getT()]);
-  const title = { absolute: `Kiepn · ${t.start.metaTitle}` };
+  const title = { absolute: `Hereinspaziert · ${t.start.metaTitle}` };
   const description = open ? t.start.open.metaDescription : t.start.metaDescription;
   const { src: url, width, height } = openPreview;
   // Vor dem Start gilt `opengraph-image.jpg` mit der Schlange vor dem Laden.

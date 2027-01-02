@@ -7,7 +7,7 @@ import type { Widen } from '../widen';
 export const homeDe = {
   metaTitle: 'Freie Plätze? Mach ein Angebot draus.',
   metaDescription:
-    'Mit Kiepn füllst du freie Plätze in Münster und Köln: Angebot anlegen, Code in der App, vor Ort einlösen.',
+    'Mit Hereinspaziert füllst du freie Plätze in Münster und Köln: Angebot anlegen, Code in der App, vor Ort einlösen.',
   nav: {
     label: 'Auf dieser Seite',
     footerLabel: 'Weitere Links',
@@ -27,7 +27,7 @@ export const homeDe = {
       marked: 'Angebot',
       after: 'draus.',
     },
-    text: 'Mit Kiepn bietest du freie Plätze kurzfristig und günstiger an, in Münster und Köln. Leute aus deiner Stadt holen sich in der App einen Code und lösen ihn bei dir ein.',
+    text: 'Mit Hereinspaziert bietest du freie Plätze kurzfristig und günstiger an, in Münster und Köln. Leute aus deiner Stadt holen sich in der App einen Code und lösen ihn bei dir ein.',
     note: 'Wir prüfen jeden Antrag persönlich.',
   },
   how: {
@@ -85,9 +85,9 @@ export const homeDe = {
     title: 'Passt zu dem, was du machst',
     text: 'Vom Kochkurs bis zur Massage: Hauptsache, die Leute kommen zu dir.',
   },
-  name: {
-    title: 'Kiepn kommt von Kiepe.',
-    text: 'So heißt der Korb, in dem Kiepenkerle früher ihre Waren auf dem Rücken in die Stadt trugen. Heute steckt darin, was du anbietest.',
+  basket: {
+    title: 'Was ist eigentlich eine Kiepe?',
+    text: 'So heißt der Korb, in dem Kiepenkerle früher ihre Waren auf dem Rücken in die Stadt trugen. Bei uns steckt darin, was du anbietest.',
   },
   faq: {
     title: 'Häufige Fragen',
@@ -129,7 +129,7 @@ export const homeDe = {
 export const homeEn: Widen<typeof homeDe> = {
   metaTitle: 'Empty spots? Turn them into an offer.',
   metaDescription:
-    'Fill empty spots in Münster and Cologne with Kiepn: create an offer, people get a code in the app, redeem it at your venue.',
+    'Fill empty spots in Münster and Cologne with Hereinspaziert: create an offer, people get a code in the app, redeem it at your venue.',
   nav: {
     label: 'On this page',
     footerLabel: 'More links',
@@ -148,7 +148,7 @@ export const homeEn: Widen<typeof homeDe> = {
       marked: 'offer.',
       after: '',
     },
-    text: 'Kiepn lets you offer empty spots at short notice and at a lower price, in Münster and Cologne. People in your city get a code in the app and redeem it at your venue.',
+    text: 'Hereinspaziert lets you offer empty spots at short notice and at a lower price, in Münster and Cologne. People in your city get a code in the app and redeem it at your venue.',
     note: 'We review every application personally.',
   },
   how: {
@@ -205,9 +205,9 @@ export const homeEn: Widen<typeof homeDe> = {
     title: 'Fits what you do',
     text: 'From cooking classes to massages: what matters is that people come to you.',
   },
-  name: {
-    title: 'Kiepn comes from Kiepe.',
-    text: 'That is the basket pedlars once carried on their backs to bring goods into town. Today it holds whatever you have to offer.',
+  basket: {
+    title: 'What is the basket about?',
+    text: 'It is called a “Kiepe”. Pedlars once carried it on their backs to bring goods into town. Ours holds whatever you have to offer.',
   },
   faq: {
     title: 'Frequently asked questions',

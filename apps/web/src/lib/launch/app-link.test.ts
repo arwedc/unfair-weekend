@@ -39,8 +39,8 @@ describe('appOfferLink', () => {
 
 describe('appStoreId', () => {
   it.each([
-    ['https://apps.apple.com/de/app/kiepn/id6471234567', '6471234567'],
-    ['https://apps.apple.com/de/app/kiepn/id6471234567?pt=1', '6471234567'],
+    ['https://apps.apple.com/de/app/hereinspaziert/id6471234567', '6471234567'],
+    ['https://apps.apple.com/de/app/hereinspaziert/id6471234567?pt=1', '6471234567'],
     ['https://apps.apple.com/de', null],
     [null, null],
   ])('%s', (link, id) => {

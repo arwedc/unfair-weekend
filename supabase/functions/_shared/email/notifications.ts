@@ -82,7 +82,7 @@ export function notificationContent(row: OutboxEmail, siteUrl: string): EmailCon
       };
     case 'test':
       return {
-        subject: 'Probe-Mail von Kiepn',
+        subject: 'Probe-Mail von Hereinspaziert',
         title: 'Der Versand klappt',
         text: [
           'Diese E-Mail hast du im Admin-Bereich angefordert. Schau auch, ob sie im Spam-Ordner gelandet ist.',
@@ -97,8 +97,8 @@ export function notificationContent(row: OutboxEmail, siteUrl: string): EmailCon
         text: [
           ...hello,
           en
-            ? `${location} is now visible on Kiepn. You can publish your first offer.`
-            : `${location} ist jetzt bei Kiepn zu sehen. Du kannst dein erstes Angebot veröffentlichen.`,
+            ? `${location} is now visible on Hereinspaziert. You can publish your first offer.`
+            : `${location} ist jetzt bei Hereinspaziert zu sehen. Du kannst dein erstes Angebot veröffentlichen.`,
         ],
         link: { label: en ? 'Create an offer' : 'Angebot anlegen', url: `${siteUrl}/angebote/neu` },
       };
@@ -120,10 +120,10 @@ export function notificationContent(row: OutboxEmail, siteUrl: string): EmailCon
           ...hello,
           en
             ? blocked
-              ? `${location} is no longer visible on Kiepn. Your current offers are cancelled and the guests have been told.`
+              ? `${location} is no longer visible on Hereinspaziert. Your current offers are cancelled and the guests have been told.`
               : `We checked your application for ${location} and declined it.`
             : blocked
-              ? `${location} ist bei Kiepn nicht mehr zu sehen. Deine laufenden Angebote sind abgesagt, die Gäste wissen Bescheid.`
+              ? `${location} ist bei Hereinspaziert nicht mehr zu sehen. Deine laufenden Angebote sind abgesagt, die Gäste wissen Bescheid.`
               : `Wir haben deinen Antrag für ${location} geprüft und abgelehnt.`,
           reason ? (en ? 'The reason:' : 'Der Grund:') : noReason,
         ],
@@ -139,8 +139,8 @@ export function notificationContent(row: OutboxEmail, siteUrl: string): EmailCon
         text: [
           ...hello,
           en
-            ? `“${offer}” is no longer visible on Kiepn. Guests who already had a code have been told.`
-            : `„${offer}“ ist bei Kiepn nicht mehr zu sehen. Gäste, die schon einen Code hatten, wissen Bescheid.`,
+            ? `“${offer}” is no longer visible on Hereinspaziert. Guests who already had a code have been told.`
+            : `„${offer}“ ist bei Hereinspaziert nicht mehr zu sehen. Gäste, die schon einen Code hatten, wissen Bescheid.`,
           reason ? (en ? 'The reason:' : 'Der Grund:') : noReason,
         ],
         quote: reason,
@@ -289,26 +289,26 @@ function waitlistConfirmation(number: number, place: string, en: boolean): Email
         title: `Number ${number} is almost yours.`,
         text: [
           'Hi,',
-          'You are in the queue for the launch of Kiepn. Please confirm that this email address is yours. Then we will write to you as soon as we open.',
+          'You are in the queue for the launch of Hereinspaziert. Please confirm that this email address is yours. Then we will write to you as soon as we open.',
         ],
         link: { label: 'Confirm address', url: place },
         after: [
           'You did not join the queue? Then there is nothing you need to do. Without a confirmation we delete your address after 7 days.',
         ],
-        why: 'You are receiving this email because your address was added to the Kiepn waiting list.',
+        why: 'You are receiving this email because your address was added to the Hereinspaziert waiting list.',
       }
     : {
         subject: `Nummer ${number}: Bitte bestätige deine E-Mail-Adresse`,
         title: `Nummer ${number} gehört fast dir.`,
         text: [
           'Hallo,',
-          'du stehst in der Schlange für den Start von Kiepn. Bestätige bitte noch, dass diese E-Mail-Adresse dir gehört. Dann schreiben wir dir, sobald es losgeht.',
+          'du stehst in der Schlange für den Start von Hereinspaziert. Bestätige bitte noch, dass diese E-Mail-Adresse dir gehört. Dann schreiben wir dir, sobald es losgeht.',
         ],
         link: { label: 'Adresse bestätigen', url: place },
         after: [
           'Du hast dich nicht angestellt? Dann musst du nichts tun. Ohne Bestätigung löschen wir deine Adresse nach 7 Tagen.',
         ],
-        why: 'Du bekommst diese E-Mail, weil deine Adresse auf der Warteliste von Kiepn eingetragen wurde.',
+        why: 'Du bekommst diese E-Mail, weil deine Adresse auf der Warteliste von Hereinspaziert eingetragen wurde.',
       };
 }
 
@@ -316,33 +316,33 @@ function waitlistConfirmation(number: number, place: string, en: boolean): Email
 function waitlistLaunch(number: number, place: string, siteUrl: string, en: boolean): EmailContent {
   return en
     ? {
-        subject: `Number ${number}, it’s your turn: Kiepn is open`,
-        title: 'Kiepn is open.',
+        subject: `Number ${number}, it’s your turn: Hereinspaziert is open`,
+        title: 'Hereinspaziert is open.',
         text: [
           `Hi number ${number},`,
-          'Thanks for waiting. You can now find free spots in Münster and Cologne on Kiepn, at short notice and at a special price.',
+          'Thanks for waiting. You can now find free spots in Münster and Cologne on Hereinspaziert, at short notice and at a special price.',
           'Pick an offer, get your code and go.',
         ],
-        link: { label: 'Go to Kiepn', url: siteUrl },
+        link: { label: 'Go to Hereinspaziert', url: siteUrl },
         after: [
           'This was our only email about the launch. We delete your number and your address three months after we opened. If you want them gone right away, use “Delete my spot” below.',
         ],
-        why: 'You are receiving this email because you joined the Kiepn waiting list and confirmed your address.',
+        why: 'You are receiving this email because you joined the Hereinspaziert waiting list and confirmed your address.',
         footerLink: { label: 'Delete my spot', url: place },
       }
     : {
-        subject: `Nummer ${number}, du bist dran: Kiepn hat auf`,
-        title: 'Kiepn hat auf.',
+        subject: `Nummer ${number}, du bist dran: Hereinspaziert hat auf`,
+        title: 'Hereinspaziert hat auf.',
         text: [
           `Hallo Nummer ${number},`,
-          'danke fürs Warten. Ab jetzt findest du bei Kiepn freie Plätze in Münster und Köln, kurzfristig und zum Sonderpreis.',
+          'danke fürs Warten. Ab jetzt findest du bei Hereinspaziert freie Plätze in Münster und Köln, kurzfristig und zum Sonderpreis.',
           'Such dir ein Angebot aus, hol dir den Code und geh hin.',
         ],
-        link: { label: 'Zu Kiepn', url: siteUrl },
+        link: { label: 'Zu Hereinspaziert', url: siteUrl },
         after: [
           'Das war unsere einzige Mail zum Start. Deine Nummer und deine Adresse löschen wir drei Monate nach der Eröffnung. Soll es sofort sein, geht das unten über „Platz löschen“.',
         ],
-        why: 'Du bekommst diese E-Mail, weil du dich auf die Warteliste von Kiepn gesetzt und deine Adresse bestätigt hast.',
+        why: 'Du bekommst diese E-Mail, weil du dich auf die Warteliste von Hereinspaziert gesetzt und deine Adresse bestätigt hast.',
         footerLink: { label: 'Platz löschen', url: place },
       };
 }

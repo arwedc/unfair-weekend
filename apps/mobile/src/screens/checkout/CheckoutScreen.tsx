@@ -121,7 +121,7 @@ export function CheckoutScreen({ offerId, seats }: { offerId: string; seats: num
     try {
       const init = await initPaymentSheet({
         paymentIntentClientSecret: booking.client_secret,
-        merchantDisplayName: 'Kiepn',
+        merchantDisplayName: 'Hereinspaziert',
         returnURL: stripeReturnUrl(),
         allowsDelayedPaymentMethods: false,
         primaryButtonLabel: m.payNow(formatPrice(booking.amount_cents, { locale })),

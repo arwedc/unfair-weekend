@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { logoMark } from '@repo/shared/tokens';
 import { PALETTE } from '@/components/figures/people.generated';
 import { useT } from '@/lib/i18n/context';
 import type { Mark } from '@/lib/queue/stamp';
@@ -46,7 +47,7 @@ export function OwnTicket({
   );
 }
 
-/** Abdruck des Stempels: Ring mit Schrift, in der Mitte eine Kiepe. Die Farbe deckt nicht überall. */
+/** Abdruck des Stempels: Ring mit Schrift, in der Mitte das Logo. Die Farbe deckt nicht überall. */
 function Imprint({ mark }: { mark: Mark }) {
   const { t } = useT();
   const id = useId();
@@ -80,14 +81,18 @@ function Imprint({ mark }: { mark: Mark }) {
               {t.start.stamp.mark}
             </textPath>
           </text>
-          <text textAnchor="middle">
+          <text textAnchor="middle" className="text-[13px] tracking-[0.02em]">
             <textPath href={`#${id}-bottom`} startOffset="50%">
-              KIEPN
+              HEREINSPAZIERT
             </textPath>
           </text>
         </g>
-        <path d="M43 50h34M46 56l4 23h20l4-23" strokeWidth="4.5" strokeLinejoin="round" />
-        <path d="M52 61h5m6 0h5m-13 7h5m6 0h3M53 43l-3-9m10 9V32m7 11 4-8" strokeWidth="3.5" />
+        <path
+          d={logoMark.solid}
+          transform="translate(41.8 37) scale(0.046)"
+          fill={PALETTE.blueDeep}
+          stroke="none"
+        />
       </g>
     </svg>
   );

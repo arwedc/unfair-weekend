@@ -4,7 +4,7 @@ import type { Widen } from '../widen';
 /** Fragen, die vor und nach dem Start gelten. */
 const lastingFaqDe = {
   what: {
-    question: 'Was ist Kiepn?',
+    question: 'Was ist Hereinspaziert?',
     answer:
       'Eine App für freie Plätze in deiner Stadt. Lokale Unternehmen stellen sie kurzfristig und zum Sonderpreis ein, zum Beispiel Kochkurse, Yoga oder Kultur. Du sicherst dir einen Platz per Code und gehst einfach hin.',
   },
@@ -28,7 +28,7 @@ const lastingFaqDe = {
 export const startDe = {
   metaTitle: 'Freie Plätze in Münster und Köln, kurzfristig und günstiger',
   metaDescription:
-    'Kochkurs, Yoga, Töpfern: Mit Kiepn holst du dir freie Plätze in deiner Stadt zum Sonderpreis. Bald geht es los in Münster und Köln. Zieh dir jetzt eine Nummer.',
+    'Kochkurs, Yoga, Töpfern: Mit Hereinspaziert holst du dir freie Plätze in deiner Stadt zum Sonderpreis. Bald geht es los in Münster und Köln. Zieh dir jetzt eine Nummer.',
   nav: {
     label: 'Auf dieser Seite',
     how: 'So geht’s',
@@ -40,7 +40,7 @@ export const startDe = {
   hero: {
     /** `marked` bekommt einen Markerstrich. */
     title: { before: 'Stell dich', marked: 'ruhig', after: 'an.' },
-    text: 'Kiepn bringt freie Plätze aus deiner Stadt aufs Handy: Kochkurs, Yoga, Töpfern, kurzfristig und zum Sonderpreis. In Münster und Köln geht es bald los.',
+    text: 'Hereinspaziert bringt freie Plätze aus deiner Stadt aufs Handy: Kochkurs, Yoga, Töpfern, kurzfristig und zum Sonderpreis. In Münster und Köln geht es bald los.',
     how: 'So geht’s',
     /** Steht hinter der großen Zahl der Leute. */
     people: (count: number): string =>
@@ -101,7 +101,7 @@ export const startDe = {
     /** Steht auf dem Zettel, solange noch etwas fehlt. */
     missing: { city: 'Stadt fehlt', email: 'E-Mail fehlt' },
     printing: 'Moment …',
-    note: 'Wir schicken dir eine Mail zum Bestätigen und eine zum Start von Kiepn, mehr nicht. Austragen kannst du dich jederzeit. Andere sehen nur deine Nummer und deine Figur.',
+    note: 'Wir schicken dir eine Mail zum Bestätigen und eine zum Start von Hereinspaziert, mehr nicht. Austragen kannst du dich jederzeit. Andere sehen nur deine Nummer und deine Figur.',
     already:
       'Diese Adresse steht schon in der Schlange. Deinen Platz findest du in dem Browser, in dem du ihn gezogen hast, oder über den Link in einer Mail von uns.',
     alreadySent:
@@ -139,7 +139,7 @@ export const startDe = {
     share: 'Wen mitbringen',
     copied: 'Link kopiert',
     copy: 'Link kopieren',
-    shareText: 'Ich stehe bei Kiepn schon in der Schlange. Stell dich zu mir:',
+    shareText: 'Ich stehe bei Hereinspaziert schon in der Schlange. Stell dich zu mir:',
     basketHint:
       'Für jede Person, die über deinen Link kommt, trägt deine Figur etwas in der Kiepe.',
     basketCount: (count: number) =>
@@ -181,7 +181,7 @@ export const startDe = {
     moments: [
       {
         title: 'Nichts vor',
-        text: 'Kiepn zeigt dir, was heute noch frei ist. Zum Beispiel ein Platz im Pasta-Kurs, 39 statt 65 Euro.',
+        text: 'Hereinspaziert zeigt dir, was heute noch frei ist. Zum Beispiel ein Platz im Pasta-Kurs, 39 statt 65 Euro.',
       },
       {
         title: 'Platz geholt',
@@ -231,11 +231,11 @@ export const startDe = {
   },
   categories: {
     title: 'Was alles in die Kiepe passt',
-    text: 'Etwas Neues ausprobieren oder einfach mal wieder raus: Das hier findest du bei Kiepn.',
+    text: 'Etwas Neues ausprobieren oder einfach mal wieder raus: Das hier findest du bei Hereinspaziert.',
   },
-  name: {
-    title: 'Kiepn kommt von Kiepe.',
-    text: 'So heißt der Korb, in dem Kiepenkerle früher ihre Waren auf dem Rücken in die Stadt trugen. Heute stecken freie Plätze darin.',
+  basket: {
+    title: 'Was ist eigentlich eine Kiepe?',
+    text: 'So heißt der Korb, in dem Kiepenkerle früher ihre Waren auf dem Rücken in die Stadt trugen. Bei uns stecken freie Plätze darin.',
   },
   business: {
     title: 'Dein Laden fehlt noch im Regal?',
@@ -276,14 +276,14 @@ export const startDe = {
   /** Ab dem Start: Der Laden hat auf, niemand zieht mehr eine Nummer. */
   open: {
     metaDescription:
-      'Kochkurs, Yoga, Töpfern: Kiepn bringt freie Plätze aus Münster und Köln aufs Handy, kurzfristig und zum Sonderpreis. Hol dir die App und such dir was aus.',
+      'Kochkurs, Yoga, Töpfern: Hereinspaziert bringt freie Plätze aus Münster und Köln aufs Handy, kurzfristig und zum Sonderpreis. Hol dir die App und such dir was aus.',
     /** Beschreibt das Bild `app/opengraph-offen.jpg`. */
     previewAlt:
-      'Kiepn: Bunte Figuren gehen in einem gelben Laden ein und aus, auf der Tafel steht „Offen“.',
+      'Hereinspaziert: Bunte Figuren gehen in einem gelben Laden ein und aus, auf der Tafel steht „Offen“.',
     getApp: 'App holen',
     hero: {
       title: { before: 'Komm', marked: 'ruhig', after: 'rein.' },
-      text: 'Kiepn hat auf: freie Plätze aus Münster und Köln, kurzfristig und zum Sonderpreis.',
+      text: 'Hereinspaziert hat auf: freie Plätze aus Münster und Köln, kurzfristig und zum Sonderpreis.',
       /** Steht hinter `text` und `thanks`. Gibt es die App erst in einem Store: `stores.only`. */
       get: 'Hol dir die App und such dir was aus.',
       /** Wer noch eine Nummer aus der Warteliste hat. Die Nummer steht in der ersten Zeile. */
@@ -294,8 +294,8 @@ export const startDe = {
       linkGone: 'Diesen Platz gibt es nicht mehr.',
     },
     stores: {
-      ios: { name: 'App Store', open: 'Kiepn im App Store' },
-      android: { name: 'Google Play', open: 'Kiepn bei Google Play' },
+      ios: { name: 'App Store', open: 'Hereinspaziert im App Store' },
+      android: { name: 'Google Play', open: 'Hereinspaziert bei Google Play' },
       /** Solange es die App erst in einem der beiden gibt. */
       only: {
         ios: 'Noch gibt es die App nur fürs iPhone.',
@@ -376,7 +376,7 @@ export const startDe = {
 
 const lastingFaqEn: Widen<typeof lastingFaqDe> = {
   what: {
-    question: 'What is Kiepn?',
+    question: 'What is Hereinspaziert?',
     answer:
       'An app for free spots in your city. Local businesses offer them at short notice and at a special price, for example cooking classes, yoga or culture. You grab a spot with a code and just go.',
   },
@@ -395,7 +395,7 @@ const lastingFaqEn: Widen<typeof lastingFaqDe> = {
 export const startEn: Widen<typeof startDe> = {
   metaTitle: 'Last-minute spots in Münster and Cologne for less',
   metaDescription:
-    'Cooking classes, yoga, pottery: Kiepn gets you free spots in your city at a special price. Opening soon in Münster and Cologne. Take a number now.',
+    'Cooking classes, yoga, pottery: Hereinspaziert gets you free spots in your city at a special price. Opening soon in Münster and Cologne. Take a number now.',
   nav: {
     label: 'On this page',
     how: 'How it works',
@@ -406,7 +406,7 @@ export const startEn: Widen<typeof startDe> = {
   join: 'Take a number',
   hero: {
     title: { before: 'Go on,', marked: 'join', after: 'the queue.' },
-    text: 'Kiepn puts free spots from your city on your phone: cooking classes, yoga, pottery, at short notice and at a special price. We are opening soon in Münster and Cologne.',
+    text: 'Hereinspaziert puts free spots from your city on your phone: cooking classes, yoga, pottery, at short notice and at a special price. We are opening soon in Münster and Cologne.',
     how: 'How it works',
     people: (count: number): string => (count === 1 ? 'person is in line.' : 'people are in line.'),
     nobody: 'Nobody is in line yet.',
@@ -456,7 +456,7 @@ export const startEn: Widen<typeof startDe> = {
     tear: 'Tear here',
     missing: { city: 'City missing', email: 'Email missing' },
     printing: 'One moment …',
-    note: 'We send you one email to confirm and one when Kiepn opens, that is all. You can leave at any time. Others only see your number and your figure.',
+    note: 'We send you one email to confirm and one when Hereinspaziert opens, that is all. You can leave at any time. Others only see your number and your figure.',
     already:
       'This address is already in the queue. You will find your spot in the browser you used to take the number, or with the link in an email from us.',
     alreadySent:
@@ -492,7 +492,7 @@ export const startEn: Widen<typeof startDe> = {
     share: 'Bring someone',
     copied: 'Link copied',
     copy: 'Copy link',
-    shareText: 'I am already in the queue at Kiepn. Come and join me:',
+    shareText: 'I am already in the queue at Hereinspaziert. Come and join me:',
     basketHint:
       'For everyone who joins with your link, your figure carries something in its basket.',
     basketCount: (count: number) =>
@@ -528,7 +528,7 @@ export const startEn: Widen<typeof startDe> = {
     moments: [
       {
         title: 'Nothing planned',
-        text: 'Kiepn shows you what’s still free today. For example a spot in a pasta class, 39 instead of 65 euros.',
+        text: 'Hereinspaziert shows you what’s still free today. For example a spot in a pasta class, 39 instead of 65 euros.',
       },
       {
         title: 'Spot secured',
@@ -577,11 +577,11 @@ export const startEn: Widen<typeof startDe> = {
   },
   categories: {
     title: 'What fits in the basket',
-    text: 'Try something new or simply get out again: this is what you will find on Kiepn.',
+    text: 'Try something new or simply get out again: this is what you will find on Hereinspaziert.',
   },
-  name: {
-    title: 'Kiepn comes from Kiepe.',
-    text: 'That is the basket in which travelling traders once carried their goods into town on their backs. Today it is full of free spots.',
+  basket: {
+    title: 'What is the basket about?',
+    text: 'It is called a “Kiepe”. Travelling traders once carried their goods into town in it, on their backs. Ours is full of free spots.',
   },
   business: {
     title: 'Is your place missing from the shelf?',
@@ -621,13 +621,13 @@ export const startEn: Widen<typeof startDe> = {
   },
   open: {
     metaDescription:
-      'Cooking classes, yoga, pottery: Kiepn puts free spots in Münster and Cologne on your phone, at short notice and at a special price. Get the app and pick something.',
+      'Cooking classes, yoga, pottery: Hereinspaziert puts free spots in Münster and Cologne on your phone, at short notice and at a special price. Get the app and pick something.',
     previewAlt:
-      'Kiepn: Colourful figures walk in and out of a yellow shop, the board reads “Offen” (open).',
+      'Hereinspaziert: Colourful figures walk in and out of a yellow shop, the board reads “Offen” (open).',
     getApp: 'Get the app',
     hero: {
       title: { before: 'Go on,', marked: 'come', after: 'in.' },
-      text: 'Kiepn is open: free spots in Münster and Cologne, at short notice and at a special price.',
+      text: 'Hereinspaziert is open: free spots in Münster and Cologne, at short notice and at a special price.',
       get: 'Get the app and pick something.',
       turn: {
         before: (number: number) => `Number ${number},`,
@@ -640,8 +640,8 @@ export const startEn: Widen<typeof startDe> = {
       linkGone: 'This spot no longer exists.',
     },
     stores: {
-      ios: { name: 'App Store', open: 'Kiepn on the App Store' },
-      android: { name: 'Google Play', open: 'Kiepn on Google Play' },
+      ios: { name: 'App Store', open: 'Hereinspaziert on the App Store' },
+      android: { name: 'Google Play', open: 'Hereinspaziert on Google Play' },
       only: {
         ios: 'For now, the app is iPhone only.',
         android: 'For now, the app is Android only.',

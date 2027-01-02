@@ -232,7 +232,7 @@ export const commonDe = {
     invite: 'Freunde einladen',
     inviteHint: 'Teil die App mit deiner Crew',
     inviteMessage: (url: string | null) =>
-      `Schau dir Kiepn an: spontane Deals in deiner Stadt, ohne Bezahlen in der App. 🎉${url ? `\n${url}` : ''}`,
+      `Schau dir Hereinspaziert an: spontane Deals in deiner Stadt, ohne Bezahlen in der App. 🎉${url ? `\n${url}` : ''}`,
     version: (v: string) => `Version ${v}`,
   },
   legal: {
@@ -471,7 +471,7 @@ export const commonEn: Widen<typeof commonDe> = {
     invite: 'Invite friends',
     inviteHint: 'Share the app with your crew',
     inviteMessage: (url) =>
-      `Check out Kiepn: spontaneous deals in your city, no payment in the app. 🎉${url ? `\n${url}` : ''}`,
+      `Check out Hereinspaziert: spontaneous deals in your city, no payment in the app. 🎉${url ? `\n${url}` : ''}`,
     version: (v) => `Version ${v}`,
   },
   legal: {

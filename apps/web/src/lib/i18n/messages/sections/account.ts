@@ -52,13 +52,13 @@ export const accountDe = {
   factor: {
     title: 'Zweiter Faktor',
     /** Steht in der Authenticator-App über dem Code. */
-    issuer: 'Kiepn Admin',
+    issuer: 'Hereinspaziert Admin',
     code: 'Code aus der Authenticator-App',
     codeFormat: 'Bitte gib die sechs Ziffern aus deiner Authenticator-App ein.',
     codeWrong: 'Der Code stimmt nicht oder ist abgelaufen. Nimm den, der gerade angezeigt wird.',
     codeTitle: 'Noch ein Code',
     codeIntro:
-      'Dein Passwort stimmt. Öffne jetzt deine Authenticator-App und gib den Code ein, der dort für Kiepn steht.',
+      'Dein Passwort stimmt. Öffne jetzt deine Authenticator-App und gib den Code ein, der dort für Hereinspaziert steht.',
     confirm: 'Anmelden',
     checking: 'Wird geprüft …',
     lost: 'Handy verloren? Nimm dein zweites Gerät. Hast du keins, kann ein anderes Mitglied im Team deinen Zugang zurücksetzen. Wie das geht, steht in docs/BACKEND.md.',
@@ -164,13 +164,13 @@ export const accountEn: Widen<typeof accountDe> = {
   },
   factor: {
     title: 'Second factor',
-    issuer: 'Kiepn Admin',
+    issuer: 'Hereinspaziert Admin',
     code: 'Code from your authenticator app',
     codeFormat: 'Please enter the six digits from your authenticator app.',
     codeWrong: 'The code is wrong or has expired. Use the one shown right now.',
     codeTitle: 'One more code',
     codeIntro:
-      'Your password is correct. Now open your authenticator app and enter the code it shows for Kiepn.',
+      'Your password is correct. Now open your authenticator app and enter the code it shows for Hereinspaziert.',
     confirm: 'Log in',
     checking: 'Checking …',
     lost: 'Lost your phone? Use your second device. If you have none, another team member can reset your access. docs/BACKEND.md explains how.',
