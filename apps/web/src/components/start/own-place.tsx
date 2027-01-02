@@ -15,8 +15,9 @@ import { OwnTicket } from './own-ticket';
 import { Person } from './person';
 
 /**
- * Der eigene Platz. Oben steht groß, dass man fertig ist, oder das eine, was noch fehlt. Alles
- * andere ist freiwillig und klein. Ein Vorteil beim Start ist mit dem Platz nicht verbunden.
+ * Der eigene Platz. Oben steht groß, dass man fertig ist, oder das eine, was noch fehlt. Freiwilliges
+ * wie die Lieblingskategorien kommt erst beim nächsten Besuch, sonst wirkt es wie ein weiterer
+ * Schritt. Ein Vorteil beim Start ist mit dem Platz nicht verbunden.
  */
 export function OwnPlace({
   place,
@@ -83,18 +84,15 @@ export function OwnPlace({
       </h1>
       {done ? (
         <p className="mt-2 text-body">
-          {fresh ? m.doneText(number) : `${m.ahead(place.ahead)} ${m.behind(place.behind)}`}{' '}
+          {fresh ? null : `${m.between(place.ahead, place.behind)} `}
           {confirmed ? m.mail : m.mailLater}
         </p>
       ) : (
-        <>
-          <p className="mt-2 text-body">
-            {m.waitingText.before}
-            <strong className="font-semibold wrap-anywhere">{unconfirmedEmail}</strong>
-            {m.waitingText.after(number)}
-          </p>
-          <p className="mt-2 text-footnote">{m.waitingHint}</p>
-        </>
+        <p className="mt-2 text-body">
+          {m.waitingText.before}
+          <strong className="font-semibold wrap-anywhere">{unconfirmedEmail}</strong>
+          {m.waitingText.after}
+        </p>
       )}
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -103,20 +101,12 @@ export function OwnPlace({
         </Button>
         {done ? <Invite number={number} /> : <Resend />}
       </div>
-      {done ? (
-        <>
-          <p className="mt-2.5 text-footnote">
-            {place.invited > 0 ? (
-              <strong className="font-semibold">{m.basketCount(place.invited)} </strong>
-            ) : null}
-            {m.basketHint}
-          </p>
-          <Wishes place={place} />
-        </>
+      {done && place.invited > 0 ? (
+        <p className="mt-2.5 text-footnote font-semibold">{m.basketCount(place.invited)}</p>
       ) : null}
+      {done && !fresh ? <Wishes place={place} /> : null}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-1.5 text-caption text-ink/75">
-        {done ? m.leaveHint : m.leaveHintWaiting}
+      <div className="mt-4 flex flex-wrap text-caption text-ink/75">
         <GiveUp onLeft={onLeft} />
       </div>
     </div>
@@ -148,8 +138,7 @@ function Wishes({ place }: { place: Place }) {
       </summary>
       <fieldset className="pb-4">
         <legend className="sr-only">{m.wishes}</legend>
-        <p className="text-footnote">{m.wishesHint}</p>
-        <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {OFFER_CATEGORIES.map((category) => (
             <label
               key={category}
@@ -208,7 +197,7 @@ function Invite({ number }: { number: number }) {
       }}
     >
       {copied ? <Link2 aria-hidden /> : <UserPlus aria-hidden />}
-      <span role="status">{copied ? m.copied : m.share}</span>
+      <span aria-live="polite">{copied ? m.copied : m.share}</span>
     </Button>
   );
 }
@@ -237,11 +226,11 @@ function Resend() {
         }}
       >
         {state === 'sent' ? <MailCheck aria-hidden /> : <Send aria-hidden />}
-        <span role="status">{state === 'sent' ? m.resent : m.resend}</span>
+        <span aria-live="polite">{state === 'sent' ? m.resent : m.resend}</span>
       </Button>
-      {error ? (
-        <p role="alert" className="basis-full text-footnote font-semibold">
-          {error}
+      {error || state === 'sent' ? (
+        <p role={error ? 'alert' : undefined} className="basis-full text-footnote font-semibold">
+          {error ?? m.spam}
         </p>
       ) : null}
     </>
