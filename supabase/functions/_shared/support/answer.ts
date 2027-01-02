@@ -1,8 +1,8 @@
 /**
  * Liest, was die KI geschrieben hat, und lässt nur durch, was wir anzeigen wollen. Die Form gibt prompt.ts vor.
  *
- * Kein „Structured Output“: Bei Bedrock wird jedes Schema erst übersetzt, das kann über eine Minute dauern
- * und passiert nach 24 Stunden wieder. So lange wartet niemand in einem Chat.
+ * Kein „Structured Output“: So hängt die Form an keinem Anbieter, und fehlt eine Angabe, bleibt der Text
+ * trotzdem zu gebrauchen.
  *
  * Reine Funktionen ohne Deno, damit die Tests sie laden können (tooling/db/src/support.test.ts).
  */

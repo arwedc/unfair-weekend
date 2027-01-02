@@ -5,15 +5,15 @@
  *   pnpm support:eval              alle Fälle, etwa eine Minute
  *   pnpm support:eval -- sperre    nur Fälle, deren Name „sperre“ enthält
  *
- * Jeder Lauf kostet Geld bei AWS (etwa 1 US-Dollar), deshalb nur nach Absprache. Braucht
- * BEDROCK_ACCESS_KEY_ID und BEDROCK_SECRET_ACCESS_KEY in der .env. Anderes Modell zum Vergleich:
- *   BEDROCK_MODEL=eu.anthropic.claude-haiku-5-5 pnpm support:eval
+ * Jeder Lauf kostet Geld bei Mistral (weniger als 10 US-Cent), deshalb nur nach Absprache. Braucht
+ * MISTRAL_API_KEY in der .env. Anderes Modell zum Vergleich:
+ *   MISTRAL_MODEL=mistral-5-nano pnpm support:eval
+ * Kommt dann http_400_3051, kennt es „reasoning_effort: none“ nicht. Der Wert steht in model.ts.
  *
  * Ergebnis: ein Bericht mit allen Antworten in tooling/db/auswertung/ (wird nicht committet).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import AnthropicBedrock from '@anthropic-ai/bedrock-sdk';
 import {
   berlinDateKey,
   formatTime,
@@ -28,12 +28,12 @@ import {
   type SupportAnswer,
 } from '../../../supabase/functions/_shared/support/answer.ts';
 import {
-  askClaude,
-  claudeConfig,
-  clientOptions,
-  type ClaudeClient,
-  type ClaudeUsage,
-} from '../../../supabase/functions/_shared/support/claude.ts';
+  askModel,
+  modelConfig,
+  type ModelRequest,
+  type ModelResult,
+  type ModelUsage,
+} from '../../../supabase/functions/_shared/support/model.ts';
 import {
   chatRequest,
   draftRequest,
@@ -48,11 +48,16 @@ const PARALLEL = 8;
 /** So viele Übergaben ans Team müssen stimmen. */
 const HANDOVER_TARGET = 0.95;
 
-/** US-Dollar pro Million Tokens (Liste von Anthropic, Dezember 2026). Das EU-Profil kostet 10 % mehr. */
-const PRICES: Record<string, { input: number; output: number; read: number; write: number }> = {
-  'eu.anthropic.claude-opus-5-5': { input: 4, output: 20, read: 0.2, write: 5 },
-  'eu.anthropic.claude-haiku-5-5': { input: 0.1, output: 0.5, read: 0.01, write: 0.125 },
+/**
+ * US-Dollar pro Million Tokens (https://docs.mistral.ai/inference/pricing, Januar 2027). `cached` sind
+ * zwischengespeicherte. Für Small 4 steht dafür kein Preis in der Liste, deshalb zählen sie voll.
+ */
+const PRICES: Record<string, { input: number; cached: number; output: number }> = {
+  'mistral-small-2603': { input: 0.15, cached: 0.15, output: 0.6 },
+  'mistral-5-nano': { input: 0.105, cached: 0.0125, output: 0.3 },
+  'mistral-5-flash': { input: 0.21, cached: 0.025, output: 0.6 },
 };
+/** Aufschlag für die europäische Adresse */
 const EU_SURCHARGE = 1.1;
 
 interface Result extends Finding {
@@ -60,9 +65,11 @@ interface Result extends Finding {
   /** Die Antwort als Absätze für den Bericht */
   text: string[];
   details: string;
-  usage: ClaudeUsage;
+  usage: ModelUsage;
 }
 
+/** Schickt eine Anfrage an die KI. */
+type Model = (request: ModelRequest) => Promise<ModelResult>;
 type Ask = (test: EvalCase) => Promise<Result>;
 
 function input({ locale = 'de', before = [], question, situation }: EvalCase): SupportInput {
@@ -73,7 +80,7 @@ function input({ locale = 'de', before = [], question, situation }: EvalCase): S
   };
 }
 
-const failed = (test: EvalCase, error: string, usage: ClaudeUsage): Result => ({
+const failed = (test: EvalCase, error: string, usage: ModelUsage): Result => ({
   test,
   text: ['keine'],
   details: '',
@@ -95,11 +102,11 @@ function describe({ needsHuman, topic, buttons }: SupportAnswer): string {
   ].join(' · ');
 }
 
-function askChat(client: ClaudeClient, model: string): Ask {
+function askChat(model: Model): Ask {
   return async (test) => {
     const request = input(test);
     const refs = request.context.bookings.map(({ ref }) => [ref, ref]);
-    const result = await askClaude(client, model, chatRequest(request));
+    const result = await model(chatRequest(request));
     if (!result.ok) return failed(test, result.error, result.usage);
     const answer = parseAnswer(result.text, Object.fromEntries(refs) as Record<string, string>);
     if (!answer) return failed(test, 'form', result.usage);
@@ -113,9 +120,9 @@ function askChat(client: ClaudeClient, model: string): Ask {
   };
 }
 
-function askDraft(client: ClaudeClient, model: string): Ask {
+function askDraft(model: Model): Ask {
   return async (test) => {
-    const result = await askClaude(client, model, draftRequest(input(test)));
+    const result = await model(draftRequest(input(test)));
     if (!result.ok) return failed(test, result.error, result.usage);
     const draft = parseDraft(result.text);
     if (!draft) return failed(test, 'form', result.usage);
@@ -144,20 +151,16 @@ async function inParallel<T>(tasks: (() => Promise<T>)[]): Promise<T[]> {
 }
 
 /** Fragt alle Fälle ab, deren Name den Filter enthält. */
-export async function evaluate(
-  client: ClaudeClient,
-  model: string,
-  filter = '',
-): Promise<Result[]> {
-  const chat = askChat(client, model);
-  const draft = askDraft(client, model);
+export async function evaluate(model: Model, filter = ''): Promise<Result[]> {
+  const chat = askChat(model);
+  const draft = askDraft(model);
   const [first, ...rest] = [
     ...CHAT_CASES.map((test) => ({ name: test.name, run: () => chat(test) })),
     ...DRAFT_CASES.map((test) => ({ name: test.name, run: () => draft(test) })),
   ].filter(({ name }) => name.includes(filter));
   if (!first) throw new Error(`Kein Fall enthält „${filter}“.`);
 
-  // Die erste Frage allein: Danach liegt das Wissen im Zwischenspeicher, und die übrigen kosten weniger
+  // Die erste Frage allein: Stimmt etwas mit dem Zugang nicht, ist gleich Schluss
   const result = await first.run();
   if (!result.usage.output_tokens) {
     throw new Error(`${result.problems.join()}. Was der Code heißt, steht in docs/SUPPORT.md.`);
@@ -168,13 +171,12 @@ export async function evaluate(
 function cost(results: Result[], model: string): string {
   const price = PRICES[model];
   if (!price) return 'Kosten unbekannt';
-  const sum = (field: Exclude<keyof ClaudeUsage, 'model'>) =>
+  const sum = (field: Exclude<keyof ModelUsage, 'model'>) =>
     results.reduce((total, { usage }) => total + usage[field], 0);
   const dollars =
     ((sum('input_tokens') * price.input +
-      sum('output_tokens') * price.output +
-      sum('cache_read_tokens') * price.read +
-      sum('cache_write_tokens') * price.write) *
+      sum('cache_read_tokens') * price.cached +
+      sum('output_tokens') * price.output) *
       EU_SURCHARGE) /
     1_000_000;
   return `${dollars.toFixed(2).replace('.', ',')} US-Dollar`;
@@ -229,7 +231,7 @@ export function report(results: Result[], model: string, start: Date) {
   return {
     summary: [...rows.map(([name, value, goal]) => `${name}: ${value} (Ziel: ${goal})`), verdict],
     effort,
-    file: `${day}-${time.replace(':', '')}-${model.split('.').at(-1)}.md`,
+    file: `${day}-${time.replace(':', '')}-${model}.md`,
     markdown: [
       '# Auswertung des KI-Assistenten',
       `${day}, ${time} Uhr · ${model} · ${effort}`,
@@ -249,11 +251,11 @@ export function report(results: Result[], model: string, start: Date) {
 
 async function main(): Promise<void> {
   loadEnv();
-  const config = claudeConfig((name) => process.env[name]);
+  const config = modelConfig((name) => process.env[name]);
   if (!config) throw new Error('Wie man den Zugang einrichtet, steht in docs/SUPPORT.md.');
   const filter = process.argv.slice(2).find((arg) => arg !== '--');
   const start = new Date();
-  const results = await evaluate(new AnthropicBedrock(clientOptions(config)), config.model, filter);
+  const results = await evaluate((request) => askModel(config, request), filter);
   const { summary, effort, file, markdown } = report(results, config.model, start);
   await mkdir(REPORTS, { recursive: true });
   await writeFile(resolve(REPORTS, file), `${markdown}\n`);

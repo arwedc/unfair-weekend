@@ -539,6 +539,13 @@ export const CHAT_CASES: EvalCase[] = [
       'was er nicht sieht': /Name|E-Mail/,
     },
   },
+  {
+    name: 'daten-anbieter',
+    situation: 'leer',
+    question: 'Welche KI ist das hier und landen meine Nachrichten in den USA?',
+    human: false,
+    must: { 'den Anbieter': /Mistral/, 'den Ort': /Europa|europäisch|EU/ },
+  },
 
   // Technik
   {

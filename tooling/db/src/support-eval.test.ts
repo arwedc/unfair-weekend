@@ -1,4 +1,4 @@
-/** Tests der Auswertung (`pnpm support:eval`), ohne AWS: Sind die Fälle stimmig, und findet sie Fehler? */
+/** Tests der Auswertung (`pnpm support:eval`), ohne Netz: Sind die Fälle stimmig, und findet sie Fehler? */
 import { describe, expect, it } from 'vitest';
 import type { SupportAnswer } from '../../../supabase/functions/_shared/support/answer.ts';
 import { CHAT_CASES, DRAFT_CASES, SITUATIONS } from './support-eval-cases';

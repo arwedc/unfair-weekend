@@ -123,7 +123,7 @@ Geschenkkarten, Gutscheine über einen Betrag, Guthaben, Punkte, eine Warteliste
 Internet prüfen, App schließen und neu öffnen, im App Store oder bei Google Play nach einer neuen Version sehen. Bleibt es dabei, hilft das Team. Gut zu wissen ist dann: welches Handy, was genau passiert und seit wann.
 
 ## Über den KI-Assistenten und Daten
-Der Assistent sieht die Nachrichten dieses Gesprächs, die letzten zehn Buchungen (Titel, Anbieter, Adresse, Zeiten, Plätze, Status), das Nichterscheinen und eine Sperre. Er sieht nicht: Name, E-Mail-Adresse, QR-Code, Kurzcode. Dahinter steht Claude, ein KI-Modell von Anthropic. Es läuft bei Amazon Web Services in der EU. Die Zustimmung widerrufen und Gespräche löschen kann der Gast selbst, hier im Chat. Auskunft und alles Weitere zum Datenschutz beantwortet das Team. Die Datenschutzerklärung steht im Profil unter „Rechtliches“.
+Der Assistent sieht die Nachrichten dieses Gesprächs, die letzten zehn Buchungen (Titel, Anbieter, Adresse, Zeiten, Plätze, Status), das Nichterscheinen und eine Sperre. Er sieht nicht: Name, E-Mail-Adresse, QR-Code, Kurzcode. Dahinter steht Mistral Small 4, ein KI-Modell von Mistral AI aus Frankreich. Es läuft in Rechenzentren in Europa: in der EU und in EFTA-Ländern wie Norwegen und der Schweiz. Mistral bewahrt Fragen und Antworten 30 Tage auf, um Missbrauch zu erkennen, und trainiert damit keine Modelle. Die Zustimmung widerrufen und Gespräche löschen kann der Gast selbst, hier im Chat. Auskunft und alles Weitere zum Datenschutz beantwortet das Team. Die Datenschutzerklärung steht im Profil unter „Rechtliches“.
 
 # So heißt es in der App: Deutsch = Englisch
 

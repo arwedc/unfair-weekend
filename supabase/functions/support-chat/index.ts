@@ -12,17 +12,17 @@
  * Bricht der Aufruf ab, einfach mit derselben message_id wiederholen: Eine beantwortete Frage kommt sofort
  * zurück, eine unbeantwortete wird noch einmal gestellt, und die Nachricht steht nie doppelt da.
  *
- * Ablauf: begin_support_turn (als Gast: Zustimmung, Grenzen, speichert die Frage) → Claude →
+ * Ablauf: begin_support_turn (als Gast: Zustimmung, Grenzen, speichert die Frage) → Mistral →
  * Antwort prüfen → finish_support_call (speichert Antwort und Verbrauch).
  *
  * Fehler: { error: { code, message } }. 400 UNGUELTIGE_EINGABE, 409 mit den Codes aus begin_support_turn
- *   (docs/BACKEND.md), 502 KI_KEINE_ANTWORT, 503 KI_NICHT_VERFUEGBAR (kein Zugang zu AWS).
+ *   (docs/BACKEND.md), 502 KI_KEINE_ANTWORT, 503 KI_NICHT_VERFUEGBAR (kein Zugang zu Mistral).
  * Deploy (nur nach Bestätigung): pnpm supabase functions deploy support-chat --use-api
  */
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import { parseAnswer } from '../_shared/support/answer.ts';
-import { connectClaude } from '../_shared/support/bedrock.ts';
 import { fail, isUuid, rpcFail } from '../_shared/support/http.ts';
+import { askModel, modelConfig } from '../_shared/support/model.ts';
 import {
   chatRequest,
   type SupportContext,
@@ -59,8 +59,8 @@ export default {
     const locale = body.locale === 'en' ? 'en' : 'de';
 
     // Vor dem Speichern: Ohne Zugang soll die Frage nicht bei der KI liegen, sondern gleich ans Team können
-    const ask = connectClaude();
-    if (!ask) {
+    const config = modelConfig((name) => Deno.env.get(name));
+    if (!config) {
       return fail(503, 'KI_NICHT_VERFUEGBAR', 'Der KI-Assistent ist gerade nicht verfügbar.');
     }
 
@@ -77,9 +77,9 @@ export default {
 
     const answerQuestion = async (): Promise<Response> => {
       // 2. Einmal fragen, 3. prüfen
-      const result = await ask(chatRequest({ ...turn, locale }));
+      const result = await askModel(config, chatRequest({ ...turn, locale }));
       const answer = result.ok ? parseAnswer(result.text, turn.booking_ids) : null;
-      const problem = result.ok ? { outcome: 'fehler', error: 'form' } : result;
+      const problem = result.ok ? 'form' : result.error;
 
       // 4. Antwort und Verbrauch speichern, auch wenn es keine Antwort gab
       const { data: answerId, error: finishError } = await ctx.supabaseAdmin.rpc(
@@ -95,12 +95,12 @@ export default {
                 p_needs_human: answer.needsHuman,
                 p_topic: answer.topic,
               }
-            : { p_outcome: problem.outcome, p_error: problem.error }),
+            : { p_outcome: 'fehler', p_error: problem }),
         },
       );
       if (finishError) return rpcFail(finishError);
       if (answer) return Response.json({ answer_id: answerId ?? null });
-      console.error('support-chat: keine Antwort,', problem.error);
+      console.error('support-chat: keine Antwort,', problem);
       return fail(502, 'KI_KEINE_ANTWORT', 'Der KI-Assistent konnte gerade nicht antworten.');
     };
 

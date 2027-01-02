@@ -338,4 +338,4 @@ Getroffen, weil sie nicht blockieren. Widerspruch jederzeit möglich, dann folgt
 
 49. **KI-Assistent** nur für angemeldete Gäste in der App. Er liest Regeln und eigene Buchungen, ändert nichts und verspricht nichts. Beschwerden, Datenschutz, strittige Sperren und Sicherheit gehen immer ans Team. Partner und Besucher der Website haben ihn nicht.
 50. **Ohne Zustimmung keine KI.** Der Weg zum Team steht gleichwertig daneben und bleibt offen, wenn die KI aus ist oder ihre Tagesgrenze erreicht hat. Nach der Übergabe antwortet nur noch ein Mensch, die KI liefert ihm höchstens einen Entwurf.
-51. **Ort der Verarbeitung:** AWS in der EU mit Claude Opus 5.5. Direkt bei Anthropic lässt sich die Verarbeitung nicht auf die EU beschränken. Einrichtung und Aufbewahrung: [SUPPORT.md](SUPPORT.md).
+51. **Modell und Ort der Verarbeitung:** Mistral Small 4, gerechnet in der EU und in EFTA-Ländern. Ein günstiges Modell reicht für diese Fragen, und der Anbieter sitzt in der EU (geändert am 02.01.2027, vorher Claude Opus 5.5 bei AWS). Einrichtung und Aufbewahrung: [SUPPORT.md](SUPPORT.md).
