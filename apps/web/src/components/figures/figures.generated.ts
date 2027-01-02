@@ -32,6 +32,13 @@ import silhouetteSvg from './svg/silhouette.svg';
 import lambertiSvg from './svg/lamberti.svg';
 import koelnerDomSvg from './svg/koelnerDom.svg';
 import kiepeVollSvg from './svg/kiepeVoll.svg';
+import abendSchattenSvg from './svg/abendSchatten.svg';
+import abendSchattenNachtSvg from './svg/abendSchattenNacht.svg';
+import abendSvg from './svg/abend.svg';
+import abendVorneSvg from './svg/abendVorne.svg';
+import abendDeckeSvg from './svg/abendDecke.svg';
+import abendKatzeSvg from './svg/abendKatze.svg';
+import abendKatzeSchlaeftSvg from './svg/abendKatzeSchlaeft.svg';
 import wareKochenSvg from './svg/wareKochen.svg';
 import wareSportSvg from './svg/wareSport.svg';
 import wareKreativSvg from './svg/wareKreativ.svg';
@@ -164,6 +171,20 @@ export const TOWERS = { muenster: lambertiSvg, koeln: koelnerDomSvg } as const s
 
 /** Die Kiepe mit allen sechs Waren. */
 export const BASKET: StaticImageData = kiepeVollSvg;
+
+/** Die Abendszene in Lagen, jede mit ihrem Platz auf der Leinwand: links, oben, Breite, Höhe. */
+export const EVENING = {
+  shade: { image: abendSchattenSvg, at: [0, -470, 1216, 470] },
+  shadeNight: { image: abendSchattenNachtSvg, at: [0, -470, 1216, 470] },
+  houses: { image: abendSvg, at: [0, -470, 1216, 470] },
+  front: { image: abendVorneSvg, at: [224, -126, 950, 126] },
+  blanket: { image: abendDeckeSvg, at: [128, -96, 104, 74] },
+  cat: { image: abendKatzeSvg, at: [168, -156, 80, 89] },
+  catAsleep: { image: abendKatzeSchlaeftSvg, at: [104, -96, 80, 45] },
+} as const satisfies Record<
+  string,
+  { image: StaticImageData; at: readonly [number, number, number, number] }
+>;
 
 /** Ware aus der Kiepe je Kategorie. */
 export const GOODS: Record<OfferCategory, StaticImageData> = {

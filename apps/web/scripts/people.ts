@@ -33,6 +33,9 @@ interface QueueDrawings {
   BASKET: { back: readonly Shape[]; strap: readonly Shape[] };
 }
 
+/** Was sie in der Abendszene anziehen oder in der Hand halten, aus `evening.mjs`. */
+type EveningDrawings = Record<'schuerze' | 'loeffel' | 'handy', () => readonly Shape[]>;
+
 /** Die Leute sind auf der Seite halb so groß wie gezeichnet, eine Nachkommastelle reicht. */
 const coarse = (d: string) =>
   d.replace(/-?\d+\.\d+/g, (value) => String(Math.round(Number(value) * 10) / 10));
@@ -51,6 +54,9 @@ export async function peopleFiles({
   const queue = (await import(
     pathToFileURL(join(source, '../scripts/figures/queue.mjs')).href
   )) as QueueDrawings;
+  const evening = (await import(
+    pathToFileURL(join(source, '../scripts/figures/evening.mjs')).href
+  )) as EveningDrawings;
 
   const numbered = (name: string, list: readonly (readonly Shape[])[]) =>
     list.map((shapes, index) => [`${name}${index}`, shapes] as const);
@@ -70,6 +76,9 @@ export async function peopleFiles({
     ['armBack', queue.ARM_BACK],
     ['basket', queue.BASKET.back],
     ['basketStrap', queue.BASKET.strap],
+    ['apron', evening.schuerze()],
+    ['phone', evening.handy()],
+    ['spoon', evening.loeffel()],
     ...Object.entries(goods),
   ];
 
