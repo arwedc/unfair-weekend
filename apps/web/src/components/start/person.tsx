@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { OFFER_CATEGORIES, type OfferCategory } from '@repo/shared';
 import { PERSON } from '@/components/figures/people.generated';
-import { decodeLook, lookColors, lookParts } from '@/lib/queue/look';
+import { decodeLook, lookColors, lookParts, type Mood } from '@/lib/queue/look';
 
 const Use = ({ part }: { part: string }) => <use href={`#q-${part}`} />;
 
@@ -76,6 +76,8 @@ export function Person({
   tool = null,
   apron = false,
   guitar = false,
+  waving = false,
+  mood,
   stance = {},
   mirrored = false,
   className = '',
@@ -98,6 +100,10 @@ export function Person({
   apron?: boolean;
   /** Gitarre vor dem Bauch. */
   guitar?: boolean;
+  /** Der hintere Arm ist zum Winken erhoben. */
+  waving?: boolean;
+  /** Gesichtsausdruck, sonst der übliche dieser Person. */
+  mood?: Mood;
   /** Drehung der Glieder in Grad beim ersten Bild. Danach stellt sie `pose` aus `moves.ts`. */
   stance?: Partial<Record<LimbName, number>>;
   /** Schaut nach links. */
@@ -105,7 +111,7 @@ export function Person({
   className?: string;
 }) {
   const look = decodeLook(figure);
-  const parts = lookParts(look);
+  const parts = lookParts(look, mood);
   const colors = Object.fromEntries(
     Object.entries(lookColors(look)).map(([slot, color]) => [`--q-${slot}`, color]),
   ) as CSSProperties;
@@ -114,7 +120,7 @@ export function Person({
   const body = (
     <>
       <Limb name="armBack" turn={stance.armBack}>
-        <Use part="armBack" />
+        <Use part={waving ? 'armWaving' : 'armBack'} />
       </Limb>
       {basket ? <Basket goods={basket} dropping={dropping} /> : null}
       <Limb name="legBack" turn={stance.legBack}>
@@ -129,6 +135,7 @@ export function Person({
       {basket ? <Use part="basketStrap" /> : null}
       <Limb name="head" turn={stance.head}>
         <Use part={parts.head} />
+        <Use part={parts.face} />
       </Limb>
       <Limb name="arm" turn={stance.arm}>
         {held ? (

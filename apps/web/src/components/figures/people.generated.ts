@@ -26,6 +26,7 @@ export const PERSON = {
 export const SLOTS = [
   'skin',
   'skinDeep',
+  'skinBlush',
   'hair',
   'accent',
   'accentDeep',
@@ -74,10 +75,14 @@ export const PALETTE = {
   hairGrey: '#B9B4AC',
   skinLight: '#F0BE98',
   skinLightDeep: '#D79A70',
+  skinLightBlush: '#F0A17C',
   skinTan: '#C98A5E',
   skinTanDeep: '#9C6140',
+  skinTanBlush: '#D88058',
   skinBrown: '#9A6240',
   skinBrownDeep: '#734528',
+  skinBrownBlush: '#BB6846',
   skinDark: '#6B402A',
   skinDarkDeep: '#4A2A1A',
+  skinDarkBlush: '#9E5338',
 } as const;

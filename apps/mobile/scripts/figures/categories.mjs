@@ -128,6 +128,7 @@ export function wellness() {
     rotate: -14,
     skin,
     hair: 'towel',
+    mood: 'calm',
     accent: 'coral',
     accentDeep: 'coralDeep',
   });
@@ -170,6 +171,8 @@ export function kultur() {
     hair: 'hat',
     accent: 'coral',
     accentDeep: 'coralDeep',
+    mood: 'happy',
+    mouth: null,
   });
   // Trompete
   add(limb('124 74, 196 44', [4, 4]), 'goldDeep');
