@@ -21,9 +21,12 @@ const CODE_TEXTS: Record<string, { de: [string, string]; en: [string, string] }>
   signup: {
     de: [
       'Bestätige deine E-Mail-Adresse',
-      'Gib diesen Code ein, um dein Konto bei Kiepn fertig anzulegen.',
+      'Gib diesen Code ein, um dein Konto bei Hereinspaziert fertig anzulegen.',
     ],
-    en: ['Confirm your email address', 'Enter this code to finish creating your Kiepn account.'],
+    en: [
+      'Confirm your email address',
+      'Enter this code to finish creating your Hereinspaziert account.',
+    ],
   },
   recovery: {
     de: ['Neues Passwort', 'Gib diesen Code ein, um ein neues Passwort zu wählen.'],
@@ -46,18 +49,21 @@ const NOTICES: Record<string, { de: [string, string]; en: [string, string] }> = 
   password_changed_notification: {
     de: [
       'Dein Passwort wurde geändert',
-      'Das Passwort für dein Konto bei Kiepn ist gerade geändert worden.',
+      'Das Passwort für dein Konto bei Hereinspaziert ist gerade geändert worden.',
     ],
-    en: ['Your password was changed', 'The password for your Kiepn account has just been changed.'],
+    en: [
+      'Your password was changed',
+      'The password for your Hereinspaziert account has just been changed.',
+    ],
   },
   email_changed_notification: {
     de: [
       'Deine E-Mail-Adresse wurde geändert',
-      'Dein Konto bei Kiepn läuft ab jetzt unter einer anderen E-Mail-Adresse.',
+      'Dein Konto bei Hereinspaziert läuft ab jetzt unter einer anderen E-Mail-Adresse.',
     ],
     en: [
       'Your email address was changed',
-      'Your Kiepn account now uses a different email address.',
+      'Your Hereinspaziert account now uses a different email address.',
     ],
   },
 };
@@ -65,7 +71,10 @@ const NOTICES: Record<string, { de: [string, string]; en: [string, string] }> = 
 function codeContent(action: string, code: string, locale: Locale): EmailContent {
   const [title, text] = (CODE_TEXTS[action] ?? CODE_TEXTS.other!)[locale];
   return {
-    subject: locale === 'en' ? `${code} is your Kiepn code` : `${code} ist dein Code für Kiepn`,
+    subject:
+      locale === 'en'
+        ? `${code} is your Hereinspaziert code`
+        : `${code} ist dein Code für Hereinspaziert`,
     title,
     text: [text],
     code,

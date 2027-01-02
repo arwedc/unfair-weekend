@@ -1,5 +1,5 @@
 import { OFFER_CATEGORIES } from '@repo/shared';
-import { logoMarkSmall } from '@repo/shared/tokens';
+import { logoMark } from '@repo/shared/tokens';
 import { describe, expect, it } from 'vitest';
 
 import type { OfferPlace } from '@/features/offers/feed-logic';
@@ -334,8 +334,8 @@ describe('setCitiesScript', () => {
 
   it('zeichnet das Logo in die Stadt-Nadel', () => {
     const html = buildMapHtml({ styleUrl: STYLE_URL });
-    const { letter, cap, basket } = logoMarkSmall;
-    for (const path of [letter, cap, basket]) expect(html).toContain(path);
+    const { door, wall, person } = logoMark;
+    for (const path of [door, wall, person]) expect(html).toContain(path);
     expect(html).toContain("look.addImage(map, 'pin-city', look.cityPin())");
   });
 });

@@ -8,10 +8,10 @@ import type { Messages } from '@/lib/i18n/messages';
 interface CategoriesProps {
   i18n: Awaited<ReturnType<typeof getT>>;
   /** Texte der Seite, für Partner und Nutzer verschieden. */
-  texts: Pick<Messages['home'], 'categories' | 'name'>;
+  texts: Pick<Messages['home'], 'categories' | 'basket'>;
 }
 
-/** Die sechs Kategorien der App mit ihren Figuren, darunter die Geschichte zum Namen. */
+/** Die sechs Kategorien der App mit ihren Figuren, darunter die Geschichte zur Kiepe. */
 export function Categories({ i18n: { labels }, texts: m }: CategoriesProps) {
   return (
     <section aria-labelledby="kategorien-titel">
@@ -39,8 +39,8 @@ export function Categories({ i18n: { labels }, texts: m }: CategoriesProps) {
       <div className="mt-16 grid grid-cols-1 items-center gap-x-14 gap-y-8 rounded-2xl rounded-tr-arc-xl bg-block-cream px-6 py-10 sm:px-12 md:grid-cols-[auto_minmax(0,1fr)] lg:mt-24">
         <Drawing image={BASKET} className="h-auto w-64 max-w-full lg:w-80" />
         <div className="max-w-xl">
-          <h3 className="text-section text-ink">{m.name.title}</h3>
-          <p className="mt-3 text-lead text-text-secondary">{m.name.text}</p>
+          <h3 className="text-section text-ink">{m.basket.title}</h3>
+          <p className="mt-3 text-lead text-text-secondary">{m.basket.text}</p>
         </div>
       </div>
     </section>

@@ -34,7 +34,7 @@ export const adminAreaDe = {
   },
   overview: {
     title: 'Übersicht',
-    intro: 'Was gerade ansteht und wie Kiepn genutzt wird.',
+    intro: 'Was gerade ansteht und wie Hereinspaziert genutzt wird.',
     todoTitle: 'Zu erledigen',
     todoNone: 'Alles erledigt. Gerade wartet nichts auf dich.',
     applications: (n: number) => (n === 1 ? '1 offener Antrag' : `${n} offene Anträge`),
@@ -509,7 +509,7 @@ export const adminAreaEn: Widen<typeof adminAreaDe> = {
   },
   overview: {
     title: 'Overview',
-    intro: 'What needs attention and how Kiepn is being used.',
+    intro: 'What needs attention and how Hereinspaziert is being used.',
     todoTitle: 'To do',
     todoNone: 'All done. Nothing is waiting for you right now.',
     applications: (n) => (n === 1 ? '1 open application' : `${n} open applications`),

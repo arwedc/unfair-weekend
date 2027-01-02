@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { logoMark, logoMarkSmall, logoWordmark } from './logo';
+import { logoMark, logoWordmark } from './logo';
 
 /** Punkte, durch die ein Pfad läuft. Die Pfade nutzen nur M, L, C und Z, alles absolut. */
 function points(path: string): { x: number; y: number }[] {
@@ -12,7 +12,6 @@ function points(path: string): { x: number; y: number }[] {
 describe('Logo', () => {
   it.each([
     ['Zeichen', logoMark],
-    ['kleines Zeichen', logoMarkSmall],
     ['Schriftzug', logoWordmark],
   ])('%s füllt seine Zeichenfläche aus, ohne angeschnitten zu sein', (_name, logo) => {
     const { width, height, ...parts } = logo;

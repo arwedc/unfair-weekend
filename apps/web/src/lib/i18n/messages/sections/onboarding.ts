@@ -181,7 +181,7 @@ export const onboardingDe = {
       rejected: (name: string) => `Antrag von „${name}“ abgelehnt`,
       tell: 'Es geht keine automatische Nachricht raus. Sag am besten kurz Bescheid.',
       write: 'E-Mail schreiben',
-      subject: 'Dein Antrag bei Kiepn',
+      subject: 'Dein Antrag bei Hereinspaziert',
       hello: (name: string) => (name ? `Hallo ${name},` : 'Hallo,'),
       approvedMail: (venue: string, url: string) =>
         `dein Standort „${venue}“ ist freigeschaltet. Melde dich an und leg dein erstes Angebot an:\n${url}`,
@@ -368,7 +368,7 @@ export const onboardingEn: Widen<typeof onboardingDe> = {
       rejected: (name) => `Application of “${name}” declined`,
       tell: 'No automatic message is sent. Best to let them know.',
       write: 'Write email',
-      subject: 'Your application at Kiepn',
+      subject: 'Your application at Hereinspaziert',
       hello: (name) => (name ? `Hello ${name},` : 'Hello,'),
       approvedMail: (venue, url) =>
         `your venue “${venue}” is approved. Log in and create your first offer:\n${url}`,

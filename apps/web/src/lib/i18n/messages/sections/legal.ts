@@ -15,7 +15,7 @@ export const legalDe = {
   deletion: {
     title: 'Konto löschen',
     intro:
-      'Hier löschst du dein Konto der Kiepn-App. Am schnellsten geht es in der App, du kannst es aber auch auf dieser Seite tun.',
+      'Hier löschst du dein Konto der Hereinspaziert-App. Am schnellsten geht es in der App, du kannst es aber auch auf dieser Seite tun.',
     appTitle: 'In der App',
     appSteps: [
       'Öffne das Profil und dort die Einstellungen.',
@@ -67,7 +67,7 @@ export const legalEn: Widen<typeof legalDe> = {
   deletion: {
     title: 'Delete account',
     intro:
-      'This is where you delete your account for the Kiepn app. The app is the quickest way, but you can also do it on this page.',
+      'This is where you delete your account for the Hereinspaziert app. The app is the quickest way, but you can also do it on this page.',
     appTitle: 'In the app',
     appSteps: ['Open your profile and go to settings.', 'Tap “Delete account” and confirm.'],
     whatTitle: 'What happens next',

@@ -1,6 +1,6 @@
 # unfair-weekend
 
-Kurzfristige, vergünstigte Angebote lokaler Unternehmen in Münster und Köln, gesichert per Gutscheincode.
+Das Repo der App **Hereinspaziert**: kurzfristige, vergünstigte Angebote lokaler Unternehmen in Münster und Köln, gesichert per Gutscheincode.
 
 | Teil                              | Ordner            | Technik          | Zuständig       |
 | --------------------------------- | ----------------- | ---------------- | --------------- |

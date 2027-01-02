@@ -37,7 +37,7 @@ describe('scrubErrorReport', () => {
     const clean = scrubErrorReport({
       event_id: '0123456789abcdef0123456789abcdef',
       user: { email: 'a@example.com', ip_address: '{{auto}}' },
-      request: { url: 'https://kiepn.example/login', cookies: { a: 'b' } },
+      request: { url: 'https://hereinspaziert.example/login', cookies: { a: 'b' } },
       breadcrumbs: [{ message: 'Klick auf Mia' }],
       extra: { args: ['geheim'] },
       server_name: 'macbook-von-mia',

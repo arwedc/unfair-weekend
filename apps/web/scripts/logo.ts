@@ -9,7 +9,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { logoColors, logoMark, logoMarkSmall, type LogoMark } from '@repo/shared/tokens';
+import { logoColors, logoMark } from '@repo/shared/tokens';
 
 const site = fileURLToPath(new URL('../src/app', import.meta.url));
 const app = fileURLToPath(new URL('../../mobile/assets/images', import.meta.url));
@@ -17,29 +17,26 @@ const app = fileURLToPath(new URL('../../mobile/assets/images', import.meta.url)
 /** Warmes Schwarz wie in App und Website (`--color-ink`). */
 const INK = '#14110f';
 
-/** Optische Mitte: Die Kiepe ist leichter als das K, deshalb rückt das Zeichen etwas nach links. */
-const CENTER = { x: 0.52, y: 0.51 };
-
-/** Quadrat mit Kantenlänge 100, das Zeichen steht darin `width` breit. */
-function svg(mark: LogoMark, width: number, content: string, { center = CENTER, back = '' } = {}) {
-  const scale = width / mark.width;
-  const x = (50 - mark.width * center.x * scale).toFixed(2);
-  const y = (50 - mark.height * center.y * scale).toFixed(2);
+/** Quadrat mit Kantenlänge 100, das Zeichen steht darin `height` hoch in der Mitte. */
+function svg(height: number, content: string, back = '') {
+  const scale = height / logoMark.height;
+  const x = ((100 - logoMark.width * scale) / 2).toFixed(2);
+  const y = ((100 - height) / 2).toFixed(2);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${back}<g transform="translate(${x} ${y}) scale(${scale.toFixed(5)})">${content}</g></svg>\n`;
 }
 
-/** Zeichen für goldenen Grund. */
-const onGold = ({ letter, cap, basket, weave }: LogoMark) =>
-  `<path fill="${logoColors.basketOnGold}" d="${basket}"/>` +
-  (weave ? `<path fill="${logoColors.weave}" d="${weave}"/>` : '') +
-  `<path fill="${INK}" d="${letter}${cap}"/>`;
+/** Das Zeichen in Farbe, die Wand in `wall`. */
+const inColor = (wall: string) =>
+  `<path fill="${logoColors.door}" d="${logoMark.door}"/>` +
+  `<path fill="${wall}" d="${logoMark.wall}"/>` +
+  `<path fill="${logoColors.person}" d="${logoMark.person}"/>`;
+const onGold = inColor(INK);
 
-/** Einfarbig, das Geflecht ausgespart. Android färbt es selbst ein. */
-const silhouette = ({ letter, cap, basket, weave = '' }: LogoMark) =>
-  `<path fill="#fff" d="${letter}${cap}"/><path fill="#fff" fill-rule="evenodd" d="${basket}${weave}"/>`;
+/** Einfarbig. Android färbt es selbst ein. */
+const silhouette = `<path fill="#fff" d="${logoMark.solid}"/>`;
 
-const tile = (radius = 0) =>
-  `<rect width="100" height="100" rx="${radius}" fill="${logoColors.basket}"/>`;
+const tile = (fill: string, radius = 0) =>
+  `<rect width="100" height="100" rx="${radius}" fill="${fill}"/>`;
 
 const png = (source: string, size: number) =>
   sharp(Buffer.from(source), { density: (72 * size) / 100 }).resize(size, size);
@@ -63,14 +60,17 @@ function ico(images: readonly { size: number; data: Buffer }[]): Buffer {
   return Buffer.concat([head, ...images.map(({ data }) => data)]);
 }
 
-/** Klein im Browser-Tab, deshalb ohne Geflecht. */
-const favicon = svg(logoMarkSmall, 82, onGold(logoMarkSmall), { back: tile(24) });
+/** Klein im Browser-Tab, deshalb füllt das Zeichen mehr von der Kachel. */
+const favicon = svg(80, onGold, tile(logoColors.gold, 24));
 /** Randlos: iPhone und Browser schneiden die Ecken selbst zu. */
-const appIcon = svg(logoMark, 76, onGold(logoMark), { back: tile() });
+const ICON_HEIGHT = 69.3;
+const appIcon = svg(ICON_HEIGHT, onGold, tile(logoColors.gold));
+/** Fürs iPhone im dunklen Modus. */
+const appIconDark = svg(ICON_HEIGHT, inColor(logoColors.gold), tile(INK));
 /** Android schneidet rund zu. Sicher ist nur der Kreis mit 61 % der Bildbreite. */
-const ANDROID_WIDTH = 45;
+const ANDROID_HEIGHT = 44;
 /** Füllt das Bild ganz, die Größe steht als `imageWidth` in der app.json. */
-const splash = svg(logoMark, 100, onGold(logoMark), { center: { x: 0.5, y: 0.5 } });
+const splash = svg(100, onGold);
 
 writeFileSync(join(site, 'icon.svg'), favicon);
 const tabIcons = [16, 32, 48].map(async (size) => ({
@@ -82,12 +82,9 @@ writeFileSync(join(site, 'favicon.ico'), ico(await Promise.all(tabIcons)));
 const files: [path: string, source: string, size: number, opaque?: boolean][] = [
   [join(site, 'apple-icon.png'), appIcon, 180, true],
   [join(app, 'icon.png'), appIcon, 1024, true],
-  [join(app, 'android-icon-foreground.png'), svg(logoMark, ANDROID_WIDTH, onGold(logoMark)), 1024],
-  [
-    join(app, 'android-icon-monochrome.png'),
-    svg(logoMark, ANDROID_WIDTH, silhouette(logoMark)),
-    1024,
-  ],
+  [join(app, 'icon-dark.png'), appIconDark, 1024, true],
+  [join(app, 'android-icon-foreground.png'), svg(ANDROID_HEIGHT, onGold), 1024],
+  [join(app, 'android-icon-monochrome.png'), svg(ANDROID_HEIGHT, silhouette), 1024],
   [join(app, 'splash-icon.png'), splash, 1024],
 ];
 await Promise.all(

@@ -49,7 +49,7 @@ export const offersDe = {
     'Es ist nicht mehr in der App zu sehen und lässt sich nicht mehr bearbeiten.',
   inactiveRemoved: 'Dieses Angebot wurde entfernt',
   inactiveRemovedText:
-    'Das Kiepn-Team hat es aus der App genommen. Es lässt sich nicht mehr bearbeiten.',
+    'Das Hereinspaziert-Team hat es aus der App genommen. Es lässt sich nicht mehr bearbeiten.',
   notFound: 'Dieses Angebot gibt es nicht (mehr).',
   views: {
     label: 'Ansicht',
@@ -227,7 +227,8 @@ export const offersEn: Widen<typeof offersDe> = {
   inactiveCancelled: 'This offer has been cancelled',
   inactiveCancelledText: 'It is no longer visible in the app and can no longer be edited.',
   inactiveRemoved: 'This offer has been removed',
-  inactiveRemovedText: 'The Kiepn team took it out of the app. It can no longer be edited.',
+  inactiveRemovedText:
+    'The Hereinspaziert team took it out of the app. It can no longer be edited.',
   notFound: "This offer doesn't exist (anymore).",
   views: {
     label: 'View',

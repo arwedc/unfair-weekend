@@ -7,7 +7,7 @@
  * Karte immer „hier gibt es etwas“. Orte, die gerade nichts anbieten, stehen in Weiß daneben.
  */
 import type { OfferCategory } from '@repo/shared';
-import { logoMarkSmall, type LogoMark } from '@repo/shared/tokens';
+import { logoColors, logoMark, type LogoParts } from '@repo/shared/tokens';
 
 import { figureColors, figureGhost } from '../../theme/figure-palette';
 
@@ -59,7 +59,9 @@ export interface MapLook {
   quiet: typeof QUIET_PIN;
   ghost: { color: string; opacity: number };
   goods: Record<OfferCategory, PinGood>;
-  logo: LogoMark;
+  logo: LogoParts;
+  /** Farbe der Person im Logo. */
+  logoPerson: string;
 }
 
 /** Alles, was die Zeichenfunktionen in der Kartenseite brauchen, als JSON einbettbar. */
@@ -74,7 +76,14 @@ export const MAP_LOOK: MapLook = {
   quiet: QUIET_PIN,
   ghost: figureGhost,
   goods: PIN_GOODS,
-  logo: logoMarkSmall,
+  logo: {
+    width: logoMark.width,
+    height: logoMark.height,
+    door: logoMark.door,
+    wall: logoMark.wall,
+    person: logoMark.person,
+  },
+  logoPerson: logoColors.person,
 };
 
 /**
@@ -115,11 +124,11 @@ function Look(look) {
     // Flächen
     paint(map, 'background', 'background-color', p.land);
     paint(map, 'landuse_residential', 'fill-color', p.residential);
-    addFill(map, 'kiepn-grass', 'landcover', ['grass', 'farmland', 'wetland'], p.grass, 10);
-    addFill(map, 'kiepn-cemetery', 'landuse', ['cemetery'], p.cemetery, 11);
-    addFill(map, 'kiepn-sport', 'landuse', ['stadium', 'pitch', 'playground'], p.sport, 12);
-    addFill(map, 'kiepn-hospital', 'landuse', ['hospital'], p.hospital, 12);
-    addFill(map, 'kiepn-education', 'landuse', ['school', 'university', 'college', 'kindergarten'], p.education, 12);
+    addFill(map, 'herein-grass', 'landcover', ['grass', 'farmland', 'wetland'], p.grass, 10);
+    addFill(map, 'herein-cemetery', 'landuse', ['cemetery'], p.cemetery, 11);
+    addFill(map, 'herein-sport', 'landuse', ['stadium', 'pitch', 'playground'], p.sport, 12);
+    addFill(map, 'herein-hospital', 'landuse', ['hospital'], p.hospital, 12);
+    addFill(map, 'herein-education', 'landuse', ['school', 'university', 'college', 'kindergarten'], p.education, 12);
     paint(map, 'park', 'fill-color', p.park);
     paint(map, 'landcover_wood', 'fill-color', p.wood);
     paint(map, 'water', 'fill-color', p.water);
@@ -131,9 +140,9 @@ function Look(look) {
     paint(map, 'building', 'fill-color', p.building);
     paint(map, 'building', 'fill-outline-color', p.building);
     change(map, 'building', function () {
-      if (map.getLayer('kiepn-building-shadow')) return;
+      if (map.getLayer('herein-building-shadow')) return;
       map.addLayer({
-        id: 'kiepn-building-shadow', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
+        id: 'herein-building-shadow', type: 'fill', source: 'openmaptiles', 'source-layer': 'building', minzoom: 14,
         paint: {
           'fill-color': p.buildingShadow,
           'fill-translate': ['interpolate', ['linear'], ['zoom'], 14, ['literal', [1, -1]], 17, ['literal', [5, -4]]],
@@ -254,7 +263,7 @@ function Look(look) {
     return target.canvas;
   }
 
-  // Nadel für eine ganze Stadt (weite Ansicht): größer, mit dem Kiepn-Zeichen im Kopf.
+  // Nadel für eine ganze Stadt (weite Ansicht): größer, mit dem Logo im Kopf.
   function cityPin() {
     var cx = 31, cy = 30, tip = 65, size = 24;
     var target = sheet(cx * 2, tip + 1, 1), ctx = target.ctx;
@@ -263,9 +272,11 @@ function Look(look) {
     ctx.translate(cx - (logo.width * scale) / 2, cy - size / 2);
     ctx.scale(scale, scale);
     ctx.fillStyle = look.pin.edge;
-    ctx.fill(new Path2D(logo.basket));
+    ctx.fill(new Path2D(logo.door));
     ctx.fillStyle = look.pin.mark;
-    ctx.fill(new Path2D(logo.letter + logo.cap));
+    ctx.fill(new Path2D(logo.wall));
+    ctx.fillStyle = look.logoPerson;
+    ctx.fill(new Path2D(logo.person));
     return target.canvas;
   }
 

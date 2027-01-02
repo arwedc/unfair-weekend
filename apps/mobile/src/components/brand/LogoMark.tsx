@@ -1,14 +1,11 @@
-import { logoColors, logoMark, logoMarkSmall, logoWordmark } from '@repo/shared/tokens';
+import { logoColors, logoMark, logoWordmark } from '@repo/shared/tokens';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
-/** Darunter wird das Geflecht der Kiepe zu fein. */
-const SMALL = 40;
-
-/** Höhe des Schriftzugs, von der Kappe bis zum Fuß des p. */
-const BRAND_HEIGHT = 36;
+/** Höhe des Schriftzugs, vom i-Punkt bis zum Fuß des p. */
+const BRAND_HEIGHT = 32;
 
 export interface LogoMarkProps {
   /** Höhe des Zeichens. Die Breite folgt aus der Zeichnung. */
@@ -16,16 +13,9 @@ export interface LogoMarkProps {
   color: string;
 }
 
-/** Das K von Kiepn mit Kappe und Kiepe, einfarbig. Passt damit auf jede Fläche. */
+/** Das h als offene Tür, durch die jemand hineingeht, einfarbig. Passt damit auf jede Fläche. */
 export function LogoMark({ size, color }: LogoMarkProps) {
-  const {
-    width,
-    height,
-    letter,
-    cap,
-    basket,
-    weave = '',
-  } = size < SMALL ? logoMarkSmall : logoMark;
+  const { width, height, solid } = logoMark;
   return (
     <Svg
       width={(size * width) / height}
@@ -33,30 +23,29 @@ export function LogoMark({ size, color }: LogoMarkProps) {
       viewBox={`0 0 ${width} ${height}`}
       accessible={false}
     >
-      <Path d={letter + cap} fill={color} />
-      <Path d={basket + weave} fill={color} fillRule="evenodd" />
+      <Path d={solid} fill={color} />
     </Svg>
   );
 }
 
-/** Schriftzug „Kiepn“ oben auf Bühnen. Die sind golden, deshalb ist die Kiepe hier weiß. */
+/** Schriftzug „hereinspaziert“ oben auf goldenen Bühnen. */
 export function Brand({ style }: { style?: StyleProp<ViewStyle> }) {
-  const { width, height, letter, cap, basket, weave, letters } = logoWordmark;
+  const { width, height, door, wall, person } = logoWordmark;
   return (
     <View
       style={[styles.brand, style]}
       accessible
       accessibilityRole="header"
-      accessibilityLabel="Kiepn"
+      accessibilityLabel="Hereinspaziert"
     >
       <Svg
         width={(BRAND_HEIGHT * width) / height}
         height={BRAND_HEIGHT}
         viewBox={`0 0 ${width} ${height}`}
       >
-        <Path d={basket} fill={logoColors.basketOnGold} />
-        <Path d={weave} fill={logoColors.weave} />
-        <Path d={letter + cap + letters} fill={colors.text.onAccent} fillRule="evenodd" />
+        <Path d={door} fill={logoColors.door} />
+        <Path d={wall} fill={colors.text.onAccent} />
+        <Path d={person} fill={logoColors.person} />
       </Svg>
     </View>
   );

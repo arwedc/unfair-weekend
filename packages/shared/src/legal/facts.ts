@@ -1,6 +1,6 @@
 /**
  * Angaben, die in den Rechtstexten stehen, aber von uns abhängen und nicht vom Text:
- * wer Kiepn betreibt, welche Dienstleister mitarbeiten und welche Regeln gelten.
+ * wer Hereinspaziert betreibt, welche Dienstleister mitarbeiten und welche Regeln gelten.
  *
  * Solange etwas fehlt, steht im Text ein Platzhalter in eckigen Klammern, und die Seite sagt oben,
  * dass sie ein Entwurf ist.

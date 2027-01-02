@@ -56,12 +56,12 @@ export async function generateMetadata({ params }: PageProps<'/angebot/[id]'>): 
   const offer = (await getPublicOffer(id))?.offer;
   // Angebote sind nach ein paar Tagen vorbei, in der Suche stünden bald lauter leere Seiten.
   const robots = { index: false };
-  if (!offer) return { title: { absolute: `${t.offerPage.gone.title} · Kiepn` }, robots };
+  if (!offer) return { title: { absolute: `${t.offerPage.gone.title} · Hereinspaziert` }, robots };
 
   const { open, stores } = await loadStart();
   const appId = open ? appStoreId(stores?.ios) : null;
   const price = (cents: number) => formatPrice(cents, { locale, omitZeroCents: true });
-  const title = { absolute: `${offer.title} · Kiepn` };
+  const title = { absolute: `${offer.title} · Hereinspaziert` };
   const description = t.offerPage.metaDescription(
     price(offer.deal_price_cents),
     price(offer.original_price_cents),

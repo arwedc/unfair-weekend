@@ -70,8 +70,8 @@ export function renderEmail(content: EmailContent, locale: Locale, footer: Foote
   const why =
     content.why ??
     (locale === 'en'
-      ? 'You are receiving this email because you have an account with Kiepn or are creating one.'
-      : 'Du bekommst diese E-Mail, weil du ein Konto bei Kiepn hast oder gerade anlegst.');
+      ? 'You are receiving this email because you have an account with Hereinspaziert or are creating one.'
+      : 'Du bekommst diese E-Mail, weil du ein Konto bei Hereinspaziert hast oder gerade anlegst.');
   const footerLinks = [
     ...(content.footerLink ? [content.footerLink] : []),
     {
@@ -108,7 +108,7 @@ export function renderEmail(content: EmailContent, locale: Locale, footer: Foote
 <body style="margin:0;background:#FFFFFF;color:${COLOR.text};font-family:${FONT}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 20px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px"><tr><td>
-<p style="margin:0 0 32px;font-size:20px;line-height:28px;font-weight:800">Kiepn</p>
+<p style="margin:0 0 32px;font-size:20px;line-height:28px;font-weight:800">Hereinspaziert</p>
 <h1 style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700">${escapeHtml(content.title)}</h1>
 ${body}
 <p style="margin:16px 0 0;padding-top:16px;border-top:1px solid ${COLOR.line};color:${COLOR.muted};font-size:13px;line-height:20px">${escapeHtml(why)}<br>${footer.operator ? `${escapeHtml(footer.operator)}<br>` : ''}${links.join(' &nbsp; ')}</p>

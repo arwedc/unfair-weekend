@@ -15,7 +15,7 @@ Beim Anmelden, Registrieren, „Passwort vergessen“, „Passwort ändern“ un
 ### Einschalten, genau in dieser Reihenfolge
 
 1. **Widget anlegen.** Im [Cloudflare-Dashboard](https://dash.cloudflare.com) unter **Turnstile → Add widget**:
-   - Name: `Kiepn`
+   - Name: `Hereinspaziert`
    - Hostname: die Domain der Website ohne `https://` und ohne `www`, z. B. `deine-domain.de`. Alle Unterdomains gelten dann mit.
    - Mode: **Managed**
    - Region: **Rest of World**. Das lässt sich später nicht ändern.
@@ -61,7 +61,7 @@ Zum Testschlüssel „besteht immer“ gehört als `TURNSTILE_SECRET_KEY` der Te
 Stürzt die App oder die Website ab, kommt ein Bericht bei Sentry an: Fehlertext, Stelle im Code, Gerät, System und Version. E-Mail-Adressen, Codes und Schlüssel werden vorher entfernt (`scrubErrorReport` in `@repo/shared`). Klicks und besuchte Seiten werden nicht aufgezeichnet.
 
 1. **Konto anlegen** auf [sentry.io](https://sentry.io/signup/). Bei „Data Storage Location“ **European Union** wählen, das lässt sich später nicht ändern. Der kostenlose Tarif gilt für eine Person und [5.000 Berichte im Monat](https://sentry.io/pricing/).
-2. **Zwei Projekte anlegen:** `kiepn-website` (Next.js) und `kiepn-app` (React Native). Die Installation, die Sentry danach vorschlägt, überspringen. Der Code ist schon da.
+2. **Zwei Projekte anlegen:** `hereinspaziert-website` (Next.js) und `hereinspaziert-app` (React Native). Die Installation, die Sentry danach vorschlägt, überspringen. Der Code ist schon da.
 3. **Ort und IP-Adresse nicht speichern.** Unter **Settings → Security & Privacy**:
    - „Prevent Storing of IP Addresses“ einschalten
    - bei „Advanced Data Scrubbing“ eine Regel anlegen: Methode **Remove**, Datentyp **Anything**, Quelle `$user.geo.**`

@@ -22,7 +22,7 @@ import { JOIN_HREF, readMailKey } from './links';
 import type { MailLink, Place, Waiter, Waitlist } from './types';
 
 /** Hier merkt sich der Browser den Schlüssel zum eigenen Platz. Kein Cookie, der Server sieht ihn nicht. */
-const STORAGE_KEY = 'kiepn.platz';
+const STORAGE_KEY = 'hereinspaziert.platz';
 /** So oft fragt die offene Seite nach neuen Leuten. */
 const REFRESH_MS = 20_000;
 /** Beim Umziehen der Figur geht erst der letzte Stand an die Datenbank. */

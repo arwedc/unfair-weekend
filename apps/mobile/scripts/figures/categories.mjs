@@ -198,18 +198,18 @@ export function kultur() {
   return { ...CANVAS, shapes: pad.shapes };
 }
 
-/** Sonstiges: jongliert Kappe, K und Kiepe aus dem Logo */
+/** Sonstiges: jongliert Kappe, das h aus dem Logo und eine kleine Kiepe */
 export function sonstiges() {
   const pad = createPad();
   const { add, detail } = pad;
   const skin = SKIN.dark;
-  /** Kappe und K aus `packages/shared/src/tokens/logo.ts`, um ihre Mitte gelegt. */
+  /** Beide um ihre Mitte gelegt. Das h steht in `packages/shared/src/tokens/logo.ts`. */
   const cap =
     'M-218 109C-236 109 -250 101 -260 85C-278 57 -286 17 -272 -21C-250 -81 -180 -109 -98 -109C-4 -109 68 -63 90 29C164 27 230 49 276 87C286 96 280 109 266 109Z';
   const letter =
-    'M-301 -370L-151 -370C-145 -370 -141 -366 -141 -360L-141 -58C-141 -48 -129 -44 -123 -52L114 -366C116 -369 119 -370 122 -370L298 -370C306 -370 311 -360 306 -354L80 -59C77 -56 77 -51 79 -48L311 355C315 362 310 370 302 370L129 370C126 370 122 368 121 365L-28 104C-32 98 -40 98 -45 103L-139 227C-140 228 -141 231 -141 233L-141 360C-141 366 -145 370 -151 370L-301 370C-307 370 -311 366 -311 360L-311 -360C-311 -366 -307 -370 -301 -370Z';
+    'M-395 -500L-215 -500L-215 -264L55 -264C243 -264 395 -112 395 76L395 500L205 500L205 66C205 -50 111 -144 -5 -144C-121 -144 -215 -50 -215 66L-215 500L-395 500Z';
   add(place(cap, { x: 34, y: 52, scale: 0.105, rotate: -16 }), 'ink');
-  add(place(letter, { x: 118, y: 2, scale: 0.072, rotate: -6 }), 'coral');
+  add(place(letter, { x: 118, y: 2, scale: 0.054, rotate: -6 }), 'coral');
   const basket = (d) => place(d, { x: 204, y: 46, rotate: 14 });
   add(basket(shape('-20 -16 c, 20 -16 c, 13 21 c, 9 24 c, -9 24 c, -13 21 c')), 'basket');
   add(basket(bar([-22, -18], [22, -18], 5)), 'basketLight');

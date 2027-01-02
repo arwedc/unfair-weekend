@@ -31,7 +31,7 @@ Eine Datei `.env.emails` im Hauptordner anlegen. Git ignoriert sie. Kommentare o
 ```text
 EMAIL_PROVIDER=brevo
 EMAIL_API_KEY=…
-EMAIL_FROM=Kiepn <hallo@deine-domain.de>
+EMAIL_FROM=Hereinspaziert <hallo@deine-domain.de>
 EMAIL_REPLY_TO=hallo@deine-domain.de
 EMAIL_OPERATOR=Firma, Straße, PLZ Ort, Registergericht und Nummer
 EMAIL_ONLY_TO=deine-adresse@example.com
